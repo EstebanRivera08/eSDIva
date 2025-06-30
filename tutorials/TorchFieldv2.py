@@ -63,10 +63,6 @@ def accumulate_events_derivative(
     k3 = torch.ceil((t3 - t0) * fs).long() + 1
     k4 = torch.ceil((t4 - t0) * fs).long() + 1
 
-    # Clamp indices to valid range [0, T]
-    if t4.min() < t0 or t4.max() > T * dt:
-        raise ValueError("Event times are out of bounds for the given time range.")
-
     # Slopes
     s1 = hmax / (t2 - t1 + 1e-12)
     s2 = hmax / (t4 - t3 + 1e-12)
@@ -75,13 +71,15 @@ def accumulate_events_derivative(
     # Only include valid events
     # Mask invalid events
     valid = t4 > t1
-    mask_flat = valid.reshape(-1)
-    idx1 = k1.reshape(-1)[mask_flat]
-    idx2 = k2.reshape(-1)[mask_flat]
-    idx3 = k3.reshape(-1)[mask_flat]
-    idx4 = k4.reshape(-1)[mask_flat]
-    s1f = s1.reshape(-1)[mask_flat]
-    s2f = s2.reshape(-1)[mask_flat]
+    if not valid.any():
+        print(f"Valid events: {valid.sum().item()} out of {B * M}.")
+    # mask_flat = valid.reshape(-1)
+    idx1 = k1.reshape(-1)  # [mask_flat]
+    idx2 = k2.reshape(-1)  # [mask_flat]
+    idx3 = k3.reshape(-1)  # [mask_flat]
+    idx4 = k4.reshape(-1)  # [mask_flat]
+    s1f = s1.reshape(-1)  # [mask_flat]
+    s2f = s2.reshape(-1)  # [mask_flat]
 
     # Up-ramp: +s1 at k1, -s1 at k2
     dH.view(-1).index_add_(0, idx1, s1f)
@@ -90,22 +88,6 @@ def accumulate_events_derivative(
     dH.view(-1).index_add_(0, idx3, s2f)
     dH.view(-1).index_add_(0, idx4, -s2f)
     H = torch.cumsum(dH, dim=1) * dt
-    # # Initialize derivative array
-    # dH = torch.zeros(B, T, device=events.device)
-
-    # # Create batch indices
-    # batch_idx = torch.arange(B, device=events.device)[:, None].expand(B, M)
-
-    # # Up-ramp contributions
-    # dH.index_put_((batch_idx, k1), s1, accumulate=True)
-    # dH.index_put_((batch_idx, k2), -s1, accumulate=True)
-
-    # # Down-ramp contributions
-    # dH.index_put_((batch_idx, k3), -s2, accumulate=True)  # Negative slope
-    # dH.index_put_((batch_idx, k4), s2, accumulate=True)  # Positive correction
-
-    # # Integrate to get impulse response
-    # H = torch.cumsum(dH, dim=1) * dt
 
     return H
 
@@ -170,16 +152,28 @@ class TorchFieldv2(nn.Module):
                 raise ValueError(
                     "Invalid field_points input. It should be a numpy array or a dictionary with simulation parameters."
                 ) from e
+        start_time = TIME()
         pts = torch.tensor(field_points, dtype=torch.float32, device=self.device)
         P = pts.shape[0]
         # Precompute global time
-        max_d = (pts.max(0).values - self.centers.min(0).values).norm()
+
+        with torch.no_grad():
+            dists = (pts.unsqueeze(1) - self.centers.unsqueeze(0)).norm(dim=-1)
+            max_d = dists.max().item()
+            min_d = dists.min().item()
+            del dists
         max_time = (
             max_d / self.c + self.delays.max() + 0.5 * (self.wx + self.wy) / self.c
-        ).item()
-        T = int(math.ceil(max_time * self.fs))
+        )
+        # min_time = (
+        #     min_d / self.c + self.delays.min() - 0.5 * (self.wx + self.wy) / self.c
+        # )
+        min_time = 0
+        print(f"Time range: {min_time:.6f} to {max_time:.6f} seconds.")
+        T = int(math.ceil((max_time - min_time) * self.fs))
         dt = 1.0 / self.fs
-        t_global = torch.arange(T, device=self.device) * dt
+
+        t_global = min_time + torch.arange(T, device=self.device) * dt
         H = torch.zeros(P, T, device=self.device)
         print(
             f"Computing spatial impulse response for {P} points with {self.centers.shape[0]} patches..."
@@ -203,8 +197,11 @@ class TorchFieldv2(nn.Module):
                     self.c,
                     self.fs,
                 )
-                H[i:j] = accumulate_events_derivative(events, 0.0, dt, T)
+                H[i:j] = accumulate_events_derivative(events, min_time, dt, T)
 
+        print(
+            f"Spatial impulse response computed in {TIME() - start_time:.2f} seconds."
+        )
         if return_all:
             return t_global, H.T, events
         return t_global, H.T
