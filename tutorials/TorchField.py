@@ -183,8 +183,9 @@ def create_simulation_grid(simulation_struct, device="cpu"):
 
 
 class TorchField(nn.Module):
-    def __init__(self, transducer, device="cpu"):
+    def __init__(self, transducer, z_plane_mm=None, device="cpu"):
         super(TorchField, self).__init__()
+
         self.device = torch.device(device)
         self.tx = transducer
         self.c = 1540.0  # Speed of sound in m/s
@@ -192,7 +193,7 @@ class TorchField(nn.Module):
         self.fc = transducer.fc
         self.time_sec_to_unit = 1e6  # Convert seconds to microseconds
         self.space_m_to_unit = 1e6  # Convert meters to micrometers
-
+        self.z_plane_mm = z_plane_mm  # Plane where the field is computed
         self.wx = transducer.el_w / transducer.no_sub_x * self.space_m_to_unit  # um
         self.wy = transducer.el_h / transducer.no_sub_y * self.space_m_to_unit  # um
         self.n_elements = transducer.n_elements
@@ -219,7 +220,7 @@ class TorchField(nn.Module):
         )
         self.delays = nn.Parameter(
             torch.tensor(
-                np.array(delays),
+                np.array(delays) * self.time_sec_to_unit,
                 dtype=torch.float32,
                 device=device,
                 requires_grad=True,
@@ -247,39 +248,31 @@ class TorchField(nn.Module):
             max_d = dists.max().item()  # um (or unit)
             min_d = dists.min().item()  # um (or unit)
 
-        expanded_delays = torch.relu(self.delays)
+        focal = torch.tensor(
+            [0, 0, self.z_plane_mm * self.space_m_to_unit * 1e-3],
+            dtype=torch.float32,
+            device=self.device,
+        )
+        delays_to_focal_plane = torch.norm(self.centers - focal, dim=-1) / self.c
+        max_delay = (-delays_to_focal_plane + delays_to_focal_plane.max()).max()
 
-        max_time_us = (
-            max_d / self.space_m_to_unit / self.c
-            + expanded_delays.max()
-            + max(self.wx, self.wy) / self.space_m_to_unit / self.c
-        ) * self.time_sec_to_unit  # us (or unit)
         min_time_us = (
             min_d / self.space_m_to_unit / self.c
-            + expanded_delays.min()
             - min(self.wx, self.wy) / self.space_m_to_unit / self.c
         ) * self.time_sec_to_unit  # us (or unit)
+        max_time_us = (
+            max_d / self.space_m_to_unit / self.c
+            + max_delay / self.time_sec_to_unit
+            + max(self.wx, self.wy) / self.space_m_to_unit / self.c
+        ) * self.time_sec_to_unit  # us (or unit)
+
         print(f"Time range: {min_time_us:.2f} us to {max_time_us:.2f} us")
+        print(f"max delay: {max_delay:.2f} us, vs real {self.delays.max():.2f} us")
         dt_us = (1.0 / self.fs) * self.time_sec_to_unit
         T = int(math.ceil((max_time_us - min_time_us) / dt_us))
         t_global = min_time_us + torch.arange(T, device=self.device) * dt_us
 
         del max_d, min_d  # Free memory
-
-        # Ensure that the centers are in the correct unit (um or unit)
-        self.centers = self.centers.to(self.device)
-        # For debugging purposes, print the centers and distances
-        # print("centers:", self.centers)
-        # print(f"Max distance (um): {max_d}, Min distance (um): {min_d}")
-        # print(f"wx: {self.wx}, wy: {self.wy}, c: {self.c}, fs: {self.fs}")
-
-        expanded_delays = (
-            expanded_delays.repeat_interleave(self.no_sub_x * self.no_sub_y)
-            * self.time_sec_to_unit
-        )
-        expanded_apods = torch.sigmoid(
-            10 * self.apods.repeat_interleave(self.no_sub_x * self.no_sub_y)
-        )
 
         # Create the apodization and delays tensors of the patches
         # self.apods and self.delays are of shape [n_elements]
@@ -287,6 +280,11 @@ class TorchField(nn.Module):
         # where each element corresponds to a sub-element has the value of the
         # corresponding element in self.apods and self.delays.
         # Expand apodization and delays tensors to match the number of sub-elements
+
+        expanded_delays = self.delays.repeat_interleave(self.no_sub_x * self.no_sub_y)
+        expanded_apods = torch.sigmoid(10 * self.apods).repeat_interleave(
+            self.no_sub_x * self.no_sub_y
+        )
 
         H = torch.zeros(P, T, device=self.device)
         for i in tqdm(range(0, P, batch_size), desc="Computing SIR", unit="batch"):
@@ -370,6 +368,9 @@ class TorchField(nn.Module):
         # Best batch size is ~ 8e6/M, where M = # patches.
         start_time = TIME()
         x, y, z, pts = create_simulation_grid(field_info, self.device)
+        if self.z_plane_mm is None:
+            self.z_plane_mm = z[int(len(z) / 2)]  # Default to the middle of the z-axis
+
         if training:
             print(
                 f"Computing field for {len(pts)} points and {self.centers.shape[0]} patches, WITH gradients in {self.device}."
