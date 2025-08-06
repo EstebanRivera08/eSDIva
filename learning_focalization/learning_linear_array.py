@@ -299,7 +299,7 @@ if train:
         # 5) Update the parameters
         optimizer.step()
 
-        # 6) Store loss
+        # 6) Store information
         apod_vect[epoch] = linear_array_torch.apodization.detach().cpu().numpy()
         delays_vect[epoch] = linear_array_torch.delays.detach().cpu().numpy()
         loss_vec[epoch] = loss.item()
