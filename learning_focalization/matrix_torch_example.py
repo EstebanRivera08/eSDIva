@@ -1,5 +1,8 @@
 import numpy as np
 import torch
+from helper_function import (
+    pattern_from_pr_3Dto2D,
+)
 
 # from TorchField import TorchField
 from TorchFieldv2 import TorchFieldv2 as TorchField
@@ -36,22 +39,22 @@ apodization = Zeus_Matrix.compute_apodization(
 name_model = "opt_150epochs_3DloglossE_1planes_noprocess_delay_apod_4lambda_v1"
 state_name = f"Matrix_torch_state_{name_model}"
 state_folder = r".\test_models\matrix"
-path = f"{state_folder}/{state_name}"
+path = f"{state_folder}/{state_name}.pth"
 figure_name = (
-    state_folder + "/" + state_name + "large.png"  # "_unwrap08.png"  # + "_unwrap_"
+    state_folder + "/" + state_name + "small.png"  # "_unwrap08.png"  # + "_unwrap_"
 )  # Add the correct extension
 
 
-Delta_x = 2  # 0.3  #0.8  # mm
-Delta_y = 2  # 0.3  # 0.8  # mm
-Delta_z = 3  # 2  # 1 mm
+Delta_x = 0.3  # 2  #0.8  # mm
+Delta_y = 0.3  # 2  #  0.8  # mm
+Delta_z = 1  # 3  #  1 mm
 field_info_mm = {
     "x_extent": [-Delta_x + focus_mm[0], Delta_x + focus_mm[0]],
     "y_extent": [-Delta_y + focus_mm[1], Delta_y + focus_mm[1]],
     "z_extent": [-Delta_z + focus_mm[2], Delta_z + focus_mm[2]],
-    "dx": 0.075,  # 0.04, 0.02
-    "dy": 0.075,  # 0.04,  # 0.02
-    "dz": 0.075,  # 0.04,  # 0.02
+    "dx": 0.02,  # 0.075, # 0.02
+    "dy": 0.02,  # 0.075, # 0.02
+    "dz": 0.02,  # 0.075, # 0.02
 }
 
 # Zeus_Matrix.show()
