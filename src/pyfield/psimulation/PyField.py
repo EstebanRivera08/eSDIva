@@ -51,19 +51,7 @@ class PyField:
         self.sir_running_time_log = []
 
     def compute_sir(self, points, *, method="auto"):
-        if isinstance(points, (np.ndarray, list, tuple)):
-            if isinstance(points, (list, tuple)):
-                points = np.array(points, dtype=np.float32)
-            # check shape
-            if points.ndim < 2:
-                if points.shape[0] == 3:
-                    points = points.reshape(1, 3)
-                else:
-                    raise ValueError("points must 1D (3,) or 2D (N,3).")
-            elif points.ndim == 2:
-                pass
-            else:
-                raise ValueError("points must 1D (3,) or 2D (N,3).")
+        x, y, z, points = check_field_points(points)
 
         if method not in ["auto", "naive", "sdi", None]:
             raise ValueError("method must be None or 'auto', 'naive', or 'sdi'.")
@@ -84,8 +72,8 @@ class PyField:
             M,
             points,
             self.centers_sub_elem,
-            self.wx,
-            self.wy,
+            self.wx / self.tx.no_sub_x,
+            self.wy / self.tx.no_sub_y,
             self.c,
             self.fs,
             self.delays,
@@ -116,7 +104,7 @@ class PyField:
         self.sir_running_time_log.append(runtime_sir)
 
         print(f"Transducer SIR computed in {runtime_sir:.3f} seconds...")
-        return t0, h_sir.T
+        return h_sir.T, t0, x, y, z
 
     def from_sir_to_pressure(self, h_sir, x, y, z, batch_size=2048, max_workers=None):
         """
@@ -147,7 +135,7 @@ class PyField:
         print(
             f"Pressure computed from SIR in {time.time() - start_time:.2f} seconds..."
         )
-        return amp_sir_at_tx_freq
+        return amp_sir_at_tx_freq[0, :, :, :]
 
     def __call__(self, field_points_mm, *, method="auto", normalize=False):
         """
@@ -170,8 +158,7 @@ class PyField:
             Computed pressure field at the specified points.
         """
         start = time.time()
-        x, y, z, points = check_field_points(field_points_mm)
-        t0, h_sir = self.compute_sir(points, method=method)
+        h_sir, t0, x, y, z = self.compute_sir(field_points_mm, method=method)
         pressure_field = self.from_sir_to_pressure(h_sir, x, y, z)
         print(f"Pressure field computed in {time.time() - start:.2f} seconds... \n")
 
