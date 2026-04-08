@@ -22,7 +22,7 @@ import torch
 import torch.nn as nn
 
 from pyfield import PyField
-from pyfield.psimulation.TorchField_flexible import TorchFieldFlexible
+from pyfield.future.TorchField_flexible import TorchFieldFlexible
 from pyfield.transducers import Domino, LinearArrayTransducer, Zeus_Matrix
 from pyfield.utilities import plot_pressure_planes, to_dB
 
