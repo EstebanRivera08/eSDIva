@@ -20,8 +20,8 @@ These are lazy properties — computed on first access and cached.
 1-D row of rectangular elements along the x-axis.  Supports an optional
 cylindrical elevation lens.
 
-![LinearArrayTransducer geometry](assets/transducer_linear.png)
-![Linear array focal law](assets/transducer_linear_focal_law.png)
+![LinearArrayTransducer geometry](../assets/transducer_linear.png)
+![Linear array focal law](../assets/transducer_linear_focal_law.png)
 
 ```python
 from pyfield.transducers import LinearArrayTransducer
@@ -46,8 +46,8 @@ Elements arranged on a convex cylindrical arc in the XZ plane — the standard
 geometry for abdominal, cardiac, and obstetric probes.  Supports an optional
 elevation focus (acoustic lens), equivalent to FIELD II `xdc_focused_convex`.
 
-![ConvexArrayTransducer geometry](assets/transducer_convex.png)
-![Convex array focal law](assets/transducer_convex_focal_law.png)
+![ConvexArrayTransducer geometry](../assets/transducer_convex.png)
+![Convex array focal law](../assets/transducer_convex_focal_law.png)
 
 ```python
 from pyfield.transducers import ConvexArrayTransducer
@@ -82,8 +82,8 @@ tx.compute_apodization(focus_mm=[0, 0, 60], FoverD=1.5)
 
 ### MatrixArrayTransducer
 
-![MatrixArrayTransducer geometry](assets/transducer_matrix.png)
-![Matrix array focal law](assets/transducer_matrix_focal_law.png)
+![MatrixArrayTransducer geometry](../assets/transducer_matrix.png)
+![Matrix array focal law](../assets/transducer_matrix_focal_law.png)
 
 2-D grid of rectangular elements.  Independent kerf in x and y.  Both
 `element_width_mm` and `element_height_mm` accept either a scalar (uniform
@@ -132,7 +132,7 @@ excitation pulse.
 
 ### FlatCircularTransducer — flat piston
 
-![FlatCircularTransducer geometry](assets/transducer_flat_circular.png)
+![FlatCircularTransducer geometry](../assets/transducer_flat_circular.png)
 
 ```python
 from pyfield.transducers import FlatCircularTransducer
@@ -149,7 +149,7 @@ falls within the disc.  Increasing `no_sub` improves accuracy near the face.
 
 ### ConvexCircularTransducer — spherical dome
 
-![ConvexCircularTransducer geometry](assets/transducer_convex_circular.png)
+![ConvexCircularTransducer geometry](../assets/transducer_convex_circular.png)
 
 ```python
 from pyfield.transducers import ConvexCircularTransducer
@@ -168,7 +168,7 @@ behind the transducer at `z = −R`.
 
 ### ConcaveCircularTransducer — spherical bowl (TUS / HIFU)
 
-![ConcaveCircularTransducer geometry](assets/transducer_concave_circular.png)
+![ConcaveCircularTransducer geometry](../assets/transducer_concave_circular.png)
 
 ```python
 from pyfield.transducers import ConcaveCircularTransducer
@@ -186,7 +186,7 @@ patch is equidistant from the focus at `(0, 0, R)`.
 
 ### FocusedCircularTransducer — line focus (cylindrical)
 
-![FocusedCircularTransducer geometry](assets/transducer_focused_circular.png)
+![FocusedCircularTransducer geometry](../assets/transducer_focused_circular.png)
 
 Circular disk aperture curved in **one axis only**.  Produces a line focus
 instead of a point focus.  Useful for 2-D cross-sectional imaging or
@@ -214,7 +214,7 @@ are lifted toward z > 0.
 
 ### CustomTransducer — arbitrary multi-element arrays
 
-![CustomTransducer (TUS helmet) geometry](assets/transducer_helmet.png)
+![CustomTransducer (TUS helmet) geometry](../assets/transducer_helmet.png)
 
 Assemble any number of mono-element transducers at arbitrary positions and
 orientations.  Useful for TUS helmets, ring arrays, or any non-rectangular
@@ -503,7 +503,7 @@ internally in `_sub_patch_frames`.  You can inspect it to verify the tiling,
 compute coverage statistics, or visualise individual patch frames before
 running a full SIR simulation.
 
-![Ellipsoidal cap subdivision output](assets/subdivision_ellipsoid_cap.png)
+![Ellipsoidal cap subdivision output](../assets/subdivision_ellipsoid_cap.png)
 
 The left panel shows the 3-D patch mosaic with outward normals (red arrows)
 and flat rectangular patches (blue edges) laid in the local tangent plane at
@@ -515,7 +515,7 @@ boundary.
 
 The figure below overlays the two representations directly in 3-D:
 
-![Theoretical vs approximated surface](assets/subdivision_ellipsoid_cap_pyvista.png)
+![Theoretical vs approximated surface](../assets/subdivision_ellipsoid_cap_pyvista.png)
 
 **Left** — the theoretical ellipsoidal cap surface coloured by height.
 **Right** — the flat patch mosaic (coloured by area) with the theoretical

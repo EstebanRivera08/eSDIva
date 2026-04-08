@@ -23,7 +23,7 @@ print("\n --- Example 4: Mouse Brain Atlas + Doppler + Pressure Field --- \n")
 
 # pv.global_theme.anti_aliasing = "ssaa"
 
-MAIN_FOLDER_PATH = r".\src\pyfield\datatype\Silvia"
+MAIN_FOLDER_PATH = r".\datatype\Silvia"
 
 bps_PATH = MAIN_FOLDER_PATH + r"\3Dscan_angio3D.source.bps"
 file_scan_3D_PATH = MAIN_FOLDER_PATH + r"\3Dscan_angio3D.source.scan"

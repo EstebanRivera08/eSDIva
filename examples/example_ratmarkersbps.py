@@ -22,7 +22,7 @@ print("\n --- Example 4: BPS with brain markers --- \n")
 # Define the paths to the scan files and BPS file
 # Make sure to change the paths according to your file structure
 
-MAIN_FOLDER_PATH = r".\src\pyfield\datatype\Felipe"
+MAIN_FOLDER_PATH = r".\datatype\Felipe"
 
 bps_PATH = MAIN_FOLDER_PATH + r"\3Dscan_angio3D.source.bps"
 file_scan_3D_PATH = MAIN_FOLDER_PATH + r"\3Dscan_angio3D.source.scan"
