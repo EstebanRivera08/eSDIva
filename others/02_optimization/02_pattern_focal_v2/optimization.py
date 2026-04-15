@@ -236,7 +236,7 @@ def optimize_delays_apod_for_pattern(
     print("\n[2/4] Setting up optimization...")
 
     # Add sigmoid transform for apodization
-    sigmoid_transform = lambda x: torch.sigmoid(20 * (x - 0.5))
+    sigmoid_transform = lambda x: torch.sigmoid(10 * (x - 0.5))
 
     # Delay are periodic, so we can use a sigmoid transform to keep them in a
     # reasonable range (e.g., ±2pi -> ±1/fc time)
