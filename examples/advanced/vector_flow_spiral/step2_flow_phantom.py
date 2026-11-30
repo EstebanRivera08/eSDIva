@@ -1,0 +1,109 @@
+"""
+Step 2: a vessel running in 3-D, with blood that moves between emissions.
+
+A straight vessel, 8 mm wide, crosses the field at 50 mm depth. It is tilted 60 degrees from
+the beam and turned 30 degrees out of the x axis, so the flow has all three components. Blood
+follows a parabolic (Poiseuille) profile: fastest on the axis and still at the wall.
+Stationary tissue fills the space around it.
+
+eSDIva has no slow-time clock, so we write the trajectory ourselves: each emission gets
+its own scatterer cloud, with the blood advanced by `velocity / PRF` since the last one.
+
+Run it to preview the setup in 3-D:
+
+    uv run examples/advanced/vector_flow_spiral/step2_flow_phantom.py
+"""
+
+import numpy as np
+
+from step1_spiral_probe import (
+    C,
+    FC,
+    N_TRANSMITS,
+    make_simulator,
+    spiral_positions,
+)
+from settings import ENSEMBLE, N_BLOOD, N_TISSUE, PHANTOM_SEEDS
+
+VESSEL_CENTER_MM = np.array([0.0, 0.0, 50.0])
+TILT_FROM_BEAM_DEG, TURN_FROM_X_DEG = 60.0, 30.0
+VESSEL_RADIUS_MM, VESSEL_LENGTH_MM = 4.0, 30.0
+PEAK_VELOCITY = 0.5  # m/s
+
+tilt, turn = np.deg2rad(TILT_FROM_BEAM_DEG), np.deg2rad(TURN_FROM_X_DEG)
+FLOW_DIRECTION = np.array(
+    [np.sin(tilt) * np.cos(turn), np.sin(tilt) * np.sin(turn), np.cos(tilt)]
+)
+
+PRF_EMISSION = 10e3  # under c / (2 * 70 mm) = 11 kHz, the deepest echo's round trip
+PRF_DOPPLER = PRF_EMISSION / N_TRANSMITS  # one compound frame per slow-time sample
+N_EMISSIONS = N_TRANSMITS * ENSEMBLE
+NYQUIST_VELOCITY = C * PRF_DOPPLER / (4 * FC)
+
+BLOOD_ECHOGENICITY = 0.3
+TISSUE_BOX_MM = {"x": (-18, 18), "y": (-12, 12), "z": (36, 64)}
+
+
+def along_and_across(points_mm):
+    """Distance of each point along the vessel axis, and away from it."""
+    offset = points_mm - VESSEL_CENTER_MM
+    along = offset @ FLOW_DIRECTION
+    across = np.linalg.norm(offset - along[..., None] * FLOW_DIRECTION, axis=-1)
+    return along, across
+
+
+def true_velocity(points_mm):
+    """Poiseuille velocity vector (m/s) at each point; zero outside the lumen."""
+    along, across = along_and_across(points_mm)
+    inside = (across < VESSEL_RADIUS_MM) & (np.abs(along) < VESSEL_LENGTH_MM / 2)
+    speed = PEAK_VELOCITY * (1 - (across / VESSEL_RADIUS_MM) ** 2) * inside
+    return speed[..., None] * FLOW_DIRECTION
+
+
+def build_phantom(n_emissions=N_EMISSIONS, seed=PHANTOM_SEEDS[0]):
+    """Scatterer positions for every emission (n_emissions, N_scat, 3) and amplitudes.
+
+    The seed picks one random realization of the same vessel and tissue.
+    """
+    rng = np.random.default_rng(seed)
+
+    side = np.cross(FLOW_DIRECTION, [0, 0, 1])
+    side /= np.linalg.norm(side)
+    up = np.cross(FLOW_DIRECTION, side)
+    radius = VESSEL_RADIUS_MM * np.sqrt(rng.uniform(0, 1, N_BLOOD))
+    angle = rng.uniform(0, 2 * np.pi, N_BLOOD)
+    cross_section = (radius * np.cos(angle))[:, None] * side + (radius * np.sin(angle))[
+        :, None
+    ] * up
+    start = rng.uniform(-VESSEL_LENGTH_MM / 2, VESSEL_LENGTH_MM / 2, N_BLOOD)
+    speed_mm_s = PEAK_VELOCITY * 1e3 * (1 - (radius / VESSEL_RADIUS_MM) ** 2)
+
+    time_s = np.arange(n_emissions) / PRF_EMISSION
+    travelled = start + speed_mm_s * time_s[:, None]
+    along = (travelled + VESSEL_LENGTH_MM / 2) % VESSEL_LENGTH_MM - VESSEL_LENGTH_MM / 2
+    blood = VESSEL_CENTER_MM + along[..., None] * FLOW_DIRECTION + cross_section
+
+    tissue = np.column_stack([rng.uniform(*TISSUE_BOX_MM[k], N_TISSUE) for k in "xyz"])
+    _, across = along_and_across(tissue)
+    tissue = tissue[across > VESSEL_RADIUS_MM]
+
+    positions = np.concatenate(
+        [np.broadcast_to(tissue, (n_emissions, *tissue.shape)), blood], axis=1
+    )
+    amplitudes = np.concatenate(
+        [
+            rng.standard_normal(len(tissue)),
+            BLOOD_ECHOGENICITY * rng.standard_normal(N_BLOOD),
+        ]
+    )
+    return positions.astype(np.float32), amplitudes.astype(np.float32)
+
+
+if __name__ == "__main__":
+    print(f"Flow direction {np.round(FLOW_DIRECTION, 2)}, peak {PEAK_VELOCITY} m/s")
+    print(
+        f"Doppler PRF {PRF_DOPPLER / 1e3:.1f} kHz -> Nyquist {NYQUIST_VELOCITY:.2f} m/s"
+    )
+    positions, amplitudes = build_phantom()
+    print(f"Phantom {positions.shape}: {N_EMISSIONS} emissions x scatterers x xyz")
+    make_simulator(spiral_positions()).show(positions, amplitudes, legend=False)

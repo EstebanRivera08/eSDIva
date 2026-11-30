@@ -98,6 +98,7 @@ nav = [
         { "Ultrafast Compound Doppler" = "examples/advanced/flow_doppler.md" },
         { "Multilens Element Fit" = "examples/advanced/multilens_element_fit.md" },
         { "Multilens Matrix PSF" = "examples/advanced/multilens_matrix_psf.md" },
+        { "Spiral Vector Flow" = "examples/advanced/vector_flow_spiral.md" },
         { "RCA xAM Sound Sheet" = "examples/advanced/rca_xam_sound_sheet.md" },
     ]},
   ]},

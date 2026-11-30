@@ -29,7 +29,7 @@ VS Code, Spyder or Jupyter).
 
 ## `advanced/` — case studies (minutes to hours)
 
-`3d_phantom_volume/` and `flow_doppler/` (multi-step studies, each with its own
+`3d_phantom_volume/`, `flow_doppler/` and `vector_flow_spiral/` (multi-step studies, each with its own
 README), `multilens_element_fit.py`, `multilens_matrix_psf.py`,
 `rca_xam_sound_sheet.py`. Their figure output is set in `advanced/config.py`.
 
