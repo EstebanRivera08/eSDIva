@@ -241,7 +241,7 @@ def compute_parallelized_sir_optimized(
                 p_min_time = t1
             if t4 > p_max_time:
                 p_max_time = t4
-            if h_max < 1e-6:
+            if abs(h_max) < 1e-6:  # signed: a negative apodization inverts the pulse
                 continue
 
             # compute discrete indices (floats)
@@ -492,7 +492,7 @@ def _sample_rx_sir_span(
             h_max *= max(np.float32(0.0), normal_cos)
         k_start = int(np.floor((t1 - t_start) * fs))
         k_end = int(np.ceil((t4 - t_start) * fs) + 1)
-        if h_max < 1e-6 or k_end < 0 or k_start >= n_time:
+        if abs(h_max) < 1e-6 or k_end < 0 or k_start >= n_time:
             continue
         sample_ranges[i, 0] = k_start
         sample_ranges[i, 1] = k_end

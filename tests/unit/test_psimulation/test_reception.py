@@ -254,6 +254,41 @@ class TestReceptionSequence:
         np.testing.assert_array_equal(simple_tx.delays, orig_delays)
         np.testing.assert_array_equal(simple_tx.apodization, orig_apod)
 
+    @pytest.mark.parametrize("method", ["temporal", "spectral"])
+    def test_signed_apodization_inverts_polarity(self, simple_rx, method):
+        """A coded transmit (+1 on one element, -1 on another) must equal the
+        difference of the two single-element echoes: reception is linear in
+        the drive, and a negative weight is an inverted pulse, not a silent one."""
+        tx = LinearArrayTransducer(
+            n_elements=4,
+            element_width_mm=0.25,
+            element_height_mm=5.0,
+            kerf_mm=0.05,
+            no_sub_x=1,
+            no_sub_y=2,
+            frequency_Hz=5e6,
+        )
+        sim = Reception(tx, simple_rx, method=method, verbose=False)
+        pos = np.array([[0.4, 0.0, 15.0], [-0.6, 0.0, 18.0]], dtype=np.float32)
+        amp = np.array([1.0, 0.7], dtype=np.float32)
+        delays = np.zeros(4, dtype=np.float32)
+        events = [
+            {"delays": delays, "apodization": np.array(weights, dtype=np.float32)}
+            for weights in ([1, 0, 0, 0], [0, 0, 1, 0], [1, 0, -1, 0])
+        ]
+        rf, coords = sim.sequence_rf(pos, amp, events)
+        assert np.ptp(coords["t0_per_event"]) == 0.0
+        assert_allclose(
+            rf[2], rf[0] - rf[1], rtol=1e-4, atol=1e-4 * np.abs(rf[2]).max()
+        )
+
+    def test_apodization_is_a_fraction_of_full_drive(self, simple_tx):
+        """Weights live in [-1, 1]: inverted polarity is allowed, overdrive is not."""
+        simple_tx.apodization = np.array([1.0, -1.0, 0.5, 0.0])
+        for bad in ([1.5, 0, 0, 0], [np.nan, 0, 0, 0]):
+            with pytest.raises(ValueError, match=r"\[-1, 1\]"):
+                simple_tx.apodization = np.array(bad)
+
     def test_t0_per_event(self, simple_tx, simple_rx, on_axis_scatterer):
         """Each event reports its own beam-axis t0; first equals coords['t0']."""
         pos, amp = on_axis_scatterer

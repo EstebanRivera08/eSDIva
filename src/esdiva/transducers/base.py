@@ -306,6 +306,9 @@ class TransducerBase(ABC):
     def apodization(self) -> np.ndarray:
         """Per-element apodization weights, shape ``(n_elements,)``.
 
+        Fraction of the full drive, in [-1, 1]; a negative weight drives that
+        element with inverted polarity.
+
         Returns
         -------
         ndarray
@@ -361,7 +364,7 @@ class TransducerBase(ABC):
         int
             Count of active elements.
         """
-        return int(np.sum(self.apodization > 0))
+        return int(np.sum(self.apodization != 0))
 
     @property
     def impulse_response(self) -> Optional[np.ndarray]:

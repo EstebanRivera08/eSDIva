@@ -57,7 +57,9 @@ changes by less than your tolerance, keep the cheaper setting.
 ## Beamforming state (multi-element only)
 
 Delays are seconds, apodization is dimensionless; both live on the transducer and
-are recomputed in place for a new focus — you never rebuild the probe.
+are recomputed in place for a new focus — you never rebuild the probe. Apodization
+is each element's drive as a fraction of full amplitude, in [-1, 1]: a negative
+weight fires an inverted-polarity pulse (coded transmits such as Hadamard).
 
 ```python
 tx.compute_delays(focus_mm=[0, 0, 30])                    # geometric focal law

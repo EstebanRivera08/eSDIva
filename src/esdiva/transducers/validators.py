@@ -189,6 +189,11 @@ def validate_apodization_weights(
     """
     Validate apodization weight array.
 
+    Each weight is the element's drive amplitude as a fraction of the full
+    pulse, so it lies in [-1, 1]: 1 is full drive, 0 silences the element, and
+    a negative weight is an inverted-polarity pulse, as a pulser fires it in
+    coded transmits (Hadamard, multiplane waves).
+
     Parameters
     ----------
     weights : ndarray
@@ -215,8 +220,8 @@ def validate_apodization_weights(
             f"{name} size ({weights.size}) must match n_elements ({n_elements})"
         )
 
-    if np.any(weights < 0):
-        raise ValueError(f"{name} must be non-negative everywhere")
+    if not np.all(np.abs(weights) <= 1 + 1e-6):  # also rejects NaN
+        raise ValueError(f"{name} must lie in [-1, 1] (fraction of full drive)")
 
     if np.all(weights == 0):
         import warnings

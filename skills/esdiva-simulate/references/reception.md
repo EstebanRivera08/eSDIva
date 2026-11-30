@@ -164,6 +164,10 @@ event = {"delays": (d - d.min()).astype(np.float32),
 rf, coords = sim.sequence_rf(pos_mm, amp, events, out_path="rf_store")
 ```
 
+A Hadamard-coded sequence is plain events with signed apodization: emission k fires
+the caps with `hadamard(n)[k]` (±1), and the n single-source RFs are recovered from
+one frame of coded RFs as `H.T @ coded / n`.
+
 With `out_path` each event is written the moment it finishes, so a crash costs at
 most the event in flight and re-running resumes. The store fingerprints probe,
 medium, excitation, scatterers and events — a changed configuration raises with a
