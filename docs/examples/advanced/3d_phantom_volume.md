@@ -22,11 +22,11 @@ volume — never re-beamforms).
 
 ## Output (vermon scenario)
 
-![Phantom + probe + virtual sources](../assets/ex21_vermon_phantom_setup.png)
-![B-mode triptych](../assets/ex21_vermon_bmode.png)
-![Phantom truth vs image](../assets/ex21_vermon_slices_compare.png)
-![Volume render](../assets/ex21_vermon_volume_3d.png)
-![MPR cut planes](../assets/ex21_vermon_mpr_3d.png)
+![Phantom + probe + virtual sources](../expected/advanced/3d_phantom_volume/vermon_phantom_setup.png)
+![B-mode triptych](../expected/advanced/3d_phantom_volume/vermon_bmode.png)
+![Phantom truth vs image](../expected/advanced/3d_phantom_volume/vermon_slices_compare.png)
+![Volume render](../expected/advanced/3d_phantom_volume/vermon_volume_3d.png)
+![MPR cut planes](../expected/advanced/3d_phantom_volume/vermon_mpr_3d.png)
 
 ## Run it
 

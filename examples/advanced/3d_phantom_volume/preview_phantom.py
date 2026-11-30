@@ -90,11 +90,11 @@ axs[2].axvline(SC["wire_x"], color="r", lw=0.6, ls=":")
 axs[2].set(title=f"C-plane z = {SC['tier_z']:g} mm", xlabel="x (mm)", ylabel="y (mm)")
 fig.suptitle(f"'{SCENARIO}' contrast-ladder phantom (wires marked red)")
 plt.savefig(
-    str(FIG_DIR / f"ex21_{SCENARIO}_phantom_preview.png"),
+    str(FIG_DIR / f"{SCENARIO}_phantom_preview.png"),
     dpi=150 * scale,
     bbox_inches="tight",
 )
-print(f"saved {FIG_DIR / f'ex21_{SCENARIO}_phantom_preview.png'}")
+print(f"saved {FIG_DIR / f'{SCENARIO}_phantom_preview.png'}")
 if not SAVE_FIG:
     plt.show()
 
@@ -145,8 +145,8 @@ plotter.camera_position = [
 ]
 
 if SAVE_FIG:
-    plotter.show(screenshot=str(FIG_DIR / f"ex21_{SCENARIO}_phantom_setup.png"))
-    print(f"saved {FIG_DIR / f'ex21_{SCENARIO}_phantom_setup.png'}")
+    plotter.show(screenshot=str(FIG_DIR / f"{SCENARIO}_phantom_setup.png"))
+    print(f"saved {FIG_DIR / f'{SCENARIO}_phantom_setup.png'}")
 else:
     plotter.show()
     print(plotter.camera_position)
@@ -189,7 +189,7 @@ for zw in SC["wire_z"]:
 # which each transmitted wavefront diverges — drawn solid to check the layout.
 for vs in SC["vs_mm"]:
     plotter.add_mesh(pv.Sphere(radius=0.4, center=vs), color="tab:orange")
-out_name = f"ex21_{SCENARIO}_phantom_cloud.png"
+out_name = f"{SCENARIO}_phantom_cloud.png"
 camera_position = [
     (101.5990890436286, 87.60383065018787, -66.54554346152524),
     (-5.145975499997907, -1.7513725932338637, -7.797357875559309),

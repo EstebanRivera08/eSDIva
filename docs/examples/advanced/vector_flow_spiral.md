@@ -22,7 +22,7 @@ placed on a **golden-angle spiral** instead of the paper's 18 × 14 grid.
 
 ## Grid vs spiral
 
-![grid vs spiral](../assets/vfi_spiral_vs_grid.png)
+![grid vs spiral](../expected/advanced/vector_flow_spiral/spiral_vs_grid.png)
 
 The same point target is imaged by both arrays, each with four diverging-wave transmits. The
 grid repeats its phase pattern and throws four-fold ghost copies. The spiral spreads the same
@@ -30,8 +30,8 @@ energy into a low, irregular floor.
 
 ## The estimated flow
 
-![3-D vectors](../assets/vfi_3d.png)
-![3-D vectors with the probe](../assets/vfi_3d_with_probe.png)
+![3-D vectors](../expected/advanced/vector_flow_spiral/flow_3d.png)
+![3-D vectors with the probe](../expected/advanced/vector_flow_spiral/flow_3d_with_probe.png)
 
 ## Run it
 
@@ -60,14 +60,14 @@ Speckle favours wide rings and receiver noise favours the centre, so the best ri
 depends on which one dominates. Step 6 measures both on the central design and reads off
 the optimum: 7 mm at 20 dB blood SNR.
 
-![ring radius sweep](../assets/vfi_ring_radius_sweep.png)
-![transmit layouts](../assets/vfi_transmit_designs.png)
+![ring radius sweep](../expected/advanced/vector_flow_spiral/ring_radius_sweep.png)
+![transmit layouts](../expected/advanced/vector_flow_spiral/transmit_designs.png)
 
 Step 6 simulates six designs, without noise and with receiver noise. The noise is the
 same white noise on every channel for every design, set so that **the blood stands 20 dB
 above it in the step-4 image**.
 
-![bias and SD of each design](../assets/vfi_transmit_comparison.png)
+![bias and SD of each design](../expected/advanced/vector_flow_spiral/transmit_comparison.png)
 
 Dot = bias, bar = ±1 SD of the per-voxel error over the vessel core, in % of the peak
 velocity. The paper model predicted two numbers that the simulation matched. Hadamard

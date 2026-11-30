@@ -41,13 +41,15 @@ import imageio_ffmpeg
 import matplotlib.pyplot as plt
 import numpy as np
 import pyvista as pv
-from config import FIG_FOLDER, SAVE_FIG, SCALE
+from config import SAVE_FIG, SCALE, fig_folder
 from helpers import animate_xam
 
 from esdiva import Emission, Field
 from esdiva.plotting import plot3D_pressure_slices
 from esdiva.transducers import RowColumnAddressedTransducer
 from esdiva.utilities import to_dB, tone_burst
+
+FIG_FOLDER = fig_folder(__file__)  # expected/ or out/ next to this script.
 
 C, FC, FS = 1540.0, 15.6e6, 100e6
 ALPHA_DEG = 20.0
@@ -134,7 +136,7 @@ res = np.abs(linear_residual.data).max() / np.abs(tx1.data).max()
 print(f"linear residual TX1-TX2-TX3: {res:.1e} of peak (float32 round-off)")
 
 # Movie of the sequence: the three pulses and both xAM combinations in time.
-video = FIG_FOLDER / "rca_xam_sequence.mp4" if SAVE_FIG else None
+video = FIG_FOLDER / "rca_xam_sound_sheet_sequence.mp4" if SAVE_FIG else None
 if SAVE_FIG:
     FIG_FOLDER.mkdir(parents=True, exist_ok=True)
 movie = animate_xam(tx1, tx2, tx3, video)
@@ -264,7 +266,7 @@ plotter.camera_position = [
     (-0.12, -0.25, -0.96),
 ]
 cpos = plotter.show(
-    screenshot=FIG_FOLDER / "rca_xam_sheet_3d.png" if SAVE_FIG else False,
+    screenshot=FIG_FOLDER / "rca_xam_sound_sheet_3d.png" if SAVE_FIG else False,
     return_cpos=True,
 )
 # print("camera_position =", [tuple(round(float(v), 2) for v in c) for c in cpos])

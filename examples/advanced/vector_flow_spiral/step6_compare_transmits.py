@@ -321,8 +321,8 @@ layout_fig.suptitle(
 sweep_fig = ring_sweep_figure((speckle_sd, receiver_sd, NOISY))
 
 if SAVE_FIG:
-    fig.savefig(FIG_FOLDER / "vfi_transmit_comparison.png", dpi=150)
-    layout_fig.savefig(FIG_FOLDER / "vfi_transmit_designs.png", dpi=150)
-    sweep_fig.savefig(FIG_FOLDER / "vfi_ring_radius_sweep.png", dpi=150)
+    fig.savefig(FIG_FOLDER / "transmit_comparison.png", dpi=150)
+    layout_fig.savefig(FIG_FOLDER / "transmit_designs.png", dpi=150)
+    sweep_fig.savefig(FIG_FOLDER / "ring_radius_sweep.png", dpi=150)
 else:
     plt.show()

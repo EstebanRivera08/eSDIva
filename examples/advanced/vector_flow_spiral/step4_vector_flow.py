@@ -44,10 +44,12 @@ from step3_acquire_rf import RF_FOLDER
 from settings import VOXEL_MM
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "flow_doppler"))
-from config import FIG_FOLDER, SAVE_FIG  # noqa: E402
+from config import SAVE_FIG, fig_folder  # noqa: E402
 from doppler_tools import echo_center_frequency, iq2doppler, rf2iq, wfilt  # noqa: E402
 
 from esdiva.io import RFDataset  # noqa: E402
+
+FIG_FOLDER = fig_folder(__file__)  # expected/ or out/ next to this script.
 
 GRID_MM = {
     "x_extent": [-16, 16],
@@ -274,8 +276,8 @@ if __name__ == "__main__":
         return scene
 
     if SAVE_FIG:
-        fig.savefig(FIG_FOLDER / "vfi_slices.png", dpi=130)
-        for name, with_probe in [("vfi_3d", False), ("vfi_3d_with_probe", True)]:
+        fig.savefig(FIG_FOLDER / "slices.png", dpi=130)
+        for name, with_probe in [("flow_3d", False), ("flow_3d_with_probe", True)]:
             scene = render_flow(with_probe)
             scene.screenshot(str(FIG_FOLDER / f"{name}.png"))
             scene.close()

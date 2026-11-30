@@ -5,9 +5,9 @@ Matplotlib uses Agg and ``plt.show()`` closes the figures. Scenes are still buil
 rendered (so rendering errors surface), but nothing opens on screen and no plotter is
 left alive. Used by `test_examples.py` and ``just figures``.
 
-With ``ESDIVA_SAVE_FIG=1`` every figure, animation and 3-D scene the script shows is
-also saved to ``docs/examples/assets/<script>_<n>.png|gif``, so the examples
-themselves carry no figure-saving code.
+With ``ESDIVA_UPDATE_EXPECTED=1`` every figure, animation and 3-D scene the script
+shows is also saved to ``expected/<script>_<n>.png|gif`` next to the script (the
+reference figures the docs show), so the examples carry no figure-saving code.
 """
 
 import os
@@ -23,8 +23,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 import pyvista as pv  # noqa: E402
 
 script = Path(sys.argv[1]).resolve()
-SAVE = os.environ.get("ESDIVA_SAVE_FIG", "0") == "1"
-FIG_FOLDER = Path(__file__).parents[2] / "docs" / "examples" / "assets"
+SAVE = os.environ.get("ESDIVA_UPDATE_EXPECTED", "0") == "1"
+FIG_FOLDER = script.parent / "expected"
 _count = 0
 _animations = []
 

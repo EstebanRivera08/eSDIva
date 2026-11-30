@@ -3,16 +3,16 @@
 
 Loads the compounded complex IQ volume saved by step 3
 (``out/<scenario>/IQ/iq_volume.npz``) — no beamforming happens here, so the
-figures re-render in seconds. Three figures, saved to ``figures/<scenario>/``
+figures re-render in seconds. Three figures, saved to ``expected/`` (or ``out/``)
 when ``SAVE_FIG`` is on (interactive windows otherwise). The acquisition
 setup (probe + cloud + virtual sources) lives in ``preview_phantom.py``.
 
-1. ``ex21_<scenario>_volume_3d.png`` — the beamformed B-mode volume rendered in
+1. ``<scenario>_volume_3d.png`` — the beamformed B-mode volume rendered in
                                   gray with sigmoid opacity (bright speckle
                                   opaque, cyst hollow)
-2. ``ex21_<scenario>_mpr_3d.png``    — orthogonal cut planes through the targets +
+2. ``<scenario>_mpr_3d.png``    — orthogonal cut planes through the targets +
                                   a −6 dB iso-surface of the bright bodies
-3. ``ex21_<scenario>_slices.png``    — phantom-truth vs image slice pairs (wires
+3. ``<scenario>_slices.png``    — phantom-truth vs image slice pairs (wires
                                   marked red), one shared dB colorbar
 
 Run with (pick the scenario in step 1 or via the SCENARIO env var):
@@ -146,7 +146,7 @@ for with_probe in (True, False):
         (-0.12900800212517702, -0.3906497673463856, -0.9114547134443298),
     ]
     suffix = "volume_3d" if with_probe else "volume_3d_noprobe"
-    _finish(plotter, f"ex21_{SCENARIO}_{suffix}.png")
+    _finish(plotter, f"{SCENARIO}_{suffix}.png")
 
 # ============================================================================
 # FIGURE 2 — MPR: cut planes through the targets + −6 dB iso-surface
@@ -186,7 +186,7 @@ plotter.camera_position = [
     (0.5175521500055128, 1.2820914515172719, 13.170394487026305),
     (-0.3007284715333519, -0.2846701998928786, -0.9102336313838126),
 ]
-_finish(plotter, f"ex21_{SCENARIO}_mpr_3d.png")
+_finish(plotter, f"{SCENARIO}_mpr_3d.png")
 
 # ============================================================================
 # FIGURE 3 — phantom truth vs image: y=0, elevation slice, C-plane
@@ -266,16 +266,16 @@ fig.colorbar(
 if SAVE_FIG:
     if SVG_FIG:
         plt.savefig(
-            str(FIG_DIR / f"ex21_{SCENARIO}_slices.svg"),
+            str(FIG_DIR / f"{SCENARIO}_slices.svg"),
             dpi=150 * scale,
             bbox_inches="tight",
         )
     else:
         plt.savefig(
-            str(FIG_DIR / f"ex21_{SCENARIO}_slices.png"), dpi=150, bbox_inches="tight"
+            str(FIG_DIR / f"{SCENARIO}_slices.png"), dpi=150, bbox_inches="tight"
         )
     plt.close()
     ext = "svg" if SVG_FIG else "png"
-    print(f"saved {FIG_DIR / f'ex21_{SCENARIO}_slices.{ext}'}")
+    print(f"saved {FIG_DIR / f'{SCENARIO}_slices.{ext}'}")
 else:
     plt.show()

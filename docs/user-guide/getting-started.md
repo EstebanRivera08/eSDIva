@@ -97,7 +97,7 @@ from esdiva.plotting import plot2D_pressure_slices
 plot2D_pressure_slices(p, coords=coords, db_scale=True, vmin=-40)
 ```
 
-![Monochromatic pressure field — linear array](../examples/assets/ex03_linear_array_field.png)
+![Monochromatic pressure field — linear array](assets/linear_array_field.png)
 
 ## Key concepts
 

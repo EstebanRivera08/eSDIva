@@ -12,7 +12,7 @@ grating lobes. Here the caps go on a **golden-angle spiral** over the same area,
 mean pitch. No spacing repeats, so the ghosts never add in phase and they smear into a low,
 diffuse floor.
 
-![grid vs spiral](../../../docs/examples/assets/vfi_spiral_vs_grid.png)
+![grid vs spiral](expected/spiral_vs_grid.png)
 
 ## The idea
 
@@ -81,7 +81,7 @@ depends on how loud each term is. Step 6 measures both on the central design and
 off the optimum: at 20 dB blood SNR it is **7 mm**, practically the centre. The orientation
 of the ring (facing the receive petals or between them) makes no difference.
 
-![ring radius sweep](../../../docs/examples/assets/vfi_ring_radius_sweep.png)
+![ring radius sweep](expected/ring_radius_sweep.png)
 
 **3. How are they fired?**
 - *Compounded*: summed into one image, √n more SNR, but one direction.
@@ -93,7 +93,7 @@ of the ring (facing the receive petals or between them) makes no difference.
 
 ## What the simulation says
 
-![transmit layouts](../../../docs/examples/assets/vfi_transmit_designs.png)
+![transmit layouts](expected/transmit_designs.png)
 
 Six designs, each pair answering one question. **Receiver noise** is white and
 independent on every channel. It is the same for every design, because it belongs to the
@@ -112,7 +112,7 @@ the convention of vector-flow papers). The lateral SD is the mean over vx and vy
 | 8 on the 7 mm ring, one by one | 64 | **15 %** | **20 %** | 21° ± 14° |
 | 4 central, compounded, 16 frames | 64 | 21 % | 26 % | 23° ± 16° |
 
-![per-voxel error of each design](../../../docs/examples/assets/vfi_transmit_comparison.png)
+![per-voxel error of each design](expected/transmit_comparison.png)
 
 **Findings: the step 5 predictions that the simulation confirmed.**
 - **Hadamard coding.** The paper model halves the receiver-noise term, which predicts

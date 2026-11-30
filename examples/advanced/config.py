@@ -1,22 +1,27 @@
 """
 Shared output configuration for the advanced case studies.
 
-Edit the two variables below to control where figures are saved and whether
-examples run interactively or write files.  The environment variable
-``ESDIVA_SAVE_FIG=1`` overrides ``SAVE_FIG`` (used to batch-regenerate the
-documentation figures without editing this file).
+Every case study keeps the figures a correct run produces in ``expected/`` next to
+its script; the documentation shows those. Running a study never touches them:
+
+- ``SAVE_FIG = False`` (default): figures open in windows.
+- ``SAVE_FIG = True``: figures are written to ``out/`` next to the script, to
+  compare against ``expected/``.
+- ``ESDIVA_UPDATE_EXPECTED=1`` (maintainers): figures overwrite ``expected/``.
 """
 
 import os
 from pathlib import Path
 
-# Set to True to save figures to FIG_FOLDER; False to show interactively.
-SAVE_FIG = os.environ.get("ESDIVA_SAVE_FIG", "0") == "1" or False
+UPDATE_EXPECTED = os.environ.get("ESDIVA_UPDATE_EXPECTED", "0") == "1"
 
-# Destination folder for saved figures.
-# Default: docs/examples/assets — keeps the documentation always up-to-date.
-# Switch to  Path(__file__).parent / "assets"  to save locally instead.
-FIG_FOLDER = Path(__file__).parents[2] / "docs" / "examples" / "assets"
+# Set to True to save figures to out/ instead of showing them.
+SAVE_FIG = UPDATE_EXPECTED or False
 
 # Resolution multiplier for saved screenshots (higher = sharper, slower).
 SCALE = 3
+
+
+def fig_folder(script: str) -> Path:
+    """Where the script calling this saves its figures: ``expected/`` or ``out/``."""
+    return Path(script).resolve().parent / ("expected" if UPDATE_EXPECTED else "out")

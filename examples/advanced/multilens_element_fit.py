@@ -23,12 +23,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 from pathlib import Path
 
-from config import FIG_FOLDER, SAVE_FIG
+from config import SAVE_FIG, fig_folder
 from esdiva import Emission
 from esdiva.plotting import visualize_element
 from esdiva.transducers import RadialProfileTransducer
 from scipy.optimize import minimize
 from scipy.special import j1
+
+FIG_FOLDER = fig_folder(__file__)  # expected/ or out/ next to this script.
 
 C0, FC = 1540.0, 1e6
 LAMBDA_MM = C0 / FC * 1e3
@@ -222,7 +224,9 @@ if __name__ == "__main__":
     if SAVE_FIG:
         FIG_FOLDER.mkdir(exist_ok=True)
     for el, title, tag in models:
-        save_path = str(FIG_FOLDER / f"ex23_{tag}.png") if SAVE_FIG else None
+        save_path = (
+            str(FIG_FOLDER / f"multilens_element_fit_{tag}.png") if SAVE_FIG else None
+        )
         visualize_element(
             el,
             c_m_s=C0,
@@ -234,7 +238,7 @@ if __name__ == "__main__":
         if SAVE_FIG:
             print(f"  Saved: {save_path}")
     if SAVE_FIG:
-        gif_path = str(FIG_FOLDER / "ex23_optimization.gif")
+        gif_path = str(FIG_FOLDER / "multilens_element_fit_optimization.gif")
         animate_fit(asp_trace, gif_path)
         print(f"  Saved: {gif_path}  ({len(asp_trace)} iterates)")
     else:

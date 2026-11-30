@@ -31,11 +31,19 @@ VS Code, Spyder or Jupyter).
 
 `3d_phantom_volume/`, `flow_doppler/` and `vector_flow_spiral/` (multi-step studies, each with its own
 README), `multilens_element_fit.py`, `multilens_matrix_psf.py`,
-`rca_xam_sound_sheet.py`. Their figure output is set in `advanced/config.py`.
+`rca_xam_sound_sheet.py`. Set `SAVE_FIG = True` in `advanced/config.py` to write
+their figures to `out/` instead of opening windows.
 
-## Figures and tests
+## Expected figures
 
-`just figures` reruns `learn/` and `applications/` headless and saves every figure
-to `docs/examples/assets/`; `just test-examples` checks they all still run.
+Every tier or study has an `expected/` folder holding the figures a correct run
+produces (the same images the documentation shows), named after the script that
+makes them: `learn/expected/07_psf_1.png` is the first figure of `07_psf.py`. Run
+the example and compare.
+
+Running an example never overwrites `expected/`. Maintainers regenerate it on
+purpose: `just figures` for `learn/` and `applications/` (headless), or
+`ESDIVA_UPDATE_EXPECTED=1` for an `advanced/` study. The docs build copies every
+`expected/` folder into the site. `just test-examples` checks every example still runs.
 Developer scripts (interactive SDI slider, Doppler bias budget, video maker) live in
 `tools/`.

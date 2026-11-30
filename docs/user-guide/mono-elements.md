@@ -10,7 +10,7 @@ for full parameters and [Example 2 — Mono-element Fields](../examples/learn/02
 
 | | | |
 |---|---|---|
-| ![Flat circular](../examples/assets/ex01_gallery_flat_circular.png) | ![Concave circular](../examples/assets/ex01_gallery_concave.png) | ![Focused circular](../examples/assets/ex01_gallery_focused_circular.png) |
+| ![Flat circular](assets/gallery_flat_circular.png) | ![Concave circular](assets/gallery_concave.png) | ![Focused circular](assets/gallery_focused_circular.png) |
 
 The radiated pressure fields for these transducers live in the [Emission guide](emission.md).
 

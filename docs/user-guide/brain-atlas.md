@@ -55,7 +55,7 @@ Full working simulations: [Mouse Brain Atlas](../examples/applications/brain_atl
 
 | | |
 |---|---|
-| ![Mouse brain scene](../examples/assets/ex12_brain_mouse_scene.png) | ![Rat brain zones](../examples/assets/ex13_rat_brain_zones.png) |
+| ![Mouse brain scene](assets/brain_mouse_scene.png) | ![Rat brain zones](assets/rat_brain_zones.png) |
 
 Every public method is documented in [API → Brain Atlas](../api/brain_atlas.md).
 

@@ -31,7 +31,7 @@ Outputs: the compounded complex IQ volume + voxel axes saved to
 ``out/<scenario>/IQ/`` (the visualization scripts read this — beamforming
 never has to be re-run to look at the data), contrast/SNR/wire-PSF metrics
 (printed + ``out/<scenario>/metrics.json``), B-mode triptych and
-phantom-truth vs image slices in ``figures/<scenario>/``.
+phantom-truth vs image slices in ``expected/`` (or ``out/``).
 Re-run freely: beamforming never touches the RF checkpoints.
 
 Run with (pick the scenario in step 1 or via the SCENARIO env var):
@@ -287,7 +287,7 @@ m = axs[2].imshow(
 )
 axs[2].set(title=f"C-plane z = {SC['tier_z']:g} mm", xlabel="x (mm)", ylabel="y (mm)")
 fig.colorbar(m, ax=axs, label="dB", shrink=0.8)
-plt.savefig(str(FIG_DIR / f"ex21_{SCENARIO}_bmode.png"), dpi=150, bbox_inches="tight")
+plt.savefig(str(FIG_DIR / f"{SCENARIO}_bmode.png"), dpi=150, bbox_inches="tight")
 if not SAVE_FIG:
     plt.show()
 plt.close()
@@ -362,7 +362,7 @@ for j, (title, cut, ext, xl, yl, orig, plane) in enumerate(cuts):
 # so a single dB bar to the right is enough to read the whole figure.
 fig.colorbar(m, ax=axs.ravel().tolist(), location="right", shrink=0.6, label="dB")
 plt.savefig(
-    str(FIG_DIR / f"ex21_{SCENARIO}_slices_compare.png"), dpi=150, bbox_inches="tight"
+    str(FIG_DIR / f"{SCENARIO}_slices_compare.png"), dpi=150, bbox_inches="tight"
 )
 if not SAVE_FIG:
     plt.show()

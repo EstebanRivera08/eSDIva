@@ -105,7 +105,7 @@ v, power = iq2doppler(wfilt(iq), prf, fc)
 ## Worked example
 
 <video controls muted loop playsinline preload="metadata" style="width:100%;max-width:560px;display:block;margin:0 auto">
-  <source src="../../examples/assets/ex22_video1_flow.mp4" type="video/mp4">
+  <source src="../examples/expected/advanced/flow_doppler/video1_flow.mp4" type="video/mp4">
 </video>
 
 One acquisition, three readings of it: the B-mode where the blood is all but
@@ -114,6 +114,6 @@ profile across the vessel.
 
 | Figure | Study |
 |--------|-------|
-| ![Ultrafast compound Doppler](../examples/assets/ex22_bercoff_arms.png) | [Ultrafast compound Doppler](../examples/advanced/flow_doppler.md) — a replication of Bercoff *et al.* (2011) against a known velocity field |
+| ![Ultrafast compound Doppler](../examples/expected/advanced/flow_doppler/bercoff_arms.png) | [Ultrafast compound Doppler](../examples/advanced/flow_doppler.md) — a replication of Bercoff *et al.* (2011) against a known velocity field |
 
 Full signature: [API → Reception](../api/reception.md).

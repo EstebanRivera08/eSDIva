@@ -11,8 +11,8 @@ per-element delays and apodization. See the
 
 | | |
 |---|---|
-| ![Linear array](../examples/assets/ex01_gallery_linear.png) | ![Convex array](../examples/assets/ex01_gallery_convex.png) |
-| ![Matrix array](../examples/assets/ex01_gallery_matrix.png) | ![Custom array](../examples/assets/ex01_gallery_custom_helmet.png) |
+| ![Linear array](assets/gallery_linear.png) | ![Convex array](assets/gallery_convex.png) |
+| ![Matrix array](assets/gallery_matrix.png) | ![Custom array](assets/gallery_custom_helmet.png) |
 
 Radiated pressure fields for these arrays live in the [Emission guide](emission.md).
 

@@ -30,12 +30,14 @@ import types
 import matplotlib.pyplot as plt
 import numpy as np
 
-from config import FIG_FOLDER, SAVE_FIG
+from config import SAVE_FIG, fig_folder
 from esdiva.beamforming import das_volume
 from esdiva.reception import Reception
 from esdiva.transducers import CustomTransducer
 from multilens_element_fit import optimized_aspheric
 from scipy.signal import hilbert
+
+FIG_FOLDER = fig_folder(__file__)  # expected/ or out/ next to this script.
 
 C0, FC, FS = 1540.0, 1e6, 50e6
 N_X, N_Y, PITCH_MM = 18, 14, 5.48  # paper's 18x14 matrix on a 5.48 mm grid
@@ -345,15 +347,15 @@ fig.tight_layout()
 if SAVE_FIG:
     FIG_FOLDER.mkdir(exist_ok=True)
     for name, with_probe in (
-        ("ex24_matrix_psf", False),
-        ("ex24_matrix_psf_probe", True),
+        ("multilens_matrix_psf", False),
+        ("multilens_matrix_psf_probe", True),
     ):
         pl = render_psf(with_probe)
         render_path = str(FIG_FOLDER / f"{name}.png")
         pl.screenshot(render_path)
         pl.close()
         print(f"  Saved: {render_path}")
-    slices_path = str(FIG_FOLDER / "ex24_psf_slices.png")
+    slices_path = str(FIG_FOLDER / "multilens_matrix_psf_slices.png")
     fig.savefig(slices_path, dpi=130)
     print(f"  Saved: {slices_path}")
 else:

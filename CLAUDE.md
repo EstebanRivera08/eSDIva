@@ -62,7 +62,12 @@ Framework: **Zensical** (MkDocs-based). Config: `zensical.toml` (root). Pages un
 `docs/` (`index.md`, `user-guide/*.md`, `api/*.md`, `examples/*.md`). Add a new page
 by creating `docs/<section>/newpage.md` and adding it to `nav` in `zensical.toml`.
 Page frontmatter sets the nav icon (`icon: lucide/<name>`). Theme/palette configured
-under `[project.theme]`.
+under `[project.theme]`. Example figures live next to their script in `expected/`
+(`examples/learn/expected/07_psf_1.png`, `examples/advanced/<study>/expected/`),
+named after the script; `scripts/sync_example_figures.py` (run by `just docs`/
+`serve-docs` and CI) copies them to the gitignored `docs/examples/expected/`, which
+docs pages link to. Running an example never writes `expected/` — only
+`ESDIVA_UPDATE_EXPECTED=1` / `just figures`. User-guide-only images: `docs/user-guide/assets/`.
 
 ## User-Facing Agent Skills (`skills/`)
 

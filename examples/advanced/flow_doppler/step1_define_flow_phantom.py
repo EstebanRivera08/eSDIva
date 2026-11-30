@@ -63,10 +63,12 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parents[1]))  # advanced/, for config.py.
-from config import FIG_FOLDER, SAVE_FIG  # noqa: E402
+from config import SAVE_FIG, fig_folder  # noqa: E402
 
 from esdiva.reception import Reception  # noqa: E402
 from esdiva.transducers import LinearArrayTransducer  # noqa: E402
+
+FIG_FOLDER = fig_folder(__file__)  # expected/ or out/ next to this script.
 
 # ============================================================================
 # MEDIUM, PROBE AND PULSE
@@ -519,6 +521,6 @@ if __name__ == "__main__":
         amplitudes,
         TX_color="blue",
         legend=False,
-        save_path=str(FIG_FOLDER / "ex22_flow_setup.png") if SAVE_FIG else None,
+        save_path=str(FIG_FOLDER / "flow_setup.png") if SAVE_FIG else None,
     )
     print("\nPreview done. Next: step2_acquire_RF.py")

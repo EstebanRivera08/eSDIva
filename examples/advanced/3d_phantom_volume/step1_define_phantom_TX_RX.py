@@ -45,7 +45,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parents[1]))  # advanced/, for config.py.
-from config import FIG_FOLDER
+from config import fig_folder
 
 from esdiva.transducers import MatrixArrayTransducer
 
@@ -66,12 +66,12 @@ SEED = 2026  # one seed → every script rebuilds the identical phantom
 # out/<scenario>/RF  — the checkpointed acquisition (step 2, RFDataset)
 # out/<scenario>/IQ  — the beamformed complex IQ volume + axes (step 3);
 #                      visualization scripts read this, never re-beamform
-# Figures go to the shared examples asset folder (docs/examples/assets), named
-# ex21_<scenario>_*.png so every image traces back to this example.
+# Figures go to expected/ (ESDIVA_UPDATE_EXPECTED=1) or out/ next to this script,
+# named <scenario>_*.png.
 OUT_DIR = Path(__file__).parent / "out" / SCENARIO
 RF_DIR = OUT_DIR / "RF"
 IQ_DIR = OUT_DIR / "IQ"
-FIG_DIR = FIG_FOLDER
+FIG_DIR = fig_folder(__file__)
 
 
 # --- Probes ---------------------------------------------------------------------

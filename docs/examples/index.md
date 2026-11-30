@@ -55,4 +55,6 @@ Learn tier.
 - [Multilens element fit](advanced/multilens_element_fit.md) and [multilens matrix PSF](advanced/multilens_matrix_psf.md).
 - [RCA xAM sound sheet](advanced/rca_xam_sound_sheet.md): nonlinear sound-sheet sequence with `Field` arithmetic.
 
-Figures on these pages are regenerated with `just figures`.
+Each example's figures live next to its script in an `expected/` folder
+(`examples/learn/expected/`, `examples/advanced/<study>/expected/`, ...): run the
+example and compare your output with them.

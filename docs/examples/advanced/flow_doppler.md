@@ -36,8 +36,8 @@ only the transmit differs.
 
 ## Output
 
-![Three sequences compared](../assets/ex22_bercoff_arms.png)
-![The trade](../assets/ex22_bercoff_tradeoff.png)
+![Three sequences compared](../expected/advanced/flow_doppler/bercoff_arms.png)
+![The trade](../expected/advanced/flow_doppler/bercoff_tradeoff.png)
 
 Each row is one sequence: the B-mode it reconstructed, its colour Doppler map on
 a shared velocity scale, and its power Doppler.
@@ -45,7 +45,7 @@ a shared velocity scale, and its power Doppler.
 ### The flow, frame by frame
 
 <video controls muted loop playsinline preload="metadata" style="width:100%;max-width:560px;display:block;margin:0 auto">
-  <source src="../../assets/ex22_video1_flow.mp4" type="video/mp4">
+  <source src="../expected/advanced/flow_doppler/video1_flow.mp4" type="video/mp4">
 </video>
 
 Blood is barely visible on the B-mode — that is the point, and why Doppler
@@ -55,7 +55,7 @@ across the tube is read from the map, not from the phantom's definition.
 ### What the transmit costs
 
 <video controls muted loop playsinline preload="metadata" style="width:100%;max-width:560px;display:block;margin:0 auto">
-  <source src="../../assets/ex22_video2_sequences.mp4" type="video/mp4">
+  <source src="../expected/advanced/flow_doppler/video2_sequences.mp4" type="video/mp4">
 </video>
 
 Both panels are real beamformed output. The conventional scan builds its image

@@ -11,14 +11,14 @@ linear pressure field plus point-by-point arithmetic with [`Field`](../../user-g
 
 [Source on GitHub](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/advanced/rca_xam_sound_sheet.py)
 
-![Linear field, xAM sheet, swept sheets, lateral profile](../assets/rca_xam_sound_sheet.png)
+![Linear field, xAM sheet, swept sheets, lateral profile](../expected/advanced/rca_xam_sound_sheet.png)
 
 The sequence in time, in dB: the three pulses, the linear combination that cancels,
 and the non-linear one that survives only where both plane waves cross. The movie
 then blends into each panel's RMS map.
 
 <video controls muted loop playsinline preload="metadata" style="width:100%;display:block;margin:0 auto">
-  <source src="../../assets/rca_xam_sequence.mp4" type="video/mp4">
+  <source src="../expected/advanced/rca_xam_sound_sheet_sequence.mp4" type="video/mp4">
 </video>
 
 ## The probe
@@ -70,7 +70,7 @@ it runs the whole length of the bars. `plot3D_pressure_slices` draws both xAM ma
 dB) next to the probe, each array coloured by its apodization (the fired 52 columns in
 magenta):
 
-![RCA probe with the XZ and YZ xAM sheets](../assets/rca_xam_sheet_3d.png)
+![RCA probe with the XZ and YZ xAM sheets](../expected/advanced/rca_xam_sound_sheet_3d.png)
 
 ## Sweeping the sheet by moving it
 
@@ -85,5 +85,6 @@ apart are summed as power (they are fired at different times).
 uv run examples/advanced/rca_xam_sound_sheet.py
 ```
 
-About 80 s, most of it the movie. Set `ESDIVA_SAVE_FIG=1` to write the figures, the
-movie (`.mp4`) and a `.gif` copy instead of showing them.
+About 80 s, most of it the movie. Set `SAVE_FIG = True` in `examples/advanced/config.py`
+to write the figures, the movie (`.mp4`) and a `.gif` copy to `out/` instead of
+showing them; compare with the reference copies in `examples/advanced/expected/`.

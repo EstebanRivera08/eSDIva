@@ -48,24 +48,24 @@ The SIR is available through **two kernels that feed emission and reception alik
 
 <table>
 <tr>
-<td width="50%"><img src="docs/examples/assets/ex03_matrix_array_field.png" width="100%" alt="Focused pressure field"><br><sub><b>Focused monochromatic field</b> — matrix array</sub></td>
-<td width="50%"><img src="docs/examples/assets/ex05_matrix_pw_3d.gif" width="100%" alt="Steered plane-wave transient"><br><sub><b>Steered plane wave</b> — 3-D transient</sub></td>
+<td width="50%"><img src="docs/user-guide/assets/matrix_array_field.png" width="100%" alt="Focused pressure field"><br><sub><b>Focused monochromatic field</b> — matrix array</sub></td>
+<td width="50%"><img src="docs/user-guide/assets/matrix_pw_3d.gif" width="100%" alt="Steered plane-wave transient"><br><sub><b>Steered plane wave</b> — 3-D transient</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/examples/assets/ex13_rat_brain_zones.png" width="100%" alt="Atlas-registered targeting"><br><sub><b>Atlas-registered targeting</b> — rat brain, free-field beam (no skull in the acoustic model)</sub></td>
-<td width="50%"><img src="docs/examples/assets/ex15_stl_simulation.png" width="100%" alt="STL mesh overlaid on a 3-D field"><br><sub><b>STL mesh overlay</b> — drop any `.stl` component into the 3-D render</sub></td>
+<td width="50%"><img src="docs/user-guide/assets/rat_brain_zones.png" width="100%" alt="Atlas-registered targeting"><br><sub><b>Atlas-registered targeting</b> — rat brain, free-field beam (no skull in the acoustic model)</sub></td>
+<td width="50%"><img src="docs/user-guide/assets/stl_simulation.png" width="100%" alt="STL mesh overlaid on a 3-D field"><br><sub><b>STL mesh overlay</b> — drop any `.stl` component into the 3-D render</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/examples/assets/ex21_zeus10_phantom_cloud.png" width="100%" alt="Phantom scatterer cloud"><br><sub><b>Phantom design</b> — scatterer cloud laid out before the run</sub></td>
-<td width="50%"><img src="docs/examples/assets/ex21_zeus10_volume_3d.png" width="100%" alt="3-D B-mode volume"><br><sub><b>Simulated phantom</b> — 3-D B-mode volume, Zeus matrix, fast RF + DAS</sub></td>
+<td width="50%"><img src="examples/advanced/3d_phantom_volume/expected/zeus10_phantom_cloud.png" width="100%" alt="Phantom scatterer cloud"><br><sub><b>Phantom design</b> — scatterer cloud laid out before the run</sub></td>
+<td width="50%"><img src="examples/advanced/3d_phantom_volume/expected/zeus10_volume_3d.png" width="100%" alt="3-D B-mode volume"><br><sub><b>Simulated phantom</b> — 3-D B-mode volume, Zeus matrix, fast RF + DAS</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/examples/assets/ex23_optimization.gif" width="100%" alt="Radial-profile optimization"><br><sub><b>Radial-profile optimization</b> — fit a curved cap to a target directivity</sub></td>
-<td width="50%"><img src="docs/examples/assets/ex24_matrix_psf_probe.png" width="100%" alt="Multilens matrix point PSF"><br><sub><b>Multilens matrix PSF</b> — optimized caps, beamformed from each element's virtual centre</sub></td>
+<td width="50%"><img src="examples/advanced/expected/multilens_element_fit_optimization.gif" width="100%" alt="Radial-profile optimization"><br><sub><b>Radial-profile optimization</b> — fit a curved cap to a target directivity</sub></td>
+<td width="50%"><img src="examples/advanced/expected/multilens_matrix_psf_probe.png" width="100%" alt="Multilens matrix point PSF"><br><sub><b>Multilens matrix PSF</b> — optimized caps, beamformed from each element's virtual centre</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/examples/assets/rca_xam_sequence.gif" width="100%" alt="xAM sequence in time"><br><sub><b>Modelling non-linearity with linear simulations</b> — xAM sound sheet from three linear pulses</sub></td>
-<td width="50%"><img src="docs/examples/assets/rca_xam_sheet_3d.png" width="100%" alt="RCA probe with its xAM sheets"><br><sub><b>RCA probe integration</b> — row-column probe with its simulated XZ and YZ xAM sheets</sub></td>
+<td width="50%"><img src="examples/advanced/expected/rca_xam_sound_sheet_sequence.gif" width="100%" alt="xAM sequence in time"><br><sub><b>Modelling non-linearity with linear simulations</b> — xAM sound sheet from three linear pulses</sub></td>
+<td width="50%"><img src="examples/advanced/expected/rca_xam_sound_sheet_3d.png" width="100%" alt="RCA probe with its xAM sheets"><br><sub><b>RCA probe integration</b> — row-column probe with its simulated XZ and YZ xAM sheets</sub></td>
 </tr>
 </table>
 

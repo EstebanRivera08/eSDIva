@@ -212,8 +212,8 @@ fig.text(
 )
 
 if SAVE_FIG:
-    plt.savefig(FIG_FOLDER / "ex22_bercoff_arms.png", dpi=145, bbox_inches="tight")
-    print(f"Saved ex22_bercoff_arms.png to {FIG_FOLDER}")
+    plt.savefig(FIG_FOLDER / "bercoff_arms.png", dpi=145, bbox_inches="tight")
+    print(f"Saved bercoff_arms.png to {FIG_FOLDER}")
 else:
     plt.show()
 
@@ -370,8 +370,8 @@ ax[2].grid(alpha=0.25)
 
 plt.tight_layout()
 if SAVE_FIG:
-    plt.savefig(FIG_FOLDER / "ex22_bercoff_tradeoff.png", dpi=145, bbox_inches="tight")
-    print(f"Saved ex22_bercoff_tradeoff.png to {FIG_FOLDER}")
+    plt.savefig(FIG_FOLDER / "bercoff_tradeoff.png", dpi=145, bbox_inches="tight")
+    print(f"Saved bercoff_tradeoff.png to {FIG_FOLDER}")
 else:
     plt.show()
 

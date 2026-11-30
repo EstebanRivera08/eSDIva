@@ -99,12 +99,12 @@ are measured separately on fine 0.1 mm planes through each target. The volume is
 twice — once with the 252-cap probe mesh overlaid above the box (`tx.get_mesh()`, coloured
 by per-element apodization and self-lit with `ambient=1`) and once with the volume alone.
 
-![Point PSF volume render](../assets/ex24_matrix_psf.png)
+![Point PSF volume render](../expected/advanced/multilens_matrix_psf.png)
 
 Three panels give the quantitative view: the xz slice through the three targets, the lateral
 PSF profiles at each depth with the **−6 dB** resolution marked, and the xy grating-lobe star.
 
-![PSF slices](../assets/ex24_psf_slices.png)
+![PSF slices](../expected/advanced/multilens_matrix_psf_slices.png)
 
 ### How close is this to the paper?
 

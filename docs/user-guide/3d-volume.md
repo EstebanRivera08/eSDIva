@@ -13,22 +13,22 @@ pl = plot3D_pressure_vol(p, x=x, y=y, z=z, contour_levels=11)
 pl.show()
 ```
 
-![Matrix-array 3-D pressure volume](../examples/assets/ex03_matrix_array_pressure_field.png)
+![Matrix-array 3-D pressure volume](assets/matrix_array_pressure_field.png)
 
 Transient volumes animate the propagating wavefront:
 
-![Matrix-array steered plane-wave transient (3-D)](../examples/assets/ex05_matrix_pw_3d.gif)
+![Matrix-array steered plane-wave transient (3-D)](assets/matrix_pw_3d.gif)
 
 For imaging studies, the same scene shows a 3-D scatterer phantom together with the
 matrix probe — here a Zeus matrix array above a speckle phantom with anechoic targets
 and wires:
 
-![3-D phantom with Zeus matrix transducer](../examples/assets/ex21_zeus5_phantom_setup.png)
+![3-D phantom with Zeus matrix transducer](../examples/expected/advanced/3d_phantom_volume/zeus5_phantom_setup.png)
 
 Beamforming the received echoes reconstructs the full 3-D B-mode volume — here the
 Zeus matrix array resolving anechoic targets and wires inside the speckle:
 
-![Reconstructed 3-D B-mode volume — Zeus matrix array](../examples/assets/ex21_zeus10_volume_3d.png)
+![Reconstructed 3-D B-mode volume — Zeus matrix array](../examples/expected/advanced/3d_phantom_volume/zeus10_volume_3d.png)
 
 ### Composing scenes
 

@@ -24,13 +24,15 @@ import numpy as np
 from scipy.signal import hilbert
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
-from config import FIG_FOLDER, SAVE_FIG  # noqa: E402
+from config import SAVE_FIG, fig_folder  # noqa: E402
 from multilens_element_fit import TARGET_HALF_DEG, optimized_aspheric  # noqa: E402
 
 from esdiva.beamforming import das_volume  # noqa: E402
 from esdiva.reception import Reception  # noqa: E402
 from esdiva.transducers import CustomTransducer  # noqa: E402
 from settings import CAP_SUBDIVISION  # noqa: E402
+
+FIG_FOLDER = fig_folder(__file__)  # expected/ or out/ next to this script.
 
 C = 1540.0
 FC = 1e6
@@ -178,6 +180,6 @@ if __name__ == "__main__":
     fig.colorbar(image, ax=axs, label="dB")
 
     if SAVE_FIG:
-        fig.savefig(FIG_FOLDER / "vfi_spiral_vs_grid.png", dpi=130)
+        fig.savefig(FIG_FOLDER / "spiral_vs_grid.png", dpi=130)
     else:
         plt.show()
