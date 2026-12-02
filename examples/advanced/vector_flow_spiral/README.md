@@ -186,9 +186,9 @@ MACHINE = "laptop"   # or "desktop"
 |---|---|---|---|
 | `CAP_SUBDIVISION` | 8 | 20 | 20 reproduces the cap's measured beam (8 prints an under-resolution warning) |
 | `N_BLOOD`, `N_TISSUE` | 1 500 each | 15 000 each | about 10 scatterers per resolution cell: real speckle |
-| `ENSEMBLE` | 8 | 32 | lower velocity noise |
+| `ENSEMBLE` | 8 | 8 | same sequence on both: the desktop changes fidelity, not the experiment |
 | `VOXEL_MM` | 1 mm | 0.5 mm | finer vectors (beamforming costs 4×) |
-| `PHANTOM_SEEDS` | 1 phantom | 3 phantoms | the spread between phantoms, needed to settle the hypotheses above |
+| `PHANTOM_SEEDS` | 1 phantom | 1 phantom | add seeds for the spread between realizations (needed to settle the hypotheses above) |
 
 The laptop run takes about half an hour; step 3 prints its own estimate for your
 machine before starting. Each machine writes to its own `out/<MACHINE>/` folder. The RF

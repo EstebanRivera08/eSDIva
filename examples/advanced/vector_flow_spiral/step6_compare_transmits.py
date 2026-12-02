@@ -1,13 +1,14 @@
 """
 Step 6: test the paper design in simulation, without and with receiver noise.
 
-Six designs, each pair answering one question of step 5:
+Seven designs, each pair answering one question of step 5:
 
 - compound or keep apart?  4 central compounded  vs  4 central one by one
 - code them?               4 central one by one  vs  4 central Hadamard
 - where?                   4 central one by one  vs  4 caps on the best ring
 - angles or ensemble?      8 caps on the best ring  vs  4 central compounded over
                            twice the ensemble (both spend the same emissions)
+- code 8 too?              8 caps on the best ring, one by one  vs  Hadamard
 
 Receiver noise is white, independent on every channel and sample, and the SAME for
 every design: it belongs to the amplifier, not to the sequence. Its level is quoted
@@ -42,7 +43,9 @@ from step2_flow_phantom import PEAK_VELOCITY, PRF_EMISSION, build_phantom
 from step4_vector_flow import (
     doppler_iq,
     estimate_vectors,
+    flow_figures,
     receive_groups,
+    save_flow_figures,
     vessel_core,
     vessel_core_errors,
 )
@@ -63,14 +66,14 @@ RESULTS_FILE = OUT / "transmit_designs.pkl"
 positions = spiral_positions()
 simulator = make_simulator(positions)
 CENTRAL = central_caps(positions)
-CODES = hadamard(len(CENTRAL))
 
 
 def acquire(layout, caps, seed, frames=ENSEMBLE, coded=False):
     """Checkpointed RF of `frames` repetitions of one layout, on phantom `seed`.
 
     A coded acquisition fires every cap at each emission, with the polarities of one
-    row of a Hadamard matrix as signed apodization; the rows take turns.
+    row of an n x n Hadamard matrix (n = number of caps, a power of 2) as signed
+    apodization; the n rows take turns, so one frame is still n emissions.
     """
     events = diverging_transmits(positions, caps)
     fired = events
@@ -80,7 +83,7 @@ def acquire(layout, caps, seed, frames=ENSEMBLE, coded=False):
                 "delays": events[0]["delays"],
                 "apodization": sum(s * e["apodization"] for s, e in zip(code, events)),
             }
-            for code in CODES
+            for code in hadamard(len(events))
         ]
     folder = OUT / f"phantom_{seed}" / f"RF_{layout.replace(' ', '_')}"
     if frames != ENSEMBLE:
@@ -93,10 +96,14 @@ def acquire(layout, caps, seed, frames=ENSEMBLE, coded=False):
     return rf, coords, events
 
 
-def decode(coded_rf):
-    """Back to one cap per image: H^-1 = H^T / n for a Hadamard matrix, frame by frame."""
-    frames = coded_rf.reshape(-1, len(CODES), *coded_rf.shape[1:])
-    decoded = np.einsum("ij,fi...->fj...", CODES, frames) / len(CODES)
+def decode(coded_rf, n):
+    """Back to one cap per image: H^-1 = H^T / n for a Hadamard matrix, frame by frame.
+
+    Exact only if the blood stands still during the n coded emissions of a frame.
+    """
+    codes = hadamard(n)
+    frames = coded_rf.reshape(-1, n, *coded_rf.shape[1:])
+    decoded = np.einsum("ij,fi...->fj...", codes, frames) / n
     return decoded.reshape(coded_rf.shape).astype(np.float32)
 
 
@@ -117,17 +124,23 @@ def receiver_noise_sigma(rf, coords, events):
     return np.sqrt(blood_power / noise_power / 10 ** (BLOOD_SNR_DB / 10))
 
 
+def noisy_estimate(rf, coords, events, mode, level):
+    """Add receiver noise of std `level` (same seed for every design), decode a coded
+    acquisition, and estimate the vectors (velocity, power, residual, voxels, axes)."""
+    noise = np.random.default_rng(1).standard_normal(rf.shape, np.float32)
+    received = rf + level * noise
+    if mode == "hadamard":
+        received = decode(received, len(events))
+    return estimate_vectors(
+        received, coords, events, transmit_groups(len(events), mode)
+    )
+
+
 def evaluate(rf, coords, events, mode, sigma):
     """Errors against the truth, without noise and with the common receiver noise."""
     results = {}
     for regime, level in zip(REGIMES, (0.0, sigma)):
-        noise = np.random.default_rng(1).standard_normal(rf.shape, np.float32)
-        received = rf + level * noise
-        if mode == "hadamard":
-            received = decode(received)
-        velocity, _, voxels, _ = estimate_vectors(
-            received, coords, events, transmit_groups(len(events), mode)
-        )
+        velocity, _, _, voxels, _ = noisy_estimate(rf, coords, events, mode, level)
         results[regime] = vessel_core_errors(velocity, voxels)
     return results
 
@@ -142,12 +155,13 @@ cache = pickle.loads(RESULTS_FILE.read_bytes()) if RESULTS_FILE.exists() else {}
 if cache.get("settings") != stamp:
     first = acquire("4 central", CENTRAL, PHANTOM_SEEDS[0])
     cache = {"settings": stamp, "noise sigma": receiver_noise_sigma(*first), "runs": {}}
-emissions_per_frame, per_phantom = {}, {}
+emissions_per_frame, per_phantom, recipes = {}, {}, {}
 
 
 def run(name, layout, caps, mode, frames=ENSEMBLE):
     """Simulate one design on every phantom; return the errors averaged over them."""
     emissions_per_frame[name] = (len(caps), frames)
+    recipes[name] = (layout, caps, mode, frames)
     runs = cache["runs"].setdefault(name, {})
     for seed in PHANTOM_SEEDS:
         if seed not in runs:
@@ -185,6 +199,14 @@ for count in (4, 8):
         caps_on_ring(count, ring_radius),
         "one by one",
     )
+# Same 8 caps, Hadamard-coded: 8 directions and sqrt(8) more SNR, if the blood holds
+# still for the 8 coded emissions (0.8 ms, 0.4 mm at the peak velocity).
+results[f"8 on a {ring_radius:.0f} mm ring, Hadamard"] = run(
+    f"8 on a {ring_radius:.0f} mm ring, Hadamard",
+    f"8 ring {ring_radius:.0f} mm Hadamard",
+    caps_on_ring(8, ring_radius),
+    "hadamard",
+)
 long_ensemble = f"4 central, compounded, {2 * ENSEMBLE} frames"
 results[long_ensemble] = run(
     long_ensemble, "4 central", CENTRAL, "compounded", 2 * ENSEMBLE
@@ -225,7 +247,13 @@ labels = [
 ]
 rows = np.arange(len(labels))
 fig, axs = plt.subplots(
-    2, 2, figsize=(13, 10), sharey=True, width_ratios=[3, 1], layout="constrained"
+    2,
+    2,
+    figsize=(13, 11),
+    sharey=True,
+    sharex="col",  # same scale with and without noise, so the rows compare directly
+    width_ratios=[3, 1],
+    layout="constrained",
 )
 for (velocity_ax, angle_ax), regime in zip(axs, REGIMES):
     shown = [results[name][regime] for name in emissions_per_frame]
@@ -279,7 +307,9 @@ group_colors = ["#9aa4b2", "#257de0", "#f47230", "#00b894", "#6a4ce2"]
 layouts = {
     "4 central\n(compounded, one by one or Hadamard)": CENTRAL,
     f"4 on the best ring ({ring_radius:.0f} mm)": caps_on_ring(4, ring_radius),
-    f"8 on the best ring ({ring_radius:.0f} mm)": caps_on_ring(8, ring_radius),
+    f"8 on the best ring ({ring_radius:.0f} mm)\n(one by one or Hadamard)": caps_on_ring(
+        8, ring_radius
+    ),
 }
 layout_fig, layout_axs = plt.subplots(
     1, 3, figsize=(15, 5.6), sharey=True, layout="constrained"
@@ -326,3 +356,15 @@ if SAVE_FIG:
     sweep_fig.savefig(FIG_FOLDER / "ring_radius_sweep.png", dpi=150)
 else:
     plt.show()
+
+# The best and worst design at realistic SNR, seen in 3-D on the first phantom. Their
+# RF is already on disk, so this only re-runs the beamforming.
+ranking = sorted(results, key=lambda name: lateral_sd(results[name][NOISY]))
+for suffix, name in [("_best", ranking[0]), ("_worst", ranking[-1])]:
+    layout, caps, mode, frames = recipes[name]
+    rf, coords, events = acquire(
+        layout, caps, PHANTOM_SEEDS[0], frames, mode == "hadamard"
+    )
+    estimate = noisy_estimate(rf, coords, events, mode, cache["noise sigma"])
+    label = f"{name}, {NOISY} ({suffix[1:]} design)"
+    save_flow_figures(*flow_figures(*estimate, label), suffix)

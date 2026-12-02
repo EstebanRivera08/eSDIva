@@ -1,8 +1,9 @@
 """
 Step 2: a vessel running in 3-D, with blood that moves between emissions.
 
-A straight vessel, 8 mm wide, crosses the field at 50 mm depth. It is tilted 60 degrees from
-the beam and turned 30 degrees out of the x axis, so the flow has all three components. Blood
+A straight vessel, 8 mm wide and 50 mm long, crosses the field at 50 mm depth. It is tilted
+65 degrees from the beam, so the whole tube fits a 30 mm depth window (36 to 64 mm), and
+turned 30 degrees out of the x axis, so the flow has all three components. Blood
 follows a parabolic (Poiseuille) profile: fastest on the axis and still at the wall.
 Stationary tissue fills the space around it.
 
@@ -26,8 +27,8 @@ from step1_spiral_probe import (
 from settings import ENSEMBLE, N_BLOOD, N_TISSUE, PHANTOM_SEEDS
 
 VESSEL_CENTER_MM = np.array([0.0, 0.0, 50.0])
-TILT_FROM_BEAM_DEG, TURN_FROM_X_DEG = 60.0, 30.0
-VESSEL_RADIUS_MM, VESSEL_LENGTH_MM = 4.0, 30.0
+TILT_FROM_BEAM_DEG, TURN_FROM_X_DEG = 65.0, 30.0
+VESSEL_RADIUS_MM, VESSEL_LENGTH_MM = 4.0, 50.0
 PEAK_VELOCITY = 0.5  # m/s
 
 tilt, turn = np.deg2rad(TILT_FROM_BEAM_DEG), np.deg2rad(TURN_FROM_X_DEG)
@@ -41,7 +42,19 @@ N_EMISSIONS = N_TRANSMITS * ENSEMBLE
 NYQUIST_VELOCITY = C * PRF_DOPPLER / (4 * FC)
 
 BLOOD_ECHOGENICITY = 0.3
-TISSUE_BOX_MM = {"x": (-18, 18), "y": (-12, 12), "z": (36, 64)}
+
+
+def _vessel_box(margin_mm=3.0):
+    """Smallest axis-aligned box around the tube (axis end points +- radius) plus a margin:
+    the simulated phantom, and the volume the beamformer has to image."""
+    ends = VESSEL_CENTER_MM + np.outer([-0.5, 0.5], VESSEL_LENGTH_MM * FLOW_DIRECTION)
+    # A circle of radius r around an axis u reaches r * sqrt(1 - u_k^2) along axis k.
+    reach = VESSEL_RADIUS_MM * np.sqrt(1 - FLOW_DIRECTION**2) + margin_mm
+    low, high = ends.min(axis=0) - reach, ends.max(axis=0) + reach
+    return {k: (float(lo), float(hi)) for k, lo, hi in zip("xyz", low, high)}
+
+
+TISSUE_BOX_MM = _vessel_box()
 
 
 def along_and_across(points_mm):
