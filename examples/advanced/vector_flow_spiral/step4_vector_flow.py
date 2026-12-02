@@ -25,6 +25,7 @@ from scipy.ndimage import map_coordinates
 
 from step1_spiral_probe import (
     APERTURE_RADIUS_MM,
+    CAP_BEAM_HALF_ANGLE_DEG,
     C,
     beamform,
     diverging_transmits,
@@ -41,14 +42,15 @@ from step2_flow_phantom import (
     VESSEL_CENTER_MM,
     VESSEL_LENGTH_MM,
     VESSEL_RADIUS_MM,
+    along_and_across,
     true_velocity,
 )
 from step3_acquire_rf import RF_FOLDER
-from settings import VOXEL_MM
+from settings import ENSEMBLE, VOXEL_MM
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "flow_doppler"))
 from config import SAVE_FIG, fig_folder  # noqa: E402
-from doppler_tools import echo_center_frequency, iq2doppler, rf2iq, wfilt  # noqa: E402
+from doppler_tools import echo_center_frequency, rf2iq, wfilt  # noqa: E402
 
 from esdiva.io import RFDataset  # noqa: E402
 
@@ -65,6 +67,23 @@ GRID_MM = {
 }
 DEPTH_SAMPLING_HZ = C / (2 * GRID_MM["dz"] * 1e-3)
 POOL_MM = 2.0  # side of the blocks the arrows are averaged over
+
+
+def cone_fnum(half_angle_deg):
+    """Receive F-number of a cone: DAS keeps the caps within z/(2F) of the voxel
+    laterally, i.e. those that see it within `half_angle_deg` of their axis. The
+    aperture then grows with depth, at a constant angle."""
+    return 1 / (2 * np.tan(np.deg2rad(half_angle_deg)))
+
+
+# Every cap listens to every voxel (the step-4 default): a +-68 deg cone.
+WIDE_FNUM = 0.2
+# The cap beam's -6 dB edge (+-33 deg): only the caps that hear the voxel well.
+CAP_CONE_FNUM = cone_fnum(CAP_BEAM_HALF_ANGLE_DEG)
+
+# Receiver noise level of the noisy runs, quoted where a user reads it: the
+# clutter-filtered blood echo of the step-4 image stands this far above the noise.
+BLOOD_SNR_DB = 20.0
 
 positions = spiral_positions()
 probe = listening_probe(positions)
@@ -84,24 +103,78 @@ def receive_groups(positions):
     }
 
 
+# Receive schemes: (kind, receive F-number). Fixed petals sum every cap; the 33 deg
+# cone keeps only the caps inside the cap beam's -6 dB edge.
+RECEIVE_SCHEMES = {
+    "fixed petals": ("petals", WIDE_FNUM),
+    "petals, 33 deg cone": ("petals", CAP_CONE_FNUM),
+    "around the source": ("source", CAP_CONE_FNUM),
+}
+
+
+def receive_apertures(scheme, transmit_events):
+    """Receive sub-apertures of one transmit group: a list of (cap mask, F-number).
+
+    - "petals": the centre and four petals, sitting still on the probe. With every cap
+      summed (fixed petals) the viewing angle changes with the voxel, and a far voxel
+      may lie outside a whole petal's beam. A narrower cone keeps, per voxel, only the
+      caps that hear it well: fewer deaf caps adding noise, but fewer caps adding signal.
+    - "source": one disc of caps centred on the firing caps (radius = the cap cone at
+      the vessel depth). It looks from where the wave came from, so every angle must
+      come from spreading the transmits.
+    """
+    kind, fnum = RECEIVE_SCHEMES[scheme]
+    if kind == "source":
+        source = np.mean([e["virtual_source_mm"][:2] for e in transmit_events], axis=0)
+        radius = VESSEL_CENTER_MM[2] / (2 * fnum)
+        disc = np.hypot(*(positions[:, :2] - source).T) <= radius
+        return [(disc, fnum)]
+    return [(group, fnum) for group in receive_groups(positions).values()]
+
+
 def unit(vectors):
     return vectors / np.linalg.norm(vectors, axis=-1, keepdims=True)
 
 
-def sensitivity(points, transmit_events, listening):
+def heard_direction(points, listening, fnum):
+    """Mean direction from the caps that DAS sums for each voxel, toward the voxel.
+
+    The Doppler phase follows the caps actually summed, those of `listening` within
+    z/(2 fnum) of the voxel laterally, not the centroid of the whole group. NaN where
+    no cap of the group hears the voxel.
+    """
+    points = np.asarray(points, float)
+    total = np.zeros(points.shape)
+    for cap in positions[listening]:
+        offset = points - cap
+        heard = np.hypot(offset[..., 0], offset[..., 1]) <= points[..., 2] / (2 * fnum)
+        total += heard[..., None] * unit(offset)
+    with np.errstate(invalid="ignore"):
+        return unit(total)
+
+
+def sensitivity(points, transmit_events, listening, fnum=WIDE_FNUM):
     """Direction (a_tx + a_rx)/2 that one transmit group + receive group projects onto.
 
     A compounded group sums waves from several sources, so its Doppler phase follows
-    their average direction.
+    their average direction; a_rx is the mean direction of the caps that hear the point.
     """
     from_transmit = np.mean(
         [unit(points - event["virtual_source_mm"]) for event in transmit_events], axis=0
     )
-    to_receiver = unit(points - positions[listening].mean(axis=0))
-    return (from_transmit + to_receiver) / 2
+    return (from_transmit + heard_direction(points, listening, fnum)) / 2
 
 
-def doppler_iq(rf, coords, frame_events, group, listening=None, echo_frequency=None):
+def doppler_iq(
+    rf,
+    coords,
+    frame_events,
+    group,
+    listening=None,
+    echo_frequency=None,
+    fnum=WIDE_FNUM,
+    wall_filter=True,
+):
     """Clutter-filtered IQ ensemble of one transmit group heard by one receive group.
 
     `frame_events` is one frame of emissions, repeated in `rf` frame after frame; the
@@ -117,43 +190,166 @@ def doppler_iq(rf, coords, frame_events, group, listening=None, echo_frequency=N
             "t0_per_event": coords["t0_per_event"][emissions],
         }
         volume, axes = beamform(
-            rf[emissions], frame_coords, events, probe, GRID_MM, listening
+            rf[emissions], frame_coords, events, probe, GRID_MM, listening, fnum
         )
         frames.append(volume)
     frames = np.stack(frames)
     if echo_frequency is None:
         echo_frequency = echo_center_frequency(frames, 1 / DEPTH_SAMPLING_HZ)
     voxels = np.stack(np.meshgrid(*axes.values(), indexing="ij"), axis=-1)
-    iq = wfilt(rf2iq(frames, DEPTH_SAMPLING_HZ, echo_frequency))
-    return iq, echo_frequency, voxels, axes
+    iq = rf2iq(frames, DEPTH_SAMPLING_HZ, echo_frequency)
+    return (wfilt(iq) if wall_filter else iq), echo_frequency, voxels, axes
 
 
-def estimate_vectors(rf, coords, frame_events, transmit_groups):
-    """Per-voxel 3-D velocity from every (transmit group, receive group) pair.
+def lag_doppler(iq, prf_doppler, echo_frequency, lag=1):
+    """Velocity projection and flow power from the lag-`lag` slow-time autocorrelation.
 
-    Every pair gives one Doppler projection along (a_tx + a_rx)/2; the least-squares
-    vector is pinv(A) @ projections. Also returns the summed flow power and the RMS
-    residual (m/s) of the fit: projections that disagree flag a voxel not to trust.
+    Between frames `lag` apart the round trip shortens by 2 v lag / PRF, turning the
+    echo phase by 4 pi f v lag / (c PRF). A longer lag turns the phase further for the
+    same velocity (less velocity noise for the same phase noise) but wraps sooner, at
+    v_N = c PRF / (4 f lag), and averages fewer frame pairs.
     """
-    prf_doppler = PRF_EMISSION / len(frame_events)
+    r = np.sum(np.conj(iq[:-lag]) * iq[lag:], axis=0)
+    velocity = -C * prf_doppler / (4 * np.pi * echo_frequency * lag) * np.angle(r)
+    return velocity, (np.abs(iq) ** 2).mean(axis=0)
+
+
+def velocity_window(prf_doppler, echo_frequency, lag=1, wall_filter=True):
+    """The projected speeds one acquisition can measure: (lowest, highest) in m/s.
+
+    Highest: the aliasing limit c PRF / (4 f lag). Lowest: where the clutter filter
+    passes half the power. Subtracting the slow-time mean of N frames removes every
+    Doppler shift slower than about PRF/N, so a projection slower than
+    c (PRF/N) / (2 f) is attenuated with the tissue. The edge is found numerically by
+    filtering pure slow-time tones.
+    """
+    v_nyquist = C * prf_doppler / (4 * echo_frequency * lag)
+    if not wall_filter:
+        return 0.0, v_nyquist
+    shifts = np.linspace(0, 0.5, 2001)  # Doppler shift / PRF
+    tones = np.exp(2j * np.pi * np.outer(np.arange(ENSEMBLE), shifts))
+    passed = np.mean(np.abs(wfilt(tones)) ** 2, axis=0)
+    edge = shifts[np.argmax(passed >= 0.5)]
+    return C * edge * prf_doppler / (2 * echo_frequency), v_nyquist
+
+
+ESTIMATORS = ("least squares", "power-weighted")
+
+
+def measure_projections(
+    rf,
+    coords,
+    frame_events,
+    transmit_groups,
+    scheme,
+    frame_slots=None,
+    lag=1,
+    wall_filter=True,
+):
+    """Every Doppler projection of one acquisition, before any fit.
+
+    Each (transmit group, receive aperture) pair gives one projection of the velocity
+    along (a_tx + a_rx)/2. `frame_slots` is the number of emission periods per frame
+    (default: one per fired cap; more when the frame holds idle slots), which sets the
+    Doppler PRF. Returns the projections (..., K), their directions (..., K, 3; zero
+    where no cap hears the voxel), their flow powers (..., K), the voxel positions and
+    the grid axes.
+    """
+    prf_doppler = PRF_EMISSION / (frame_slots or len(frame_events))
     projections, sensitivities, power = [], [], []
     echo_frequency = None
     for group in transmit_groups:
         events = [frame_events[i] for i in group]
-        for listening in receive_groups(positions).values():
+        for listening, fnum in receive_apertures(scheme, events):
             iq, echo_frequency, voxels, axes = doppler_iq(
-                rf, coords, frame_events, group, listening, echo_frequency
+                rf,
+                coords,
+                frame_events,
+                group,
+                listening,
+                echo_frequency,
+                fnum,
+                wall_filter,
             )
-            projection, flow_power = iq2doppler(iq, prf_doppler, echo_frequency, c=C)
+            projection, flow_power = lag_doppler(iq, prf_doppler, echo_frequency, lag)
             projections.append(projection)
-            sensitivities.append(sensitivity(voxels, events, listening))
+            sensitivities.append(sensitivity(voxels, events, listening, fnum))
             power.append(flow_power)
-    directions = np.stack(sensitivities, axis=-2)
-    measured = np.stack(projections, axis=-1)
-    velocity = (np.linalg.pinv(directions) @ measured[..., None])[..., 0]
+    directions = np.nan_to_num(np.stack(sensitivities, axis=-2))
+    return (
+        np.stack(projections, axis=-1),
+        directions,
+        np.stack(power, axis=-1),
+        voxels,
+        axes,
+    )
+
+
+def fit_vectors(measured, directions, power, estimator="power-weighted"):
+    """Per-voxel 3-D velocity from K projections, and how far to trust it.
+
+    Solves measured = A v for v by (weighted) least squares, A stacking the directions.
+    "least squares" counts every projection that hears the voxel equally;
+    "power-weighted" weights each by its flow power, a proxy for its SNR, so a
+    projection made of faint echoes (far caps, off-beam voxels) pulls less.
+    Returns the velocity (..., 3) in m/s, the summed flow power, and the weighted RMS
+    residual (m/s): projections that disagree flag a voxel not to trust.
+    """
+    # ponytail: flow power also counts noise power, so at low SNR the weights flatten;
+    # a noise-floor-subtracted power would be the next refinement.
+    heard = power > 0
+    if estimator == "power-weighted":
+        weight = power / np.maximum(power.max(axis=-1, keepdims=True), 1e-30)
+    else:
+        weight = heard.astype(float)
+    root = np.sqrt(weight)
+    velocity = (
+        np.linalg.pinv(root[..., None] * directions) @ (root * measured)[..., None]
+    )[..., 0]
     misfit = measured - (directions @ velocity[..., None])[..., 0]
-    residual = np.sqrt(np.mean(misfit**2, axis=-1))
-    return velocity, np.sum(power, axis=0), residual, voxels, axes
+    residual = np.sqrt(
+        np.sum(weight * misfit**2, axis=-1) / np.maximum(weight.sum(axis=-1), 1e-30)
+    )
+    return velocity, power.sum(axis=-1), residual
+
+
+def estimate_vectors(
+    rf,
+    coords,
+    frame_events,
+    transmit_groups,
+    scheme="fixed petals",
+    estimator="power-weighted",
+):
+    """Per-voxel 3-D velocity, summed flow power, fit residual, voxels and axes."""
+    measured, directions, power, voxels, axes = measure_projections(
+        rf, coords, frame_events, transmit_groups, scheme
+    )
+    return (*fit_vectors(measured, directions, power, estimator), voxels, axes)
+
+
+def receiver_noise_sigma(rf, coords, events):
+    """Channel noise that puts the blood BLOOD_SNR_DB above the noise in the step-4 image.
+
+    Noise belongs to the amplifier, so one level serves every design. Beamforming and
+    IQ demodulation are linear, so unit noise is processed once and scaled:
+    sigma = sqrt(P_blood / P_unit_noise / 10^(SNR/10)) over the vessel core.
+    """
+    group = range(len(events))
+    blood_iq, echo_frequency, voxels, _ = doppler_iq(rf, coords, events, group)
+    unit_noise = np.random.default_rng(0).standard_normal(rf.shape, np.float32)
+    noise_iq, *_ = doppler_iq(unit_noise, coords, events, group, None, echo_frequency)
+    core = vessel_core(voxels)
+    blood_power, noise_power = (
+        np.mean(np.abs(iq[:, core]) ** 2) for iq in (blood_iq, noise_iq)
+    )
+    return np.sqrt(blood_power / noise_power / 10 ** (BLOOD_SNR_DB / 10))
+
+
+def add_receiver_noise(rf, level):
+    """White noise of std `level` on every channel and sample; the same draw every time,
+    so two designs differ by their processing, not by their noise luck."""
+    return rf + level * np.random.default_rng(1).standard_normal(rf.shape, np.float32)
 
 
 def vessel_core(voxels):
@@ -203,15 +399,65 @@ def pool(values, weight, block):
     return mean, total
 
 
-def trusted_arrows(points, velocity, weight, block, keep=0.05):
-    """Pooled arrows: one per block, kept when its trust is at least `keep` of the best
-    block and its speed below the aliasing limit (a faster reading has wrapped)."""
+def kept_blocks(points, velocity, weight, block, keep=0.05):
+    """Every block's centre and pooled vector, and whether it is shown: its trust is at
+    least `keep` of the best block and its speed below the aliasing limit (a faster
+    reading has wrapped)."""
     pooled, total = pool(velocity, weight, block)
     centres, _ = pool(points, np.ones(weight.shape), block)
     kept = (total >= keep * total.max()) & (
         np.linalg.norm(pooled, axis=-1) < NYQUIST_VELOCITY
     )
+    return centres, pooled, kept
+
+
+def trusted_arrows(points, velocity, weight, block, keep=0.05):
+    """The shown arrows: centres and pooled vectors of the kept blocks."""
+    centres, pooled, kept = kept_blocks(points, velocity, weight, block, keep)
     return centres[kept], pooled[kept]
+
+
+SEGMENTS = ("shallow", "middle", "deep")
+
+
+def tube_segment(points):
+    """0, 1, 2 for the shallow, middle and deep third of the tube (the axis dips into
+    depth, so moving along it moves deeper)."""
+    along, _ = along_and_across(points)
+    return np.digitize(along, [-VESSEL_LENGTH_MM / 6, VESSEL_LENGTH_MM / 6])
+
+
+def score(velocity, flow_power, residual, voxels):
+    """How well one estimate measures the flow, and where.
+
+    Accuracy, per third of the tube so a position dependence shows, over the vessel
+    core, in % of the peak velocity: lateral SD (mean of vx, vy), axial SD (vz), the
+    size of the mean error vector (bias), and the mean angle to the true vector.
+    Detection, over the whole volume, on the arrows the figures show: precision = share
+    of shown arrows inside the vessel (the rest are false flow), recall = share of the
+    vessel's blocks that show an arrow (the rest is missed flow).
+    """
+    core, segment = vessel_core(voxels), tube_segment(voxels)
+    truth = true_velocity(voxels)
+    result = {}
+    for k, name in enumerate(SEGMENTS):
+        part = core & (segment == k)
+        error = 100 * (velocity[part] - truth[part]) / PEAK_VELOCITY
+        cosine = np.sum(unit(velocity[part]) * unit(truth[part]), axis=-1)
+        result[name] = {
+            "lateral SD": error[:, :2].std(axis=0).mean(),
+            "axial SD": error[:, 2].std(),
+            "bias": np.linalg.norm(error.mean(axis=0)),
+            "direction error (deg)": np.degrees(
+                np.arccos(np.clip(cosine, -1, 1))
+            ).mean(),
+        }
+    block = tuple(int(round(POOL_MM / GRID_MM[k])) for k in ("dx", "dy", "dz"))
+    centres, _, kept = kept_blocks(voxels, velocity, trust(flow_power, residual), block)
+    inside = np.linalg.norm(true_velocity(centres), axis=-1) > 0
+    result["precision (%)"] = 100 * inside[kept].mean()
+    result["recall (%)"] = 100 * kept[inside].mean()
+    return result
 
 
 def vessel_frame():

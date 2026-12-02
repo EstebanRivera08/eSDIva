@@ -29,6 +29,18 @@ The ring-radius sweep shows the two pulling apart: wide rings help against speck
 hurt against receiver noise. The best radius depends on which one dominates; step 6
 measures both on the central design and asks `best_ring_radius` for the compromise.
 
+What this paper model assumes, so read it as a trend, not an answer:
+
+- one point, the vessel centre on the probe axis: the easiest point, so nothing about
+  how the error changes along the tube;
+- a disc-like transmit beam, and no receive directivity: every cap of a group counts
+  and a_rx points from the group centroid;
+- speckle independent and equal in every projection, whereas projections that share a
+  transmit or overlap in receive see correlated speckle (it overrates diversity);
+- no resolution, clutter filter, or blood motion.
+
+Step 7 runs the same question through the full simulation.
+
     uv run examples/advanced/vector_flow_spiral/step5_design_the_transmit.py
 """
 

@@ -42,7 +42,26 @@ uv run examples/advanced/vector_flow_spiral/step3_acquire_rf.py     # the long o
 uv run examples/advanced/vector_flow_spiral/step4_vector_flow.py    # vectors vs truth
 uv run examples/advanced/vector_flow_spiral/step5_design_the_transmit.py  # lesson: on paper
 uv run examples/advanced/vector_flow_spiral/step6_compare_transmits.py    # lesson: simulated
+uv run examples/advanced/vector_flow_spiral/step7_receive_and_estimator.py  # transmit x receive x fit
+uv run examples/advanced/vector_flow_spiral/step8_velocity_window.py       # speed window, levers
 ```
+
+## Lesson: transmit and receive together, and the fit
+
+A projection points along `(a_tx + a_rx)/2`, so transmit and receive share the angle
+diversity and step 7 tests them together. Transmit layouts, each cap fired on its
+own: **4 central caps** (angles from receive only), **5 central caps** (the emission-count
+control), and **the centre + 4 caps on a ring** swept out to the cap beam's edge (wider:
+`a_tx` tilts more, less energy reaches the vessel). Three receive schemes: **fixed
+petals**, **petals within the cap beam's -6 dB cone** (fewer deaf caps adding noise,
+but fewer caps adding signal), and **around the source**
+(looks from the firing cap, so only spread transmits give it angles). Two fits: **least
+squares** and **power-weighted** (each projection counts by its flow power, a proxy for
+SNR). The score is split shallow / middle / deep so a position dependence shows, plus
+detection: **precision** (shown arrows that are real flow) and **recall** (vessel shown).
+Receive and fit are beamforming only; a new layout costs one simulation.
+
+![receive schemes and fits](../expected/advanced/vector_flow_spiral/receive_and_estimator.png)
 
 ## Lesson: choosing the insonification
 
@@ -58,26 +77,44 @@ choice. Step 5 answers three questions on paper, in seconds:
 
 Speckle favours wide rings and receiver noise favours the centre, so the best ring radius
 depends on which one dominates. Step 6 measures both on the central design and reads off
-the optimum: 7 mm at 20 dB blood SNR.
+the optimum from this paper model, which looks at one point and ignores receive
+directivity, resolution and speckle correlation: it gives the trend, step 7 checks it.
 
 ![ring radius sweep](../expected/advanced/vector_flow_spiral/ring_radius_sweep.png)
 ![transmit layouts](../expected/advanced/vector_flow_spiral/transmit_designs.png)
 
-Step 6 simulates six designs, without noise and with receiver noise. The noise is the
-same white noise on every channel for every design, set so that **the blood stands 20 dB
-above it in the step-4 image**.
+Step 6 simulates the firing modes (compounded, one by one, Hadamard, a longer ensemble),
+without noise and with receiver noise. The noise is the same white noise on every
+channel for every design, set so that **the blood stands 20 dB above it in the step-4
+image**.
 
 ![bias and SD of each design](../expected/advanced/vector_flow_spiral/transmit_comparison.png)
 
-Dot = bias, bar = ±1 SD of the per-voxel error over the vessel core, in % of the peak
-velocity. The paper model predicted two numbers that the simulation matched. Hadamard
-coding brings the lateral SD down to 40 % (simulated 40 %). The best ring gives 65 %
-(simulated 64 %). Smaller effects stay hypotheses, each with its test, in the folder
-README.
+## Lesson: the velocity window
+
+Doppler measures projected speeds only inside a window. The top is aliasing,
+`v_N = c·PRF_d / (4 f · lag)`; the bottom is the clutter filter, which removes Doppler
+shifts slower than about `PRF_d / N` with the tissue. The ensemble length N sets the
+window's width; the Doppler PRF slides it. A tilted vessel projects only part of its
+speed on each direction, so the window must hold a whole spread of projected speeds.
+Step 8 isolates each lever with a control: an idle slot per frame (frame rate without
+the extra emission), lag 2 (processing only), the same phantom without tissue and
+without wall filter (an ideal clutter filter), and Hadamard-coded vs one-by-one firing
+of spread caps.
+
+![velocity window and levers](../expected/advanced/vector_flow_spiral/velocity_window.png)
+
+On this phantom the window sits too high: about half of the core projections fall below
+the clutter edge, while the aliasing limit is far above the fastest one. Lowering the
+frame rate explains most of the gain of a 5th transmit, spreading the transmits helps up
+to about ½–¾ of the cap cone, Hadamard coding pays only where receiver noise limits, and
+a lateral bias floor remains in every design. One phantom: a characterization, not yet
+findings.
 
 !!! note "Laptop or desktop"
     Every size knob lives in `settings.py`. Change one word, `MACHINE = "laptop"` or
-    `"desktop"`, to switch between a quick check (about 3 000 scatterers, an 8-frame
-    ensemble, one phantom) and the realistic run (30 000 scatterers, 32 frames, three
-    phantoms whose spread tells real effects from speckle luck). Each machine writes to
+    `"desktop"`, to switch between a quick check (about 4 000 scatterers, coarse caps and
+    voxels) and the realistic run (40 000 scatterers, finer caps and voxels); both use the
+    same 8-frame sequence and one phantom, and `PHANTOM_SEEDS` adds phantoms whose spread
+    tells real effects from speckle luck. Each machine writes to
     its own `out/<MACHINE>/` folder, and step 3 times your machine before it starts.

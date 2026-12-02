@@ -21,6 +21,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy.linalg import hadamard
 from scipy.signal import hilbert
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
@@ -104,6 +105,35 @@ def diverging_transmits(positions, firing_caps=None):
     return events
 
 
+def hadamard_coded(events):
+    """The same caps fired together, one row of an n x n Hadamard matrix per emission.
+
+    Every cap fires at every emission with polarity +1 or -1 (signed apodization), so
+    each emission carries n caps of energy; the n rows take turns, so one frame is
+    still n emissions. n (the number of caps) must be a power of 2.
+    """
+    return [
+        {
+            "delays": events[0]["delays"],
+            "apodization": sum(s * e["apodization"] for s, e in zip(code, events)),
+        }
+        for code in hadamard(len(events))
+    ]
+
+
+def decode(coded_rf, n):
+    """Back to one cap per image: H^-1 = H^T / n for a Hadamard matrix, frame by frame.
+
+    Exact only if the blood stands still during the n coded emissions of a frame.
+    Receiver noise adds incoherently over the n rows while the echo adds coherently,
+    so each decoded image has sqrt(n) more SNR than one cap fired alone.
+    """
+    codes = hadamard(n)
+    frames = coded_rf.reshape(-1, n, *coded_rf.shape[1:])
+    decoded = np.einsum("ij,fi...->fj...", codes, frames) / n
+    return decoded.reshape(coded_rf.shape).astype(np.float32)
+
+
 def listening_probe(positions):
     """The probe as the beamformer sees it: every cap moved back to its virtual source."""
     to_virtual_sources = np.eye(4)
@@ -113,11 +143,12 @@ def listening_probe(positions):
     return probe
 
 
-def beamform(rf, coords, events, probe, grid_mm, listening=None):
+def beamform(rf, coords, events, probe, grid_mm, listening=None, fnum=0.2):
     """Delay-and-sum, compounding the events coherently.
 
     Hearing from behind the surface lengthens both legs by |z_vs|, a constant
-    round trip that `t_offset_s` removes. `listening` keeps only the chosen receivers.
+    round trip that `t_offset_s` removes. `listening` keeps only the chosen receivers;
+    `fnum` keeps, for each voxel, the caps within z/(2 fnum) of it laterally (0.2: all).
     """
     if listening is not None:
         rf = rf * listening[None, :, None]
@@ -128,7 +159,7 @@ def beamform(rf, coords, events, probe, grid_mm, listening=None):
         probe,
         grid_mm,
         c=C,
-        fnum=0.2,
+        fnum=fnum,
         rx_apodization="rect",
         t_offset_s=2 * VIRTUAL_SOURCE_DEPTH_MM * 1e-3 / C,
     )

@@ -29,24 +29,26 @@ import pickle
 
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy.linalg import hadamard
 
 from step1_spiral_probe import (
     FIG_FOLDER,
     SAVE_FIG,
     central_caps,
+    decode,
     diverging_transmits,
+    hadamard_coded,
     make_simulator,
     spiral_positions,
 )
 from step2_flow_phantom import PEAK_VELOCITY, PRF_EMISSION, build_phantom
 from step4_vector_flow import (
-    doppler_iq,
+    BLOOD_SNR_DB,
+    add_receiver_noise,
     estimate_vectors,
     flow_figures,
     receive_groups,
+    receiver_noise_sigma,
     save_flow_figures,
-    vessel_core,
     vessel_core_errors,
 )
 from step5_design_the_transmit import (
@@ -58,7 +60,6 @@ from step5_design_the_transmit import (
 )
 from settings import ENSEMBLE, OUT, PHANTOM_SEEDS, SETTINGS
 
-BLOOD_SNR_DB = 20.0
 NOISY = f"blood {BLOOD_SNR_DB:.0f} dB above receiver noise"
 REGIMES = ("no noise", NOISY)
 RESULTS_FILE = OUT / "transmit_designs.pkl"
@@ -76,15 +77,7 @@ def acquire(layout, caps, seed, frames=ENSEMBLE, coded=False):
     apodization; the n rows take turns, so one frame is still n emissions.
     """
     events = diverging_transmits(positions, caps)
-    fired = events
-    if coded:
-        fired = [
-            {
-                "delays": events[0]["delays"],
-                "apodization": sum(s * e["apodization"] for s, e in zip(code, events)),
-            }
-            for code in hadamard(len(events))
-        ]
+    fired = hadamard_coded(events) if coded else events
     folder = OUT / f"phantom_{seed}" / f"RF_{layout.replace(' ', '_')}"
     if frames != ENSEMBLE:
         folder = folder.with_name(f"{folder.name}_{frames}_frames")
@@ -96,39 +89,10 @@ def acquire(layout, caps, seed, frames=ENSEMBLE, coded=False):
     return rf, coords, events
 
 
-def decode(coded_rf, n):
-    """Back to one cap per image: H^-1 = H^T / n for a Hadamard matrix, frame by frame.
-
-    Exact only if the blood stands still during the n coded emissions of a frame.
-    """
-    codes = hadamard(n)
-    frames = coded_rf.reshape(-1, n, *coded_rf.shape[1:])
-    decoded = np.einsum("ij,fi...->fj...", codes, frames) / n
-    return decoded.reshape(coded_rf.shape).astype(np.float32)
-
-
-def receiver_noise_sigma(rf, coords, events):
-    """Channel noise that puts the blood BLOOD_SNR_DB above the noise in the step-4 image.
-
-    Beamforming and IQ demodulation are linear, so unit noise is processed once and
-    scaled: sigma = sqrt(P_blood / P_unit_noise / 10^(SNR/10)) over the vessel core.
-    """
-    group = range(len(events))
-    blood_iq, echo_frequency, voxels, _ = doppler_iq(rf, coords, events, group)
-    unit_noise = np.random.default_rng(0).standard_normal(rf.shape, np.float32)
-    noise_iq, *_ = doppler_iq(unit_noise, coords, events, group, None, echo_frequency)
-    core = vessel_core(voxels)
-    blood_power, noise_power = (
-        np.mean(np.abs(iq[:, core]) ** 2) for iq in (blood_iq, noise_iq)
-    )
-    return np.sqrt(blood_power / noise_power / 10 ** (BLOOD_SNR_DB / 10))
-
-
 def noisy_estimate(rf, coords, events, mode, level):
     """Add receiver noise of std `level` (same seed for every design), decode a coded
     acquisition, and estimate the vectors (velocity, power, residual, voxels, axes)."""
-    noise = np.random.default_rng(1).standard_normal(rf.shape, np.float32)
-    received = rf + level * noise
+    received = add_receiver_noise(rf, level)
     if mode == "hadamard":
         received = decode(received, len(events))
     return estimate_vectors(
@@ -150,7 +114,7 @@ def lateral_sd(result):
 
 
 # Results remember the settings they came from, and start over when those change.
-stamp = {**SETTINGS, "blood SNR (dB)": BLOOD_SNR_DB}
+stamp = {**SETTINGS, "blood SNR (dB)": BLOOD_SNR_DB, "fit": "power-weighted"}
 cache = pickle.loads(RESULTS_FILE.read_bytes()) if RESULTS_FILE.exists() else {}
 if cache.get("settings") != stamp:
     first = acquire("4 central", CENTRAL, PHANTOM_SEEDS[0])

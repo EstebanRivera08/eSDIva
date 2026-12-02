@@ -16,17 +16,89 @@ diffuse floor.
 
 ## The idea
 
-Each emission fires one central cap, which sends a diverging wave from the cap's virtual
-source, 1.8 mm behind its surface. Four such waves are compounded into one frame. Doppler
-measures how fast the round trip shortens, so one receiver measures one projection:
+Doppler measures how fast the round trip shortens, so one transmit–receive pair measures
+one projection of the velocity:
 
 ```
 v_measured = v · (a_tx + a_rx) / 2
 ```
 
-Listen with **five groups of caps**: the centre of the spiral and four outer petals (+x, +y,
-−x, −y). That gives five projections of one vector, and a per-voxel least-squares fit
-returns all three components.
+Three or more pairs looking from different angles give the full vector, by a per-voxel
+least-squares fit.
+
+## Concepts, question by question
+
+**How is a frame built?**
+- One frame = N emissions (here 4), each firing one central cap.
+- Emissions run at the emission PRF; frames run N times slower. The frame rate is the
+  Doppler PRF, so N sets the aliasing limit.
+- The blood moves before every emission, not only between frames.
+- For each receive group, the N emissions of a frame are beamformed and summed coherently
+  into one volume.
+- The frames stack into a slow-time signal per voxel (the ensemble).
+- Clutter filter, then lag-1 autocorrelation: one velocity projection per transmit–receive pair.
+
+**Why one cap per emission, and not a plane wave?**
+- The caps are diverging lenses: one cap is a point-like source behind the probe. One
+  firing lights the whole vessel, and the source position (so `a_tx`) is known exactly.
+- The lens does not spoil a plane wave. It makes each cap point-like, which helps to build
+  a wavefront out of many caps.
+- What limits a plane wave here: the sparse pitch (several λ) gives grating lobes, which
+  the spiral spreads into clutter. And each cap's narrow beam caps the steering angle.
+- The trade-off is energy: a plane wave fires every cap, one cap fires one. When receiver
+  noise dominates the error, single-cap emissions pay for it.
+
+**Why split the receive aperture?**
+- Velocity needs angle diversity. The central caps sit close together, so the transmits
+  hardly tilt `a_tx`; the angles must come from receive.
+- Receive groups (centre + four petals) add angles without extra emissions, so the PRF is
+  kept. The price: each projection uses fewer caps, so it has less SNR and a wider PSF.
+- Steered transmits (tilted plane waves, sources spread over the aperture) are the other
+  route: they add angles but spend emissions.
+
+**Why is the error not the same everywhere?**
+- A cap only hears points inside its beam cone. The petals are fixed on the probe, so a
+  point far off the probe axis can fall outside a whole petal's cone. That projection is
+  then mostly noise, yet the fit weighs it like the others.
+- The projection direction uses the petal's centroid. The caps that really hear the point
+  have another centroid, so the assumed angle is wrong there.
+- Points further off-axis also get less transmit energy. The fixed petals and the narrow
+  cap beams make accuracy depend on position. This is a property of the probe and the
+  beamformer, not of the phantom.
+
+**How should the results be read?**
+- The vessel-core error says how well the flow is measured inside the vessel. It does not
+  count arrows that appear outside it (false positives).
+- The end-on lumen view averages the tube along its length. It shows the profile shape
+  but hides how the error changes along the tube.
+
+## The pipeline, step by step
+
+**Acquisition (simulated RF, the slow part)**
+1. Probe: 252 diverging caps on a golden-angle spiral; each cap is a point-like source
+   behind the probe (its virtual source).
+2. Phantom: a tilted vessel with Poiseuille blood plus still tissue. The blood moves
+   before every emission, so each emission gets its own scatterer cloud.
+3. Sequence: a frame is one emission per firing cap (or one Hadamard-coded emission per
+   row); 8 frames make the ensemble. Every cap records every emission.
+4. RF: `sequence_rf` simulates each emission and checkpoints it to `out/<MACHINE>/`.
+
+**Processing (beamforming only, fast to redo)**
+5. Receiver noise (noisy runs): white noise on every channel, one level for every
+   design, set so blood stands 20 dB above it in the step-4 image. Coded RF is decoded
+   back to one cap per emission after the noise.
+6. Beamforming: for each firing cap and each receive group (centre + four petals),
+   delay-and-sum every frame into a volume, listening from the caps' virtual sources.
+7. IQ + clutter filter: demodulate at the measured echo frequency, subtract the
+   slow-time mean (removes still tissue, and slow flow with it).
+8. Doppler: the lag-1 slow-time autocorrelation gives one velocity projection per
+   (transmit, receive) pair and voxel, along `(a_tx + a_rx)/2`, plus its flow power.
+9. Vector fit: per voxel, least squares of all projections, each weighted by its flow
+   power; the residual says how well the projections agree.
+10. Display: vectors pooled over 2 mm blocks by trust (power / residual), kept above a
+    trust threshold and below the aliasing limit.
+11. Score: per third of the tube, lateral and axial SD, bias and direction error in the
+    vessel core; precision and recall of the shown arrows over the whole volume.
 
 ## Run it
 
@@ -38,6 +110,8 @@ returns all three components.
 | `step4_vector_flow.py` | Beamforms each sub-aperture, runs Doppler, solves for the 3-D vector, and compares it with the truth |
 | `step5_design_the_transmit.py` | Lesson, part 1: the insonification on paper (time budget, projection geometry, cap beam). Seconds |
 | `step6_compare_transmits.py` | Lesson, part 2: simulates six designs without noise and with receiver noise, and checks step 5 |
+| `step7_receive_and_estimator.py` | Transmit ring sweep (+ controls) × three receive schemes × two fits, scored shallow / middle / deep plus detection |
+| `step8_velocity_window.py` | The measurable speed window, and the levers that move it: frame rate, lag, clutter filter, Hadamard coding |
 
 ```bash
 uv run examples/advanced/vector_flow_spiral/step1_spiral_probe.py
@@ -46,7 +120,48 @@ uv run examples/advanced/vector_flow_spiral/step3_acquire_rf.py
 uv run examples/advanced/vector_flow_spiral/step4_vector_flow.py
 uv run examples/advanced/vector_flow_spiral/step5_design_the_transmit.py
 uv run examples/advanced/vector_flow_spiral/step6_compare_transmits.py   # ~15 min on a laptop
+uv run examples/advanced/vector_flow_spiral/step7_receive_and_estimator.py
+uv run examples/advanced/vector_flow_spiral/step8_velocity_window.py
 ```
+
+## Lesson: transmit and receive together, and the fit (step 7)
+
+**Why test them together?**
+- A projection points along `(a_tx + a_rx)/2`: transmit and receive share the angle
+  diversity. A receive scheme judged under one transmit layout is only half an answer.
+- Transmit layouts, each cap fired on its own: 4 central caps (almost one source,
+  angles from receive only), and the centre cap + 4 caps on a ring swept out to the
+  edge of the cap beam at the vessel depth. Wider rings tilt `a_tx` more, but the vessel
+  sits further out in each ring cap's beam, so less energy reaches it.
+- 5 central caps is the control: the rings fire 5 caps per frame, so it separates
+  "more emissions" from "more angle".
+- This is the full-simulation version of the step-5 paper sweep, which looks at one
+  point only and ignores receive directivity, resolution and speckle correlation.
+- Receive and fit are beamforming only: a new layout costs one simulation, a new
+  receive scheme none.
+
+**Which receive apertures?**
+- *Petals* (centre + four outer regions) fixed on the probe. With every cap summed, the
+  viewing angle changes with the voxel and a far voxel may lie outside a petal's beam.
+- *A narrower receive cone* (the cap beam's -6 dB edge) keeps, per voxel, only the caps
+  that hear it well. Trade: fewer deaf caps adding noise, but fewer caps adding signal
+  and averaging speckle. Caps past the -6 dB edge still hear, so the cone can cost more
+  than it saves.
+- *Around the source*: one disc centred on the firing cap. It looks from where the wave
+  came from, so only spread transmits give it angles.
+
+**Which fit?**
+- *Least squares*: every projection that hears the voxel counts equally.
+- *Power-weighted*: each projection counts by its flow power, a proxy for its SNR.
+  Flow power also includes noise, so at low SNR the weights flatten.
+
+**How is it scored?**
+- Accuracy per third of the tube (shallow, middle, deep), so an error that depends on
+  position shows instead of averaging out.
+- Detection over the whole volume: *precision* (are the shown arrows real flow?) and
+  *recall* (is the whole vessel shown?). Core accuracy alone ignores false flow outside
+  the vessel and missing flow inside it.
+- One phantom: a difference smaller than the spread between phantoms is not a finding.
 
 ## Lesson: choosing the insonification
 
@@ -78,8 +193,9 @@ the ring radius in opposite directions:
 
 Neither curve has a minimum of its own. The best radius minimises their power sum, so it
 depends on how loud each term is. Step 6 measures both on the central design and reads
-off the optimum: at 20 dB blood SNR it is **7 mm**, practically the centre. The orientation
-of the ring (facing the receive petals or between them) makes no difference.
+off the optimum from this model. The model looks at one point and ignores receive
+directivity, resolution and speckle correlation, so it gives the trend; step 7 checks
+the radius in the full simulation.
 
 ![ring radius sweep](expected/ring_radius_sweep.png)
 
@@ -91,53 +207,71 @@ of the ring (facing the receive petals or between them) makes no difference.
   gives n directions **and** √n more SNR, provided the blood barely moves during the n
   emissions.
 
-## What the simulation says
+## Lesson: the velocity window (step 8)
 
-![transmit layouts](expected/transmit_designs.png)
+**Which speeds can a sequence measure?**
+- Doppler reads each projection from the phase turned between frames, so only projected
+  speeds inside a window are measured.
+- Top: aliasing, `v_N = c·PRF_d / (4 f · lag)`. Faster projections wrap and flip sign.
+- Bottom: the clutter filter. Subtracting the slow-time mean of N frames removes Doppler
+  shifts slower than about PRF_d / N, so slow projections are cut with the tissue.
+- The window's width (top / bottom) is set by N alone; the Doppler PRF only slides it.
+  A longer ensemble widens it, a lower PRF moves it down.
+- A tilted vessel projects only part of its speed on each direction: here the
+  projections spread over roughly a decade, from wall flow to the axis. The window has
+  to hold that whole spread, not just the peak speed.
 
-Six designs, each pair answering one question. **Receiver noise** is white and
-independent on every channel. It is the same for every design, because it belongs to the
-amplifier, not to the sequence. Its level is quoted where a user would read it: in the
-step-4 image, the clutter-filtered blood echo stands **20 dB above the noise**.
+**Which levers move it?**
+- *Frame rate* (more emissions per frame, or idle slots): slides the window down. Slow
+  projections leave the clutter edge, and the same speed turns more phase per frame.
+  Costs aliasing headroom.
+- *Lag*: a lag-2 estimate turns twice the phase but halves `v_N` and averages fewer
+  pairs. It does not move the clutter edge.
+- *Ensemble length*: widens the window and averages more; costs acquisition time.
+- *Energy* (Hadamard coding): √n more SNR at the same frame rate. Pays only while
+  receiver noise limits; it does not touch the window.
+- Each lever is tested against a control that isolates it: 4 central caps with an idle
+  slot (frame rate without the extra emission), the same phantom without tissue and
+  without wall filter (an ideal clutter filter), and coded vs one-by-one firing of the
+  same caps.
 
-Errors are per voxel over the vessel core, in % of the 50 cm/s peak velocity (bias ± SD,
-the convention of vector-flow papers). The lateral SD is the mean over vx and vy.
+![velocity window and levers](expected/velocity_window.png)
 
-| design | emissions | lateral SD, no noise | lateral SD, 20 dB | direction error, 20 dB |
-|---|---|---|---|---|
-| 4 central, compounded | 32 | 35 % | 76 % | 38° ± 30° |
-| 4 central, one by one | 32 | 27 % | 65 % | 41° ± 31° |
-| 4 central, Hadamard | 32 | 27 % | **40 %** | 30° ± 22° |
-| 4 on the 7 mm ring, one by one | 32 | 24 % | 64 % | 43° ± 30° |
-| 8 on the 7 mm ring, one by one | 64 | **15 %** | **20 %** | 21° ± 14° |
-| 4 central, compounded, 16 frames | 64 | 21 % | 26 % | 23° ± 16° |
+## What the simulations say (one phantom, laptop settings)
 
-![per-voxel error of each design](expected/transmit_comparison.png)
+The ranking below is a characterization: one phantom cannot separate effects smaller
+than the spread between phantoms.
 
-**Findings: the step 5 predictions that the simulation confirmed.**
-- **Hadamard coding.** The paper model halves the receiver-noise term, which predicts
-  √(27² + (59/2)²) ≈ 40 % lateral SD. The simulation gives 40 %. Without noise it matches
-  "one by one" (27 %), so at 0.5 m/s and 2.5 kHz the motion during the 4 coded emissions
-  costs nothing visible.
-- **The best ring.** At 20 dB the optimum sits at 7 mm, and the model predicted 65 % there
-  against 64 % simulated. Spreading the sources only pays once the receiver noise drops
-  below the speckle term (the optimum reaches the -6 dB beam edge near a noise term of
-  8 %).
+- **The window is badly placed.** About half of the projections in the vessel core sit
+  below the clutter filter's edge, while the aliasing limit is several times above the
+  fastest projection. The ideal clutter filter cuts the velocity noise of the central
+  design by about a third, and most of the shallow-end excess goes with it.
+- **The frame rate, not the extra cap, explains most of the "5 caps beat 4" effect.**
+  An idle slot alone recovers about two thirds of the gain.
+- **Spreading the transmits helps, up to about ½–¾ of the cap cone.** Wider rings tilt
+  `a_tx` more, but at the cone edge the energy reaching the vessel drops and both
+  accuracy and detection fall.
+- **Receive: keep every cap, weight by power.** Narrowing the receive cone to the cap
+  beam's -6 dB edge always costs (caps beyond it still hear); receiving around the source
+  needs spread transmits and still loses to the petals. Power-weighting the fit halves
+  the error once receiver noise matters.
+- **Hadamard coding pays where receiver noise limits** (4 spread caps), and adds nothing
+  once the design is limited by speckle and the clutter filter (8 caps on two rings).
+- **Best so far: 8 caps on two rings (½ and ¾ cone), one by one.** More angles, more
+  speckle looks, and a frame rate that pulls the window down. Its aliasing limit still
+  allows a peak flow of about 1 m/s on this vessel.
+- **A bias floor remains in every design**, with the ideal clutter filter too: the
+  lateral speed reads low. Hypothesis: smoothing over the resolution cell (elevation,
+  1 mm voxels). Test: a plug-flow control and a finer grid.
 
-**Hypotheses, each with the test that would settle it.** These rest on one phantom
-realization and one noise seed.
-
-| observation | hypothesis | test |
-|---|---|---|
-| 8 caps fired separately beat 4 central caps over 16 frames (20 % vs 26 %), at the same 64 emissions | Each transmit sees a different speckle realization, so 40 projections average more independent speckle | Fire the same 4 caps twice per frame: if the gain vanishes, it was speckle diversity, not count |
-| Compounding is worse than one by one even without noise (35 % vs 27 %) | Compounded caps give one projection direction per receive group, 5 instead of 20 | Compare with the paper speckle gain (2.5 vs 1.2) over several seeds |
-| Every design underestimates the lateral velocity, by 4–16 % of peak | Smoothing over the resolution cell (elevation, 1 mm voxels) plus the noise bias of the lag-1 estimator | A plug-flow control and a finer grid |
-| The 8-cap design halves the aliasing limit (0.71 m/s) | Not a problem at 0.5 m/s; it is at 1 m/s | Repeat with `PEAK_VELOCITY = 1.0` |
-
-**What to take away.** Design on paper first: the time budget, the projection geometry
-and the transmit beam. Measure the two noise terms once, on the simplest design, then let
-the model choose. At realistic blood SNR, central caps with more energy per image
-(Hadamard, a longer ensemble) beat wider angles.
+**What to try next, from these findings**
+1. Fit the window to the flow: choose the frames per ensemble and the emissions per
+   frame so the slowest projection worth measuring clears the clutter edge and the
+   fastest stays under `v_N`.
+2. A clutter filter that adapts to the tissue (eigen-based) instead of the slow-time
+   mean, so slow blood is not cut with still tissue.
+3. The plug-flow control for the bias floor.
+4. Then more phantoms, to turn this ranking into findings.
 
 ### What the literature does
 
@@ -185,10 +319,10 @@ MACHINE = "laptop"   # or "desktop"
 | Setting | laptop | desktop | What it buys |
 |---|---|---|---|
 | `CAP_SUBDIVISION` | 8 | 20 | 20 reproduces the cap's measured beam (8 prints an under-resolution warning) |
-| `N_BLOOD`, `N_TISSUE` | 1 500 each | 15 000 each | about 10 scatterers per resolution cell: real speckle |
+| `N_BLOOD`, `N_TISSUE` | 2 500 / 1 500 | 25 000 / 15 000 | about 10 scatterers per resolution cell: real speckle |
 | `ENSEMBLE` | 8 | 8 | same sequence on both: the desktop changes fidelity, not the experiment |
 | `VOXEL_MM` | 1 mm | 0.5 mm | finer vectors (beamforming costs 4×) |
-| `PHANTOM_SEEDS` | 1 phantom | 1 phantom | add seeds for the spread between realizations (needed to settle the hypotheses above) |
+| `PHANTOM_SEEDS` | 1 phantom | 1 phantom | add seeds for the spread between realizations (needed to turn the ranking above into findings) |
 
 The laptop run takes about half an hour; step 3 prints its own estimate for your
 machine before starting. Each machine writes to its own `out/<MACHINE>/` folder. The RF
