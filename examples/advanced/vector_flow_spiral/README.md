@@ -147,6 +147,8 @@ least-squares fit.
 | `step6_compare_transmits.py` | Lesson, part 2: simulates six designs without noise and with receiver noise, and checks step 5 |
 | `step7_receive_and_estimator.py` | Transmit ring sweep (+ controls) × three receive schemes × two fits, scored shallow / middle / deep plus detection |
 | `step8_velocity_window.py` | The measurable speed window, and the levers that move it: frame rate, clutter filter (mean vs SVD), Hadamard coding |
+| `step9_hypothesis_tests.py` | Tests each explanation of the errors: noise vs misplaced echo, floor vs blur, blur vs scale error (plug flow), projection directions |
+| `step10_strategies.py` | Other vector strategies on the same RF (summed transmits, image-measured directions, speckle tracking) and which arrows to show |
 
 ```bash
 uv run examples/advanced/vector_flow_spiral/step1_spiral_probe.py
@@ -157,6 +159,8 @@ uv run examples/advanced/vector_flow_spiral/step5_design_the_transmit.py
 uv run examples/advanced/vector_flow_spiral/step6_compare_transmits.py   # ~15 min on a laptop
 uv run examples/advanced/vector_flow_spiral/step7_receive_and_estimator.py
 uv run examples/advanced/vector_flow_spiral/step8_velocity_window.py
+uv run examples/advanced/vector_flow_spiral/step9_hypothesis_tests.py   # one new RF (plug flow)
+uv run examples/advanced/vector_flow_spiral/step10_strategies.py        # processing only
 ```
 
 ## Lesson: transmit and receive together, and the fit (step 7)
@@ -304,20 +308,85 @@ than the spread between phantoms.
   allows a peak flow of about 1 m/s on this vessel.
 - **A systematic error of 20–30 % of peak remains in every design**, with the ideal
   clutter filter too, and it does not shrink with more angles or less noise. The profile
-  shows its shape: flattened, the centre at about 60 % of the true peak, the wall region
-  reading flow where there is none. Hypothesis: spatial smoothing over the resolution
-  cell, which is a few mm for each receive petal (a fraction of the aperture) at 1 MHz,
-  comparable to the 4 mm vessel radius. Test: a plug-flow control (a flat profile does
-  not flatten further) and a wider vessel.
+  comes out flattened, the centre at about 60 % of the true peak. Step 9 tests why: it
+  is mostly not blur (see below).
 
 **What to try next, from these findings**
 1. Fit the window to the flow: choose the frames per packet and the emissions per
    frame so the slowest projection worth measuring clears the clutter-filter cutoff and the
    fastest stays under `v_N`.
-2. The plug-flow control for the systematic error.
-3. Tissue motion in the phantom (breathing-like drift), the case where SVD should pull
+2. Tissue motion in the phantom (breathing-like drift), the case where SVD should pull
    ahead of mean subtraction.
-4. Then more phantoms, to turn this ranking into findings.
+3. Then more phantoms, to turn this ranking into findings.
+
+## Lesson: why arrows outside the vessel, and other strategies (steps 9–10)
+
+Each explanation was tested with a run that could prove it wrong (lowest-error design
+of step 8, one phantom).
+
+**Are the arrows outside the vessel noise?** No. Without any receiver noise, 80 % of
+the shown arrows are off the vessel (precision 20 %), spread up to 12 mm from the wall.
+They are real blood echo shown in the wrong place.
+
+**Blur near the wall, or a floor far away?** A floor. Imaged out into a margin that
+holds no scatterer at all, the flow power falls within about 1.5 mm of the wall (the
+main lobe), then stays flat at −11 to −13 dB out to 15 mm. That is the sparse spiral's
+diffuse floor: each flowing point leaks about 1/N of its power everywhere, and a
+vessel is thousands of flowing points, so the leaks add up. A trust gate at 5 % of the
+best block (−13 dB) passes it. The floor carries velocity too (0.15–0.27 m/s outside
+the wall). Summing the 8 transmit caps coherently lowers it by 6–8 dB: the transmit
+side of a spread aperture suppresses the floor as well (two-way floor).
+
+**Flattened profile: blur or scale error?** Mostly a scale error. With plug flow (the
+same scatterers, all at the peak speed) the centre still reads 69 %, where blur would
+leave it near 100 %.
+
+**Where does the scale error come from?** The projection directions. A projection
+reads the velocity along the image's local spatial frequency k (the phase advances by
+k · dr when the blood moves dr). The geometry, (a_tx + a_rx)/2, overestimates its
+lateral part by up to 40 % on the outer petals: the caps' directivity, the pulse
+spectrum and the beamformer reshape the image. Measuring k in each projection's own
+image (the phase step between neighbouring voxels, the spatial counterpart of the Kasai
+estimator; Loupas et al. 1995 do this along depth) raises the plug centre to 79 %.
+The mean clutter filter is not the cause: on 8 frames it pushes slow phases *up*.
+
+**Which arrows to show?** Swept from lenient to strict, flow power alone is the best
+gate (about 88 % precision at 80 % recall). Kasai coherence and the agreement between
+projections, or between two halves of the aperture, are near chance: the leaked echo
+is real, coherent blood, and both halves of the aperture see it alike.
+
+| Strategy (with noise) | random error | systematic error | centre | precision | recall |
+|---|---|---|---|---|---|
+| Doppler, 40 projections (step 8 best) | 13 % | 29 % | 63 % | 33 % | 95 % |
+| same, image directions | 14 % | 26 % | 70 % | 39 % | 93 % |
+| Doppler, 8 caps summed, 5 projections | 26 % | 26 % | 64 % | 86 % | 87 % |
+| same, image directions | 28 % | 18 % | 86 % | 87 % | 84 % |
+| speckle tracking + Kasai, full aperture | 27 % | 24 % | 78 % | 97 % | 19 % |
+
+Errors in % of the 0.5 m/s peak over the vessel core; centre = measured / true speed
+within 1.5 mm of the axis. Summing the transmits before the petals fixes detection;
+image directions fix most of the scale; together they halve the systematic error and
+keep 87 % precision, at the price of twice the random error (5 projections instead of
+40). Speckle tracking uses the full aperture (finest cell) but loses most of the
+vessel at the default gate and still under-reads.
+
+![testing the hypotheses](expected/hypothesis_tests.png)
+![the same RF with and without noise](expected/noise_vs_no_noise_3d.png)
+![strategies and gates](expected/strategies.png)
+![lowest-error strategy along and across the vessel](expected/slices_strategies_best.png)
+![fewest false arrows: 8 caps summed, image directions](expected/slices_strategies_cleanest.png)
+![the same in 3-D](expected/flow_3d_strategies_cleanest.png)
+
+**Open, with the test that would answer it:**
+- The plug centre still reads 79 %, not 100 %: floor leakage mixing phases from the
+  rest of the vessel, or k measured too coarsely on 1 mm voxels? Test: a shorter vessel
+  (less flowing volume, less floor) and a finer lateral grid.
+- Speckle tracking under-reads (lateral speed ratio about 0.73): sub-voxel peak bias, or
+  the velocity gradient inside the 2 mm block? Test: an interpolated correlation peak
+  and a finer grid.
+- Get both: 40 projections for low random error and a low floor. Candidate: sum caps
+  in pairs or fours (fewer, cleaner projections), with power gating and image
+  directions.
 
 ### What the literature does
 

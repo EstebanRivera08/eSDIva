@@ -21,7 +21,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pyvista as pv
-from scipy.ndimage import map_coordinates
+from scipy.ndimage import map_coordinates, uniform_filter
 
 from step1_spiral_probe import (
     APERTURE_RADIUS_MM,
@@ -177,6 +177,7 @@ def doppler_iq(
     echo_frequency=None,
     fnum=WIDE_FNUM,
     clutter_filter="mean",
+    grid_mm=None,
 ):
     """Clutter-filtered IQ packet of one transmit group heard by one receive group.
 
@@ -184,6 +185,7 @@ def doppler_iq(
     events of `group` are compounded coherently into one image per frame. The echo
     frequency is measured on the beamformed frames unless given. `clutter_filter` is a
     key of CLUTTER_FILTERS, or None to keep everything (only for a tissue-free phantom).
+    `grid_mm` replaces the default image grid (the phantom box).
     """
     events = [frame_events[i] for i in group]
     frames = []
@@ -194,7 +196,13 @@ def doppler_iq(
             "t0_per_event": coords["t0_per_event"][emissions],
         }
         volume, axes = beamform(
-            rf[emissions], frame_coords, events, probe, GRID_MM, listening, fnum
+            rf[emissions],
+            frame_coords,
+            events,
+            probe,
+            grid_mm or GRID_MM,
+            listening,
+            fnum,
         )
         frames.append(volume)
     frames = np.stack(frames)
@@ -220,7 +228,7 @@ CLUTTER_FILTERS = {
 
 
 def kasai_velocity(iq, prf_doppler, echo_frequency):
-    """Velocity projection and flow power: the Kasai autocorrelation estimator.
+    """Velocity projection, flow power and coherence: the Kasai autocorrelation estimator.
 
     The colour-Doppler estimator of Kasai et al. (IEEE Trans. Sonics Ultrason. 1985).
     Between two consecutive frames (1/PRF apart) a scatterer moving at v along the
@@ -228,10 +236,13 @@ def kasai_velocity(iq, prf_doppler, echo_frequency):
     by 4 pi f v / (c PRF). R(1) = sum of conj(frame n) x frame n+1 over the packet averages
     that turn, weighting each frame pair by its echo strength; its angle gives v.
     Past the Nyquist velocity c PRF / (4 f) the phase passes pi and wraps (aliasing).
+    Coherence |R(1)| / R(0) (R(0) = mean echo power) is 1 for a clean, steady phase turn
+    and near 0 for noise, whose phase jumps at random from frame to frame.
     """
-    r1 = np.sum(np.conj(iq[:-1]) * iq[1:], axis=0)
+    r1 = np.mean(np.conj(iq[:-1]) * iq[1:], axis=0)
+    r0 = (np.abs(iq) ** 2).mean(axis=0)
     velocity = -C * prf_doppler / (4 * np.pi * echo_frequency) * np.angle(r1)
-    return velocity, (np.abs(iq) ** 2).mean(axis=0)
+    return velocity, r0, np.abs(r1) / np.maximum(r0, 1e-30)
 
 
 def velocity_window(prf_doppler, echo_frequency, clutter_filter="mean"):
@@ -257,6 +268,35 @@ def velocity_window(prf_doppler, echo_frequency, clutter_filter="mean"):
 ESTIMATORS = ("least squares", "power-weighted")
 
 
+def image_direction(iq, echo_frequency, smooth=(3, 3, 9)):
+    """Projection direction read from the image itself, not from the probe geometry.
+
+    The Doppler phase a voxel turns between frames is k . (displacement), with k the
+    local spatial frequency of the image (rad/m): the echo phase advances by k . dr
+    when a scatterer moves dr. Geometry predicts k = 4 pi f (a_tx + a_rx) / (2 c), but
+    the caps' directivity, the pulse spectrum and the beamformer's low-pass reshape it.
+    Here k is measured as the phase step between neighbouring voxels, the spatial
+    counterpart of the Kasai R(1) (Loupas et al., IEEE TUFFC 1995, estimate the axial
+    part this way), averaged over the packet and a few voxels. The depth part adds
+    back the carrier the IQ demodulation removed. Returned as the direction the
+    Kasai projection reads along: d = k c / (4 pi f), (..., 3).
+    """
+    step_m = 1e-3 * np.array([GRID_MM[k] for k in ("dx", "dy", "dz")])
+    k = []
+    for axis in range(3):
+        ahead = [slice(None)] * 4
+        behind = [slice(None)] * 4
+        ahead[axis + 1], behind[axis + 1] = slice(1, None), slice(None, -1)
+        product = np.sum(iq[tuple(ahead)] * np.conj(iq[tuple(behind)]), axis=0)
+        product = np.pad(product, [(0, int(a == axis)) for a in range(3)], mode="edge")
+        product = uniform_filter(product.real, smooth) + 1j * uniform_filter(
+            product.imag, smooth
+        )
+        k.append(np.angle(product) / step_m[axis])
+    k[2] = k[2] + 4 * np.pi * echo_frequency / C
+    return np.stack(k, axis=-1) * C / (4 * np.pi * echo_frequency)
+
+
 def measure_projections(
     rf,
     coords,
@@ -265,6 +305,7 @@ def measure_projections(
     scheme,
     frame_slots=None,
     clutter_filter="mean",
+    directions="model",
 ):
     """Every Doppler projection of one acquisition, before any fit.
 
@@ -272,11 +313,13 @@ def measure_projections(
     along (a_tx + a_rx)/2. `frame_slots` is the number of emission periods per frame
     (default: one per fired cap; more when the frame holds idle slots), which sets the
     Doppler PRF. Returns the projections (..., K), their directions (..., K, 3; zero
-    where no cap hears the voxel), their flow powers (..., K), the voxel positions and
-    the grid axes.
+    where no cap hears the voxel), their flow powers (..., K), the voxel positions, the
+    grid axes and the Kasai coherence of each projection (..., K). `directions`:
+    "model" from the probe geometry, (a_tx + a_rx)/2; "image" measured from each
+    projection's image (see `image_direction`).
     """
     prf_doppler = PRF_EMISSION / (frame_slots or len(frame_events))
-    projections, sensitivities, power = [], [], []
+    projections, sensitivities, power, coherence = [], [], [], []
     echo_frequency = None
     for group in transmit_groups:
         events = [frame_events[i] for i in group]
@@ -291,17 +334,24 @@ def measure_projections(
                 fnum,
                 clutter_filter,
             )
-            projection, flow_power = kasai_velocity(iq, prf_doppler, echo_frequency)
+            projection, flow_power, coherent = kasai_velocity(
+                iq, prf_doppler, echo_frequency
+            )
             projections.append(projection)
-            sensitivities.append(sensitivity(voxels, events, listening, fnum))
+            coherence.append(coherent)
+            sensitivities.append(
+                image_direction(iq, echo_frequency)
+                if directions == "image"
+                else sensitivity(voxels, events, listening, fnum)
+            )
             power.append(flow_power)
-    directions = np.nan_to_num(np.stack(sensitivities, axis=-2))
     return (
         np.stack(projections, axis=-1),
-        directions,
+        np.nan_to_num(np.stack(sensitivities, axis=-2)),
         np.stack(power, axis=-1),
         voxels,
         axes,
+        np.stack(coherence, axis=-1),
     )
 
 
@@ -342,7 +392,7 @@ def estimate_vectors(
     estimator="power-weighted",
 ):
     """Per-voxel 3-D velocity, summed flow power, fit residual, voxels and axes."""
-    measured, directions, power, voxels, axes = measure_projections(
+    measured, directions, power, voxels, axes, _ = measure_projections(
         rf, coords, frame_events, transmit_groups, scheme
     )
     return (*fit_vectors(measured, directions, power, estimator), voxels, axes)
@@ -560,33 +610,59 @@ def flow_figures(velocity, flow_power, residual, voxels, axes, design):
     in_plane = np.stack(
         [(centres - VESSEL_CENTER_MM) @ u, (centres - VESSEL_CENTER_MM) @ w]
     )
-    for field, color, label in [
-        (truth, "white", "true flow"),
-        (arrows, COLORS["orange"], "measured flow"),
-    ]:
-        along.quiver(
-            *in_plane,
-            field @ u,
-            field @ w,
-            color=color,
-            angles="xy",
-            scale_units="xy",
-            scale=PEAK_VELOCITY / POOL_MM,
-            width=0.0028,
-            label=label,
-        )
+    quiver_style = {
+        "angles": "xy",
+        "scale_units": "xy",
+        "scale": PEAK_VELOCITY / POOL_MM,
+    }
+    along.quiver(
+        *in_plane,
+        truth @ u,
+        truth @ w,
+        color="white",
+        width=0.0016,
+        label="true flow",
+        **quiver_style,
+    )
+    measured_arrows = along.quiver(
+        *in_plane,
+        arrows @ u,
+        arrows @ w,
+        np.linalg.norm(arrows, axis=-1),
+        cmap=SPEED_CMAP,
+        clim=(0, PEAK_VELOCITY),
+        width=0.0032,
+        label="measured flow",
+        **quiver_style,
+    )
+    top.colorbar(
+        measured_arrows,
+        cax=along.inset_axes([1.015, 0.0, 0.018, 1.0]),
+        label="measured speed (m/s)",
+    )
     along.set(
         xlabel="position along the vessel (mm)",
         ylabel="depth across the vessel (mm)",
     )
     titled(
         along,
-        "A   Along the vessel: measured (orange) and true (white) velocity",
+        "A   Along the vessel: measured (coloured by speed) and true (white) velocity",
         "Grey: power Doppler, the blood echo left after the clutter filter. One arrow = "
-        f"mean velocity over a {POOL_MM:.0f} x {POOL_MM:.0f} mm block, drawn only where "
-        "the projections agree; length proportional to speed.",
+        f"mean velocity over a {POOL_MM:.0f} x {POOL_MM:.0f} mm block,\n"
+        "drawn only where the block's trust passes the gate; length proportional to speed.",
     )
     along.legend(
+        handles=[
+            plt.Line2D([], [], color="white", marker=">", lw=1.5, label="true flow"),
+            plt.Line2D(
+                [],
+                [],
+                color=SPEED_CMAP(0.75),
+                marker=">",
+                lw=2.5,
+                label="measured flow",
+            ),
+        ],
         loc="lower right",
         ncols=2,
         frameon=True,

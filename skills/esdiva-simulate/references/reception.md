@@ -309,6 +309,47 @@ decorrelation (flat across a 4× change in displacement per lag; worth +0.3 %).
 also halves the Nyquist velocity. Run it on a control slow enough to stay
 unambiguous, or the estimate folds and the result is meaningless.
 
+### Vector Doppler with a sparse 2-D aperture: what was measured
+
+From `examples/advanced/vector_flow_spiral/` (252 diverging caps on a golden spiral,
+3.6 λ pitch at 1 MHz, multi-angle Doppler + least-squares vector fit, one phantom).
+Only results backed by a discriminating run are listed.
+
+- **A sparse aperture leaks flow far outside the vessel, and noise is not the cause.**
+  An aperiodic sparse array turns grating lobes into a diffuse floor of about 1/N of
+  the peak power per point. Blood is an extended moving target, so every flowing
+  point adds its floor: the leaked echo carries real Doppler power and real velocity.
+  *Test:* without receiver noise, 80 % of the shown arrows were off the vessel; imaged
+  out into a margin with no scatterer at all, flow power fell within ~1.5 mm of the
+  wall (main lobe) and then stayed flat at −11 to −13 dB out to 15 mm (floor). A gate
+  at −13 dB passes it.
+- **Spreading and coherently summing the transmits lowers that floor** (two-way
+  floor): 8 spread caps summed before receive beamforming lowered the plateau by
+  6–8 dB and raised the share of arrows on flow from 20–33 % to ~86 %, at the cost of
+  fewer projections (more random error).
+- **Leaked echo cannot be rejected by consistency tests.** It is real, coherent blood,
+  seen alike by every projection and by both halves of the aperture: Kasai coherence
+  |R(1)|/R(0), fit residual and split-aperture agreement gated at chance level. Flow
+  power was the best gate (~88 % precision at 80 % recall).
+- **A projection reads along the image's local spatial frequency k, not along the
+  geometric bisector.** The Doppler phase per frame is k·Δr. With wide sub-apertures
+  of directive elements, the image's k differs from (2π f/c)(a_tx + a_rx): measured,
+  the geometry overestimated the lateral part by up to 40 % on the outer receive
+  petals, compressing every projection toward a common value and scaling the vector
+  down. *Test:* plug flow read 69 % at the centre with geometric directions (so not
+  blur) and 79 % with k measured in each projection's own image (phase step between
+  neighbouring voxels, the spatial counterpart of Kasai's R(1)). Measure k; do not
+  assume it.
+- **Mean-subtraction clutter filtering on a short packet biases slow Kasai phases
+  UP, not down** (N = 8: +18 % at 0.2 rad/frame, +12 % at 0.4, negligible above
+  0.8). It cannot explain an under-reading.
+- **SVD = mean subtraction when tissue is still**: the strongest singular component
+  is then the slow-time mean. Test SVD only with tissue motion or long packets.
+
+**Refuted here:** receiver noise as the source of the false arrows; resolution-cell
+blur as the main cause of the flattened profile (plug control); the mean filter as
+the cause of the low readings; "ghosts land differently for each aperture half".
+
 ## What the RF output actually is (writing your own beamformer)
 
 The built-in beamformers are a convenience, not the interface. The simulator's job

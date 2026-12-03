@@ -65,18 +65,28 @@ def along_and_across(points_mm):
     return along, across
 
 
-def true_velocity(points_mm):
-    """Poiseuille velocity vector (m/s) at each point; zero outside the lumen."""
+def speed_profile(across_mm, profile="parabolic"):
+    """Blood speed (m/s) at a distance from the axis. "parabolic" (Poiseuille) is still
+    at the wall; "plug" moves the whole lumen at the peak speed, a control that a blurred
+    image cannot flatten further, so it separates blur from a scale error."""
+    if profile == "plug":
+        return np.full_like(across_mm, PEAK_VELOCITY)
+    return PEAK_VELOCITY * (1 - (across_mm / VESSEL_RADIUS_MM) ** 2)
+
+
+def true_velocity(points_mm, profile="parabolic"):
+    """Velocity vector (m/s) at each point; zero outside the lumen."""
     along, across = along_and_across(points_mm)
     inside = (across < VESSEL_RADIUS_MM) & (np.abs(along) < VESSEL_LENGTH_MM / 2)
-    speed = PEAK_VELOCITY * (1 - (across / VESSEL_RADIUS_MM) ** 2) * inside
+    speed = speed_profile(across, profile) * inside
     return speed[..., None] * FLOW_DIRECTION
 
 
-def build_phantom(n_emissions=N_EMISSIONS, seed=PHANTOM_SEEDS[0]):
+def build_phantom(n_emissions=N_EMISSIONS, seed=PHANTOM_SEEDS[0], profile="parabolic"):
     """Scatterer positions for every emission (n_emissions, N_scat, 3) and amplitudes.
 
-    The seed picks one random realization of the same vessel and tissue.
+    The seed picks one random realization of the same vessel and tissue; `profile` is
+    the flow profile across the lumen (see `speed_profile`).
     """
     rng = np.random.default_rng(seed)
 
@@ -89,7 +99,7 @@ def build_phantom(n_emissions=N_EMISSIONS, seed=PHANTOM_SEEDS[0]):
         :, None
     ] * up
     start = rng.uniform(-VESSEL_LENGTH_MM / 2, VESSEL_LENGTH_MM / 2, N_BLOOD)
-    speed_mm_s = PEAK_VELOCITY * 1e3 * (1 - (radius / VESSEL_RADIUS_MM) ** 2)
+    speed_mm_s = 1e3 * speed_profile(radius, profile)
 
     time_s = np.arange(n_emissions) / PRF_EMISSION
     travelled = start + speed_mm_s * time_s[:, None]

@@ -120,7 +120,7 @@ for layout in TRANSMIT_LAYOUTS:  # "4 central" first: it sets the noise level
             if all((layout, regime, scheme, e) in results for e in ESTIMATORS):
                 continue
             print(f"{layout}, {regime}: beamforming with '{scheme}'")
-            measured, directions, power, voxels, _ = measure_projections(
+            measured, directions, power, voxels, *_ = measure_projections(
                 received, coords, events, one_by_one, scheme
             )
             for estimator in ESTIMATORS:

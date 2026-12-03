@@ -44,6 +44,8 @@ uv run examples/advanced/vector_flow_spiral/step5_design_the_transmit.py  # less
 uv run examples/advanced/vector_flow_spiral/step6_compare_transmits.py    # lesson: simulated
 uv run examples/advanced/vector_flow_spiral/step7_receive_and_estimator.py  # transmit x receive x fit
 uv run examples/advanced/vector_flow_spiral/step8_velocity_window.py       # speed window, levers
+uv run examples/advanced/vector_flow_spiral/step9_hypothesis_tests.py     # test each explanation
+uv run examples/advanced/vector_flow_spiral/step10_strategies.py          # other strategies, gates
 ```
 
 ## Lesson: transmit and receive together, and the fit
@@ -122,3 +124,29 @@ findings.
     same 8-frame sequence and one phantom, and `PHANTOM_SEEDS` adds phantoms whose spread
     tells real effects from speckle luck. Each machine writes to
     its own `out/<MACHINE>/` folder, and step 3 times your machine before it starts.
+
+## Why arrows outside the vessel, and other strategies
+
+Step 9 tests each explanation with a run that could prove it wrong. The arrows outside
+the vessel are not noise: without noise, 80 % of them are still off the vessel. They are
+real blood echo leaking through the sparse spiral's diffuse floor, flat at −11 to −13 dB
+out to 15 mm past the wall, which a 5 % trust gate lets through; summing the transmit caps
+coherently lowers it by 6–8 dB. The flattened profile is mostly a scale error, not blur:
+plug flow still reads 69 % at the centre. Its source is the projection directions:
+the geometry overestimates their lateral part by up to 40 %, and measuring each
+projection's direction as the local spatial frequency of its own image raises the plug
+centre to 79 %.
+
+![testing the hypotheses](../expected/advanced/vector_flow_spiral/hypothesis_tests.png)
+![the same RF with and without noise](../expected/advanced/vector_flow_spiral/noise_vs_no_noise_3d.png)
+
+Step 10 compares strategies on the same RF. Flow power is the best gate; Kasai coherence
+and projection agreement cannot tell leaked blood from real flow. Summing the 8 transmit
+caps before the receive petals, with image-measured directions, halves the systematic
+error (18 % of peak, centre at 86 %) and keeps 87 % of the shown arrows on flow, at
+twice the random error of 40 separate projections.
+
+![strategies and gates](../expected/advanced/vector_flow_spiral/strategies.png)
+![lowest-error strategy along and across the vessel](../expected/advanced/vector_flow_spiral/slices_strategies_best.png)
+![fewest false arrows: 8 caps summed, image directions](../expected/advanced/vector_flow_spiral/slices_strategies_cleanest.png)
+![the same in 3-D](../expected/advanced/vector_flow_spiral/flow_3d_strategies_cleanest.png)

@@ -180,7 +180,7 @@ for name, design in DESIGNS.items():
             if (name, regime, clutter) in results:
                 continue
             print(f"{name}, {regime}, clutter filter {clutter}")
-            measured, directions, power, voxels, _ = measure_projections(
+            measured, directions, power, voxels, *_ = measure_projections(
                 received,
                 coords,
                 events,
@@ -386,7 +386,7 @@ rf, coords, events = acquire(design)
 received = add_receiver_noise(rf, sigma)
 if design.coded:
     received = decode(received, len(events))
-measured, directions, power, voxels, axes = measure_projections(
+measured, directions, power, voxels, axes, _ = measure_projections(
     received,
     coords,
     events,

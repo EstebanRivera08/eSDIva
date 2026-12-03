@@ -573,6 +573,15 @@ yourself; resume cannot detect it.
   emission rate (a compounded frame fires N angles back to back). Get it wrong
   and one sequence's velocities are scaled by N, which reads as a physics result.
 
+- **Sparse 2-D apertures (`examples/advanced/vector_flow_spiral/`):** the diffuse
+  floor of an aperiodic sparse array (~1/N per point) sums over an extended moving
+  vessel and leaks real Doppler power and velocity far outside it (flat −11 to
+  −13 dB plateau out to 15 mm; present without noise). Coherently summing spread
+  transmits lowers it 6–8 dB; coherence/residual/split-aperture gates cannot reject
+  it (it is real blood), flow power can. A multi-angle projection reads along the
+  image's measured k, not the geometric (a_tx + a_rx)/2 (lateral part overestimated
+  up to 40 %; plug centre 69 → 79 % with measured k). Full list with tests:
+  `skills/esdiva-simulate/references/reception.md`.
 ### 7. Symptom → cause quick table
 
 | Symptom | First suspect |

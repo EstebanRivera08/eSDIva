@@ -269,7 +269,9 @@ env, coords = sim.scan_focusline([0, 0, 30], pts, amp, FoverD=2.0,
    signal (DAS low-passes it — channel RF reads 4.5 % high and biases every
    velocity); use a plug-flow control to separate a scale error from
    resolution-cell smoothing; expect elevation (`λz/H`, unfocused) to dominate
-   profile flattening; add noise before any sensitivity claim. Measurements and
+   profile flattening (linear arrays); with sparse 2-D apertures expect the
+   diffuse floor to leak flow outside the vessel and measure each projection's
+   k-vector instead of assuming (a_tx + a_rx)/2; add noise before any sensitivity claim. Measurements and
    the refuted hypotheses: `ARCHITECTURE.md` § Imaging Recipe 6.
 
 **Visualize**: `plot2D_pressure_slices(p, coords=coords, db_scale=True)` (mono 3D or

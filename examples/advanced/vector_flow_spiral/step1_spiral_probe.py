@@ -21,7 +21,6 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.colors import LinearSegmentedColormap
 from scipy.linalg import hadamard
 from scipy.signal import hilbert
 
@@ -52,9 +51,7 @@ COLORS = {
     "grid": "#e8e7e3",
     "surface": "#fcfcfb",
 }
-SPEED_CMAP = LinearSegmentedColormap.from_list(  # one hue, light (slow) to dark (fast)
-    "speed", ["#e9f2fd", "#9ec5f4", "#3987e5", "#1c5cab", "#0d366b"]
-)
+SPEED_CMAP = plt.get_cmap("jet")  # speed: blue (slow) to red (fast), the scanner convention
 plt.rcParams.update(
     {
         "figure.facecolor": COLORS["surface"],
