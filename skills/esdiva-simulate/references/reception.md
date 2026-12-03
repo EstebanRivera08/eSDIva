@@ -360,6 +360,12 @@ Only results backed by a discriminating run are listed.
   gave no further gain (independent projections predict ~12 %), and 8 disjoint
   half-size sectors matched 8 overlapping ones. Count receive angles as correlated
   looks, not independent ones.
+- **More frames do lower that error.** Doubling the Doppler packet (8 → 16) lowered
+  the random error by 1.4–1.6× (√2 expected for independent speckle), while a second
+  8-frame packet alone matched the first. The plateau is per-cell speckle shared by
+  all receive angles; new looks in time average it out. Side effects: the
+  mean-filter cutoff (≈ PRF/2N) halves, so systematic error fell 17 → 14 % but
+  precision fell 81 → 73 %, and the volume rate halves.
 
 **Refuted here:** receiver noise as the source of the false arrows; resolution-cell
 blur as the main cause of the flattened profile (plug control); the mean filter as

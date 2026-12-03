@@ -150,6 +150,7 @@ least-squares fit.
 | `step9_hypothesis_tests.py` | Tests each explanation of the errors: noise vs misplaced echo, floor vs blur, blur vs scale error (plug flow), projection directions |
 | `step11_more_caps_per_frame.py` | 16 caps per frame (Hadamard), grouped afterwards; why caps cannot be fired together as one source; Hadamard-motion control |
 | `step12_overlapping_receive.py` | More receive petals after summing caps: overlapping 90° sectors vs a disjoint control |
+| `step13_longer_packet.py` | 16-frame Doppler packet: are the remaining errors speckle (time looks help) or angles? |
 | `step10_strategies.py` | Other vector strategies on the same RF (summed transmits, image-measured directions, speckle tracking) and which arrows to show |
 
 ```bash
@@ -165,6 +166,7 @@ uv run examples/advanced/vector_flow_spiral/step9_hypothesis_tests.py   # one ne
 uv run examples/advanced/vector_flow_spiral/step10_strategies.py        # processing only
 uv run examples/advanced/vector_flow_spiral/step11_more_caps_per_frame.py  # two new RFs
 uv run examples/advanced/vector_flow_spiral/step12_overlapping_receive.py  # processing only
+uv run examples/advanced/vector_flow_spiral/step13_longer_packet.py        # one new RF, 16 frames
 ```
 
 ## Lesson: transmit and receive together, and the fit (step 7)
@@ -445,14 +447,51 @@ grouped in fours: 14 → 12 % from 20 to 36 projections, then flat at 68). Hypot
 why: the projections all share the same blood scatterers and differ only by receive
 angle, so their speckle errors stay correlated; the remaining random error would then
 be set by the speckle of each resolution cell, which only more frames or more
-independent looks (transmit angles, compounding over time) reduce. Untested.
-
-Best total error so far: 16 caps per frame, all summed, 8 or 16 overlapping receive
-petals (a tie: 18 % random, 17–18 % systematic, centre at 80 %, 77–81 % precision,
-97–98 % recall; the slices below show 16).
+independent looks (transmit angles, compounding over time) reduce. Step 13 tests it.
 
 ![overlapping receive petals](expected/overlapping_receive.png)
-![best so far along and across the vessel](expected/slices_overlapping_best.png)
+![step 12 best along and across the vessel](expected/slices_overlapping_best.png)
+
+## Lesson: a longer Doppler packet (step 13)
+
+If the step-12 plateau is speckle, new looks in time should break it where new angles
+did not: over a longer packet the blood moves on (0.8 mm per frame at the peak) and new
+scatterers fill each cell. Same 16 caps, 16 frames instead of 8; the phantom is
+deterministic, so frames 1–8 are the step-12 acquisition (and reproduce its numbers).
+With noise, 16 caps all summed:
+
+| Receive | packet | random error | systematic error | centre | precision | recall |
+|---|---|---|---|---|---|---|
+| centre + 4 quadrants | frames 1–8 | 22 % | 17 % | 80 % | 82 % | 96 % |
+| centre + 4 quadrants | frames 9–16 (control) | 22 % | 16 % | 83 % | 85 % | 95 % |
+| centre + 4 quadrants | 16 frames | 14 % | 14 % | 84 % | 75 % | 100 % |
+| centre + 8 overlapping 90° | frames 1–8 | 18 % | 17 % | 80 % | 81 % | 97 % |
+| centre + 8 overlapping 90° | frames 9–16 (control) | 18 % | 16 % | 82 % | 84 % | 95 % |
+| centre + 8 overlapping 90° | 16 frames | 13 % | 14 % | 83 % | 73 % | 100 % |
+
+- **Time looks do what angles could not.** Doubling the packet lowers the random error
+  by 1.4–1.6× (prediction for independent speckle: √2 = 1.41), while doubling the
+  receive angles had stopped helping. The control (frames 9–16 alone) gives the same
+  error as frames 1–8, so the gain comes from combining the two, not from a better
+  second half. This supports the step-12 hypothesis: the remaining random error is
+  the speckle of each resolution cell, shared by all receive angles.
+- With caps in fours the gain is smaller (14 → 11 %, 12 → 10 %): that design was
+  already closer to a floor that time does not average out.
+- **Systematic error drops 17 → 14 %.** Expected from the confound: N frames halve the
+  mean filter's cutoff (about PRF / 2N), so slow projections are pulled less.
+- **Precision drops 82 → 73–75 %** while recall reaches 100 %. Hypothesis (untested):
+  the lower clutter-filter cutoff now passes the slow floor leakage just outside the
+  vessel. Test: rerun 16 frames with the 8-frame cutoff (SVD or a high-pass with fixed
+  cutoff) and see if precision comes back.
+- The cost is time: the packet doubles to 25.6 ms (625 Hz Doppler PRF), so the
+  volume rate of velocity estimates halves.
+
+Best total error so far: 16 caps per frame, all summed, centre + 8 overlapping
+receive petals, 16-frame packet: 13 % random, 14 % systematic, centre at 83 %, 73 %
+precision, 100 % recall.
+
+![longer packet](expected/longer_packet.png)
+![best so far along and across the vessel](expected/slices_longer_packet_best.png)
 
 ### What the literature does
 

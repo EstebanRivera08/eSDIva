@@ -48,6 +48,7 @@ uv run examples/advanced/vector_flow_spiral/step9_hypothesis_tests.py     # test
 uv run examples/advanced/vector_flow_spiral/step10_strategies.py          # other strategies, gates
 uv run examples/advanced/vector_flow_spiral/step11_more_caps_per_frame.py  # 16 caps per frame
 uv run examples/advanced/vector_flow_spiral/step12_overlapping_receive.py  # more receive petals
+uv run examples/advanced/vector_flow_spiral/step13_longer_packet.py        # 16-frame packet
 ```
 
 ## Lesson: transmit and receive together, and the fit
@@ -165,9 +166,18 @@ systematic error because the blood moves about λ/2 meanwhile.
 Step 12 splits the receive ring into more petals after summing the caps. Eight
 overlapping 90° sectors lower the random error from 22 to 18 %; sixteen add nothing, and
 eight disjoint half-size sectors do as well as eight overlapping ones. Past about eight
-receive directions the projections stop carrying new information. Best so far: 16 caps
-per frame, all summed, 8 or 16 overlapping petals (a tie: 18 % random, 17–18 %
-systematic error, about 80 % of arrows on flow, 97–98 % of the vessel shown).
+receive directions the projections stop carrying new information.
 
 ![overlapping receive petals](../expected/advanced/vector_flow_spiral/overlapping_receive.png)
-![best so far along and across the vessel](../expected/advanced/vector_flow_spiral/slices_overlapping_best.png)
+
+Step 13 doubles the Doppler packet to 16 frames. Where more receive angles had stopped
+helping, more frames lower the random error by about √2 (22 → 14 %, 18 → 13 %), and a
+second 8-frame packet alone does no better than the first: the remaining random error
+is speckle, shared by all receive angles, and only new looks in time average it out.
+The halved clutter-filter cutoff also lowers the systematic error (17 → 14 %) but lets
+more arrows outside the vessel through (precision 81 → 73 %, recall 100 %). Best so
+far: 16 caps per frame, all summed, 8 overlapping petals, 16 frames (13 % random,
+14 % systematic error), at half the volume rate.
+
+![longer packet](../expected/advanced/vector_flow_spiral/longer_packet.png)
+![best so far along and across the vessel](../expected/advanced/vector_flow_spiral/slices_longer_packet_best.png)
