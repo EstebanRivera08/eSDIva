@@ -460,9 +460,9 @@ def step1_figure(images, axes, positions, scatterers):
 
 
 def step2_figure(positions, layouts, windows, speeds, point_images):
-    fig = plt.figure(figsize=(13, 7.6), layout="constrained")
-    top, bottom = fig.subfigures(2, 1, height_ratios=[1.15, 0.85])
-    left, right = top.subfigures(1, 2, width_ratios=[1, 1.45])
+    fig = plt.figure(figsize=(10, 7.4), layout="constrained")
+    top, bottom = fig.subfigures(2, 1, height_ratios=[1.2, 0.8])
+    left, right = top.subfigures(1, 2, width_ratios=[1, 1.25])
     ax = left.subplots()
     probe_axes(
         ax,
@@ -486,7 +486,14 @@ def step2_figure(positions, layouts, windows, speeds, point_images):
             plt.Circle((0, 0), radius, fill=False, ls="--", color=COLORS["muted"])
         )
     ax.set(xlabel="x (mm)", ylabel="y (mm)")
-    ax.legend(loc="upper left", bbox_to_anchor=(0.98, 1.0), fontsize=8.5, markerscale=0.8)
+    ax.legend(
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.2),
+        ncols=3,
+        fontsize=8,
+        handletextpad=0.1,
+        columnspacing=0.6,
+    )
 
     bins = np.geomspace(0.01, 6, 50)
     rows = right.subplots(len(layouts), 1, sharex=True)
@@ -526,8 +533,7 @@ def step2_figure(positions, layouts, windows, speeds, point_images):
     right.text(
         0.0,
         0.955,
-        "Blue: what the vessel core shows to each transmit-receive pair. "
-        "White band: measured.",
+        "Blue: speeds the vessel core shows to each TX-RX pair. White band: measured.",
         transform=right.transSubfigure,
         **{**CAPTION, "va": "top"},
     )
@@ -886,7 +892,9 @@ def step5_numbers_figure(scores):
         )
     axs[0].axvline(0, color=COLORS["ink"], lw=0.9)
     axs[0].set(xlabel="velocity error: mean +- SD (% of peak speed)")
-    axs[0].legend(loc="upper center", bbox_to_anchor=(0.5, -0.13), ncols=3, fontsize=8.5)
+    axs[0].legend(
+        loc="upper center", bbox_to_anchor=(0.5, -0.13), ncols=3, fontsize=8.5
+    )
     axs[0].set(
         yticks=rows,
         yticklabels=[t.replace(": ", chr(10)) for t in titles],
