@@ -19,6 +19,13 @@ Doppler shifts below about PRF / (2N), so 16 frames also halve the cutoff, which
 move the systematic error (slow projections stop being pulled). The random error is the
 discriminating number here.
 
+Second test, on the same RF: 16 frames lowered the systematic error but let more
+arrows through outside the vessel. Hypothesis: the lower cutoff now passes the slow
+floor leakage around the vessel. Control: 16 frames with the 8-frame cutoff, by
+subtracting the mean of each 8-frame half instead of the whole packet. Kasai still
+averages R(1) over all 16 frames. If precision comes back, the cutoff was the cause;
+if the systematic error stays low, the cutoff was not what lowered it.
+
     uv run examples/advanced/vector_flow_spiral/step13_longer_packet.py
 """
 
@@ -38,6 +45,7 @@ from step1_spiral_probe import (
 )
 from step2_flow_phantom import build_phantom
 from step4_vector_flow import (
+    CLUTTER_FILTERS,
     add_receiver_noise,
     fit_vectors,
     flow_figures,
@@ -57,10 +65,18 @@ from settings import OUT, PACKET, SETTINGS
 LONG_PACKET = 2 * PACKET
 RESULTS_FILE = OUT / "longer_packet.pkl"
 DESIGN_RECEIVES = list(RECEIVES)[:2]  # 4 quadrants, 8 overlapping
-PACKETS = {  # name: (first frame, frames)
-    f"frames 1-{PACKET}": (0, PACKET),
-    f"frames {PACKET + 1}-{LONG_PACKET}": (PACKET, PACKET),
-    f"{LONG_PACKET} frames": (0, LONG_PACKET),
+FIXED_CUTOFF = f"mean per {PACKET} frames"
+# The slow-time mean of each PACKET-frame block subtracted on its own: the same
+# high-pass (cutoff about PRF / 2 PACKET) as an 8-frame packet, over any length.
+CLUTTER_FILTERS[FIXED_CUTOFF] = lambda iq: (
+    iq.reshape(-1, PACKET, *iq.shape[1:])
+    - iq.reshape(-1, PACKET, *iq.shape[1:]).mean(axis=1, keepdims=True)
+).reshape(iq.shape)
+PACKETS = {  # name: (first frame, frames, clutter filter)
+    f"frames 1-{PACKET}": (0, PACKET, "mean"),
+    f"frames {PACKET + 1}-{LONG_PACKET}": (PACKET, PACKET, "mean"),
+    f"{LONG_PACKET} frames": (0, LONG_PACKET, "mean"),
+    f"{LONG_PACKET}, {PACKET}-fr cutoff": (0, LONG_PACKET, FIXED_CUTOFF),
 }
 
 
@@ -89,7 +105,7 @@ if __name__ == "__main__":
     received = decode(add_receiver_noise(rf, sigma), n)
 
     estimates = {}
-    for packet, (first, frames) in PACKETS.items():
+    for packet, (first, frames, clutter_filter) in PACKETS.items():
         part = slice(first * n, (first + frames) * n)
         packet_coords = {**coords, "t0_per_event": coords["t0_per_event"][part]}
         for transmit, groups in TRANSMITS.items():
@@ -102,6 +118,7 @@ if __name__ == "__main__":
                     events,
                     groups,
                     petals(*RECEIVES[receive]),
+                    clutter_filter=clutter_filter,
                     directions="image",
                 )
                 estimates[key] = fit_vectors(measured, directions, power)
@@ -113,36 +130,41 @@ if __name__ == "__main__":
                     }
                     RESULTS_FILE.write_bytes(pickle.dumps(cache))
 
-    print(f"\n{'':22s}{'':40s}{'packet':14s}lat SD  bias centre  prec recall")
+    print(f"\n{'':22s}{'':40s}{'packet':22s}lat SD  bias centre  prec recall")
     for (transmit, receive, packet), r in results.items():
         print(
-            f"{transmit:22s}{receive:40s}{packet:14s}"
+            f"{transmit:22s}{receive:40s}{packet:22s}"
             f"{mean_over(r, 'lateral SD'):5.0f}%{mean_over(r, 'bias'):5.0f}%"
             f"{r['centre (%)']:6.0f}%{r['precision (%)']:6.0f}%{r['recall (%)']:6.0f}%"
         )
 
-    # Figure: random and systematic error against packet length, one line per design,
-    # with the 1/sqrt(N) line a speckle-limited estimate would follow.
-    fig, axs = plt.subplots(1, 2, figsize=(14, 5.8), layout="constrained")
+    # Figure: random error, systematic error and precision against packet length, one
+    # line per design, with the 1/sqrt(N) line a speckle-limited estimate would follow.
+    fig, axs = plt.subplots(1, 3, figsize=(20, 6), layout="constrained")
     palette = (COLORS["ink"], COLORS["blue"], COLORS["orange"], COLORS["violet"])
-    short, second, long = PACKETS
+    short, second, long, fixed = PACKETS
+
+    def value(r, metric):
+        return r[metric] if metric in r else mean_over(r, metric)
+
     for color, (transmit, receive) in zip(
         palette, [(t, r) for t in TRANSMITS for r in DESIGN_RECEIVES]
     ):
         label = f"{transmit}; {receive.split(': ')[1]}"
-        for ax, metric in zip(axs, ("lateral SD", "bias")):
-            values = [
-                mean_over(results[transmit, receive, p], metric) for p in (short, long)
-            ]
+        r = {p: results[transmit, receive, p] for p in PACKETS}
+        for ax, metric in zip(axs, ("lateral SD", "bias", "precision (%)")):
+            values = [value(r[p], metric) for p in (short, long)]
             ax.plot([PACKET, LONG_PACKET], values, "o-", color=color, ms=9, label=label)
+            ax.plot(PACKET, value(r[second], metric), "x", color=color, ms=9)
             ax.plot(
-                PACKET,
-                mean_over(results[transmit, receive, second], metric),
-                "x",
+                LONG_PACKET,
+                value(r[fixed], metric),
+                "s",
+                mfc="none",
                 color=color,
-                ms=9,
+                ms=11,
             )
-        start = mean_over(results[transmit, receive, short], "lateral SD")
+        start = mean_over(r[short], "lateral SD")
         axs[0].plot(
             [PACKET, LONG_PACKET],
             [start, start / np.sqrt(2)],
@@ -155,6 +177,7 @@ if __name__ == "__main__":
         ax.set(xticks=[PACKET, LONG_PACKET], xlabel="Doppler packet (frames)")
     axs[0].set(ylabel="random error: lateral SD (% of peak)")
     axs[1].set(ylabel="systematic error (%)")
+    axs[2].set(ylabel="precision: shown arrows on flow (%)")
     titled(
         axs[0],
         "A   Random error",
@@ -165,7 +188,13 @@ if __name__ == "__main__":
         axs[1],
         "B   Systematic error",
         "Bias of the mean vector, vessel core. A longer packet also\n"
-        "halves the clutter-filter cutoff.",
+        "halves the clutter-filter cutoff (about PRF / 2N).",
+    )
+    titled(
+        axs[2],
+        "C   Precision",
+        f"Open squares: {LONG_PACKET} frames with the {PACKET}-frame cutoff (mean of\n"
+        f"each {PACKET}-frame half removed): is the cutoff what lets arrows out?",
     )
     axs[0].legend(fontsize=9)
     fig.suptitle(
@@ -179,14 +208,14 @@ if __name__ == "__main__":
         fig.savefig(FIG_FOLDER / "longer_packet.png", dpi=150)
 
     best = min(
-        (k for k in results if k[2] == long),
+        (k for k in results if k[2] == fixed),
         key=lambda k: mean_over(results[k], "lateral SD")
         + mean_over(results[k], "bias"),
     )
-    print(f"\nLowest total error, {long}: {best[0]}, {best[1]}")
+    print(f"\nLowest total error, {fixed}: {best[0]}, {best[1]}")
     save_flow_figures(
         *flow_figures(
-            *estimates[best], voxels, axes, f"{best[0]}, {best[1]}, {long}\n{NOISY}"
+            *estimates[best], voxels, axes, f"{best[0]}, {best[1]}, {fixed}\n{NOISY}"
         ),
         "_longer_packet_best",
     )

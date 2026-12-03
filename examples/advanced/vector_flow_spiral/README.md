@@ -468,6 +468,12 @@ With noise, 16 caps all summed:
 | centre + 8 overlapping 90° | frames 1–8 | 18 % | 17 % | 80 % | 81 % | 97 % |
 | centre + 8 overlapping 90° | frames 9–16 (control) | 18 % | 16 % | 82 % | 84 % | 95 % |
 | centre + 8 overlapping 90° | 16 frames | 13 % | 14 % | 83 % | 73 % | 100 % |
+| centre + 4 quadrants | 16 frames, 8-frame cutoff | 15 % | 14 % | 84 % | 80 % | 99 % |
+| centre + 8 overlapping 90° | 16 frames, 8-frame cutoff | 13 % | 14 % | 83 % | 79 % | 99 % |
+
+"8-frame cutoff": the slow-time mean of each 8-frame half is removed on its own, which
+keeps the clutter-filter cutoff of an 8-frame packet (0.056 PRF at half power, against
+0.028 PRF for the mean of 16 frames) while Kasai averages R(1) over all 16 frames.
 
 - **Time looks do what angles could not.** Doubling the packet lowers the random error
   by 1.4–1.6× (prediction for independent speckle: √2 = 1.41), while doubling the
@@ -477,18 +483,22 @@ With noise, 16 caps all summed:
   the speckle of each resolution cell, shared by all receive angles.
 - With caps in fours the gain is smaller (14 → 11 %, 12 → 10 %): that design was
   already closer to a floor that time does not average out.
-- **Systematic error drops 17 → 14 %.** Expected from the confound: N frames halve the
-  mean filter's cutoff (about PRF / 2N), so slow projections are pulled less.
-- **Precision drops 82 → 73–75 %** while recall reaches 100 %. Hypothesis (untested):
-  the lower clutter-filter cutoff now passes the slow floor leakage just outside the
-  vessel. Test: rerun 16 frames with the 8-frame cutoff (SVD or a high-pass with fixed
-  cutoff) and see if precision comes back.
+- **Systematic error drops 17 → 14 %, and not because of the cutoff.** 16 frames halve
+  the mean filter's cutoff (about PRF / 2N), the obvious suspect, but with the 8-frame
+  cutoff kept the systematic error is still 14 %. The drop comes from the longer
+  packet itself; why is not tested here.
+- **Precision drops 82 → 73–75 % with the 16-frame cutoff, and the cutoff is most of
+  it.** With the 8-frame cutoff it comes back to 79–80 % (81–82 % at 8 frames), with
+  99 % recall and the same random and systematic errors: the lower cutoff passed slow
+  echoes outside the vessel (that they are the floor leakage, whose phase turns slowly,
+  is a hypothesis). The remaining 2 points are untested.
 - The cost is time: the packet doubles to 25.6 ms (625 Hz Doppler PRF), so the
   volume rate of velocity estimates halves.
 
 Best total error so far: 16 caps per frame, all summed, centre + 8 overlapping
-receive petals, 16-frame packet: 13 % random, 14 % systematic, centre at 83 %, 73 %
-precision, 100 % recall.
+receive petals, 16-frame packet with the 8-frame cutoff: 13 % random, 14 % systematic,
+centre at 83 %, 79 % precision, 99 % recall. Against 8 frames, it trades half the
+volume rate for 5 points less random error and 3 less systematic, at the same precision.
 
 ![longer packet](expected/longer_packet.png)
 ![best so far along and across the vessel](expected/slices_longer_packet_best.png)

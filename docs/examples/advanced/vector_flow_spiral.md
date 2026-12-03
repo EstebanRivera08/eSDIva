@@ -174,10 +174,13 @@ Step 13 doubles the Doppler packet to 16 frames. Where more receive angles had s
 helping, more frames lower the random error by about √2 (22 → 14 %, 18 → 13 %), and a
 second 8-frame packet alone does no better than the first: the remaining random error
 is speckle, shared by all receive angles, and only new looks in time average it out.
-The halved clutter-filter cutoff also lowers the systematic error (17 → 14 %) but lets
-more arrows outside the vessel through (precision 81 → 73 %, recall 100 %). Best so
-far: 16 caps per frame, all summed, 8 overlapping petals, 16 frames (13 % random,
-14 % systematic error), at half the volume rate.
+The systematic error also falls (17 → 14 %). The mean filter over 16 frames halves the
+clutter cutoff, which lets slow echoes outside the vessel through (precision 81 → 73 %).
+A control keeps the 8-frame cutoff by removing the mean of each 8-frame half: precision
+comes back to 79 %, while the random and systematic errors stay at 13 and 14 %, so the
+cutoff explains the precision loss but not the systematic gain. Best so far: 16 caps
+per frame, all summed, 8 overlapping petals, 16 frames with the 8-frame cutoff (13 %
+random, 14 % systematic error, 79 % precision, 99 % recall), at half the volume rate.
 
 ![longer packet](../expected/advanced/vector_flow_spiral/longer_packet.png)
 ![best so far along and across the vessel](../expected/advanced/vector_flow_spiral/slices_longer_packet_best.png)

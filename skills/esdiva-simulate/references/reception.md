@@ -363,9 +363,13 @@ Only results backed by a discriminating run are listed.
 - **More frames do lower that error.** Doubling the Doppler packet (8 → 16) lowered
   the random error by 1.4–1.6× (√2 expected for independent speckle), while a second
   8-frame packet alone matched the first. The plateau is per-cell speckle shared by
-  all receive angles; new looks in time average it out. Side effects: the
-  mean-filter cutoff (≈ PRF/2N) halves, so systematic error fell 17 → 14 % but
-  precision fell 81 → 73 %, and the volume rate halves.
+  all receive angles; new looks in time average it out. The volume rate halves.
+- **A longer packet lowers the mean filter's cutoff (≈ PRF/2N), and that leaks slow
+  echoes outside the vessel.** 16 frames with one mean dropped precision 81 → 73 %;
+  removing the mean of each 8-frame half (same cutoff as 8 frames, R(1) still over
+  16) brought it back to 79 % with no loss in random or systematic error. Keep the
+  cutoff fixed when lengthening the packet. The systematic error fell 17 → 14 % with
+  either filter, so that gain is not the cutoff.
 
 **Refuted here:** receiver noise as the source of the false arrows; resolution-cell
 blur as the main cause of the flattened profile (plug control); the mean filter as
