@@ -149,6 +149,7 @@ least-squares fit.
 | `step8_velocity_window.py` | The measurable speed window, and the levers that move it: frame rate, clutter filter (mean vs SVD), Hadamard coding |
 | `step9_hypothesis_tests.py` | Tests each explanation of the errors: noise vs misplaced echo, floor vs blur, blur vs scale error (plug flow), projection directions |
 | `step11_more_caps_per_frame.py` | 16 caps per frame (Hadamard), grouped afterwards; why caps cannot be fired together as one source; Hadamard-motion control |
+| `step12_overlapping_receive.py` | More receive petals after summing caps: overlapping 90° sectors vs a disjoint control |
 | `step10_strategies.py` | Other vector strategies on the same RF (summed transmits, image-measured directions, speckle tracking) and which arrows to show |
 
 ```bash
@@ -163,6 +164,7 @@ uv run examples/advanced/vector_flow_spiral/step8_velocity_window.py
 uv run examples/advanced/vector_flow_spiral/step9_hypothesis_tests.py   # one new RF (plug flow)
 uv run examples/advanced/vector_flow_spiral/step10_strategies.py        # processing only
 uv run examples/advanced/vector_flow_spiral/step11_more_caps_per_frame.py  # two new RFs
+uv run examples/advanced/vector_flow_spiral/step12_overlapping_receive.py  # processing only
 ```
 
 ## Lesson: transmit and receive together, and the fit (step 7)
@@ -391,8 +393,6 @@ vessel at the default gate and still under-reads.
 - Speckle tracking under-reads (lateral speed ratio about 0.73): sub-voxel peak bias, or
   the velocity gradient inside the 2 mm block? Test: an interpolated correlation peak
   and a finer grid.
-- Receive sub-apertures that overlap, so each transmit group still yields many
-  projections.
 
 ## Lesson: more caps per frame (step 11)
 
@@ -424,6 +424,35 @@ are summed. The trade-off between floor and projections remains; 16 caps all sum
 ties the best total error so far (22 % + 17 %) with the best recall.
 
 ![more caps per frame](expected/more_caps_per_frame.png)
+
+## Lesson: overlapping receive petals (step 12)
+
+Summing the caps leaves few projections; can receive give them back? Same 16-cap RF,
+the outer ring split into more petals (with noise):
+
+| 16 caps, all summed | projections | random error | systematic error | precision | recall |
+|---|---|---|---|---|---|
+| centre + 4 quadrants | 5 | 22 % | 17 % | 82 % | 96 % |
+| centre + 8 overlapping 90° sectors | 9 | 18 % | 17 % | 81 % | 97 % |
+| centre + 16 overlapping 90° sectors | 17 | 18 % | 18 % | 77 % | 98 % |
+| centre + 8 disjoint 45° sectors (control) | 9 | 17 % | 19 % | 83 % | 93 % |
+
+Eight receive directions lower the random error from 22 to 18 %; sixteen give nothing
+more, where independent projections would reach about 12 %. The disjoint control, with
+half-size petals, gives the same random error, so the overlap is not what limits it:
+past about eight directions, the projections stop carrying new information (with caps
+grouped in fours: 14 → 12 % from 20 to 36 projections, then flat at 68). Hypothesis for
+why: the projections all share the same blood scatterers and differ only by receive
+angle, so their speckle errors stay correlated; the remaining random error would then
+be set by the speckle of each resolution cell, which only more frames or more
+independent looks (transmit angles, compounding over time) reduce. Untested.
+
+Best total error so far: 16 caps per frame, all summed, 8 or 16 overlapping receive
+petals (a tie: 18 % random, 17–18 % systematic, centre at 80 %, 77–81 % precision,
+97–98 % recall; the slices below show 16).
+
+![overlapping receive petals](expected/overlapping_receive.png)
+![best so far along and across the vessel](expected/slices_overlapping_best.png)
 
 ### What the literature does
 

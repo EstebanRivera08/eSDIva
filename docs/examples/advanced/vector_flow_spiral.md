@@ -47,6 +47,7 @@ uv run examples/advanced/vector_flow_spiral/step8_velocity_window.py       # spe
 uv run examples/advanced/vector_flow_spiral/step9_hypothesis_tests.py     # test each explanation
 uv run examples/advanced/vector_flow_spiral/step10_strategies.py          # other strategies, gates
 uv run examples/advanced/vector_flow_spiral/step11_more_caps_per_frame.py  # 16 caps per frame
+uv run examples/advanced/vector_flow_spiral/step12_overlapping_receive.py  # more receive petals
 ```
 
 ## Lesson: transmit and receive together, and the fit
@@ -160,3 +161,13 @@ and raise recall to 95–98 %; Hadamard decoding over 16 emissions adds a few po
 systematic error because the blood moves about λ/2 meanwhile.
 
 ![more caps per frame](../expected/advanced/vector_flow_spiral/more_caps_per_frame.png)
+
+Step 12 splits the receive ring into more petals after summing the caps. Eight
+overlapping 90° sectors lower the random error from 22 to 18 %; sixteen add nothing, and
+eight disjoint half-size sectors do as well as eight overlapping ones. Past about eight
+receive directions the projections stop carrying new information. Best so far: 16 caps
+per frame, all summed, 8 or 16 overlapping petals (a tie: 18 % random, 17–18 %
+systematic error, about 80 % of arrows on flow, 97–98 % of the vessel shown).
+
+![overlapping receive petals](../expected/advanced/vector_flow_spiral/overlapping_receive.png)
+![best so far along and across the vessel](../expected/advanced/vector_flow_spiral/slices_overlapping_best.png)

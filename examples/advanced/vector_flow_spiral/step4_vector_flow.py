@@ -317,13 +317,18 @@ def measure_projections(
     grid axes and the Kasai coherence of each projection (..., K). `directions`:
     "model" from the probe geometry, (a_tx + a_rx)/2; "image" measured from each
     projection's image (see `image_direction`).
+    `scheme` is a key of RECEIVE_SCHEMES, or the receive apertures themselves as a
+    list of (cap mask, F-number).
     """
     prf_doppler = PRF_EMISSION / (frame_slots or len(frame_events))
     projections, sensitivities, power, coherence = [], [], [], []
     echo_frequency = None
     for group in transmit_groups:
         events = [frame_events[i] for i in group]
-        for listening, fnum in receive_apertures(scheme, events):
+        apertures = (
+            receive_apertures(scheme, events) if isinstance(scheme, str) else scheme
+        )
+        for listening, fnum in apertures:
             iq, echo_frequency, voxels, axes = doppler_iq(
                 rf,
                 coords,

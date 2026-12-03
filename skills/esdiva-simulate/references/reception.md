@@ -355,6 +355,12 @@ Only results backed by a discriminating run are listed.
   emissions.** Blood moving ~λ/2 during them (16 emissions, 1.6 ms, 0.5 m/s) added
   3 points of systematic vector error against the same caps fired uncoded.
 
+- **More receive sub-apertures saturate quickly.** Splitting the outer receive ring
+  into 8 sectors lowered the vector's random error 22 → 18 %; 16 overlapping sectors
+  gave no further gain (independent projections predict ~12 %), and 8 disjoint
+  half-size sectors matched 8 overlapping ones. Count receive angles as correlated
+  looks, not independent ones.
+
 **Refuted here:** receiver noise as the source of the false arrows; resolution-cell
 blur as the main cause of the flattened profile (plug control); the mean filter as
 the cause of the low readings; "ghosts land differently for each aperture half".
