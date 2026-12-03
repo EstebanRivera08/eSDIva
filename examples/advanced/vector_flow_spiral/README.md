@@ -35,8 +35,43 @@ least-squares fit.
 - The blood moves before every emission, not only between frames.
 - For each receive group, the N emissions of a frame are beamformed and summed coherently
   into one volume.
-- The frames stack into a slow-time signal per voxel (the ensemble).
-- Clutter filter, then lag-1 autocorrelation: one velocity projection per transmit–receive pair.
+- The frames stack into a slow-time signal per voxel: the Doppler packet (8 frames).
+- Clutter filter, then the Kasai autocorrelation estimator: one velocity projection per
+  transmit–receive pair.
+
+**Which Doppler estimator, and where does it come from?**
+- Kasai's autocorrelation estimator (Kasai et al., IEEE Trans. Sonics Ultrason. 1985),
+  the one inside every colour-Doppler scanner.
+- Between two consecutive frames a scatterer moving at v along the projection shortens
+  the round trip by 2v/PRF, so its echo phase turns by 4π f v / (c PRF).
+- Multiply each frame by the conjugate of the previous one and sum over the packet:
+  the angle of that sum is the mean phase turn per frame, hence v. Strong echoes weigh
+  more, which keeps the estimate stable in speckle.
+- Past the Nyquist velocity c PRF / (4f) the turn exceeds half a cycle and wraps:
+  aliasing.
+
+**Which clutter filter, and why not SVD?**
+- The tissue echo is 10–60 dB above blood and must go first. Still tissue returns the
+  same echo in every frame of the packet; blood does not.
+- *Mean subtraction* removes the slow-time mean of each voxel: a fixed high-pass
+  filter with a cutoff near PRF / (2N).
+- *SVD* (Demené et al., IEEE TMI 2015) stacks the packet as a frames × voxels matrix and
+  removes its strongest singular components: the echo shared by many voxels with the
+  same slow-time pattern, i.e. tissue, even when it moves. It is the standard for
+  ultrafast Doppler, where packets hold hundreds of frames and the tissue moves.
+- Here the packet is 8 frames and the tissue is perfectly still, so its first singular
+  component is the slow-time mean: SVD should remove about the same thing. Step 8
+  checks this, and the tissue-free phantom shows what a perfect filter would give.
+
+**What do the error numbers mean?**
+- Each estimate is compared with the true velocity in the vessel core (true speed above
+  half the peak), in % of the 0.5 m/s peak speed.
+- *Random error* (SD): spread of the estimate around its own mean, from speckle and
+  noise. A longer packet or more angles average it down.
+- *Systematic error* (bias): the length of the mean error vector, measured minus true.
+  An offset that averaging does not remove: a flattened profile, a direction tilt.
+- *Precision* and *recall* score the arrows shown: precision is the share of shown
+  arrows that sit on real flow, recall the share of the vessel that shows an arrow.
 
 **Why one cap per emission, and not a plane wave?**
 - The caps are diverging lenses: one cap is a point-like source behind the probe. One
@@ -80,7 +115,7 @@ least-squares fit.
 2. Phantom: a tilted vessel with Poiseuille blood plus still tissue. The blood moves
    before every emission, so each emission gets its own scatterer cloud.
 3. Sequence: a frame is one emission per firing cap (or one Hadamard-coded emission per
-   row); 8 frames make the ensemble. Every cap records every emission.
+   row); 8 frames make the Doppler packet. Every cap records every emission.
 4. RF: `sequence_rf` simulates each emission and checkpoints it to `out/<MACHINE>/`.
 
 **Processing (beamforming only, fast to redo)**
@@ -91,7 +126,7 @@ least-squares fit.
    delay-and-sum every frame into a volume, listening from the caps' virtual sources.
 7. IQ + clutter filter: demodulate at the measured echo frequency, subtract the
    slow-time mean (removes still tissue, and slow flow with it).
-8. Doppler: the lag-1 slow-time autocorrelation gives one velocity projection per
+8. Doppler: the Kasai autocorrelation estimator gives one velocity projection per
    (transmit, receive) pair and voxel, along `(a_tx + a_rx)/2`, plus its flow power.
 9. Vector fit: per voxel, least squares of all projections, each weighted by its flow
    power; the residual says how well the projections agree.
@@ -111,7 +146,7 @@ least-squares fit.
 | `step5_design_the_transmit.py` | Lesson, part 1: the insonification on paper (time budget, projection geometry, cap beam). Seconds |
 | `step6_compare_transmits.py` | Lesson, part 2: simulates six designs without noise and with receiver noise, and checks step 5 |
 | `step7_receive_and_estimator.py` | Transmit ring sweep (+ controls) × three receive schemes × two fits, scored shallow / middle / deep plus detection |
-| `step8_velocity_window.py` | The measurable speed window, and the levers that move it: frame rate, lag, clutter filter, Hadamard coding |
+| `step8_velocity_window.py` | The measurable speed window, and the levers that move it: frame rate, clutter filter (mean vs SVD), Hadamard coding |
 
 ```bash
 uv run examples/advanced/vector_flow_spiral/step1_spiral_probe.py
@@ -172,7 +207,7 @@ questions decide it, and step 5 answers each on paper before anything is simulat
 (`PRF_max = c / 2 z_max` ≈ 11 kHz at 70 mm, so 10 kHz here). N transmits per frame share
 that rate:
 
-| N | Doppler PRF | aliasing limit | 8-frame ensemble | peak phase per frame |
+| N | Doppler PRF | aliasing limit | 8-frame packet | peak phase per frame |
 |---|---|---|---|---|
 | 1 | 10 kHz | 5.66 m/s | 0.8 ms | 16° |
 | 4 | 2.5 kHz | 1.42 m/s | 3.2 ms | 64° |
@@ -212,22 +247,23 @@ the radius in the full simulation.
 **Which speeds can a sequence measure?**
 - Doppler reads each projection from the phase turned between frames, so only projected
   speeds inside a window are measured.
-- Top: aliasing, `v_N = c·PRF_d / (4 f · lag)`. Faster projections wrap and flip sign.
-- Bottom: the clutter filter. Subtracting the slow-time mean of N frames removes Doppler
-  shifts slower than about PRF_d / N, so slow projections are cut with the tissue.
+- Top: the Nyquist velocity `v_N = c·PRF_d / (4 f)`. Faster projections alias: they
+  wrap and flip sign.
+- Bottom: the clutter-filter cutoff. Subtracting the slow-time mean of N frames removes
+  Doppler shifts slower than about PRF_d / (2N), so slow projections go with the tissue.
 - The window's width (top / bottom) is set by N alone; the Doppler PRF only slides it.
-  A longer ensemble widens it, a lower PRF moves it down.
+  A longer packet widens it, a lower PRF moves it down.
 - A tilted vessel projects only part of its speed on each direction: here the
   projections spread over roughly a decade, from wall flow to the axis. The window has
   to hold that whole spread, not just the peak speed.
 
 **Which levers move it?**
 - *Frame rate* (more emissions per frame, or idle slots): slides the window down. Slow
-  projections leave the clutter edge, and the same speed turns more phase per frame.
+  projections leave the clutter-filter cutoff, and the same speed turns more phase per frame.
   Costs aliasing headroom.
-- *Lag*: a lag-2 estimate turns twice the phase but halves `v_N` and averages fewer
-  pairs. It does not move the clutter edge.
-- *Ensemble length*: widens the window and averages more; costs acquisition time.
+- *Clutter filter*: SVD instead of mean subtraction (processing only), against the
+  tissue-free phantom with no filter (the ideal).
+- *Packet size*: widens the window and averages more; costs acquisition time.
 - *Energy* (Hadamard coding): √n more SNR at the same frame rate. Pays only while
   receiver noise limits; it does not touch the window.
 - Each lever is tested against a control that isolates it: 4 central caps with an idle
@@ -236,6 +272,7 @@ the radius in the full simulation.
   same caps.
 
 ![velocity window and levers](expected/velocity_window.png)
+![lowest-error design along and across the vessel](expected/slices_velocity_window_best.png)
 
 ## What the simulations say (one phantom, laptop settings)
 
@@ -243,7 +280,7 @@ The ranking below is a characterization: one phantom cannot separate effects sma
 than the spread between phantoms.
 
 - **The window is badly placed.** About half of the projections in the vessel core sit
-  below the clutter filter's edge, while the aliasing limit is several times above the
+  below the clutter-filter cutoff, while the aliasing limit is several times above the
   fastest projection. The ideal clutter filter cuts the velocity noise of the central
   design by about a third, and most of the shallow-end excess goes with it.
 - **The frame rate, not the extra cap, explains most of the "5 caps beat 4" effect.**
@@ -255,22 +292,31 @@ than the spread between phantoms.
   beam's -6 dB edge always costs (caps beyond it still hear); receiving around the source
   needs spread transmits and still loses to the petals. Power-weighting the fit halves
   the error once receiver noise matters.
+- **SVD does not beat mean subtraction here.** One-component SVD gives the same or a
+  slightly larger error (1–3 % of peak) in every design. Expected: the tissue is
+  perfectly still and the packet holds 8 frames, so the strongest singular component
+  is the slow-time mean itself. SVD earns its place with moving tissue and long
+  packets; this phantom has neither, so it cannot show that gain.
 - **Hadamard coding pays where receiver noise limits** (4 spread caps), and adds nothing
   once the design is limited by speckle and the clutter filter (8 caps on two rings).
-- **Best so far: 8 caps on two rings (½ and ¾ cone), one by one.** More angles, more
+- **Best so far: 8 caps on two rings (½ and ¾ cone).** More angles, more
   speckle looks, and a frame rate that pulls the window down. Its aliasing limit still
   allows a peak flow of about 1 m/s on this vessel.
-- **A bias floor remains in every design**, with the ideal clutter filter too: the
-  lateral speed reads low. Hypothesis: smoothing over the resolution cell (elevation,
-  1 mm voxels). Test: a plug-flow control and a finer grid.
+- **A systematic error of 20–30 % of peak remains in every design**, with the ideal
+  clutter filter too, and it does not shrink with more angles or less noise. The profile
+  shows its shape: flattened, the centre at about 60 % of the true peak, the wall region
+  reading flow where there is none. Hypothesis: spatial smoothing over the resolution
+  cell, which is a few mm for each receive petal (a fraction of the aperture) at 1 MHz,
+  comparable to the 4 mm vessel radius. Test: a plug-flow control (a flat profile does
+  not flatten further) and a wider vessel.
 
 **What to try next, from these findings**
-1. Fit the window to the flow: choose the frames per ensemble and the emissions per
-   frame so the slowest projection worth measuring clears the clutter edge and the
+1. Fit the window to the flow: choose the frames per packet and the emissions per
+   frame so the slowest projection worth measuring clears the clutter-filter cutoff and the
    fastest stays under `v_N`.
-2. A clutter filter that adapts to the tissue (eigen-based) instead of the slow-time
-   mean, so slow blood is not cut with still tissue.
-3. The plug-flow control for the bias floor.
+2. The plug-flow control for the systematic error.
+3. Tissue motion in the phantom (breathing-like drift), the case where SVD should pull
+   ahead of mean subtraction.
 4. Then more phantoms, to turn this ranking into findings.
 
 ### What the literature does
@@ -320,7 +366,7 @@ MACHINE = "laptop"   # or "desktop"
 |---|---|---|---|
 | `CAP_SUBDIVISION` | 8 | 20 | 20 reproduces the cap's measured beam (8 prints an under-resolution warning) |
 | `N_BLOOD`, `N_TISSUE` | 2 500 / 1 500 | 25 000 / 15 000 | about 10 scatterers per resolution cell: real speckle |
-| `ENSEMBLE` | 8 | 8 | same sequence on both: the desktop changes fidelity, not the experiment |
+| `PACKET` | 8 | 8 | same sequence on both: the desktop changes fidelity, not the experiment |
 | `VOXEL_MM` | 1 mm | 0.5 mm | finer vectors (beamforming costs 4×) |
 | `PHANTOM_SEEDS` | 1 phantom | 1 phantom | add seeds for the spread between realizations (needed to turn the ranking above into findings) |
 

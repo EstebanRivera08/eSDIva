@@ -31,7 +31,7 @@ shows, and counts detection over the whole volume: precision (shown arrows that 
 real flow) and recall (vessel that shows flow). Each runs without noise (speckle only)
 and with the common receiver noise of step 6.
 
-What this cannot tell: one phantom, one ensemble length. A difference smaller than the
+What this cannot tell: one phantom, one packet size. A difference smaller than the
 spread between phantoms (add seeds in settings.py) is not a finding.
 
     uv run examples/advanced/vector_flow_spiral/step7_receive_and_estimator.py
@@ -43,6 +43,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from step1_spiral_probe import (
+    COLORS,
     FIG_FOLDER,
     SAVE_FIG,
     central_caps,
@@ -63,7 +64,7 @@ from step4_vector_flow import (
     score,
 )
 from step5_design_the_transmit import BEAM_RADIUS_MM, caps_on_ring
-from settings import ENSEMBLE, OUT, PHANTOM_SEEDS, SETTINGS
+from settings import PACKET, OUT, PHANTOM_SEEDS, SETTINGS
 
 NOISY = f"blood {BLOOD_SNR_DB:.0f} dB above receiver noise"
 REGIMES = ("no noise", NOISY)
@@ -84,15 +85,15 @@ TRANSMIT_LAYOUTS = {
 
 
 def acquire(layout):
-    """Checkpointed RF of `ENSEMBLE` frames of one layout, each cap fired on its own.
+    """Checkpointed RF of `PACKET` frames of one layout, each cap fired on its own.
     The "4 central" folder is step 3's, so its RF is reused, not simulated again."""
     events = diverging_transmits(positions, TRANSMIT_LAYOUTS[layout])
     name = layout.replace("+ ", "").replace(" ", "_")
     folder = OUT / f"phantom_{PHANTOM_SEEDS[0]}" / f"RF_{name}"
-    scatterers, amplitudes = build_phantom(len(events) * ENSEMBLE)
-    print(f"RF of '{layout}': {len(events) * ENSEMBLE} emissions")
+    scatterers, amplitudes = build_phantom(len(events) * PACKET)
+    print(f"RF of '{layout}': {len(events) * PACKET} emissions")
     rf, coords = make_simulator(positions).sequence_rf(
-        scatterers, amplitudes, events * ENSEMBLE, out_path=folder
+        scatterers, amplitudes, events * PACKET, out_path=folder
     )
     return rf, coords, events
 
@@ -151,7 +152,9 @@ def along_ring(scheme, regime, metric, estimator="power-weighted"):
 # Left: how the error along the tube moves with the ring (fixed petals, power-weighted).
 # Middle: every receive scheme and fit, averaged along the tube. Right: detection.
 fig, axs = plt.subplots(1, 3, figsize=(16, 5.2), layout="constrained")
-segment_colors = dict(zip(SEGMENTS, ("#e0245e", "#f47230", "#257de0")))
+segment_colors = dict(
+    zip(SEGMENTS, (COLORS["magenta"], COLORS["orange"], COLORS["blue"]))
+)
 for segment in SEGMENTS:
     for regime, ls in zip(REGIMES, (":", "-")):
         radii, values = along_ring(
@@ -168,17 +171,21 @@ for segment in SEGMENTS:
 reference = results["4 central", NOISY, "fixed petals", "power-weighted"]
 axs[0].axhline(
     np.mean([reference[s]["lateral SD"] for s in SEGMENTS]),
-    color="#666666",
+    color=COLORS["muted"],
     ls="--",
     lw=1,
     label="4 central caps (mean, with noise)",
 )
 axs[0].set(
-    title="Fixed petals, power-weighted (solid: noise, dotted: none)",
-    ylabel="lateral SD (% of peak)",
+    title="A   Error along the tube\n(fixed petals, power-weighted; solid: noise, dotted: none)",
+    ylabel="random error: lateral SD (% of peak speed)",
+    ylim=(12, 50),
 )
+axs[0].legend(loc="upper center", ncols=2, fontsize=8)
 
-scheme_colors = dict(zip(RECEIVE_SCHEMES, ("#191919", "#257de0", "#e0245e")))
+scheme_colors = dict(
+    zip(RECEIVE_SCHEMES, (COLORS["ink"], COLORS["blue"], COLORS["orange"]))
+)
 for scheme in RECEIVE_SCHEMES:
     for estimator, ls in zip(ESTIMATORS, ("--", "-")):
         radii, values = along_ring(
@@ -196,28 +203,34 @@ for scheme in RECEIVE_SCHEMES:
             label=f"{scheme}, {estimator}",
         )
 axs[1].set(
-    title="Every receive scheme and fit, with noise",
-    ylabel="lateral SD, mean along the tube (% of peak)",
+    title="B   Every receive scheme and fit\n(with noise; mean along the tube)",
+    ylabel="random error: lateral SD (% of peak speed)",
     yscale="log",
+    ylim=(18, 450),
 )
 
 for metric, marker in (("precision (%)", "s"), ("recall (%)", "o")):
     radii, values = along_ring("fixed petals", NOISY, lambda r, m=metric: r[m])
-    axs[2].plot(radii, values, marker=marker, color="#191919", label=metric[:-4])
+    axs[2].plot(radii, values, marker=marker, color=COLORS["ink"], label=metric[:-4])
+axs[1].legend(loc="upper right", fontsize=8)
+axs[1].yaxis.set_major_formatter(plt.ScalarFormatter())
+axs[1].set_yticks([20, 30, 50, 100, 200])
+axs[2].legend(loc="lower left", fontsize=8)
 axs[2].set(
-    title="Detection with noise (fixed petals, power-weighted)",
+    title="C   Detection with noise\n(precision: arrows on flow; recall: flow shown)",
     ylabel="%",
     ylim=(0, 105),
 )
 
 for ax in axs:
-    ax.axvline(BEAM_RADIUS_MM, color="#9aa4b2", lw=1)
-    ax.set(xlabel="ring radius (mm); 0 = 5 central caps, grey = cap beam edge")
-    ax.grid(color="#e6e6e6")
-    ax.legend(frameon=False, fontsize=8)
+    ax.axvline(BEAM_RADIUS_MM, color=COLORS["faint"], lw=1, ls=":")
+    ax.set(xlabel="ring radius (mm); 0 = 5 central caps, dotted = cap beam edge")
 fig.suptitle(
     f"Spreading the transmits: centre cap + 4 caps on a ring; noise = {NOISY}",
-    fontsize=13,
+    x=0.01,
+    ha="left",
+    fontsize=14,
+    fontweight="bold",
 )
 
 if SAVE_FIG:

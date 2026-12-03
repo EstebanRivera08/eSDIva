@@ -6,8 +6,8 @@ Seven designs, each pair answering one question of step 5:
 - compound or keep apart?  4 central compounded  vs  4 central one by one
 - code them?               4 central one by one  vs  4 central Hadamard
 - where?                   4 central one by one  vs  4 caps on the best ring
-- angles or ensemble?      8 caps on the best ring  vs  4 central compounded over
-                           twice the ensemble (both spend the same emissions)
+- angles or packet?        8 caps on the best ring  vs  4 central compounded over
+                           twice the packet (both spend the same emissions)
 - code 8 too?              8 caps on the best ring, one by one  vs  Hadamard
 
 Receiver noise is white, independent on every channel and sample, and the SAME for
@@ -58,7 +58,7 @@ from step5_design_the_transmit import (
     ring_sweep_figure,
     transmit_groups,
 )
-from settings import ENSEMBLE, OUT, PHANTOM_SEEDS, SETTINGS
+from settings import PACKET, OUT, PHANTOM_SEEDS, SETTINGS
 
 NOISY = f"blood {BLOOD_SNR_DB:.0f} dB above receiver noise"
 REGIMES = ("no noise", NOISY)
@@ -69,7 +69,7 @@ simulator = make_simulator(positions)
 CENTRAL = central_caps(positions)
 
 
-def acquire(layout, caps, seed, frames=ENSEMBLE, coded=False):
+def acquire(layout, caps, seed, frames=PACKET, coded=False):
     """Checkpointed RF of `frames` repetitions of one layout, on phantom `seed`.
 
     A coded acquisition fires every cap at each emission, with the polarities of one
@@ -79,7 +79,7 @@ def acquire(layout, caps, seed, frames=ENSEMBLE, coded=False):
     events = diverging_transmits(positions, caps)
     fired = hadamard_coded(events) if coded else events
     folder = OUT / f"phantom_{seed}" / f"RF_{layout.replace(' ', '_')}"
-    if frames != ENSEMBLE:
+    if frames != PACKET:
         folder = folder.with_name(f"{folder.name}_{frames}_frames")
     scatterers, amplitudes = build_phantom(len(events) * frames, seed)
     print(f"Acquiring '{layout}' on phantom {seed}: {len(events) * frames} emissions")
@@ -122,7 +122,7 @@ if cache.get("settings") != stamp:
 emissions_per_frame, per_phantom, recipes = {}, {}, {}
 
 
-def run(name, layout, caps, mode, frames=ENSEMBLE):
+def run(name, layout, caps, mode, frames=PACKET):
     """Simulate one design on every phantom; return the errors averaged over them."""
     emissions_per_frame[name] = (len(caps), frames)
     recipes[name] = (layout, caps, mode, frames)
@@ -171,10 +171,8 @@ results[f"8 on a {ring_radius:.0f} mm ring, Hadamard"] = run(
     caps_on_ring(8, ring_radius),
     "hadamard",
 )
-long_ensemble = f"4 central, compounded, {2 * ENSEMBLE} frames"
-results[long_ensemble] = run(
-    long_ensemble, "4 central", CENTRAL, "compounded", 2 * ENSEMBLE
-)
+long_packet = f"4 central, compounded, {2 * PACKET} frames"
+results[long_packet] = run(long_packet, "4 central", CENTRAL, "compounded", 2 * PACKET)
 ring = results[f"4 on a {ring_radius:.0f} mm ring, one by one"]
 print(
     f"\nCentral design: speckle {speckle_sd:.1f} %, receiver noise {receiver_sd:.1f} %"

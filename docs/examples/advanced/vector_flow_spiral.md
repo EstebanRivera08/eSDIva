@@ -69,7 +69,7 @@ Steps 5 and 6 ask whether the 4 compounded central transmits of step 4 were a go
 choice. Step 5 answers three questions on paper, in seconds:
 
 - **How many transmits?** `PRF_doppler = PRF_emission / N` sets the aliasing limit and the
-  ensemble duration.
+  Doppler packet duration.
 - **From where?** Projections point along `(a_tx + a_rx)/2`, and spread sources tilt `a_tx`.
   But each diverging cap only covers about ±33°.
 - **Fired how?** Compounded (√n SNR, one direction), one by one (n directions), or
@@ -83,7 +83,7 @@ directivity, resolution and speckle correlation: it gives the trend, step 7 chec
 ![ring radius sweep](../expected/advanced/vector_flow_spiral/ring_radius_sweep.png)
 ![transmit layouts](../expected/advanced/vector_flow_spiral/transmit_designs.png)
 
-Step 6 simulates the firing modes (compounded, one by one, Hadamard, a longer ensemble),
+Step 6 simulates the firing modes (compounded, one by one, Hadamard, a longer packet),
 without noise and with receiver noise. The noise is the same white noise on every
 channel for every design, set so that **the blood stands 20 dB above it in the step-4
 image**.
@@ -92,23 +92,27 @@ image**.
 
 ## Lesson: the velocity window
 
-Doppler measures projected speeds only inside a window. The top is aliasing,
-`v_N = c·PRF_d / (4 f · lag)`; the bottom is the clutter filter, which removes Doppler
-shifts slower than about `PRF_d / N` with the tissue. The ensemble length N sets the
-window's width; the Doppler PRF slides it. A tilted vessel projects only part of its
+Doppler measures projected speeds only inside a window. Each projection comes from the
+Kasai autocorrelation estimator: the mean echo phase turned between consecutive frames,
+4π f v / (c PRF). The top of the window is the Nyquist velocity `v_N = c·PRF_d / (4 f)`;
+the bottom is the clutter-filter cutoff, about `PRF_d / (2N)` for a packet of N frames,
+below which blood goes with the tissue. The packet size N sets the window's width; the
+Doppler PRF slides it. A tilted vessel projects only part of its
 speed on each direction, so the window must hold a whole spread of projected speeds.
 Step 8 isolates each lever with a control: an idle slot per frame (frame rate without
-the extra emission), lag 2 (processing only), the same phantom without tissue and
-without wall filter (an ideal clutter filter), and Hadamard-coded vs one-by-one firing
+the extra emission), an SVD clutter filter against mean subtraction (processing
+only), the same phantom without tissue and without filter (an ideal clutter filter), and Hadamard-coded vs one-by-one firing
 of spread caps.
 
 ![velocity window and levers](../expected/advanced/vector_flow_spiral/velocity_window.png)
+![lowest-error design along and across the vessel](../expected/advanced/vector_flow_spiral/slices_velocity_window_best.png)
 
 On this phantom the window sits too high: about half of the core projections fall below
-the clutter edge, while the aliasing limit is far above the fastest one. Lowering the
+the clutter-filter cutoff, while the aliasing limit is far above the fastest one. Lowering the
 frame rate explains most of the gain of a 5th transmit, spreading the transmits helps up
-to about ½–¾ of the cap cone, Hadamard coding pays only where receiver noise limits, and
-a lateral bias floor remains in every design. One phantom: a characterization, not yet
+to about ½–¾ of the cap cone, Hadamard coding pays only where receiver noise limits, an SVD
+clutter filter matches mean subtraction (the tissue here is still), and a systematic
+error of 20–30 % of peak remains in every design: the profile comes out flattened. One phantom: a characterization, not yet
 findings.
 
 !!! note "Laptop or desktop"

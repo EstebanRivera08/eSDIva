@@ -5,7 +5,7 @@ Three questions decide the transmit sequence of a vector-flow study:
 
 1. HOW MANY transmits per frame? Every emission waits for the deepest echo, so the
    emission rate is capped (PRF_max = c / 2 z_max). N transmits per frame divide it:
-   PRF_doppler = PRF_emission / N. That sets the aliasing limit, how long an ensemble
+   PRF_doppler = PRF_emission / N. That sets the aliasing limit, how long a Doppler packet
    lasts, and how far the blood moves while one frame is being built.
 2. WHERE do the transmits come from? A Doppler projection points along (a_tx + a_rx)/2.
    Receive petals tilt only the a_rx half; sources spread over the aperture tilt the
@@ -57,7 +57,7 @@ from step1_spiral_probe import (
     diverging_transmits,
     spiral_positions,
 )
-from step2_flow_phantom import ENSEMBLE, PEAK_VELOCITY, PRF_EMISSION, VESSEL_CENTER_MM
+from step2_flow_phantom import PACKET, PEAK_VELOCITY, PRF_EMISSION, VESSEL_CENTER_MM
 from step4_vector_flow import receive_groups, sensitivity
 
 ECHO_FREQUENCY_HZ = 0.68e6  # measured on the beamformed echo in step 4
@@ -225,9 +225,9 @@ def ring_sweep_figure(measured=None):
 
 
 if __name__ == "__main__":
-    print("1. The time budget (same emission rate, same 8-frame ensemble)")
+    print("1. The time budget (same emission rate, same 8-frame packet)")
     print(
-        "   transmits | Doppler PRF | aliasing limit | ensemble | peak phase per frame"
+        "   transmits | Doppler PRF | aliasing limit |  packet  | peak phase per frame"
     )
     for n_transmits in (1, 2, 4, 8, 16):
         prf_doppler = PRF_EMISSION / n_transmits
@@ -235,7 +235,7 @@ if __name__ == "__main__":
         phase_deg = 720 * ECHO_FREQUENCY_HZ * PEAK_VELOCITY / (C * prf_doppler)
         print(
             f"   {n_transmits:9d} | {prf_doppler / 1e3:8.2f} kHz | {nyquist:9.2f} m/s"
-            f" | {ENSEMBLE / prf_doppler * 1e3:5.1f} ms | {phase_deg:6.0f} deg"
+            f" | {PACKET / prf_doppler * 1e3:5.1f} ms | {phase_deg:6.0f} deg"
         )
 
     print(

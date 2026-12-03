@@ -26,6 +26,9 @@ from scipy.ndimage import map_coordinates
 from step1_spiral_probe import (
     APERTURE_RADIUS_MM,
     CAP_BEAM_HALF_ANGLE_DEG,
+    COLORS,
+    SPEED_CMAP,
+    titled,
     C,
     beamform,
     diverging_transmits,
@@ -46,7 +49,7 @@ from step2_flow_phantom import (
     true_velocity,
 )
 from step3_acquire_rf import RF_FOLDER
-from settings import ENSEMBLE, VOXEL_MM
+from settings import PACKET, VOXEL_MM
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "flow_doppler"))
 from config import SAVE_FIG, fig_folder  # noqa: E402
@@ -173,13 +176,14 @@ def doppler_iq(
     listening=None,
     echo_frequency=None,
     fnum=WIDE_FNUM,
-    wall_filter=True,
+    clutter_filter="mean",
 ):
-    """Clutter-filtered IQ ensemble of one transmit group heard by one receive group.
+    """Clutter-filtered IQ packet of one transmit group heard by one receive group.
 
     `frame_events` is one frame of emissions, repeated in `rf` frame after frame; the
     events of `group` are compounded coherently into one image per frame. The echo
-    frequency is measured on the beamformed frames unless given.
+    frequency is measured on the beamformed frames unless given. `clutter_filter` is a
+    key of CLUTTER_FILTERS, or None to keep everything (only for a tissue-free phantom).
     """
     events = [frame_events[i] for i in group]
     frames = []
@@ -198,39 +202,56 @@ def doppler_iq(
         echo_frequency = echo_center_frequency(frames, 1 / DEPTH_SAMPLING_HZ)
     voxels = np.stack(np.meshgrid(*axes.values(), indexing="ij"), axis=-1)
     iq = rf2iq(frames, DEPTH_SAMPLING_HZ, echo_frequency)
-    return (wfilt(iq) if wall_filter else iq), echo_frequency, voxels, axes
+    if clutter_filter is not None:
+        iq = CLUTTER_FILTERS[clutter_filter](iq)
+    return iq, echo_frequency, voxels, axes
 
 
-def lag_doppler(iq, prf_doppler, echo_frequency, lag=1):
-    """Velocity projection and flow power from the lag-`lag` slow-time autocorrelation.
+# Still tissue returns the same echo in every frame of the packet, blood does not.
+# "mean": subtract the slow-time mean of each voxel (a fixed high-pass filter).
+# "SVD": stack the packet as a (frames x voxels) Casorati matrix and drop its strongest
+# singular component, the one shared by the most energetic, most coherent echo: tissue.
+# It adapts to moving tissue; with perfectly still tissue it removes about the same
+# thing as the mean. One component, because the tissue here does not move.
+CLUTTER_FILTERS = {
+    "mean": lambda iq: wfilt(iq, "poly", 0),
+    "SVD": lambda iq: wfilt(iq, "eig", 0),
+}
 
-    Between frames `lag` apart the round trip shortens by 2 v lag / PRF, turning the
-    echo phase by 4 pi f v lag / (c PRF). A longer lag turns the phase further for the
-    same velocity (less velocity noise for the same phase noise) but wraps sooner, at
-    v_N = c PRF / (4 f lag), and averages fewer frame pairs.
+
+def kasai_velocity(iq, prf_doppler, echo_frequency):
+    """Velocity projection and flow power: the Kasai autocorrelation estimator.
+
+    The colour-Doppler estimator of Kasai et al. (IEEE Trans. Sonics Ultrason. 1985).
+    Between two consecutive frames (1/PRF apart) a scatterer moving at v along the
+    projection direction shortens the round trip by 2 v / PRF, so its echo phase turns
+    by 4 pi f v / (c PRF). R(1) = sum of conj(frame n) x frame n+1 over the packet averages
+    that turn, weighting each frame pair by its echo strength; its angle gives v.
+    Past the Nyquist velocity c PRF / (4 f) the phase passes pi and wraps (aliasing).
     """
-    r = np.sum(np.conj(iq[:-lag]) * iq[lag:], axis=0)
-    velocity = -C * prf_doppler / (4 * np.pi * echo_frequency * lag) * np.angle(r)
+    r1 = np.sum(np.conj(iq[:-1]) * iq[1:], axis=0)
+    velocity = -C * prf_doppler / (4 * np.pi * echo_frequency) * np.angle(r1)
     return velocity, (np.abs(iq) ** 2).mean(axis=0)
 
 
-def velocity_window(prf_doppler, echo_frequency, lag=1, wall_filter=True):
+def velocity_window(prf_doppler, echo_frequency, clutter_filter="mean"):
     """The projected speeds one acquisition can measure: (lowest, highest) in m/s.
 
-    Highest: the aliasing limit c PRF / (4 f lag). Lowest: where the clutter filter
-    passes half the power. Subtracting the slow-time mean of N frames removes every
-    Doppler shift slower than about PRF/N, so a projection slower than
-    c (PRF/N) / (2 f) is attenuated with the tissue. The edge is found numerically by
-    filtering pure slow-time tones.
+    Highest: the Nyquist velocity c PRF / (4 f). Lowest: the clutter-filter cutoff,
+    where the mean-subtraction filter passes half the power. Over a packet of N frames
+    it removes Doppler shifts slower than about PRF / (2N), so a slower projection is
+    attenuated with the tissue. Found numerically by filtering pure slow-time tones;
+    an SVD filter adapts to the data, but with still tissue it cuts at about the same
+    place.
     """
-    v_nyquist = C * prf_doppler / (4 * echo_frequency * lag)
-    if not wall_filter:
+    v_nyquist = C * prf_doppler / (4 * echo_frequency)
+    if clutter_filter is None:
         return 0.0, v_nyquist
     shifts = np.linspace(0, 0.5, 2001)  # Doppler shift / PRF
-    tones = np.exp(2j * np.pi * np.outer(np.arange(ENSEMBLE), shifts))
-    passed = np.mean(np.abs(wfilt(tones)) ** 2, axis=0)
-    edge = shifts[np.argmax(passed >= 0.5)]
-    return C * edge * prf_doppler / (2 * echo_frequency), v_nyquist
+    tones = np.exp(2j * np.pi * np.outer(np.arange(PACKET), shifts))
+    passed = np.mean(np.abs(CLUTTER_FILTERS["mean"](tones)) ** 2, axis=0)
+    cutoff = shifts[np.argmax(passed >= 0.5)]
+    return C * cutoff * prf_doppler / (2 * echo_frequency), v_nyquist
 
 
 ESTIMATORS = ("least squares", "power-weighted")
@@ -243,8 +264,7 @@ def measure_projections(
     transmit_groups,
     scheme,
     frame_slots=None,
-    lag=1,
-    wall_filter=True,
+    clutter_filter="mean",
 ):
     """Every Doppler projection of one acquisition, before any fit.
 
@@ -269,9 +289,9 @@ def measure_projections(
                 listening,
                 echo_frequency,
                 fnum,
-                wall_filter,
+                clutter_filter,
             )
-            projection, flow_power = lag_doppler(iq, prf_doppler, echo_frequency, lag)
+            projection, flow_power = kasai_velocity(iq, prf_doppler, echo_frequency)
             projections.append(projection)
             sensitivities.append(sensitivity(voxels, events, listening, fnum))
             power.append(flow_power)
@@ -522,9 +542,10 @@ def flow_figures(velocity, flow_power, residual, voxels, axes, design):
     centre = len(a) // 2
     poiseuille = PEAK_VELOCITY * np.clip(1 - (a / VESSEL_RADIUS_MM) ** 2, 0, None)
 
-    fig = plt.figure(figsize=(13, 8.5), layout="constrained")
-    top, bottom = fig.subfigures(2, 1, height_ratios=[1, 1.15])
+    fig = plt.figure(figsize=(13, 10), layout="constrained")
+    top, bottom = fig.subfigures(2, 1, height_ratios=[1, 1.1])
     along = top.subplots()
+    along.grid(False)
     along.imshow(
         np.nan_to_num(sample(power_db, axes, plane), nan=-60).T,
         extent=[s[0], s[-1], t[-1], t[0]],
@@ -534,13 +555,14 @@ def flow_figures(velocity, flow_power, residual, voxels, axes, design):
         aspect="equal",
     )
     for edge in (-VESSEL_RADIUS_MM, VESSEL_RADIUS_MM):
-        along.axhline(edge, color="#9aa4b2", ls="--", lw=1)
+        along.axhline(edge, color=COLORS["yellow"], ls=(0, (4, 3)), lw=1.2)
+    along.text(s[0] + 1, -VESSEL_RADIUS_MM - 0.4, "vessel wall", color=COLORS["yellow"])
     in_plane = np.stack(
         [(centres - VESSEL_CENTER_MM) @ u, (centres - VESSEL_CENTER_MM) @ w]
     )
     for field, color, label in [
-        (truth, "white", "true"),
-        (arrows, "tab:orange", "estimated"),
+        (truth, "white", "true flow"),
+        (arrows, COLORS["orange"], "measured flow"),
     ]:
         along.quiver(
             *in_plane,
@@ -550,44 +572,81 @@ def flow_figures(velocity, flow_power, residual, voxels, axes, design):
             angles="xy",
             scale_units="xy",
             scale=PEAK_VELOCITY / POOL_MM,
-            width=0.003,
+            width=0.0028,
             label=label,
         )
     along.set(
-        title=f"Along the vessel: power Doppler and {POOL_MM:.0f} mm trust-pooled "
-        "vectors (in-plane part)",
-        xlabel="along the vessel (mm)",
-        ylabel="across, toward depth (mm)",
+        xlabel="position along the vessel (mm)",
+        ylabel="depth across the vessel (mm)",
     )
-    along.legend(loc="lower right", ncols=2)
+    titled(
+        along,
+        "A   Along the vessel: measured (orange) and true (white) velocity",
+        "Grey: power Doppler, the blood echo left after the clutter filter. One arrow = "
+        f"mean velocity over a {POOL_MM:.0f} x {POOL_MM:.0f} mm block, drawn only where "
+        "the projections agree; length proportional to speed.",
+    )
+    along.legend(
+        loc="lower right",
+        ncols=2,
+        frameon=True,
+        facecolor="#3a3a38",
+        labelcolor="white",
+        edgecolor="none",
+    )
 
-    end_on, profile = bottom.subplots(1, 2, width_ratios=[1, 1.3])
+    end_on, profile = bottom.subplots(1, 2, width_ratios=[1, 1.35])
+    end_on.grid(False)
     image = end_on.imshow(
         lumen.T,
         extent=[a[0], a[-1], a[-1], a[0]],
-        cmap="jet",
+        cmap=SPEED_CMAP,
         vmin=0,
         vmax=PEAK_VELOCITY,
     )
-    end_on.add_patch(plt.Circle((0, 0), VESSEL_RADIUS_MM, fill=False, color="white"))
-    end_on.set(
-        title="Lumen seen end-on: speed along the vessel",
-        xlabel="across, horizontal (mm)",
-        ylabel="across, toward depth (mm)",
+    end_on.add_patch(
+        plt.Circle((0, 0), VESSEL_RADIUS_MM, fill=False, color=COLORS["orange"], lw=1.5)
+    )
+    end_on.set(xlabel="horizontal (mm)", ylabel="depth (mm)")
+    titled(
+        end_on,
+        "B   Cross-section: measured speed",
+        "Circle: vessel wall. Averaged over the\ncentral 30 mm of tube, weighted by trust.",
     )
     bottom.colorbar(image, ax=end_on, label="m/s", shrink=0.8)
-    profile.plot(a, poiseuille, color="#191919", lw=2, label="true (Poiseuille)")
-    profile.plot(a, lumen[:, centre], color="#257de0", label="estimated, horizontal")
-    profile.plot(a, lumen[centre, :], color="#f47230", label="estimated, depth-wise")
+
+    measured_peak = max(lumen[centre, centre], 1e-9)
+    profile.axvspan(-VESSEL_RADIUS_MM, VESSEL_RADIUS_MM, color=COLORS["grid"], lw=0)
+    profile.text(
+        0, 1.33 * PEAK_VELOCITY, "inside the vessel", ha="center", color=COLORS["muted"]
+    )
+    profile.plot(a, poiseuille, color=COLORS["ink"], lw=2.5, label="true (parabolic)")
+    profile.plot(
+        a, lumen[:, centre], color=COLORS["blue"], label="measured, horizontal"
+    )
+    profile.plot(
+        a, lumen[centre, :], color=COLORS["orange"], label="measured, in depth"
+    )
+    profile.annotate(
+        f"measured peak = {100 * measured_peak / PEAK_VELOCITY:.0f} % of the true peak",
+        xy=(0, measured_peak),
+        xytext=(-6.8, 1.12 * PEAK_VELOCITY),
+        arrowprops={"arrowstyle": "-", "color": COLORS["muted"], "lw": 0.8},
+        color=COLORS["muted"],
+    )
+    titled(
+        profile,
+        "C   Velocity profile across the vessel",
+        "Speed along the vessel through its axis, same average as B. A flatter,\n"
+        "lower curve than the true one is a systematic error (bias).",
+    )
     profile.set(
-        title="Profile across the lumen (averaged over 30 mm of tube)",
         xlabel="distance from the vessel axis (mm)",
         ylabel="speed along the vessel (m/s)",
         ylim=(-0.1 * PEAK_VELOCITY, 1.4 * PEAK_VELOCITY),
     )
-    profile.legend(frameon=False)
-    profile.grid(color="#e6e6e6")
-    fig.suptitle(f"Design: {design}", fontsize=13, fontweight="bold")
+    profile.legend(loc="upper right")
+    fig.suptitle(design, x=0.01, ha="left", fontsize=14, fontweight="bold")
 
     block = tuple(int(round(POOL_MM / GRID_MM[k])) for k in ("dx", "dy", "dz"))
     points, vectors = trusted_arrows(voxels, velocity, weight, block)
@@ -609,7 +668,7 @@ def flow_figures(velocity, flow_power, residual, voxels, axes, design):
             arrows3d.glyph(orient="velocity", scale="speed (m/s)", factor=6),
             scalars="speed (m/s)",
             clim=[0, PEAK_VELOCITY],
-            cmap="jet",
+            cmap=SPEED_CMAP,
             scalar_bar_args={
                 "title": "estimated speed (m/s)",
                 "color": "black",

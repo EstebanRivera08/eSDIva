@@ -21,6 +21,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.colors import LinearSegmentedColormap
 from scipy.linalg import hadamard
 from scipy.signal import hilbert
 
@@ -35,6 +36,54 @@ from settings import CAP_SUBDIVISION  # noqa: E402
 
 FIG_FOLDER = fig_folder(__file__)  # expected/ or out/ next to this script.
 
+# One look for every figure of the study: colour-blind-safe hues in a fixed order,
+# quiet axes, so the data carries the eye.
+COLORS = {
+    "blue": "#2a78d6",
+    "orange": "#eb6834",
+    "aqua": "#1baf7a",
+    "yellow": "#eda100",
+    "magenta": "#e87ba4",
+    "violet": "#6250d6",
+    "red": "#e34948",
+    "ink": "#0b0b0b",
+    "muted": "#52514e",
+    "faint": "#a3a29c",
+    "grid": "#e8e7e3",
+    "surface": "#fcfcfb",
+}
+SPEED_CMAP = LinearSegmentedColormap.from_list(  # one hue, light (slow) to dark (fast)
+    "speed", ["#e9f2fd", "#9ec5f4", "#3987e5", "#1c5cab", "#0d366b"]
+)
+plt.rcParams.update(
+    {
+        "figure.facecolor": COLORS["surface"],
+        "axes.facecolor": COLORS["surface"],
+        "savefig.facecolor": COLORS["surface"],
+        "font.size": 10,
+        "axes.titlesize": 11.5,
+        "axes.titleweight": "bold",
+        "axes.titlelocation": "left",
+        "axes.titlepad": 10,
+        "axes.labelcolor": COLORS["muted"],
+        "axes.edgecolor": COLORS["faint"],
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "axes.grid": True,
+        "grid.color": COLORS["grid"],
+        "grid.linewidth": 0.8,
+        "axes.axisbelow": True,
+        "xtick.color": COLORS["muted"],
+        "ytick.color": COLORS["muted"],
+        "text.color": COLORS["ink"],
+        "legend.frameon": False,
+        "lines.linewidth": 2,
+        "axes.prop_cycle": plt.cycler(
+            color=[COLORS[k] for k in ("blue", "orange", "aqua", "yellow", "magenta")]
+        ),
+    }
+)
+
 C = 1540.0
 FC = 1e6
 FS = 20e6
@@ -47,6 +96,21 @@ APERTURE_RADIUS_MM = np.sqrt(GRID_SHAPE[0] * GRID_SHAPE[1] / np.pi) * GRID_PITCH
 cap = optimized_aspheric(no_sub_diameter=CAP_SUBDIVISION)
 VIRTUAL_SOURCE_DEPTH_MM = float(cap.virtual_source_m[2]) * 1e3
 CAP_BEAM_HALF_ANGLE_DEG = TARGET_HALF_DEG  # -6 dB, measured by Haidour et al.
+
+
+def titled(ax, title, caption):
+    """Bold panel title with a muted caption under it saying how to read the panel."""
+    lines = caption.count(chr(10)) + 1
+    ax.set_title(title, pad=8 + 13 * lines)
+    ax.text(
+        0,
+        1.012,
+        caption,
+        transform=ax.transAxes,
+        va="bottom",
+        fontsize=9,
+        color=COLORS["muted"],
+    )
 
 
 def spiral_positions():

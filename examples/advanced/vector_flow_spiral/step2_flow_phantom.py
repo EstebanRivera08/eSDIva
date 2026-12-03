@@ -24,7 +24,7 @@ from step1_spiral_probe import (
     make_simulator,
     spiral_positions,
 )
-from settings import ENSEMBLE, N_BLOOD, N_TISSUE, PHANTOM_SEEDS
+from settings import PACKET, N_BLOOD, N_TISSUE, PHANTOM_SEEDS
 
 VESSEL_CENTER_MM = np.array([0.0, 0.0, 50.0])
 TILT_FROM_BEAM_DEG, TURN_FROM_X_DEG = 65.0, 30.0
@@ -38,7 +38,7 @@ FLOW_DIRECTION = np.array(
 
 PRF_EMISSION = 10e3  # under c / (2 * 70 mm) = 11 kHz, the deepest echo's round trip
 PRF_DOPPLER = PRF_EMISSION / N_TRANSMITS  # one compound frame per slow-time sample
-N_EMISSIONS = N_TRANSMITS * ENSEMBLE
+N_EMISSIONS = N_TRANSMITS * PACKET
 NYQUIST_VELOCITY = C * PRF_DOPPLER / (4 * FC)
 
 BLOOD_ECHOGENICITY = 0.3
