@@ -36,6 +36,8 @@ Results go to out/<MACHINE>/ladder.pkl for step 6.
 import pickle
 from typing import NamedTuple
 
+import numpy as np
+
 from settings import OUT, PACKET, SETTINGS
 from step2_design_transmits import DESIGNS, decode
 from step3_acquire_rf import acquire
@@ -121,7 +123,37 @@ def estimate(rf, coords, events, strategy, first=0):
 
 
 if __name__ == "__main__":
-    from helpers import save, score, step5_figure
+    from helpers import (
+        save,
+        score,
+        step5_designs_figure,
+        step5_figure,
+        step5_numbers_figure,
+    )
+    from step4_doppler_and_receive import positions
+
+    sketches = []
+    for strategy in STRATEGIES:
+        design = DESIGNS[strategy.design]
+        n = len(design.caps)
+        receive = f"centre + {strategy.sectors} petals"
+        projections = (1 if strategy.summed else n) * (strategy.sectors + 1)
+        sketches.append(
+            {
+                "title": strategy.title,
+                "caption": (
+                    f"TX: {n} caps, {'Hadamard' if design.coded else 'one by one'}, "
+                    f"{strategy.frames} frames\n"
+                    f"RX: {receive} -> {projections} projections\n"
+                    f"directions: {'image' if strategy.image_directions else 'geometry'}"
+                ),
+                "caps": design.caps,
+                "coded": design.coded,
+                "summed": strategy.summed,
+                "sectors": strategy.sectors,
+            }
+        )
+    save(step5_designs_figure(positions, sketches), "step5_designs")
 
     sigma = receiver_noise_sigma(*acquire(DESIGNS["4 central caps"]))
     results, shown = {}, []
@@ -134,7 +166,13 @@ if __name__ == "__main__":
             print(strategy.title)
             fitted, voxels, axes = estimate(rf, coords, events, strategy)
             results[strategy.title] = score(*fitted, voxels)
-            print({k: round(float(v), 1) for k, v in results[strategy.title].items()})
+            print(
+                {
+                    k: round(float(v), 1)
+                    for k, v in results[strategy.title].items()
+                    if np.ndim(v) == 0
+                }
+            )
             shown.append((strategy.title, fitted, results[strategy.title]))
         if name == "16 caps on two rings":
             halves = [
@@ -158,3 +196,4 @@ if __name__ == "__main__":
         )
     )
     save(step5_figure(shown, axes), "step5_ladder")
+    save(step5_numbers_figure(results), "step5_numbers")

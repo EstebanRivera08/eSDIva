@@ -67,10 +67,14 @@ or Hadamard-coded (Tiran et al. 2015): every cap fires at every emission with a 
 sign, and the single-cap images are decoded afterwards. One angle per cap *and* √n more
 SNR, as long as the blood barely moves during the n emissions.
 
-**Can caps fire together, as one bigger source?** No. Caps 3.6 wavelengths apart cannot
-form one wavefront: delays line them up along one direction only. A point at 50 mm images
-at 49.95 mm with one cap, at 51.95 mm with a delayed pair. So each cap is decoded on its
-own, and more caps per frame means more emissions per frame.
+**Can caps fire together, as one bigger source?** Not with a simple delay law. The group
+is delayed so its waves seem to leave from one point behind it, and the beamformer
+assumes that point. But each cap still sends its own spherical wave, and the waves agree
+with the assumed one only along each cap's own ray; elsewhere the echo comes back late.
+A point at 50 mm images at 50.0 mm with one cap, at 51.9 mm with two caps fired
+together, and at 51.2 mm, smeared and split, with four. So each cap is decoded on its
+own (one source per image), and more caps per frame means more emissions per frame.
+Other delay laws were not tried.
 
 Three designs come out of this: 4 central caps; 8 caps on two rings (Hadamard); 16 caps
 on two rings (Hadamard, 16 frames, so step 5 can also test a longer packet).
@@ -87,6 +91,16 @@ blood does not.
 
 ![step 3](expected/step3_acquisition.png)
 
+**From that echo to one velocity.** The second figure follows one voxel near the vessel
+centre over the 8 frames. Its raw IQ value is dominated by still tissue, a constant
+offset; subtracting the mean over the packet leaves the blood, which turns around zero.
+The phase moves by about the same step each frame. Kasai's estimator multiplies each
+frame by the conjugate of the previous one and averages: the angle of that mean, R(1),
+is the velocity along the voxel's projection direction. This is what step 4 does in
+every voxel.
+
+![step 3: from echo to velocity](expected/step3_echo_to_velocity.png)
+
 ## Step 4: Doppler, and how to get three components
 
 **What do the full aperture and Kasai measure?** Each frame is beamformed and turned into
@@ -98,7 +112,9 @@ points straight down: the full aperture measures one component, roughly the axia
 **How do we get the other components?** Listen with groups of caps that look from
 different angles: the centre and four outer petals give five projections of one vector.
 A least-squares fit per voxel, each projection weighted by its blood echo power, returns
-(vx, vy, vz) (the multi-angle estimator of Yiu & Yu 2016).
+(vx, vy, vz) (the multi-angle estimator of Yiu & Yu 2016). Panel B of the figure draws
+it for one voxel: each group k measures `m_k = v · d_k`, and the five equations
+`[d_1; …; d_5] v = [m_1; …; m_5]` are solved for the three components.
 
 **Where does a projection's direction come from?** From the geometry, `(a_tx + a_rx)/2`,
 or from the image itself: the echo phase turns by `k · dr` when the blood moves `dr`, with
@@ -129,7 +145,18 @@ vessel that shows an arrow.
 | 6 | 8 overlapping 90° receive petals | 18 % | 17 % | 81 % | 97 % |
 | 7 | 16 frames, the 8-frame clutter cutoff kept | 13 % | 14 % | 79 % | 99 % |
 
+What each design fires, how it combines the caps and how it listens, at a glance:
+
+![step 5: the seven designs](expected/step5_designs.png)
+
+The flow each design measures, cut along the vessel:
+
 ![step 5](expected/step5_ladder.png)
+
+Every number behind the ranking: random and mean error per velocity component, errors
+per third of the tube, and detection:
+
+![step 5: the numbers](expected/step5_numbers.png)
 
 ## Step 6: why is design 7 the best?
 
@@ -175,6 +202,31 @@ One phantom, laptop settings: a ranking to check on more phantoms, not a final r
   total error was about the same as summing all; summing all kept the most arrows on flow.
 - **16 receive petals**? Same random error as 8: the projections share the same blood
   scatterers in the same frames, so their speckle errors are shared too.
+
+## Perspectives: the shallow end of the tube
+
+**What is measured.** In every design the systematic error is largest in the shallow
+third of the tube: for design 7, 21 % shallow, 9 % middle, 12 % deep (step 5, numbers
+figure, panel C). The lateral component vx reads too slow in every design (−13 % for
+design 7), while the depth component vz is nearly right. The random error barely
+changes along the tube.
+
+**Possible causes, not tested here, each with the run that would test it:**
+
+- *Geometry.* The shallow end sits off the probe axis, at about (−20, −11, 39) mm: 30°
+  from the probe centre, close to the cap beam's 33° edge, and about 54° from the
+  opposite petals. Those petals hear it weakly, so their projections are noisy and the
+  angles left are less spread. The deep end is only 20° off axis. *Test:* move or mirror
+  the vessel so its shallow end sits under the probe centre, change nothing else; if
+  the error moves with the position, the geometry is the cause.
+- *Tube ends.* Blood leaving one end of the phantom comes back in at the other, which
+  changes the echo near both ends. The deep end would suffer as much, and it does not,
+  so this is less likely. *Test:* a longer phantom tube, scored over the same 50 mm.
+
+**If the geometry is confirmed, designs to try:** transmit caps placed to look at the
+shallow end (a ring centred over it, not over the probe centre); each projection
+weighted by the cap beam level toward the voxel, not only by its echo power; or receive
+petals that follow the voxel, a sub-aperture centred above each point.
 
 ## Laptop or desktop: `settings.py`
 

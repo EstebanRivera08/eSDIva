@@ -98,3 +98,29 @@ if __name__ == "__main__":
     )
     timeline = {name: (len(d.caps), d.frames) for name, d in DESIGNS.items()}
     save(step3_figure(timeline, bmode, (t_us, traces)), "step3_acquisition")
+
+    # One voxel near the vessel centre, through the Doppler chain of step 4.
+    from helpers import step3_velocity_figure
+    from step1_probe_and_phantom import PRF_EMISSION, true_velocity
+    from step4_doppler_and_receive import doppler_iq, model_direction
+
+    near_centre = {**GRID_MM, "x_extent": [-1, 1], "y_extent": [-1, 1]}
+    near_centre["z_extent"] = [48, 52]
+    group = range(n)
+    raw, echo_frequency, voxels, _ = doppler_iq(
+        rf, coords, events, group, grid_mm=near_centre, remove_tissue=False
+    )
+    blood = raw - raw.mean(axis=0)
+    best = np.unravel_index(
+        np.argmax(np.mean(np.abs(blood) ** 2, axis=0)), blood.shape[1:]
+    )
+    direction = model_direction(voxels[best], events, np.ones(len(positions), bool))
+    truth = float(direction @ true_velocity(voxels[best]))
+    figure = step3_velocity_figure(
+        raw[(slice(None), *best)],
+        blood[(slice(None), *best)],
+        PRF_EMISSION / n,
+        echo_frequency,
+        truth,
+    )
+    save(figure, "step3_echo_to_velocity")

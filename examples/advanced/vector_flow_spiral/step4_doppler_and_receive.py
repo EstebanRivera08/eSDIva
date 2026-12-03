@@ -72,13 +72,23 @@ def petals(sectors=4, width_deg=90):
     return masks
 
 
-def doppler_iq(rf, coords, frame_events, group, listening=None, echo_frequency=None):
+def doppler_iq(
+    rf,
+    coords,
+    frame_events,
+    group,
+    listening=None,
+    echo_frequency=None,
+    grid_mm=GRID_MM,
+    remove_tissue=True,
+):
     """Clutter-filtered IQ (frames, x, y, z) of the caps in `group`, summed, heard by
     `listening`; also the echo frequency, the voxel positions and the grid axes.
 
     The echo frequency is measured on the beamformed frames unless given: the
     aperture and the beamformer lower it below the 1 MHz drive, and velocity scales as
-    1/f. The clutter filter removes each voxel's mean over every PACKET frames.
+    1/f. The clutter filter removes each voxel's mean over every PACKET frames
+    (`remove_tissue=False` keeps the raw IQ, tissue included).
     """
     n = len(frame_events)
     frames = []
@@ -89,16 +99,17 @@ def doppler_iq(rf, coords, frame_events, group, listening=None, echo_frequency=N
             frame_coords(coords, emissions),
             [frame_events[i] for i in group],
             probe,
-            GRID_MM,
+            grid_mm,
             listening,
         )
         frames.append(volume)
     frames = np.stack(frames)
     if echo_frequency is None:
         echo_frequency = echo_center_frequency(frames, 1 / DEPTH_SAMPLING_HZ)
-    blocks = rf2iq(frames, DEPTH_SAMPLING_HZ, echo_frequency)
-    blocks = blocks.reshape(-1, PACKET, *blocks.shape[1:])
-    iq = (blocks - blocks.mean(axis=1, keepdims=True)).reshape(frames.shape)
+    iq = rf2iq(frames, DEPTH_SAMPLING_HZ, echo_frequency)
+    if remove_tissue:
+        blocks = iq.reshape(-1, PACKET, *iq.shape[1:])
+        iq = (blocks - blocks.mean(axis=1, keepdims=True)).reshape(frames.shape)
     voxels = np.stack(np.meshgrid(*axes.values(), indexing="ij"), axis=-1)
     return iq, echo_frequency, voxels, axes
 
@@ -238,7 +249,13 @@ if __name__ == "__main__":
         rf, coords, events, [range(len(events))], petals()
     )
     estimate = fit(measured, directions, power)
-    print({k: round(float(v)) for k, v in score(*estimate, voxels).items()})
+    print(
+        {
+            k: round(float(v))
+            for k, v in score(*estimate, voxels).items()
+            if np.ndim(v) == 0
+        }
+    )
 
     _, _, plane = vessel_cut(GRID_MM["dz"])
     names = ("all 252 caps", "centre", "petal +x", "petal +y", "petal -x", "petal -y")
@@ -249,4 +266,6 @@ if __name__ == "__main__":
     for name, (projection, flow_power) in zip(names, projections):
         weak = sample(flow_power, axes, plane) < 0.01 * flow_power.max()
         maps[name] = np.where(weak, np.nan, sample(projection, axes, plane))
-    save(step4_figure(positions, petals(), maps, *estimate, axes), "step4_doppler")
+    source = np.mean([e["virtual_source_mm"] for e in events], axis=0)
+    figure = step4_figure(positions, petals(), source, maps, *estimate, axes)
+    save(figure, "step4_doppler")

@@ -21,9 +21,11 @@ Four questions decide the transmit sequence of a vector-flow study.
    Phys. Med. Biol. 2015): every cap fires at every emission with a +1 or -1 sign, and
    the single-cap images are decoded afterwards. That gives one angle per cap AND
    sqrt(n) more SNR, as long as the blood barely moves during the n emissions.
-4. Could caps fire together, as one bigger source? Neighbouring caps are 3.6
-   wavelengths apart: delays can line their wavefronts up along one direction only.
-   The figure images a point with one cap and with a delayed pair.
+4. Could caps fire together, as one bigger source? The group is delayed so its waves
+   seem to leave from one point behind it. Each cap still sends its own spherical
+   wave, which matches that point's wave only along the cap's own ray, so the
+   beamformer, which assumes one source, places echoes too deep elsewhere. The figure
+   images a point with one cap, and with 2 and 4 caps fired together.
 
 Three designs come out of this, simulated in step 3.
 
@@ -166,13 +168,14 @@ def paper_projections(caps):
 
 
 def point_image(events):
-    """Envelope along the beam axis of a point at 50 mm imaged with `events`."""
+    """Envelope (x, z) in the y = 0 plane of a point at 50 mm imaged with `events`,
+    with its x and z axes (mm)."""
     point = np.array([[0.0, 0.0, 50.0]], np.float32)
     rf, coords = make_simulator(positions).sequence_rf(point, [1.0], events)
-    grid = {"x_extent": [-1, 1], "y_extent": [-1, 1], "z_extent": [40, 60]}
-    grid |= {"dx": 1.0, "dy": 1.0, "dz": 0.05}
+    grid = {"x_extent": [-8, 8], "y_extent": [-0.25, 0.25], "z_extent": [44, 58]}
+    grid |= {"dx": 0.2, "dy": 0.5, "dz": 0.05}
     volume, axes = beamform(rf, coords, events, listening_probe(positions), grid)
-    return axes["z_mm"], np.abs(hilbert(volume, axis=-1)).max(axis=(0, 1))
+    return axes["x_mm"], axes["z_mm"], np.abs(hilbert(volume, axis=-1)).max(axis=1)
 
 
 def fired_together(group):
@@ -181,7 +184,7 @@ def fired_together(group):
     sources = positions[group] + [0, 0, VIRTUAL_SOURCE_DEPTH_MM]
     source = sources.mean(axis=0) + [0, 0, VIRTUAL_SOURCE_DEPTH_MM]
     delays = np.zeros(len(positions), np.float32)
-    delays[group] = np.linalg.norm(sources - source, axis=-1) / C
+    delays[group] = 1e-3 * np.linalg.norm(sources - source, axis=-1) / C  # mm -> s
     apodization = np.zeros(len(positions), np.float32)
     apodization[group] = 1.0
     return [{"delays": delays, "apodization": apodization, "virtual_source_mm": source}]
@@ -207,12 +210,20 @@ if __name__ == "__main__":
         print(f"{name}: measures {low:.2f} to {high:.2f} m/s along one projection")
 
     pair = [DESIGNS["16 caps on two rings"].caps[k] for k in (0, 8)]
+    inner, outer = (
+        caps_on_ring(16, BEAM_RADIUS_MM / 2),
+        caps_on_ring(16, 0.75 * BEAM_RADIUS_MM, rotation_deg=11.25),
+    )
     point_images = {
-        "one cap": point_image(diverging_transmits(positions, pair[:1])),
-        "two caps fired together": point_image(fired_together(pair)),
+        "1 cap": point_image(diverging_transmits(positions, pair[:1])),
+        "2 caps fired together": point_image(fired_together(pair)),
+        "4 caps fired together": point_image(
+            fired_together([inner[0], inner[1], outer[0], outer[1]])
+        ),
     }
-    for name, (z, envelope) in point_images.items():
-        print(f"{name}: the point at 50 mm images at {z[envelope.argmax()]:.2f} mm")
+    for name, (x, z, envelope) in point_images.items():
+        i, k = np.unravel_index(envelope.argmax(), envelope.shape)
+        print(f"{name}: the point at (0, 50) mm images at ({x[i]:.2f}, {z[k]:.2f}) mm")
 
     layouts = {name: design.caps for name, design in DESIGNS.items()}
     save(
