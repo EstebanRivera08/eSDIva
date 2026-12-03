@@ -361,13 +361,18 @@ is real, coherent blood, and both halves of the aperture see it alike.
 | same, image directions | 14 % | 26 % | 70 % | 39 % | 93 % |
 | Doppler, 8 caps summed, 5 projections | 26 % | 26 % | 64 % | 86 % | 87 % |
 | same, image directions | 28 % | 18 % | 86 % | 87 % | 84 % |
+| caps summed in pairs (20 projections), image directions | 16 % | 23 % | 74 % | 75 % | 88 % |
+| caps summed in fours (10 projections), image directions | 21 % | 21 % | 79 % | 78 % | 88 % |
 | speckle tracking + Kasai, full aperture | 27 % | 24 % | 78 % | 97 % | 19 % |
 
 Errors in % of the 0.5 m/s peak over the vessel core; centre = measured / true speed
 within 1.5 mm of the axis. Summing the transmits before the petals fixes detection;
 image directions fix most of the scale; together they halve the systematic error and
 keep 87 % precision, at the price of twice the random error (5 projections instead of
-40). Speckle tracking uses the full aperture (finest cell) but loses most of the
+40). Grouping the caps traces the trade-off between those ends: the more caps summed,
+the lower the floor and the systematic error, and the fewer projections, so the higher
+the random error. Pairs give the lowest total error (16 % random, 23 % systematic).
+Speckle tracking uses the full aperture (finest cell) but loses most of the
 vessel at the default gate and still under-reads.
 
 ![testing the hypotheses](expected/hypothesis_tests.png)
@@ -384,9 +389,9 @@ vessel at the default gate and still under-reads.
 - Speckle tracking under-reads (lateral speed ratio about 0.73): sub-voxel peak bias, or
   the velocity gradient inside the 2 mm block? Test: an interpolated correlation peak
   and a finer grid.
-- Get both: 40 projections for low random error and a low floor. Candidate: sum caps
-  in pairs or fours (fewer, cleaner projections), with power gating and image
-  directions.
+- Beat the grouping trade-off: more transmit caps per group (lower floor) without
+  losing projections, e.g. more caps fired per frame, or receive sub-apertures that
+  overlap so each group still yields many projections.
 
 ### What the literature does
 

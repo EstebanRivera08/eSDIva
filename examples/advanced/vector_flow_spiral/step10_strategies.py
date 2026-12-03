@@ -11,6 +11,8 @@ Same RF as step 9 (8 caps on two rings, Hadamard), processing only. The strategi
 - Either Doppler variant with image directions: each projection's direction measured
   as the local spatial frequency of its own image (step 9, H4) instead of taken from
   the probe geometry.
+- Caps summed in pairs (20 projections) or fours (10): between 40 separate
+  projections (low random error, high floor) and all 8 summed (low floor, 5).
 - Speckle tracking + Kasai: the full aperture, 8 caps summed, one image per frame with
   the finest cell the probe has. The lateral motion is found by matching the speckle
   pattern between frames (block matching: the shift that maximizes the normalized
@@ -74,12 +76,18 @@ PRF_DOPPLER = PRF_EMISSION / len(events)
 LAG = 2  # frames between the patterns matched: 0.7 mm at 0.45 m/s (4 decorrelates)
 KERNEL_MM = (2.0, 2.0, 2.0)  # block matched (x, y, depth)
 SEARCH_MM = (2.0, 2.0, 1.5)  # largest shift tried (x, y, depth)
+# Each inner-ring cap (0-3) with its neighbour on the outer ring (4-7): the pair keeps
+# its side of the probe, so the transmit tilt and the angle spread survive the sum.
+PAIRS = [[0, 4], [1, 5], [2, 6], [3, 7]]
+FOURS = [[0, 4, 1, 5], [2, 6, 3, 7]]
 FINE_GRID_MM = {**GRID_MM, "dx": VOXEL_MM / 2, "dy": VOXEL_MM / 2}
 STRATEGIES = (
     "Doppler, 40 projections",
     "Doppler, 40 projections, image directions",
     "Doppler, 8 caps summed, 5 projections",
     "Doppler, 8 caps summed, image directions",
+    "Doppler, caps summed in pairs, image directions",
+    "Doppler, caps summed in fours, image directions",
     "Speckle tracking + Kasai, full aperture",
 )
 
@@ -245,8 +253,14 @@ if __name__ == "__main__":
             directions="image",
         )
         estimates[STRATEGIES[3], regime] = fit_vectors(*summed[:3])
+        for name, groups in zip(STRATEGIES[4:6], (PAIRS, FOURS)):
+            print(f"{regime}: {name}")
+            grouped = measure_projections(
+                received, coords, events, groups, "fixed petals", directions="image"
+            )
+            estimates[name, regime] = fit_vectors(*grouped[:3])
         print(f"{regime}: speckle tracking")
-        estimates[STRATEGIES[4], regime] = speckle_tracking(received, coords)
+        estimates[STRATEGIES[-1], regime] = speckle_tracking(received, coords)
         for name in STRATEGIES:
             estimate = estimates[name, regime]
             results[name, regime] = {
@@ -307,6 +321,8 @@ if __name__ == "__main__":
         COLORS["violet"],
         COLORS["orange"],
         COLORS["red"],
+        COLORS["yellow"],
+        COLORS["magenta"],
         COLORS["aqua"],
     )
     for regime, filled in zip(REGIMES, (False, True)):
