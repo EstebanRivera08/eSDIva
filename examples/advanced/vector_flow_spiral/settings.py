@@ -22,9 +22,11 @@ Every machine writes to its own folder, out/<MACHINE>, so a desktop run never
 mixes with laptop results.
 """
 
+import os
 from pathlib import Path
 
-MACHINE = "laptop"  # "laptop" or "desktop"
+# "laptop" or "desktop"; ESDIVA_MACHINE=desktop picks the desktop without editing.
+MACHINE = os.environ.get("ESDIVA_MACHINE", "laptop")
 
 if MACHINE == "laptop":
     CAP_SUBDIVISION = 8
@@ -44,6 +46,7 @@ else:
     raise ValueError(f'MACHINE must be "laptop" or "desktop", not {MACHINE!r}')
 
 OUT = Path(__file__).parent / "out" / MACHINE
+FIGURE_SUFFIX = "" if MACHINE == "laptop" else f"_{MACHINE}"  # step2_..._desktop.png
 SETTINGS = {
     "cap subdivision": CAP_SUBDIVISION,
     "blood scatterers": N_BLOOD,

@@ -19,7 +19,7 @@ from scipy.ndimage import map_coordinates
 sys.path.append(str(Path(__file__).parents[1]))
 from config import SAVE_FIG, fig_folder  # noqa: E402
 
-from settings import N_BLOOD  # noqa: E402
+from settings import FIGURE_SUFFIX, N_BLOOD  # noqa: E402
 from step1_probe_and_phantom import (  # noqa: E402
     APERTURE_RADIUS_MM,
     FLOW_DIRECTION,
@@ -87,7 +87,7 @@ def titled(ax, title, caption):
 
 def save(fig, name):
     if SAVE_FIG:
-        fig.savefig(FIG_FOLDER / f"{name}.png", dpi=130)
+        fig.savefig(FIG_FOLDER / f"{name}{FIGURE_SUFFIX}.png", dpi=130)
         plt.close(fig)
     else:
         plt.show()

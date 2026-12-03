@@ -51,6 +51,7 @@ from step1_probe_and_phantom import (
 )
 from step2_design_transmits import DESIGNS
 from step4_doppler_and_receive import petals
+from settings import FIGURE_SUFFIX
 from step5_strategies import RESULTS_FILE
 
 FPS = 24
@@ -193,7 +194,7 @@ if __name__ == "__main__":
     def show_title(text):
         title.SetInput(text)
 
-    path = FIG_FOLDER / "step7_vector_flow.mp4"
+    path = FIG_FOLDER / f"step7_vector_flow{FIGURE_SUFFIX}.mp4"
     scene.open_movie(str(path), framerate=FPS, quality=5)
     vessel = VESSEL_CENTER_MM.astype(float)
     overview = np.array([0.0, 0.0, 27.0])  # frames the probe and the vessel
