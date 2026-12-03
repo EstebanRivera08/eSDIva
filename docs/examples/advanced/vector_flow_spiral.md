@@ -5,7 +5,7 @@ icon: lucide/move-3d
 # Advanced: 3-D Vector Flow with a Spiral Probe
 
 Doppler on its own measures one component of the blood velocity. This study recovers
-the full 3-D vector (vx, vy, vz) with a sparse matrix probe, in six steps. Each step
+the full 3-D vector (vx, vy, vz) with a sparse matrix probe, in six steps and a movie. Each step
 opens with a question, the code answers it, and one figure shows the answer.
 
 ```bash
@@ -13,8 +13,9 @@ uv run examples/advanced/vector_flow_spiral/step1_probe_and_phantom.py   # secon
 uv run examples/advanced/vector_flow_spiral/step2_design_transmits.py    # seconds
 uv run examples/advanced/vector_flow_spiral/step3_acquire_rf.py          # the long one (~12 min laptop)
 uv run examples/advanced/vector_flow_spiral/step4_doppler_and_receive.py
-uv run examples/advanced/vector_flow_spiral/step5_strategies.py          # processing only
+uv run examples/advanced/vector_flow_spiral/step5_strategies.py          # processing only; --figures: redraw in seconds
 uv run examples/advanced/vector_flow_spiral/step6_conclusion.py
+uv run examples/advanced/vector_flow_spiral/step7_video.py                # the 3-D movie
 ```
 
 Steps 4 to 6 reuse the RF that step 3 saves; they never simulate again. The figure
@@ -95,13 +96,14 @@ blood does not.
 
 ![step 3](../expected/advanced/vector_flow_spiral/step3_acquisition.png)
 
-**From that echo to one velocity.** The second figure follows one voxel near the vessel
-centre over the 8 frames. Its raw IQ value is dominated by still tissue, a constant
-offset; subtracting the mean over the packet leaves the blood, which turns around zero.
-The phase moves by about the same step each frame. Kasai's estimator multiplies each
-frame by the conjugate of the previous one and averages: the angle of that mean, R(1),
-is the velocity along the voxel's projection direction. This is what step 4 does in
-every voxel.
+**From that echo to one velocity.** The second figure follows the beamformed echo on a
+short depth line through one voxel near the vessel centre, over the 8 frames (A).
+Subtracting the mean over the packet, which holds the still tissue, leaves the blood (B):
+its echo slides a little deeper every frame, about 0.7 mm over the packet. The slide per
+frame is the phase step between frames; Kasai's estimator averages those steps (the angle
+of R(1), the mean of each frame times the conjugate of the previous one), and shift over
+time is the speed along the voxel's projection direction (C): 0.20 m/s measured, 0.18 m/s
+true. This is what step 4 does in every voxel.
 
 ![step 3: from echo to velocity](../expected/advanced/vector_flow_spiral/step3_echo_to_velocity.png)
 
@@ -118,7 +120,9 @@ different angles: the centre and four outer petals give five projections of one 
 A least-squares fit per voxel, each projection weighted by its blood echo power, returns
 (vx, vy, vz) (the multi-angle estimator of Yiu & Yu 2016). Panel B of the figure draws
 it for one voxel: each group k measures `m_k = v · d_k`, and the five equations
-`[d_1; …; d_5] v = [m_1; …; m_5]` are solved for the three components.
+`[d_1; …; d_5] v = [m_1; …; m_5]` are solved for the three components. `d_k` does not
+point at group k: it halves the angle between the ray to the transmit source and the ray
+to group k, since the round trip changes by both legs.
 
 **Where does a projection's direction come from?** From the geometry, `(a_tx + a_rx)/2`,
 or from the image itself: the echo phase turns by `k · dr` when the blood moves `dr`, with
@@ -157,8 +161,8 @@ The flow each design measures, cut along the vessel:
 
 ![step 5](../expected/advanced/vector_flow_spiral/step5_ladder.png)
 
-Every number behind the ranking: random and mean error per velocity component, errors
-per third of the tube, and detection:
+Every number behind the ranking: the error of each velocity component (mean ± SD), the
+direction error, the systematic error per third of the tube, and detection:
 
 ![step 5: the numbers](../expected/advanced/vector_flow_spiral/step5_numbers.png)
 
@@ -188,6 +192,18 @@ One phantom, laptop settings: a ranking to check on more phantoms, not a final r
 
 ![step 6](../expected/advanced/vector_flow_spiral/step6_conclusion.png)
 ![design 7 along and across the vessel](../expected/advanced/vector_flow_spiral/step6_best_design.png)
+
+## Step 7: the whole study in one movie
+
+The blood flows; the 16 caps of design 7 fire with their Hadamard signs (red +1, blue
+−1) and the centre and 8 petals listen; then the scatterers fade into the measured
+vectors, next to the true flow in white. Nothing is simulated again: the movie reads the
+phantom of step 1 and the vectors step 5 saved. The waves are drawn, not computed: each
+is the ±33° cap of a sphere around its cap's virtual source.
+
+<video controls muted loop playsinline preload="metadata" style="width:100%;max-width:720px;display:block;margin:0 auto">
+  <source src="../expected/advanced/vector_flow_spiral/step7_vector_flow.mp4" type="video/mp4">
+</video>
 
 ## Why not ...?
 

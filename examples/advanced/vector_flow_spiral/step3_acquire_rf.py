@@ -116,8 +116,27 @@ if __name__ == "__main__":
     )
     direction = model_direction(voxels[best], events, np.ones(len(positions), bool))
     truth = float(direction @ true_velocity(voxels[best]))
+    x, y, z = voxels[best]
+    line = {
+        "x_extent": [x, x + 0.5],
+        "y_extent": [y, y + 0.5],
+        "z_extent": [z - 1.5, z + 1.5],
+    }
+    line |= {"dx": 1.0, "dy": 1.0, "dz": 0.01}
+    traces = []
+    for frame in range(len(rf) // n):
+        emissions = range(frame * n, (frame + 1) * n)
+        volume, line_axes = beamform(
+            rf[emissions],
+            frame_coords(coords, emissions),
+            events,
+            listening_probe(positions),
+            line,
+        )
+        traces.append(volume[0, 0])
     figure = step3_velocity_figure(
-        raw[(slice(None), *best)],
+        line_axes["z_mm"],
+        np.array(traces),
         blood[(slice(None), *best)],
         PRF_EMISSION / n,
         echo_frequency,

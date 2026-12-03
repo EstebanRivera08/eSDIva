@@ -28,12 +28,16 @@ Control for design 7: is the gain from more frames, or from pooling R(1) before 
 angle? Kasai on each 8-frame half, the two velocity maps averaged, uses the same
 frames but takes the angle twice.
 
-Results go to out/<MACHINE>/ladder.pkl for step 6.
+Results go to out/<MACHINE>/ladder.pkl for step 6: the fitted maps of every design, and
+their scores. `--figures` redraws the figures and rescores from those maps, with no
+beamforming (seconds instead of minutes).
 
     uv run examples/advanced/vector_flow_spiral/step5_strategies.py
+    uv run examples/advanced/vector_flow_spiral/step5_strategies.py --figures
 """
 
 import pickle
+import sys
 from typing import NamedTuple
 
 import numpy as np
@@ -155,38 +159,54 @@ if __name__ == "__main__":
         )
     save(step5_designs_figure(positions, sketches), "step5_designs")
 
-    sigma = receiver_noise_sigma(*acquire(DESIGNS["4 central caps"]))
-    results, shown = {}, []
-    for name, design in DESIGNS.items():
-        rf, coords, events = acquire(design)
-        rf = add_receiver_noise(rf, sigma)
-        if design.coded:
-            rf = decode(rf, len(events))
-        for strategy in (s for s in STRATEGIES if s.design == name):
-            print(strategy.title)
-            fitted, voxels, axes = estimate(rf, coords, events, strategy)
-            results[strategy.title] = score(*fitted, voxels)
-            print(
-                {
-                    k: round(float(v), 1)
-                    for k, v in results[strategy.title].items()
-                    if np.ndim(v) == 0
-                }
+    if "--figures" in sys.argv:  # redraw from the maps of the last full run
+        saved = pickle.loads(RESULTS_FILE.read_bytes())
+        if saved["settings"] != SETTINGS:
+            sys.exit(
+                "settings.py changed since the last full run: run without --figures"
             )
-            shown.append((strategy.title, fitted, results[strategy.title]))
-        if name == "16 caps on two rings":
-            halves = [
-                estimate(rf, coords, events, STRATEGIES[-1]._replace(frames=PACKET), f)
-                for f in (0, PACKET)
-            ]
-            mean_map = (halves[0][0][0] + halves[1][0][0]) / 2
-            control = score(mean_map, *fitted[1:], voxels)["systematic"]
-            print(f"design 7, two 8-frame maps averaged: systematic {control:.1f} %")
+        maps, mean_map = saved["maps"], saved["control map"]
+        voxels, axes = saved["voxels"], saved["axes"]
+    else:
+        sigma = receiver_noise_sigma(*acquire(DESIGNS["4 central caps"]))
+        maps = {}
+        for name, design in DESIGNS.items():
+            rf, coords, events = acquire(design)
+            rf = add_receiver_noise(rf, sigma)
+            if design.coded:
+                rf = decode(rf, len(events))
+            for strategy in (s for s in STRATEGIES if s.design == name):
+                print(strategy.title)
+                maps[strategy.title], voxels, axes = estimate(
+                    rf, coords, events, strategy
+                )
+            if name == "16 caps on two rings":
+                halves = [
+                    estimate(
+                        rf, coords, events, STRATEGIES[-1]._replace(frames=PACKET), f
+                    )
+                    for f in (0, PACKET)
+                ]
+                mean_map = (halves[0][0][0] + halves[1][0][0]) / 2
+
+    # Scores are cheap: always recomputed from the maps, so a new score needs no rerun.
+    results = {title: score(*fitted, voxels) for title, fitted in maps.items()}
+    for title, numbers in results.items():
+        print(
+            title,
+            {k: round(float(v), 1) for k, v in numbers.items() if np.ndim(v) == 0},
+        )
+    fitted = maps[STRATEGIES[-1].title]
+    control = score(mean_map, *fitted[1:], voxels)["systematic"]
+    print(f"design 7, two 8-frame maps averaged: systematic {control:.1f} %")
+    shown = [(title, maps[title], results[title]) for title in maps]
 
     RESULTS_FILE.write_bytes(
         pickle.dumps(
             {
                 "settings": SETTINGS,
+                "maps": maps,  # (velocity, flow power, misfit) of every design
+                "control map": mean_map,
                 "scores": results,
                 "control": control,
                 "best": fitted,

@@ -150,13 +150,16 @@ def score(velocity, flow_power, residual, voxels):
     - recall: vessel blocks that show an arrow.
 
     Also, for the detailed figure: random error and mean signed error per component
-    (vx, vy, vz), and random and systematic error per third (shallow, middle, deep).
+    (vx, vy, vz), random and systematic error per third (shallow, middle, deep), and the
+    angle between measured and true velocity (mean, SD; degrees).
     """
     core = np.linalg.norm(true_velocity(voxels), axis=-1) > 0.5 * PEAK_VELOCITY
     third = np.digitize(
         along_and_across(voxels)[0], np.array([-1, 1]) * VESSEL_LENGTH_MM / 6
     )
     error = 100 * (velocity - true_velocity(voxels)) / PEAK_VELOCITY
+    cosine = np.sum(unit(velocity) * FLOW_DIRECTION, axis=-1)
+    angle = np.degrees(np.arccos(np.clip(cosine, -1, 1)))  # direction error
     parts = [error[core & (third == k)] for k in range(3)]
     block = tuple(int(round(SCORE_POOL_MM / s)) for s in voxel_step(voxels))
     centres, _, kept = kept_blocks(voxels, velocity, trust(flow_power, residual), block)
@@ -170,6 +173,7 @@ def score(velocity, flow_power, residual, voxels):
         "bias xyz": np.mean([p.mean(axis=0) for p in parts], axis=0),
         "random thirds": [p[:, :2].std(axis=0).mean() for p in parts],
         "systematic thirds": [np.linalg.norm(p.mean(axis=0)) for p in parts],
+        "direction": [np.nanmean(angle[core]), np.nanstd(angle[core])],
     }
 
 
@@ -394,7 +398,7 @@ def render_3d(velocity, flow_power, residual, voxels, title):
 
 def probe_axes(ax, positions, title, caption):
     ax.grid(False)
-    ax.scatter(*positions[:, :2].T, s=12, color=COLORS["faint"])
+    ax.scatter(*positions[:, :2].T, s=20, color=COLORS["faint"])
     edge = 1.08 * APERTURE_RADIUS_MM
     ax.set(
         aspect="equal",
@@ -456,18 +460,18 @@ def step1_figure(images, axes, positions, scatterers):
 
 
 def step2_figure(positions, layouts, windows, speeds, point_images):
-    fig = plt.figure(figsize=(19, 12.5), layout="constrained")
-    top, bottom = fig.subfigures(2, 1, height_ratios=[1.15, 1])
-    left, right = top.subfigures(1, 2, width_ratios=[1, 1.5])
+    fig = plt.figure(figsize=(13, 7.6), layout="constrained")
+    top, bottom = fig.subfigures(2, 1, height_ratios=[1.15, 0.85])
+    left, right = top.subfigures(1, 2, width_ratios=[1, 1.45])
     ax = left.subplots()
     probe_axes(
         ax,
         positions,
         "A   Where the caps fire",
-        "Dashed: rings at 1/2 and 3/4 of the cap beam's radius\nat the vessel depth.",
+        "Dashed: rings at 1/2 and 3/4 of the cap beam.",
     )
     for (name, caps), color, size in zip(
-        layouts.items(), ("ink", "blue", "orange"), (60, 110, 40)
+        layouts.items(), ("ink", "blue", "orange"), (70, 120, 45)
     ):
         ax.scatter(
             *positions[caps, :2].T,
@@ -481,57 +485,51 @@ def step2_figure(positions, layouts, windows, speeds, point_images):
         ax.add_patch(
             plt.Circle((0, 0), radius, fill=False, ls="--", color=COLORS["muted"])
         )
-    ax.legend(loc="upper right", fontsize=8.5)
+    ax.set(xlabel="x (mm)", ylabel="y (mm)")
+    ax.legend(loc="upper left", bbox_to_anchor=(0.98, 1.0), fontsize=8.5, markerscale=0.8)
 
     bins = np.geomspace(0.01, 6, 50)
     rows = right.subplots(len(layouts), 1, sharex=True)
-    for k, (row, name) in enumerate(zip(rows, layouts)):
+    for row, name in zip(rows, layouts):
         low, high = windows[name]
+        row.grid(False)
         row.axvspan(0.01, low, color=COLORS["red"], alpha=0.12, lw=0)
         row.axvspan(high, 6, color=COLORS["yellow"], alpha=0.18, lw=0)
         row.hist(speeds[name], bins, color=COLORS["blue"])
+        row.spines["left"].set_visible(False)
+        row.set(xscale="log", xlim=(0.01, 6), yticks=[])
         below = 100 * np.mean(speeds[name] < low)
-        on_axis = row.get_xaxis_transform()  # x in data, y in axes fraction
-        row.text(
-            0.012,
-            0.92,
-            f"{name}: {below:.0f} % below the cutoff",
-            va="top",
-            transform=on_axis,
-            fontsize=9.5,
-            fontweight="bold",
-        )
-        row.text(
-            np.sqrt(0.01 * low),
-            0.08,
-            "removed with the tissue",
+        row.set_title(f"{name}: {below:.0f} % lost below the cutoff", fontsize=9.5)
+    on_axis = rows[0].get_xaxis_transform()  # x in data, y in axes fraction
+    for x, label, color in (
+        (0.02, "removed with\nthe tissue", COLORS["red"]),
+        (2.5, "wraps\n(aliasing)", "#9a6a00"),
+    ):
+        rows[0].text(
+            x,
+            0.55,
+            label,
             ha="center",
+            va="center",
             transform=on_axis,
-            color=COLORS["red"],
+            color=color,
             fontsize=8.5,
-            bbox={"fc": "white", "ec": "none", "pad": 1.5},
-            zorder=5,
         )
-        row.text(
-            np.sqrt(high * 6),
-            0.08,
-            "wraps (aliasing)",
-            ha="center",
-            transform=on_axis,
-            color="#9a6a00",
-            fontsize=8.5,
-            bbox={"fc": "white", "ec": "none", "pad": 1.5},
-            zorder=5,
-        )
-        row.set(xscale="log", xlim=(0.01, 6), yticks=[], ylabel="projections")
-    rows[-1].set_xlabel("speed along one projection (m/s, log scale)")
+    rows[-1].set_xlabel("speed along one projection (m/s)")
     right.suptitle(
-        "B   Which speeds can each design measure?  White band: measured.\n"
-        "Blue: speeds the vessel core shows to each transmit-receive pair (paper estimate).",
-        x=0.02,
+        "B   Which speeds each design can measure\n",
+        x=0.0,
         ha="left",
         fontsize=11.5,
         fontweight="bold",
+    )
+    right.text(
+        0.0,
+        0.955,
+        "Blue: what the vessel core shows to each transmit-receive pair. "
+        "White band: measured.",
+        transform=right.transSubfigure,
+        **{**CAPTION, "va": "top"},
     )
 
     axs = bottom.subplots(1, len(point_images), sharey=True)
@@ -541,16 +539,14 @@ def step2_figure(positions, layouts, windows, speeds, point_images):
         ax.imshow(
             image.T, extent=[x[0], x[-1], z[-1], z[0]], **{**DB_GRAY, "vmin": -30}
         )
-        ax.plot(0, 50, "+", ms=16, mew=1.5, color=COLORS["yellow"])
+        ax.plot(0, 50, "+", ms=14, mew=1.5, color=COLORS["yellow"])
         _, k = np.unravel_index(envelope.argmax(), envelope.shape)
-        ax.set(xlabel="x (mm)", title=f"{name}: peak at {z[k]:.1f} mm")
+        ax.set(xlabel="x (mm)")
+        ax.set_title(f"{name}: {z[k]:.1f} mm", fontsize=10)
     axs[0].set_ylabel("depth z (mm)")
     bottom.suptitle(
-        "C   Can caps fire together as one source?  Image of a point at 50 mm "
-        "(yellow +), 30 dB.\nThe group is delayed to diverge from one point behind it, "
-        "and the beamformer assumes that point. The caps' waves\nonly agree along each "
-        "cap's own ray, so elsewhere the echo comes late: the point lands 1-2 mm deep.",
-        x=0.02,
+        "C   Can caps fire together as one source?  A point at 50 mm (yellow +)",
+        x=0.01,
         ha="left",
         fontsize=11.5,
         fontweight="bold",
@@ -622,115 +618,68 @@ def step3_figure(timeline, bmode, slow_time):
     return fig
 
 
-def step3_velocity_figure(raw, blood, prf, echo_frequency, truth):
-    """From one voxel's echo over the packet to one velocity: tissue removal, phase
-    turn, and Kasai's R(1). `raw` and `blood`: complex IQ per frame, before and after
-    the clutter filter; `truth`: the true velocity along this voxel's direction."""
-    fig, axs = plt.subplots(1, 3, figsize=(19, 6.2), layout="constrained")
-    frames = np.arange(len(raw))
-    peak = np.abs(raw).max()
-    raw, blood = raw / peak, blood / peak  # unitless: only shapes and angles matter
-    for iq, color, name in (
-        (raw, COLORS["faint"], "raw echo"),
-        (blood, COLORS["red"], "blood only"),
-    ):
-        axs[0].plot(iq.real, iq.imag, "o-", color=color, ms=7, label=name)
-        for k, value in enumerate(iq):
-            axs[0].annotate(
-                str(k + 1),
-                (value.real, value.imag),
-                xytext=(4, 4),
-                textcoords="offset points",
-                fontsize=8,
-                color=color,
-            )
-    mean = raw.mean()
-    axs[0].annotate(
-        "",
-        (mean.real, mean.imag),
-        (0, 0),
-        arrowprops={"arrowstyle": "-|>", "color": COLORS["muted"]},
+def step3_velocity_figure(depth_mm, rf, iq, prf, echo_frequency, truth):
+    """From one voxel's echo over the packet to one velocity.
+
+    `rf`: (frames, depth) beamformed echo on a short depth line through the voxel;
+    `iq`: (frames,) the voxel's IQ value after the clutter filter; `truth`: the true
+    velocity along this voxel's direction (m/s).
+    """
+    fig, axs = plt.subplots(
+        1, 3, figsize=(13, 4.6), layout="constrained", width_ratios=[1, 1, 1.1]
     )
-    axs[0].text(
-        mean.real / 2,
-        mean.imag / 2,
-        " still tissue\n (the mean)",
-        color=COLORS["muted"],
+    frames = np.arange(len(rf))
+    rf = rf / np.abs(rf).max()
+    blood = rf - rf.mean(axis=0)
+    blood /= np.abs(blood).max()
+    for trace in rf:
+        axs[0].plot(depth_mm, trace, color=COLORS["faint"], lw=1.2)
+    axs[0].plot(depth_mm, rf.mean(axis=0), color=COLORS["ink"], lw=2.2)
+    axs[0].set(xlabel="depth (mm)", yticks=[], ylim=(-1.1, 1.1))
+    titled(axs[0], "A   Raw echo, 8 frames", "Grey: each frame. Black: their mean.")
+
+    # Follow one crest of the blood echo from frame to frame.
+    crests = [depth_mm[len(depth_mm) // 2]]
+    for trace in blood:
+        near = np.abs(depth_mm - crests[-1]) < 0.2
+        crests.append(depth_mm[near][np.argmax(trace[near])])
+    for k, trace in enumerate(blood):
+        axs[1].plot(depth_mm, k - 0.45 * trace, color=COLORS["red"], lw=1.4)
+    axs[1].plot(crests[1:], frames - 0.45, "o--", color=COLORS["ink"], lw=1, ms=4)
+
+    # Kasai: the mean phase turn between frames is the echo's shift per frame.
+    r1 = np.mean(np.conj(iq[:-1]) * iq[1:])
+    mm_per_rad = 1e3 * C_SOUND / (4 * np.pi * echo_frequency)
+    shift = -mm_per_rad * np.unwrap(np.angle(iq) - np.angle(iq[0]))
+    fitted = -mm_per_rad * np.angle(r1) * frames
+    axs[1].set(
+        xlabel="depth (mm)",
+        ylabel="frame",
+        ylim=(len(rf) - 0.4, -0.7),
+        yticks=frames,
+        yticklabels=frames + 1,
     )
-    axs[0].axhline(0, color=COLORS["faint"], lw=0.8)
-    axs[0].axvline(0, color=COLORS["faint"], lw=0.8)
-    axs[0].set(
-        xlabel="in phase I (normalized)",
-        ylabel="quadrature Q (normalized)",
-        aspect="equal",
-    )
-    axs[0].legend(loc="lower right")
-    titled(
-        axs[0],
-        "A   One voxel, frame after frame",
-        "Each dot: the voxel's IQ value in one frame (number = frame).\n"
-        "Subtracting the mean removes the tissue; the blood turns around 0.",
-    )
-    phase = np.unwrap(np.angle(blood))
-    r1 = np.mean(np.conj(blood[:-1]) * blood[1:])
-    axs[1].plot(frames + 1, np.degrees(phase), "o-", color=COLORS["red"], ms=7)
-    fitted = phase[0] + np.angle(r1) * frames
-    axs[1].plot(
-        frames + 1,
-        np.degrees(fitted),
-        "--",
-        color=COLORS["ink"],
-        label=f"mean turn: {np.degrees(np.angle(r1)):.0f} deg per frame",
-    )
-    axs[1].set(xlabel="frame", ylabel="phase of the blood echo (deg)")
-    axs[1].legend(loc="best")
-    titled(
-        axs[1],
-        "B   The phase turns frame after frame",
-        "Moving blood changes the round trip between two frames, so the\n"
-        "phase moves by about the same step each frame (speckle adds wobble).",
-    )
-    products = np.conj(blood[:-1]) * blood[1:]
-    scale = 1 / np.abs(products).max()
-    for product in products * scale:
-        axs[2].annotate(
-            "",
-            (product.real, product.imag),
-            (0, 0),
-            arrowprops={"arrowstyle": "-|>", "color": COLORS["faint"]},
-        )
-    axs[2].annotate(
-        "",
-        (r1.real * scale, r1.imag * scale),
-        (0, 0),
-        arrowprops={"arrowstyle": "-|>", "color": COLORS["red"], "lw": 3},
-    )
+    titled(axs[1], "B   Mean removed: the blood", "Dots: one crest, frame after frame.")
+
+    time_ms = 1e3 * frames / prf
     velocity = -C_SOUND * prf / (4 * np.pi * echo_frequency) * np.angle(r1)
+    axs[2].plot(time_ms, 1e3 * shift, "o", color=COLORS["red"], ms=7)
+    axs[2].plot(time_ms, 1e3 * fitted, "--", color=COLORS["ink"])
+    axs[2].plot(time_ms, truth * time_ms * 1e3, ":", color=COLORS["muted"])
     axs[2].text(
-        -1.05,
-        -1.25,
-        f"R(1) angle = {np.degrees(np.angle(r1)):.0f} deg\n"
-        f"v = -c PRF angle / (4 pi f) = {velocity:.2f} m/s\n"
-        f"true speed along this direction: {truth:.2f} m/s",
-        fontsize=10,
+        0.04,
+        0.95,
+        f"slope = {velocity:.2f} m/s" + chr(10) + f"true    {truth:.2f} m/s",
+        transform=axs[2].transAxes,
+        va="top",
         family="monospace",
+        fontsize=10,
     )
-    axs[2].set(
-        xlim=(-1.1, 1.1),
-        ylim=(-1.4, 1.1),
-        aspect="equal",
-        xlabel="real",
-        ylabel="imaginary",
-    )
+    axs[2].set(xlabel="time (ms)", ylabel="shift along the beam (um)")
     titled(
         axs[2],
-        "C   Kasai: average the turns, then read the angle",
-        "Grey: frame n+1 x conj(frame n), one per frame pair. Red: their\n"
-        "mean R(1), strong pairs weigh more. Its angle is the velocity.",
-    )
-    fig.suptitle(
-        "From the echo of one voxel to one velocity (4 central caps, 8 frames)",
-        **SUPTITLE,
+        "C   Shift over time = speed",
+        "Dots: each frame. Dashed: Kasai. Dotted: true.",
     )
     return fig
 
@@ -741,58 +690,63 @@ def projection_scheme(ax, positions, petal_masks, source, palette):
     ax.grid(False)
     ax.plot(positions[:, 0], 0 * positions[:, 0], "|", color=COLORS["faint"], ms=8)
     a_tx = unit(point - source[[0, 2]])
-    velocity = 22 * unit(FLOW_DIRECTION[[0, 2]])
+    velocity = 32 * unit(FLOW_DIRECTION[[0, 2]])
     ax.annotate(
         "",
         point + velocity,
         point,
         arrowprops={"arrowstyle": "-|>", "lw": 2.5, "color": COLORS["red"]},
     )
-    ax.text(*(point + velocity + [1, 2]), "v", color=COLORS["red"], fontsize=13)
+    ax.text(*(point + velocity + [1, 2]), "$v$", color=COLORS["red"], fontsize=15)
     ax.plot(*source[[0, 2]], "*", ms=16, color=COLORS["red"])
-    ax.text(source[0] + 2, -3, "TX source", color=COLORS["red"])
-    for k in (0, 1, 3):  # the centre and the +-x petals lie in this plane
+    ax.text(source[0] + 2, -3, "TX", color=COLORS["red"])
+    ax.plot(*np.transpose([source[[0, 2]], point]), ls=":", color=COLORS["red"], lw=1)
+    for k, label in zip((0, 1, 3), ("1", "2", "4")):  # groups in this plane
         receiver = positions[petal_masks[k]].mean(axis=0)[[0, 2]]
-        ax.plot(*receiver, "o", ms=10, color=palette[k])
+        ax.plot(*receiver, "o", ms=11, color=palette[k])
         ax.plot(*np.transpose([receiver, point]), ls=":", color=palette[k], lw=1)
-        d = (a_tx + unit(point - receiver)) / 2
+        axis = -unit(a_tx + unit(point - receiver))  # d_k, drawn toward the probe
         ax.annotate(
             "",
-            point - 30 * d,
+            point + 16 * axis,
             point,
-            arrowprops={"arrowstyle": "-|>", "lw": 1.8, "color": palette[k]},
+            arrowprops={"arrowstyle": "-|>", "lw": 1.6, "color": palette[k]},
         )
-        shadow = point - 30 * d * np.dot(d, -velocity / 30) / np.dot(d, d)
+        ax.text(
+            *(point + 19 * axis),
+            f"$d_{label}$",
+            color=palette[k],
+            fontsize=13,
+            ha="center",
+        )
+        foot = point + np.dot(velocity, axis) * axis
+        ax.plot(*np.transpose([point, foot]), color=palette[k], lw=2.6)
         ax.plot(
-            *np.transpose([point + velocity, shadow]), ls="--", lw=0.8, color=palette[k]
+            *np.transpose([point + velocity, foot]), ls="--", lw=0.8, color=palette[k]
         )
-    ax.plot(*np.transpose([source[[0, 2]], point]), ls=":", color=COLORS["red"], lw=1)
+        side = 5 * np.array([axis[1], -axis[0]]) * (1 if k == 1 else -1)
+        ax.text(
+            *(foot + side), f"$m_{label}$", color=palette[k], fontsize=12, ha="center"
+        )
     ax.text(
-        -48,
-        70,
-        "Each receive group k sees the voxel along d_k = (a_tx + a_rx,k) / 2:\n"
-        "Kasai measures m_k = v . d_k (dashed: the projection of v on d_k).\n"
-        "Five groups, three unknowns: stack the five equations,\n"
-        "   [d_1; d_2; ...; d_5] v = [m_1; m_2; ...; m_5],\n"
-        "and solve for v = (vx, vy, vz) by least squares, each row\n"
-        "weighted by its blood echo power. (+-y petals: out of the page.)",
-        fontsize=9,
-        va="top",
-        color=COLORS["ink"],
-        family="monospace",
+        0.98,
+        0.04,
+        r"$[d_1; \dots; d_5]\, v = [m_1; \dots; m_5]$",
+        transform=ax.transAxes,
+        ha="right",
+        fontsize=12,
     )
     ax.set(
         xlabel="x (mm)",
         ylabel="depth z (mm)",
-        xlim=(-52, 52),
-        ylim=(98, -8),
+        xlim=(-50, 50),
+        ylim=(84, -6),
         aspect="equal",
     )
     titled(
         ax,
         "B   One voxel, several projections",
-        "Side view through the vessel centre. Arrows from the voxel: d_k,\n"
-        "the direction each receive group measures along (drawn reversed).",
+        "d_k halves the angle between the TX ray and the ray to group k.",
     )
 
 
@@ -800,21 +754,36 @@ def step4_figure(
     positions, petal_masks, source, maps, velocity, flow_power, residual, axes
 ):
     palette = [COLORS[k] for k in ("ink", "blue", "orange", "aqua", "violet")]
-    fig = plt.figure(figsize=(15, 20), layout="constrained")
-    top, middle, bottom = fig.subfigures(3, 1, height_ratios=[1.1, 1.1, 0.8])
-    left, right = top.subplots(1, 2, width_ratios=[1, 1.25])
+    fig, panels = plt.subplot_mosaic(
+        [["A", "B"], ["m0", "m3"], ["m1", "m4"], ["m2", "m5"], ["D", "D"]],
+        figsize=(12, 15),
+        layout="constrained",
+        height_ratios=[4.6, 1.8, 1.8, 1.8, 4.0],
+    )
+    fig.get_layout_engine().set(h_pad=0.06, w_pad=0.06)
+    left, right = panels["A"], panels["B"]
     probe_axes(
         left,
         positions,
         "A   Five receive groups",
-        "The centre and four outer petals. Each group\nhears the blood from its own angle.",
+        "The centre and four outer petals.",
     )
     for k, mask in enumerate(petal_masks):
         left.scatter(*positions[mask, :2].T, s=22, color=palette[k])
+        left.text(
+            *positions[mask, :2].mean(axis=0),
+            str(k + 1),
+            fontsize=16,
+            fontweight="bold",
+            ha="center",
+            va="center",
+            color="white",
+            bbox={"boxstyle": "circle", "fc": palette[k], "ec": "none"},
+        )
     projection_scheme(right, positions, petal_masks, source, palette)
     s, t, _ = vessel_cut(float(np.diff(axes["z_mm"][:2])[0]))
-    grid = middle.subplots(3, 2, sharex=True, sharey=True)
-    for k, (ax, (name, image)) in enumerate(zip(grid.T.flat, maps.items())):
+    grid = [panels[f"m{k}"] for k in range(6)]
+    for k, (ax, (name, image)) in enumerate(zip(grid, maps.items())):
         ax.grid(False)
         shown = ax.imshow(
             image.T,
@@ -823,26 +792,23 @@ def step4_figure(
             vmin=-0.35,
             vmax=0.35,
         )
-        ax.set_title(name, fontsize=9.5, color=([COLORS["muted"]] + palette)[k])
-    for ax in grid[-1]:
+        ax.set_title(
+            f"{k}   {name}" if k else name,
+            fontsize=9.5,
+            color=([COLORS["ink"]] + palette)[k],
+        )
+        ax.tick_params(labelbottom=k in (2, 5), labelleft=k < 3)
+    titled(grid[0], "C   The speed each group measures", list(maps)[0])
+    for ax in (grid[2], grid[5]):
         ax.set_xlabel("along the vessel (mm)")
-    middle.colorbar(
-        shown, ax=middle.axes, label="projected speed m_k (m/s)", shrink=0.6
-    )
-    middle.suptitle(
-        "C   The speed each group measures, cut along the vessel (blank: no blood echo)",
-        x=0.02,
-        ha="left",
-        fontsize=11.5,
-        fontweight="bold",
-    )
-    ax = bottom.subplots()
+    fig.colorbar(shown, ax=grid, label="projected speed (m/s)", shrink=0.7)
+    ax = panels["D"]
     arrows = flow_cut(ax, velocity, flow_power, residual, axes)
-    bottom.colorbar(arrows, ax=ax, label="measured speed (m/s)", shrink=0.8)
+    fig.colorbar(arrows, ax=ax, label="measured speed (m/s)", shrink=0.9)
     titled(
         ax,
         "D   The five projections fitted into one vector per voxel",
-        "Colour arrows: measured; white: true. Grey: power Doppler. Yellow: vessel wall.",
+        "Colour: measured. White: true. Yellow: vessel wall.",
     )
     return fig
 
@@ -886,84 +852,84 @@ def step5_figure(designs, axes):
 
 
 def step5_numbers_figure(scores):
-    """Every number behind the ranking: per component, per third of the tube."""
-    names = [f"design {k + 1}" for k in range(len(scores))]
-    rows = np.arange(len(scores))
-    fig, axs = plt.subplots(2, 2, figsize=(16, 11), layout="constrained")
-    colors = [COLORS[c] for c in ("blue", "orange", "aqua")]
-    for ax, key, title, caption in [
-        (
-            axs[0, 0],
-            "random xyz",
-            "A   Random error per component",
-            "Spread of each velocity component around its own mean (vessel core).\n"
-            "vz is the depth component: Doppler measures it best.",
-        ),
-        (
-            axs[0, 1],
-            "bias xyz",
-            "B   Mean error per component (signed)",
-            "Measured minus true, averaged over the vessel core. Negative = the\n"
-            "component reads too slow. The systematic error is the length of this vector.",
-        ),
-    ]:
-        for k, (label, color) in enumerate(zip(("vx", "vy", "vz"), colors)):
-            values = [s[key][k] for s in scores.values()]
-            ax.bar(rows + (k - 1) * 0.27, values, 0.27, color=color, label=label)
-        ax.axhline(0, color=COLORS["ink"], lw=0.8)
-        ax.set(xticks=rows, xticklabels=names, ylabel="% of the peak speed")
-        ax.legend(ncols=3, loc="upper right")
-        titled(ax, title, caption)
-    thirds = ("shallow", "middle", "deep")
-    errors = np.array(
-        [[*s["random thirds"], *s["systematic thirds"]] for s in scores.values()]
+    """Every number behind the ranking, one row per design: the error of each velocity
+    component (mean +- SD), the direction error, the error per third of the tube, and
+    detection."""
+    titles = list(scores)
+    values = list(scores.values())
+    rows = np.arange(len(values))
+    fig, axs = plt.subplots(
+        1,
+        4,
+        figsize=(14, 5.6),
+        layout="constrained",
+        sharey=True,
+        width_ratios=[2.2, 1, 1, 1],
     )
-    detection = np.array([[s["precision"], s["recall"]] for s in scores.values()])
-    for ax, table, columns, cmap, label, title, caption in [
-        (
-            axs[1, 0],
-            errors,
-            [f"random\n{t}" for t in thirds] + [f"systematic\n{t}" for t in thirds],
-            "magma_r",
-            "% of the peak speed (lower is better)",
-            "C   Errors along the tube",
-            "The tube dips from 39 mm (shallow end) to 61 mm (deep end).\n"
-            "Each third scored on its own.",
-        ),
-        (
-            axs[1, 1],
-            detection,
-            ["precision", "recall"],
-            "viridis",
-            "% (higher is better)",
-            "D   Detection",
-            "Precision: shown arrows on real flow.\nRecall: share of the vessel shown.",
-        ),
-    ]:
-        ax.grid(False)
-        image = ax.imshow(table, cmap=cmap, aspect="auto")
-        for (i, j), value in np.ndenumerate(table):
-            light = (
-                image.norm(value) > 0.5
-                if cmap == "magma_r"
-                else image.norm(value) < 0.5
-            )
-            ax.text(
-                j,
-                i,
-                f"{value:.0f}",
-                ha="center",
-                va="center",
-                color="white" if light else COLORS["ink"],
-            )
-        ax.set(
-            xticks=range(len(columns)),
-            xticklabels=columns,
-            yticks=rows,
-            yticklabels=names,
+    for ax in axs:
+        for row in rows[1::2]:
+            ax.axhspan(row - 0.5, row + 0.5, color=COLORS["grid"], alpha=0.6, lw=0)
+        ax.grid(axis="y", visible=False)
+    components = zip(
+        ("vx", "vy", "vz (depth)"), ("blue", "orange", "aqua"), (-0.25, 0, 0.25)
+    )
+    for k, (label, color, shift) in enumerate(components):
+        axs[0].errorbar(
+            [v["bias xyz"][k] for v in values],
+            rows + shift,
+            xerr=[v["random xyz"][k] for v in values],
+            fmt="o",
+            ms=5,
+            capsize=3,
+            color=COLORS[color],
+            label=label,
         )
-        fig.colorbar(image, ax=ax, label=label, shrink=0.9)
-        titled(ax, title, caption)
+    axs[0].axvline(0, color=COLORS["ink"], lw=0.9)
+    axs[0].set(xlabel="velocity error: mean +- SD (% of peak speed)")
+    axs[0].legend(loc="upper center", bbox_to_anchor=(0.5, -0.13), ncols=3, fontsize=8.5)
+    axs[0].set(
+        yticks=rows,
+        yticklabels=[t.replace(": ", chr(10)) for t in titles],
+        ylim=(len(rows) - 0.5, -0.5),
+    )
+    titled(axs[0], "A   Each component", "Closer to 0 and shorter is better.")
+
+    mean, spread = np.transpose([v["direction"] for v in values])
+    axs[1].barh(rows, mean, 0.55, color="#9aa4b2")
+    axs[1].errorbar(
+        mean, rows, xerr=spread, fmt="none", color=COLORS["muted"], capsize=3
+    )
+    axs[1].set(xlabel="direction error (deg)", xlim=(0, None))
+    titled(axs[1], "B   Direction", "Mean +- SD.")
+
+    thirds = zip(
+        ("shallow", "middle", "deep"), ("violet", "yellow", "ink"), (-0.25, 0, 0.25)
+    )
+    for k, (third, color, shift) in enumerate(thirds):
+        axs[2].barh(
+            rows + shift,
+            [v["systematic thirds"][k] for v in values],
+            0.24,
+            color=COLORS[color],
+            label=third,
+        )
+    axs[2].set(xlabel="systematic error (%)")
+    axs[2].legend(
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.13),
+        ncols=3,
+        fontsize=8.5,
+        handlelength=1,
+        columnspacing=0.8,
+    )
+    titled(axs[2], "C   Along the tube", "Each third on its own.")
+
+    for key, color, shift in (("precision", "blue", -0.15), ("recall", "aqua", 0.15)):
+        axs[3].barh(
+            rows + shift, [v[key] for v in values], 0.3, color=COLORS[color], label=key
+        )
+    axs[3].set(xlabel="%", xlim=(0, 100))
+    titled(axs[3], "D   Detection", "Blue: precision. Green: recall.")
     fig.suptitle(
         "The numbers behind the seven designs (with receiver noise)", **SUPTITLE
     )
@@ -998,7 +964,7 @@ def step5_designs_figure(positions, designs):
             )
         ax.scatter(
             *positions[d["caps"], :2].T,
-            s=140,
+            s=300,
             marker="*",
             color=COLORS["red"],
             edgecolor="white",
