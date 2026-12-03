@@ -195,11 +195,14 @@ One phantom, laptop settings: a ranking to check on more phantoms, not a final r
 
 ## Step 7: the whole study in one movie
 
-The blood flows; the 16 caps of design 7 fire with their Hadamard signs (red +1, blue
-−1) and the centre and 8 petals listen; then the scatterers fade into the measured
-vectors, next to the true flow in white. Nothing is simulated again: the movie reads the
-phantom of step 1 and the vectors step 5 saved. The waves are drawn, not computed: each
-is the ±33° cap of a sphere around its cap's virtual source.
+A 9-second sketch of design 7, not a timed replay. The blood flows; a few emissions of
+the 16 caps go out with their Hadamard signs (red +1, blue −1); the centre and 8 petals
+listen. Then one scatterer: its velocity (white) and, in each group's colour, the
+projection that group measures, the Doppler part of the story. Nine projections, three
+unknowns: the fit turns them into one vector, and the scatterers fade into the measured
+vectors of every voxel, next to the true flow in white. Nothing is simulated again: the
+movie reads the phantom of step 1 and the vectors step 5 saved. The waves are drawn, not
+computed: each is the ±33° cap of a sphere around its cap's virtual source.
 
 <video controls muted loop playsinline preload="metadata" style="width:100%;max-width:720px;display:block;margin:0 auto">
   <source src="../expected/advanced/vector_flow_spiral/step7_vector_flow.mp4" type="video/mp4">

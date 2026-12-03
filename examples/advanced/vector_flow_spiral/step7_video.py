@@ -1,18 +1,18 @@
 """
 Step 7: the whole study in one 3-D movie, for design 7.
 
-Four scenes, about 30 s:
+A sketch in about 9 s, not a timed replay:
 
-1. The blood flows. Red cells (scatterers) move along the tube at the Poiseuille
-   speed, fast on the axis and still at the wall, slowed down so the eye can follow.
-2. One frame is fired. With Hadamard coding all 16 caps fire at every one of the 16
-   emissions; each cap sends a diverging wave from its virtual source, red for a +1
-   sign, blue for -1. Then the centre disc and the 8 overlapping receive petals
-   listen, each from its own angle.
-3. The echoes become vectors. The scatterers fade and the measured velocity of
-   step 5 grows in its place (2 mm blocks, coloured by speed), next to the true
-   flow in white.
-4. A turn around the vessel.
+1. The blood flows along the tube at its Poiseuille speed, slowed down.
+2. A few emissions: all 16 caps fire at once, each wave red for a +1 Hadamard sign
+   and blue for -1 (a frame has 16 such emissions).
+3. The centre disc and the 8 overlapping receive petals light up: each listens from
+   its own angle.
+4. One scatterer: its velocity (white) and, in each group's colour, the projection
+   that group measures, along d = (a_tx + a_rx) / 2. Nine projections, three
+   unknowns: the least-squares fit of step 4 turns them into one vector.
+5. Every voxel: the scatterers fade and the measured vectors of step 5 grow in their
+   place, next to the true flow in white; then a short turn around the vessel.
 
 Nothing is simulated here: the positions come from the phantom of step 1 and the
 vectors from out/<MACHINE>/ladder.pkl, written by step 5. The waves are drawn, not
@@ -200,21 +200,26 @@ if __name__ == "__main__":
     overview = np.array([0.0, 0.0, 27.0])  # frames the probe and the vessel
     dt = 1 / (FPS * SLOW_MOTION)
 
-    # 1. The blood flows.
-    show_title("1  Blood flows through the tube")
-    for f in range(8 * FPS):
-        camera(scene, overview, 165, -70 + 10 * f / (8 * FPS))
-        blood = advect(blood, dt)
-        cells.points = blood
+    def flow(step=dt, azimuth=-60):
+        """One movie frame: the blood moves on by `step` seconds of real time."""
+        state["blood"] = advect(state["blood"], step)
+        cells.points = state["blood"]
+        camera(scene, state["focus"], state["distance"], azimuth)
         scene.write_frame()
 
-    # 2. One frame: 16 Hadamard-coded emissions, then the receive petals listen.
-    show_title("2  16 caps fire together, signs +1 / -1 (Hadamard)")
+    state = {"blood": blood, "focus": overview, "distance": 165}
+
+    # 1. The blood flows.
+    show_title("1  Blood flows through the tube")
+    for f in range(36):
+        flow(azimuth=-66 + 6 * f / 36)
+
+    # 2. A few emissions: all 16 caps fire, each with its Hadamard sign.
+    show_title("2  16 caps fire, signs +1 / -1")
     firing.GetProperty().SetOpacity(1.0)
     shells = []
-    durations = [22] * 4 + [7] * 12  # the first emissions slowly, then quicker
-    for row, length in zip(signs, durations):
-        for radius in np.linspace(abs(VIRTUAL_SOURCE_DEPTH_MM), 80, length):
+    for row in signs[:3]:  # a few emissions stand for the 16 of a frame
+        for radius in np.linspace(abs(VIRTUAL_SOURCE_DEPTH_MM), 80, 10):
             for actor in shells:
                 scene.remove_actor(actor)
             shells = [
@@ -226,37 +231,88 @@ if __name__ == "__main__":
                 )
                 for source, sign in zip(sources, row)
             ]
-            camera(scene, overview, 165, -60)
-            blood = advect(blood, dt / 4)
-            cells.points = blood
-            scene.write_frame()
+            flow(step=dt / 4)
     for actor in shells:
         scene.remove_actor(actor)
     firing.GetProperty().SetOpacity(0.0)
-    show_title("2  The centre and 8 petals listen, each from its own angle")
+
+    # 3. The centre and the 8 petals listen.
+    show_title("3  The centre and 8 petals listen")
     scene.remove_actor(probe_actor)
-    for k, mask in enumerate(petals(8)):
+    groups = petals(8)
+    for k, mask in enumerate(groups):
         scene.add_mesh(
             pv.PolyData(positions[mask] - [0, 0, 0.8 + 0.05 * k]),
             color=PETAL_COLORS[k],
             render_points_as_spheres=True,
             point_size=11,
         )
-        for _ in range(4):
-            scene.write_frame()
-    for _ in range(FPS):
-        scene.write_frame()
+        flow()
+        flow()
+    for _ in range(6):
+        flow()
 
-    # 3. The echoes become vectors.
-    show_title("3  Measured flow (colour) and true flow (white)")
+    # 4. One scatterer: each group measures one projection of its velocity.
+    show_title("4  One scatterer, nine projections, one vector")
+    cells_actor.GetProperty().SetOpacity(0.25)
+    point = vessel
+    velocity_v = true_velocity(point[None])[0]
+    scale = 45  # mm of arrow per m/s
+    close_focus, close_distance = np.array([0.0, 0.0, 38.0]), 115
+    for f in range(10):  # move in on the scatterer, keeping the probe in view
+        zoom = ease((f + 1) / 10)
+        state["focus"] = overview + (close_focus - overview) * zoom
+        state["distance"] = 165 + (close_distance - 165) * zoom
+        flow(step=0)
+    source = np.array([0.0, 0.0, VIRTUAL_SOURCE_DEPTH_MM])
+    a_tx = (point - source) / np.linalg.norm(point - source)
+    extras = [
+        scene.add_mesh(
+            pv.Arrow(point, velocity_v, scale=scale * np.linalg.norm(velocity_v)),
+            color="white",
+        )
+    ]
+    for k, mask in enumerate(groups):
+        receiver = positions[mask].mean(axis=0)
+        extras.append(
+            scene.add_mesh(
+                pv.Line(receiver, point),
+                color=PETAL_COLORS[k],
+                opacity=0.8,
+                line_width=2,
+            )
+        )
+        flow(step=0)
+    for k, mask in enumerate(groups):
+        a_rx = point - positions[mask].mean(axis=0)
+        d = a_tx + a_rx / np.linalg.norm(a_rx)
+        d /= np.linalg.norm(d)
+        m = float(velocity_v @ d)  # what Doppler measures along d
+        extras.append(
+            scene.add_mesh(
+                pv.Arrow(
+                    point, np.sign(m) * d, scale=scale * abs(m), shaft_radius=0.05
+                ),
+                color=PETAL_COLORS[k],
+            )
+        )
+        flow(step=0)
+        flow(step=0)
+    for _ in range(10):
+        flow(step=0)
+    for actor in extras:
+        scene.remove_actor(actor)
+
+    # 5. Every voxel: the echoes become vectors.
+    show_title("5  Measured flow (colour), true flow (white)")
     truth_actor = scene.add_mesh(
         arrows(centres, true_velocity(centres), 5), color="white", opacity=0.0
     )
     measured_actor = None
-    frames = 6 * FPS
+    frames = 36
     for f in range(frames):
-        grow = ease(f / (0.5 * frames))
-        cells_actor.GetProperty().SetOpacity(1 - grow)
+        grow = ease(f / (0.6 * frames))
+        cells_actor.GetProperty().SetOpacity(0.25 * (1 - grow))
         truth_actor.GetProperty().SetOpacity(0.35 * grow)
         if measured_actor is not None:
             scene.remove_actor(measured_actor)
@@ -268,17 +324,15 @@ if __name__ == "__main__":
             show_scalar_bar=False,
         )
         zoom = ease(f / frames)
-        camera(scene, overview + (vessel - overview) * zoom, 165 - 70 * zoom, -60)
-        blood = advect(blood, dt)
-        cells.points = blood
+        focus = close_focus + (vessel - close_focus) * zoom
+        camera(scene, focus, close_distance - 20 * zoom, -60)
         scene.write_frame()
     scene.remove_actor(cells_actor)
 
-    # 4. A turn around the vessel.
-    show_title("4  Design 7, seen from every side")
-    frames = 8 * FPS
+    # 6. A short turn around the vessel.
+    frames = 48
     for f in range(frames):
-        camera(scene, vessel, 100, -60 + 360 * ease(f / frames), elevation=0.35)
+        camera(scene, vessel, 95, -60 + 120 * ease(f / frames), elevation=0.35)
         scene.write_frame()
     scene.close()
     print(f"saved {path}")
