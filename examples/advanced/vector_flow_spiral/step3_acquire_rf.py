@@ -1,34 +1,100 @@
 """
-Step 3: fire the sequence and record every cap.
+Step 3: fire the three designs and record every cap.
 
-Each compound frame is `N_TRANSMITS` diverging waves; `PACKET` frames (the Doppler packet) make the slow-time
-signal the Doppler estimator reads. The RF of every emission is saved as it is computed,
-so an interrupted run resumes where it stopped. Sizes come from `settings.py`.
+Each emission gets its own phantom (the blood has moved since the previous one), and
+every cap records it. `sequence_rf(out_path=...)` saves the RF of each emission as it is
+computed, so an interrupted run resumes where it stopped and a finished one is just
+read back: steps 4 to 6 call `acquire` and never simulate again. Sizes come from
+`settings.py`; the runtime estimate is printed before each design starts.
+
+The figure is a sanity check before any Doppler: the timing of each design, one
+beamformed frame, and one cap's echo over the packet, where still tissue repeats
+and moving blood does not.
 
     uv run examples/advanced/vector_flow_spiral/step3_acquire_rf.py
 """
 
-from step1_spiral_probe import diverging_transmits, make_simulator, spiral_positions
-from step2_flow_phantom import N_EMISSIONS, build_phantom
-from settings import PACKET, MACHINE, OUT, PHANTOM_SEEDS
+import numpy as np
+from scipy.signal import hilbert
 
 from esdiva.utilities import estimate_sequence_runtime
+from settings import MACHINE, VOXEL_MM
+from step1_probe_and_phantom import (
+    PHANTOM_FOLDER,
+    TISSUE_BOX_MM,
+    beamform,
+    build_phantom,
+    diverging_transmits,
+    listening_probe,
+    make_simulator,
+    spiral_positions,
+)
+from step2_design_transmits import DESIGNS, hadamard_coded
 
-RF_FOLDER = OUT / f"phantom_{PHANTOM_SEEDS[0]}" / "RF_4_central"
+positions = spiral_positions()
+GRID_MM = {  # the beamformed volume: the simulated phantom box, nothing more
+    **{f"{k}_extent": list(TISSUE_BOX_MM[k]) for k in "xyz"},
+    "dx": VOXEL_MM,
+    "dy": VOXEL_MM,
+    "dz": 0.25,  # samples the 0.7 MHz carrier along depth, as the Doppler phase needs
+}
+
+
+def acquire(design, estimate=False):
+    """RF (emissions, caps, samples) of one design, its time axis, and its events
+    (one per firing cap, uncoded: what the beamformer needs after decoding)."""
+    events = diverging_transmits(positions, design.caps)
+    fired = (hadamard_coded(events) if design.coded else events) * design.frames
+    scatterers, amplitudes = build_phantom(len(fired))
+    simulator = make_simulator(positions)
+    if estimate:
+        estimate_sequence_runtime(
+            simulator, scatterers, len(fired), amplitudes=amplitudes
+        )
+    PHANTOM_FOLDER.mkdir(parents=True, exist_ok=True)
+    rf, coords = simulator.sequence_rf(
+        scatterers, amplitudes, fired, out_path=PHANTOM_FOLDER / design.folder
+    )
+    return rf, coords, events
+
+
+def frame_coords(coords, emissions):
+    """Time axis of a subset of emissions."""
+    return {"dt": coords["dt"], "t0_per_event": coords["t0_per_event"][emissions]}
+
 
 if __name__ == "__main__":
-    positions = spiral_positions()
-    simulator = make_simulator(positions)
-    scatterers, amplitudes = build_phantom()
+    from helpers import save, step3_figure
 
     print(f"Settings for the {MACHINE}")
-    estimate_sequence_runtime(simulator, scatterers, N_EMISSIONS, amplitudes=amplitudes)
+    for name, design in DESIGNS.items():
+        print(f"\n{name}: {len(design.caps)} caps x {design.frames} frames")
+        rf, coords, events = acquire(design, estimate=True)
+        print(
+            f"RF {rf.shape} (emissions, caps, samples) in {PHANTOM_FOLDER / design.folder}"
+        )
 
-    RF_FOLDER.parent.mkdir(parents=True, exist_ok=True)
-    rf, _ = simulator.sequence_rf(
-        scatterers,
-        amplitudes,
-        diverging_transmits(positions) * PACKET,
-        out_path=RF_FOLDER,
+    rf, coords, events = acquire(DESIGNS["4 central caps"])
+    n = len(events)
+    slab = {**GRID_MM, "y_extent": [-0.5, 0.5]}
+    volume, axes = beamform(
+        rf[:n], frame_coords(coords, range(n)), events, listening_probe(positions), slab
     )
-    print(f"RF {rf.shape} (emissions, caps, samples) saved to {RF_FOLDER}")
+    envelope = np.abs(hilbert(volume, axis=-1))[:, 0]
+    bmode = (
+        20 * np.log10(envelope / envelope.max() + 1e-6),
+        axes["x_mm"],
+        axes["z_mm"],
+    )
+
+    channel = events[0]["apodization"].argmax()  # the first firing cap listens too
+    t0 = coords["t0_per_event"][::n]
+    t_us = np.arange(55, 75, 0.05)
+    traces = np.array(
+        [
+            np.interp(t_us * 1e-6, t + coords["dt"] * np.arange(rf.shape[-1]), trace)
+            for t, trace in zip(t0, rf[::n, channel])
+        ]
+    )
+    timeline = {name: (len(d.caps), d.frames) for name, d in DESIGNS.items()}
+    save(step3_figure(timeline, bmode, (t_us, traces)), "step3_acquisition")

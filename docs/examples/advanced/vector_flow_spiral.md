@@ -4,191 +4,213 @@ icon: lucide/move-3d
 
 # Advanced: 3-D Vector Flow with a Spiral Probe
 
-Doppler on its own measures only one component of the blood velocity. This study recovers
-the **full 3-D vector** with a sparse matrix probe. It uses the 252 optimized diverging caps of
-Haidour et al. (*Nature Communications*, 2025, see [Multilens Element Fit](multilens_element_fit.md)),
-placed on a **golden-angle spiral** instead of the paper's 18 × 14 grid.
-
-## What you will learn
-
-- **Why a spiral**: the same caps over the same area, but no repeated spacing, so the grating
-  lobes of a 3.6 λ pitch smear into a diffuse floor
-- **Diverging-wave compounding from single caps**, each beamformed from its virtual source
-  behind the surface
-- **A moving 3-D phantom**: positions given as `(N_emissions, N_scat, 3)`, one cloud per
-  emission, with a Poiseuille vessel tilted in all three axes
-- **Multi-aperture vector Doppler**: each receive group measures `v · (a_tx + a_rx) / 2`, and
-  five groups give five projections, which a least-squares fit turns into (vx, vy, vz)
-
-## Grid vs spiral
-
-![grid vs spiral](../expected/advanced/vector_flow_spiral/spiral_vs_grid.png)
-
-The same point target is imaged by both arrays, each with four diverging-wave transmits. The
-grid repeats its phase pattern and throws four-fold ghost copies. The spiral spreads the same
-energy into a low, irregular floor.
-
-## The estimated flow
-
-![3-D vectors](../expected/advanced/vector_flow_spiral/flow_3d.png)
-![3-D vectors with the probe](../expected/advanced/vector_flow_spiral/flow_3d_with_probe.png)
-
-## Run it
+Doppler on its own measures one component of the blood velocity. This study recovers
+the full 3-D vector (vx, vy, vz) with a sparse matrix probe, in six steps. Each step
+opens with a question, the code answers it, and one figure shows the answer.
 
 ```bash
-uv run examples/advanced/vector_flow_spiral/step1_spiral_probe.py   # grid vs spiral
-uv run examples/advanced/vector_flow_spiral/step2_flow_phantom.py   # 3-D preview
-uv run examples/advanced/vector_flow_spiral/step3_acquire_rf.py     # the long one
-uv run examples/advanced/vector_flow_spiral/step4_vector_flow.py    # vectors vs truth
-uv run examples/advanced/vector_flow_spiral/step5_design_the_transmit.py  # lesson: on paper
-uv run examples/advanced/vector_flow_spiral/step6_compare_transmits.py    # lesson: simulated
-uv run examples/advanced/vector_flow_spiral/step7_receive_and_estimator.py  # transmit x receive x fit
-uv run examples/advanced/vector_flow_spiral/step8_velocity_window.py       # speed window, levers
-uv run examples/advanced/vector_flow_spiral/step9_hypothesis_tests.py     # test each explanation
-uv run examples/advanced/vector_flow_spiral/step10_strategies.py          # other strategies, gates
-uv run examples/advanced/vector_flow_spiral/step11_more_caps_per_frame.py  # 16 caps per frame
-uv run examples/advanced/vector_flow_spiral/step12_overlapping_receive.py  # more receive petals
-uv run examples/advanced/vector_flow_spiral/step13_longer_packet.py        # 16-frame packet
-uv run examples/advanced/vector_flow_spiral/step14_why_longer_packet_less_bias.py  # why
+uv run examples/advanced/vector_flow_spiral/step1_probe_and_phantom.py   # seconds
+uv run examples/advanced/vector_flow_spiral/step2_design_transmits.py    # seconds
+uv run examples/advanced/vector_flow_spiral/step3_acquire_rf.py          # the long one (~12 min laptop)
+uv run examples/advanced/vector_flow_spiral/step4_doppler_and_receive.py
+uv run examples/advanced/vector_flow_spiral/step5_strategies.py          # processing only
+uv run examples/advanced/vector_flow_spiral/step6_conclusion.py
 ```
 
-## Lesson: transmit and receive together, and the fit
+Steps 4 to 6 reuse the RF that step 3 saves; they never simulate again. The figure
+code lives in `examples/advanced/vector_flow_spiral/helpers.py`, so the step scripts show the eSDIva calls and the physics.
 
-A projection points along `(a_tx + a_rx)/2`, so transmit and receive share the angle
-diversity and step 7 tests them together. Transmit layouts, each cap fired on its
-own: **4 central caps** (angles from receive only), **5 central caps** (the emission-count
-control), and **the centre + 4 caps on a ring** swept out to the cap beam's edge (wider:
-`a_tx` tilts more, less energy reaches the vessel). Three receive schemes: **fixed
-petals**, **petals within the cap beam's -6 dB cone** (fewer deaf caps adding noise,
-but fewer caps adding signal), and **around the source**
-(looks from the firing cap, so only spread transmits give it angles). Two fits: **least
-squares** and **power-weighted** (each projection counts by its flow power, a proxy for
-SNR). The score is split shallow / middle / deep so a position dependence shows, plus
-detection: **precision** (shown arrows that are real flow) and **recall** (vessel shown).
-Receive and fit are beamforming only; a new layout costs one simulation.
+## Step 1: the probe and the phantom
 
-![receive schemes and fits](../expected/advanced/vector_flow_spiral/receive_and_estimator.png)
+**What does a point look like through the probe?** The multilens probe of Haidour et al.
+(2025) puts 252 diverging caps on an 18 × 14 grid with a 5.48 mm pitch: 3.6 wavelengths
+at 1 MHz. A pitch that large repeats the receive phase pattern in other directions, so
+a point gets bright copies, the grating lobes. The same caps on a golden-angle spiral,
+over the same area, repeat no spacing: the copies never add in phase and spread into a
+low, even floor. That floor is the price of a sparse probe, and it comes back in step 5.
 
-## Lesson: choosing the insonification
+**Where does the wave come from?** Each cap is a diverging lens. It radiates as if from
+a point 1.8 mm behind its surface (its virtual source), and the beamformer listens from
+there too.
 
-Steps 5 and 6 ask whether the 4 compounded central transmits of step 4 were a good
-choice. Step 5 answers three questions on paper, in seconds:
+**What flow?** A straight vessel, 8 mm wide, 50 mm long, 50 mm deep, tilted 65° from the
+beam and turned 30° out of the x axis, so the flow has all three components. Parabolic
+(Poiseuille) profile, 0.5 m/s on the axis, still tissue around it. eSDIva has no
+slow-time clock: each emission gets its own scatterer cloud, with the blood moved since
+the previous emission.
 
-- **How many transmits?** `PRF_doppler = PRF_emission / N` sets the aliasing limit and the
-  Doppler packet duration.
-- **From where?** Projections point along `(a_tx + a_rx)/2`, and spread sources tilt `a_tx`.
-  But each diverging cap only covers about ±33°.
-- **Fired how?** Compounded (√n SNR, one direction), one by one (n directions), or
-  Hadamard-coded (± drive signs, decoded: n directions **and** √n SNR).
+![step 1](../expected/advanced/vector_flow_spiral/step1_probe_and_phantom.png)
 
-Speckle favours wide rings and receiver noise favours the centre, so the best ring radius
-depends on which one dominates. Step 6 measures both on the central design and reads off
-the optimum from this paper model, which looks at one point and ignores receive
-directivity, resolution and speckle correlation: it gives the trend, step 7 checks it.
+## Step 2: design the transmits on paper
 
-![ring radius sweep](../expected/advanced/vector_flow_spiral/ring_radius_sweep.png)
-![transmit layouts](../expected/advanced/vector_flow_spiral/transmit_designs.png)
+**How many emissions per frame?** Each emission waits for the deepest echo, so the
+emission rate is 10 kHz. With N emissions per frame the Doppler PRF is 10 kHz / N. It
+sets the window of speeds one projection can measure:
 
-Step 6 simulates the firing modes (compounded, one by one, Hadamard, a longer packet),
-without noise and with receiver noise. The noise is the same white noise on every
-channel for every design, set so that **the blood stands 20 dB above it in the step-4
-image**.
+- top: the Nyquist velocity `c·PRF / (4f)`; faster blood turns the echo phase by more
+  than half a cycle per frame and wraps;
+- bottom: the clutter filter, which subtracts each voxel's mean over the packet; blood
+  whose phase turns slower than about `PRF / (2 × frames)` goes with the tissue.
 
-![bias and SD of each design](../expected/advanced/vector_flow_spiral/transmit_comparison.png)
+| Emissions per frame | Doppler PRF | Nyquist velocity | 8-frame packet |
+|---|---|---|---|
+| 4 | 2.5 kHz | 1.42 m/s | 3.2 ms |
+| 8 | 1.25 kHz | 0.71 m/s | 6.4 ms |
+| 16 | 0.62 kHz | 0.35 m/s | 12.8 ms |
 
-## Lesson: the velocity window
+`f` is the echo frequency measured on the beamformed data, 0.68 MHz, not the 1 MHz drive.
 
-Doppler measures projected speeds only inside a window. Each projection comes from the
-Kasai autocorrelation estimator: the mean echo phase turned between consecutive frames,
-4π f v / (c PRF). The top of the window is the Nyquist velocity `v_N = c·PRF_d / (4 f)`;
-the bottom is the clutter-filter cutoff, about `PRF_d / (2N)` for a packet of N frames,
-below which blood goes with the tissue. The packet size N sets the window's width; the
-Doppler PRF slides it. A tilted vessel projects only part of its
-speed on each direction, so the window must hold a whole spread of projected speeds.
-Step 8 isolates each lever with a control: an idle slot per frame (frame rate without
-the extra emission), an SVD clutter filter against mean subtraction (processing
-only), the same phantom without tissue and without filter (an ideal clutter filter), and Hadamard-coded vs one-by-one firing
-of spread caps.
+**From where?** One transmit–receive pair measures one projection of the velocity,
+`v · (a_tx + a_rx) / 2`, with `a_tx` and `a_rx` the unit vectors from the source and from
+the receiver to the blood. Sources spread over the probe tilt `a_tx`: more angles. But a
+cap's beam covers only ±33°, a disc of 32 mm radius at the vessel, so the caps go on
+rings at ½ and ¾ of that radius.
 
-![velocity window and levers](../expected/advanced/vector_flow_spiral/velocity_window.png)
-![lowest-error design along and across the vessel](../expected/advanced/vector_flow_spiral/slices_velocity_window_best.png)
+**Fired how?** Summed into one image (more SNR, one angle), one by one (one angle per cap),
+or Hadamard-coded (Tiran et al. 2015): every cap fires at every emission with a +1 or −1
+sign, and the single-cap images are decoded afterwards. One angle per cap *and* √n more
+SNR, as long as the blood barely moves during the n emissions.
 
-On this phantom the window sits too high: about half of the core projections fall below
-the clutter-filter cutoff, while the aliasing limit is far above the fastest one. Lowering the
-frame rate explains most of the gain of a 5th transmit, spreading the transmits helps up
-to about ½–¾ of the cap cone, Hadamard coding pays only where receiver noise limits, an SVD
-clutter filter matches mean subtraction (the tissue here is still), and a systematic
-error of 20–30 % of peak remains in every design: the profile comes out flattened. One phantom: a characterization, not yet
-findings.
+**Can caps fire together, as one bigger source?** No. Caps 3.6 wavelengths apart cannot
+form one wavefront: delays line them up along one direction only. A point at 50 mm images
+at 49.95 mm with one cap, at 51.95 mm with a delayed pair. So each cap is decoded on its
+own, and more caps per frame means more emissions per frame.
 
-!!! note "Laptop or desktop"
-    Every size knob lives in `settings.py`. Change one word, `MACHINE = "laptop"` or
-    `"desktop"`, to switch between a quick check (about 4 000 scatterers, coarse caps and
-    voxels) and the realistic run (40 000 scatterers, finer caps and voxels); both use the
-    same 8-frame sequence and one phantom, and `PHANTOM_SEEDS` adds phantoms whose spread
-    tells real effects from speckle luck. Each machine writes to
-    its own `out/<MACHINE>/` folder, and step 3 times your machine before it starts.
+Three designs come out of this: 4 central caps; 8 caps on two rings (Hadamard); 16 caps
+on two rings (Hadamard, 16 frames, so step 5 can also test a longer packet).
 
-## Why arrows outside the vessel, and other strategies
+![step 2](../expected/advanced/vector_flow_spiral/step2_transmit_design.png)
 
-Step 9 tests each explanation with a run that could prove it wrong. The arrows outside
-the vessel are not noise: without noise, 80 % of them are still off the vessel. They are
-real blood echo leaking through the sparse spiral's diffuse floor, flat at −11 to −13 dB
-out to 15 mm past the wall, which a 5 % trust gate lets through; summing the transmit caps
-coherently lowers it by 6–8 dB. The flattened profile is mostly a scale error, not blur:
-plug flow still reads 69 % at the centre. Its source is the projection directions:
-the geometry overestimates their lateral part by up to 40 %, and measuring each
-projection's direction as the local spatial frequency of its own image raises the plug
-centre to 79 %.
+## Step 3: acquire the RF
 
-![testing the hypotheses](../expected/advanced/vector_flow_spiral/hypothesis_tests.png)
-![the same RF with and without noise](../expected/advanced/vector_flow_spiral/noise_vs_no_noise_3d.png)
+`sequence_rf(out_path=...)` simulates every emission of the three designs and saves each
+one as it goes, so a stopped run resumes and a finished one is just read back. The
+figure checks the data before any Doppler: the timing of each design, one beamformed
+frame, and one cap's echo frame after frame, where still tissue repeats and the moving
+blood does not.
 
-Step 10 compares strategies on the same RF. Flow power is the best gate; Kasai coherence
-and projection agreement cannot tell leaked blood from real flow. Summing the 8 transmit
-caps before the receive petals, with image-measured directions, halves the systematic
-error (18 % of peak, centre at 86 %) and keeps 87 % of the shown arrows on flow, at
-twice the random error of 40 separate projections.
+![step 3](../expected/advanced/vector_flow_spiral/step3_acquisition.png)
 
-![strategies and gates](../expected/advanced/vector_flow_spiral/strategies.png)
-![lowest-error strategy along and across the vessel](../expected/advanced/vector_flow_spiral/slices_strategies_best.png)
-![fewest false arrows: 8 caps summed, image directions](../expected/advanced/vector_flow_spiral/slices_strategies_cleanest.png)
-![the same in 3-D](../expected/advanced/vector_flow_spiral/flow_3d_strategies_cleanest.png)
+## Step 4: Doppler, and how to get three components
 
-Step 11 fires 16 caps per frame. Caps cannot be fired together as one delayed source:
-3.6 wavelengths apart, they form a sparse transmitter whose wavefronts do not merge (a
-point at 50 mm images 2 mm deep with a delayed pair, not at all with a four). Decoded
-one by one and grouped afterwards, 16 caps lower the random error at every grouping
-and raise recall to 95–98 %; Hadamard decoding over 16 emissions adds a few points of
-systematic error because the blood moves about λ/2 meanwhile.
+**What do the full aperture and Kasai measure?** Each frame is beamformed and turned into
+IQ; the clutter filter subtracts each voxel's mean over the packet. Kasai's estimator
+(Kasai et al. 1985) reads the phase the echo turns between frames: blood moving at `v`
+along `d = (a_tx + a_rx)/2` turns it by `4π f v / (c PRF)`. With every cap listening, `d`
+points straight down: the full aperture measures one component, roughly the axial one.
 
-![more caps per frame](../expected/advanced/vector_flow_spiral/more_caps_per_frame.png)
+**How do we get the other components?** Listen with groups of caps that look from
+different angles: the centre and four outer petals give five projections of one vector.
+A least-squares fit per voxel, each projection weighted by its blood echo power, returns
+(vx, vy, vz) (the multi-angle estimator of Yiu & Yu 2016).
 
-Step 12 splits the receive ring into more petals after summing the caps. Eight
-overlapping 90° sectors lower the random error from 22 to 18 %; sixteen add nothing, and
-eight disjoint half-size sectors do as well as eight overlapping ones. Past about eight
-receive directions the projections stop carrying new information.
+**Where does a projection's direction come from?** From the geometry, `(a_tx + a_rx)/2`,
+or from the image itself: the echo phase turns by `k · dr` when the blood moves `dr`, with
+`k` the image's local spatial frequency. `k` is the phase step between neighbouring voxels,
+the spatial twin of Kasai's estimator (Loupas et al. 1995 do this along depth).
 
-![overlapping receive petals](../expected/advanced/vector_flow_spiral/overlapping_receive.png)
+**Receiver noise:** white noise on every channel, set so the blood stands 20 dB above it
+in the 4-central-caps image, the same level for every design.
 
-Step 13 doubles the Doppler packet to 16 frames. Where more receive angles had stopped
-helping, more frames lower the random error by about √2 (22 → 14 %, 18 → 13 %), and a
-second 8-frame packet alone does no better than the first: the remaining random error
-is speckle, shared by all receive angles, and only new looks in time average it out.
-The systematic error also falls (17 → 14 %). The mean filter over 16 frames halves the
-clutter cutoff, which lets slow echoes outside the vessel through (precision 81 → 73 %).
-A control keeps the 8-frame cutoff by removing the mean of each 8-frame half: precision
-comes back to 79 %, while the random and systematic errors stay at 13 and 14 %, so the
-cutoff explains the precision loss but not the systematic gain. Best so far: 16 caps
-per frame, all summed, 8 overlapping petals, 16 frames with the 8-frame cutoff (13 %
-random, 14 % systematic error, 79 % precision, 99 % recall), at half the volume rate.
+![step 4](../expected/advanced/vector_flow_spiral/step4_doppler.png)
 
-![longer packet](../expected/advanced/vector_flow_spiral/longer_packet.png)
-![best so far along and across the vessel](../expected/advanced/vector_flow_spiral/slices_longer_packet_best.png)
+## Step 5: from the simplest to the best design
 
-Step 14 asks why 16 frames lower the systematic error. Running Kasai on all 16 frames
-gives 14.3 % (plug flow 10.2 %); running it on each 8-frame half and averaging the two
-velocity maps gives 16.5 % (13.7 %), just the mean of the halves. The bias sits in the
-non-linear arg: pool the frames before taking it, not the velocities after. It is the
-same with and without receiver noise and with plug flow, so neither noise nor the speed
-gradient inside a cell causes it.
+Each design changes one thing, chosen to fix the flaw of the previous one. All with
+receiver noise, on the RF of step 3. Errors are in % of the 0.5 m/s peak, over the vessel
+core (true speed above half the peak), averaged over the three thirds of the tube:
+*random* = spread of the lateral components, *systematic* = length of the mean error
+vector. *Precision* = shown 2 mm arrows that sit on real flow; *recall* = share of the
+vessel that shows an arrow.
+
+| Design | Change | Random | Systematic | Precision | Recall |
+|---|---|---|---|---|---|
+| 1 | 4 central caps summed, centre + 4 petals | 53 % | 18 % | 92 % | 53 % |
+| 2 | 8 caps on two rings, kept apart: 40 projections | 13 % | 29 % | 33 % | 95 % |
+| 3 | the 8 caps summed before the petals | 26 % | 26 % | 86 % | 87 % |
+| 4 | directions measured in the image | 28 % | 18 % | 87 % | 84 % |
+| 5 | 16 caps per frame, all summed | 22 % | 17 % | 82 % | 96 % |
+| 6 | 8 overlapping 90° receive petals | 18 % | 17 % | 81 % | 97 % |
+| 7 | 16 frames, the 8-frame clutter cutoff kept | 13 % | 14 % | 79 % | 99 % |
+
+![step 5](../expected/advanced/vector_flow_spiral/step5_ladder.png)
+
+## Step 6: why is design 7 the best?
+
+- **1 → 2, transmit angles.** Design 1 gets its angles from receive only and misses half
+  the vessel. Eight spread caps, each its own projection, lower the random error four
+  times, but two-thirds of the shown arrows sit outside the vessel. Tested (the same RF
+  without noise: they are still there): they are real blood echo leaked through the
+  sparse probe's diffuse floor, not noise.
+- **2 → 3, sum the caps.** A spread transmit aperture adds its own floor suppression to
+  the receive one (a two-way floor). Precision jumps from 33 to 86 %; with 5 projections
+  instead of 40, the random error doubles.
+- **3 → 4, image directions.** The geometry overestimates the lateral part of each
+  direction, which reads as a flattened profile. Measuring `k` in each image cuts the
+  systematic error from 26 to 18 %.
+- **4 → 6, more caps, more receive angles.** Both bring the random error back down.
+  Receive angles stop helping after about eight petals (sixteen gave nothing more).
+- **6 → 7, more frames.** New looks in time, as the blood moves on between frames: the
+  random error falls by about √2. The systematic error also falls, 17 → 14 %. *Control:*
+  the same 16 frames processed as two 8-frame velocity maps, then averaged, give 16.5 %:
+  no gain. So the gain comes from pooling R(1) over more frames before taking its angle:
+  the angle of a short, noisy R(1) is biased.
+- The cost of design 7: a 25.6 ms packet, half the volume rate of design 6.
+
+One phantom, laptop settings: a ranking to check on more phantoms, not a final result.
+
+![step 6](../expected/advanced/vector_flow_spiral/step6_conclusion.png)
+![design 7 along and across the vessel](../expected/advanced/vector_flow_spiral/step6_best_design.png)
+
+## Why not ...?
+
+- **an SVD clutter filter** (Demené et al. 2015)? Here the tissue is still and the packet
+  short, so its strongest singular component is the slow-time mean: SVD gave the same or
+  a slightly larger error than mean subtraction. It pays with moving tissue and long packets.
+- **speckle tracking**? Tried on the full aperture (the finest cell): it showed less than
+  a fifth of the vessel at the same trust gate, and still under-read the speed.
+- **narrow receive cones** (only the caps within the cap beam)? Caps past the −6 dB edge
+  still hear the blood; dropping them always cost more than it saved.
+- **caps on a wider ring**? Wider rings tilt `a_tx` more, but past about ¾ of the cap cone
+  the energy reaching the vessel drops and both accuracy and detection fall.
+- **caps summed in pairs or fours** (between "apart" and "summed")? They sit between
+  designs 2 and 3 on every number: the more caps summed, the lower the floor and the
+  systematic error, and the fewer projections, so the higher the random error. Their
+  total error was about the same as summing all; summing all kept the most arrows on flow.
+- **16 receive petals**? Same random error as 8: the projections share the same blood
+  scatterers in the same frames, so their speckle errors are shared too.
+
+## Laptop or desktop: `settings.py`
+
+Every size knob lives in `settings.py`; change `MACHINE = "laptop"` to `"desktop"` for the
+realistic run (10× the scatterers, finer caps and voxels). Each machine writes to its own
+`out/<MACHINE>/` folder, and the RF checkpoints refuse data made with other settings. The
+checkpoint does not track the impulse responses: delete `out/` after changing the pulse.
+
+## Sources
+
+- Haidour et al., *Multi-lens ultrasound arrays enable large scale three-dimensional
+  micro-vascularisation characterisation over whole organs*, Nature Communications 16, 9317 (2025).
+  [doi:10.1038/s41467-025-64911-z](https://doi.org/10.1038/s41467-025-64911-z)
+- Kasai, Namekawa, Koyano, Omoto, *Real-time two-dimensional blood flow imaging using an
+  autocorrelation technique*, IEEE Trans. Sonics Ultrason. 32(3), 458–464 (1985).
+  [doi:10.1109/T-SU.1985.31615](https://doi.org/10.1109/T-SU.1985.31615)
+- Loupas, Powers, Gill, *An axial velocity estimator for ultrasound blood flow imaging,
+  based on a full evaluation of the Doppler equation by means of a two-dimensional
+  autocorrelation approach*, IEEE TUFFC 42(4), 672–688 (1995).
+  [doi:10.1109/58.393111](https://doi.org/10.1109/58.393111)
+- Yiu & Yu, *Least-squares multi-angle Doppler estimators for plane-wave vector flow
+  imaging*, IEEE TUFFC 63(11), 1733–1744 (2016). [PubMed 27824557](https://pubmed.ncbi.nlm.nih.gov/27824557/)
+- Tiran et al., *Multiplane wave imaging increases signal-to-noise ratio in ultrafast
+  ultrasound imaging*, Phys. Med. Biol. 60, 8549 (2015).
+  [doi:10.1088/0031-9155/60/21/8549](https://doi.org/10.1088/0031-9155/60/21/8549)
+- Correia et al., *4D ultrafast ultrasound flow imaging: in vivo quantification of
+  arterial volumetric flow rate in a single heartbeat*, Phys. Med. Biol. 61, L48 (2016):
+  multi-angle vector Doppler in 3-D with a matrix probe.
+  [doi:10.1088/0031-9155/61/23/L48](https://doi.org/10.1088/0031-9155/61/23/L48)
+- Rossi, Ramalli, Fool, Tortoli, *High-frame-rate 3-D vector flow imaging in the frequency
+  domain*, Appl. Sci. 10(15), 5365 (2020): 3-D vector flow with a 256-element sparse spiral.
+  [doi:10.3390/app10155365](https://doi.org/10.3390/app10155365)
+- Demené et al., *Spatiotemporal clutter filtering of ultrafast ultrasound data highly
+  increases Doppler and fUltrasound sensitivity*, IEEE TMI 34(11), 2271–2285 (2015).
+  [doi:10.1109/TMI.2015.2428634](https://doi.org/10.1109/TMI.2015.2428634)
