@@ -195,7 +195,7 @@ One phantom, laptop settings: a ranking to check on more phantoms, not a final r
 
 ## Step 7: the whole study in one movie
 
-A 9-second sketch of design 7, not a timed replay. The blood flows; a few emissions of
+A 20-second sketch of design 7, not a timed replay. The blood flows; a few emissions of
 the 16 caps go out with their Hadamard signs (red +1, blue −1); the centre and 8 petals
 listen. Then one scatterer: its velocity (white) and, in each group's colour, the
 projection that group measures, the Doppler part of the story. Nine projections, three

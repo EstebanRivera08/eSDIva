@@ -1,7 +1,7 @@
 """
 Step 7: the whole study in one 3-D movie, for design 7.
 
-A sketch in about 9 s, not a timed replay:
+A sketch in about 20 s, not a timed replay:
 
 1. The blood flows along the tube at its Poiseuille speed, slowed down.
 2. A few emissions: all 16 caps fire at once, each wave red for a +1 Hadamard sign
@@ -211,15 +211,15 @@ if __name__ == "__main__":
 
     # 1. The blood flows.
     show_title("1  Blood flows through the tube")
-    for f in range(36):
-        flow(azimuth=-66 + 6 * f / 36)
+    for f in range(72):
+        flow(azimuth=-66 + 6 * ease(f / 71))
 
     # 2. A few emissions: all 16 caps fire, each with its Hadamard sign.
     show_title("2  16 caps fire, signs +1 / -1")
     firing.GetProperty().SetOpacity(1.0)
     shells = []
-    for row in signs[:3]:  # a few emissions stand for the 16 of a frame
-        for radius in np.linspace(abs(VIRTUAL_SOURCE_DEPTH_MM), 80, 10):
+    for row in signs[:4]:  # a few emissions stand for the 16 of a frame
+        for radius in np.linspace(abs(VIRTUAL_SOURCE_DEPTH_MM), 80, 18):
             for actor in shells:
                 scene.remove_actor(actor)
             shells = [
@@ -247,23 +247,23 @@ if __name__ == "__main__":
             render_points_as_spheres=True,
             point_size=11,
         )
-        flow()
-        flow()
-    for _ in range(6):
+        for _ in range(4):
+            flow()
+    for _ in range(12):
         flow()
 
     # 4. One scatterer: each group measures one projection of its velocity.
     show_title("4  One scatterer, nine projections, one vector")
-    cells_actor.GetProperty().SetOpacity(0.25)
     point = vessel
     velocity_v = true_velocity(point[None])[0]
     scale = 45  # mm of arrow per m/s
     close_focus, close_distance = np.array([0.0, 0.0, 38.0]), 115
-    for f in range(10):  # move in on the scatterer, keeping the probe in view
-        zoom = ease((f + 1) / 10)
+    for f in range(24):  # move in on the scatterer, keeping the probe in view
+        zoom = ease((f + 1) / 24)
+        cells_actor.GetProperty().SetOpacity(1 - 0.75 * zoom)
         state["focus"] = overview + (close_focus - overview) * zoom
         state["distance"] = 165 + (close_distance - 165) * zoom
-        flow(step=0)
+        flow(step=dt / 2)
     source = np.array([0.0, 0.0, VIRTUAL_SOURCE_DEPTH_MM])
     a_tx = (point - source) / np.linalg.norm(point - source)
     extras = [
@@ -282,7 +282,8 @@ if __name__ == "__main__":
                 line_width=2,
             )
         )
-        flow(step=0)
+        for _ in range(2):
+            flow(step=0)
     for k, mask in enumerate(groups):
         a_rx = point - positions[mask].mean(axis=0)
         d = a_tx + a_rx / np.linalg.norm(a_rx)
@@ -296,9 +297,13 @@ if __name__ == "__main__":
                 color=PETAL_COLORS[k],
             )
         )
+        for _ in range(4):
+            flow(step=0)
+    for _ in range(24):
         flow(step=0)
-        flow(step=0)
-    for _ in range(10):
+    for f in range(12):  # fade the sketch out before the full field comes in
+        for actor in extras:
+            actor.GetProperty().SetOpacity(1 - ease((f + 1) / 12))
         flow(step=0)
     for actor in extras:
         scene.remove_actor(actor)
@@ -309,9 +314,9 @@ if __name__ == "__main__":
         arrows(centres, true_velocity(centres), 5), color="white", opacity=0.0
     )
     measured_actor = None
-    frames = 36
+    frames = 72
     for f in range(frames):
-        grow = ease(f / (0.6 * frames))
+        grow = ease(f / (0.5 * frames))
         cells_actor.GetProperty().SetOpacity(0.25 * (1 - grow))
         truth_actor.GetProperty().SetOpacity(0.35 * grow)
         if measured_actor is not None:
@@ -330,9 +335,9 @@ if __name__ == "__main__":
     scene.remove_actor(cells_actor)
 
     # 6. A short turn around the vessel.
-    frames = 48
+    frames = 84
     for f in range(frames):
-        camera(scene, vessel, 95, -60 + 120 * ease(f / frames), elevation=0.35)
+        camera(scene, vessel, 95, -60 + 150 * ease(f / frames), elevation=0.35)
         scene.write_frame()
     scene.close()
     print(f"saved {path}")
