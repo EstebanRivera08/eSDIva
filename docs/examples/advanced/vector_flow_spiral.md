@@ -49,6 +49,7 @@ uv run examples/advanced/vector_flow_spiral/step10_strategies.py          # othe
 uv run examples/advanced/vector_flow_spiral/step11_more_caps_per_frame.py  # 16 caps per frame
 uv run examples/advanced/vector_flow_spiral/step12_overlapping_receive.py  # more receive petals
 uv run examples/advanced/vector_flow_spiral/step13_longer_packet.py        # 16-frame packet
+uv run examples/advanced/vector_flow_spiral/step14_why_longer_packet_less_bias.py  # why
 ```
 
 ## Lesson: transmit and receive together, and the fit
@@ -184,3 +185,10 @@ random, 14 % systematic error, 79 % precision, 99 % recall), at half the volume 
 
 ![longer packet](../expected/advanced/vector_flow_spiral/longer_packet.png)
 ![best so far along and across the vessel](../expected/advanced/vector_flow_spiral/slices_longer_packet_best.png)
+
+Step 14 asks why 16 frames lower the systematic error. Running Kasai on all 16 frames
+gives 14.3 % (plug flow 10.2 %); running it on each 8-frame half and averaging the two
+velocity maps gives 16.5 % (13.7 %), just the mean of the halves. The bias sits in the
+non-linear arg: pool the frames before taking it, not the velocities after. It is the
+same with and without receiver noise and with plug flow, so neither noise nor the speed
+gradient inside a cell causes it.

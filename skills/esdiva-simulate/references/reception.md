@@ -370,6 +370,13 @@ Only results backed by a discriminating run are listed.
   16) brought it back to 79 % with no loss in random or systematic error. Keep the
   cutoff fixed when lengthening the packet. The systematic error fell 17 → 14 % with
   either filter, so that gain is not the cutoff.
+- **Pool frames before Kasai's arg, not velocity maps after.** Same 16 frames, same
+  cutoff: Kasai on all 16 gave 14.3 % systematic vector error (plug flow 10.2 %);
+  averaging the velocity maps of two 8-frame halves gave 16.5 % (13.7 %), no better
+  than the halves. Identical with and without receiver noise and with plug flow, so
+  the bias is in the non-linear arg of a short frame-pair sum, not noise or the
+  speed gradient in a cell. (Both R(1) and the k measurement were pooled; which one
+  carries the gain is untested.)
 
 **Refuted here:** receiver noise as the source of the false arrows; resolution-cell
 blur as the main cause of the flattened profile (plug control); the mean filter as

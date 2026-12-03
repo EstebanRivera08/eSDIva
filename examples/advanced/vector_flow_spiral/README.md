@@ -151,6 +151,7 @@ least-squares fit.
 | `step11_more_caps_per_frame.py` | 16 caps per frame (Hadamard), grouped afterwards; why caps cannot be fired together as one source; Hadamard-motion control |
 | `step12_overlapping_receive.py` | More receive petals after summing caps: overlapping 90° sectors vs a disjoint control |
 | `step13_longer_packet.py` | 16-frame Doppler packet: are the remaining errors speckle (time looks help) or angles? |
+| `step14_why_longer_packet_less_bias.py` | Why 16 frames lower the systematic error: averaging before vs after Kasai's arg, plug flow, noise |
 | `step10_strategies.py` | Other vector strategies on the same RF (summed transmits, image-measured directions, speckle tracking) and which arrows to show |
 
 ```bash
@@ -167,6 +168,7 @@ uv run examples/advanced/vector_flow_spiral/step10_strategies.py        # proces
 uv run examples/advanced/vector_flow_spiral/step11_more_caps_per_frame.py  # two new RFs
 uv run examples/advanced/vector_flow_spiral/step12_overlapping_receive.py  # processing only
 uv run examples/advanced/vector_flow_spiral/step13_longer_packet.py        # one new RF, 16 frames
+uv run examples/advanced/vector_flow_spiral/step14_why_longer_packet_less_bias.py  # one new RF (plug)
 ```
 
 ## Lesson: transmit and receive together, and the fit (step 7)
@@ -502,6 +504,37 @@ volume rate for 5 points less random error and 3 less systematic, at the same pr
 
 ![longer packet](expected/longer_packet.png)
 ![best so far along and across the vessel](expected/slices_longer_packet_best.png)
+
+## Lesson: why a longer packet lowers the systematic error (step 14)
+
+Step 13 left one gain unexplained: 16 frames lower the systematic error 17 → 14 %
+even with the 8-frame clutter cutoff. Two tests on the same design (16 caps all summed,
+8 overlapping petals, 8-frame cutoff), each with and without receiver noise:
+
+- **where the frames are combined**: A, Kasai on all 16 frames (frame-pair products
+  summed, then one arg); B, Kasai on each 8-frame half, the two velocity maps averaged;
+- **which flow**: parabolic, and plug flow (no speed gradient inside a resolution cell).
+
+| Flow | frames 1–8 | frames 9–16 | B: two 8-frame maps averaged | A: Kasai on 16 frames |
+|---|---|---|---|---|
+| parabolic | 17.2 % | 15.8 % | 16.5 % | 14.3 % |
+| plug | 14.1 % | 13.2 % | 13.7 % | 10.2 % |
+
+(systematic error, noise-free; with noise every number is within 0.1 point)
+
+- **Averaging maps does nothing; summing before the arg does.** B is just the mean of
+  the two halves; A beats it by 2.2 points (parabolic) and 3.5 (plug). So the bias
+  lives in the non-linear step: the arg of a short sum of frame-pair products is
+  biased, and pooling more frames before taking it removes part of that bias.
+  Averaging velocities afterwards cannot.
+- **Not receiver noise** (identical with and without), **not the speed gradient
+  inside a cell** (plug flow gains as much or more).
+- **Not the on-axis speed either**: with plug flow the centre speed stays at 90–91 %
+  while the systematic error falls 3.5 points, so the gain is mostly in direction.
+- Two things are pooled over frames in A: R(1), and the phase step between voxels that
+  measures each projection's direction k. Which one carries the gain is untested
+  (test: k from 16 frames with R(1) from each half, and the reverse).
+
 
 ### What the literature does
 
