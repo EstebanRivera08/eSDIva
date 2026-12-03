@@ -148,6 +148,7 @@ least-squares fit.
 | `step7_receive_and_estimator.py` | Transmit ring sweep (+ controls) × three receive schemes × two fits, scored shallow / middle / deep plus detection |
 | `step8_velocity_window.py` | The measurable speed window, and the levers that move it: frame rate, clutter filter (mean vs SVD), Hadamard coding |
 | `step9_hypothesis_tests.py` | Tests each explanation of the errors: noise vs misplaced echo, floor vs blur, blur vs scale error (plug flow), projection directions |
+| `step11_more_caps_per_frame.py` | 16 caps per frame (Hadamard), grouped afterwards; why caps cannot be fired together as one source; Hadamard-motion control |
 | `step10_strategies.py` | Other vector strategies on the same RF (summed transmits, image-measured directions, speckle tracking) and which arrows to show |
 
 ```bash
@@ -161,6 +162,7 @@ uv run examples/advanced/vector_flow_spiral/step7_receive_and_estimator.py
 uv run examples/advanced/vector_flow_spiral/step8_velocity_window.py
 uv run examples/advanced/vector_flow_spiral/step9_hypothesis_tests.py   # one new RF (plug flow)
 uv run examples/advanced/vector_flow_spiral/step10_strategies.py        # processing only
+uv run examples/advanced/vector_flow_spiral/step11_more_caps_per_frame.py  # two new RFs
 ```
 
 ## Lesson: transmit and receive together, and the fit (step 7)
@@ -389,9 +391,39 @@ vessel at the default gate and still under-reads.
 - Speckle tracking under-reads (lateral speed ratio about 0.73): sub-voxel peak bias, or
   the velocity gradient inside the 2 mm block? Test: an interpolated correlation peak
   and a finer grid.
-- Beat the grouping trade-off: more transmit caps per group (lower floor) without
-  losing projections, e.g. more caps fired per frame, or receive sub-apertures that
-  overlap so each group still yields many projections.
+- Receive sub-apertures that overlap, so each transmit group still yields many
+  projections.
+
+## Lesson: more caps per frame (step 11)
+
+**Can several caps fire at once as one source?** No. Neighbouring caps are 3.6
+wavelengths apart, so a group fired together is a sparse transmitter: its wavefronts
+come from different centres, and delays line them up along one direction only.
+*Test:* a point at 50 mm images at 49.95 mm with one cap, at 51.95 mm (and doubled)
+with a delayed pair, and nowhere in 40–60 mm with a delayed four. Each cap must be
+decoded on its own, so more caps per frame means more emissions per frame.
+
+**16 caps, Hadamard over 16 emissions, grouped afterwards** (with noise):
+
+| | random error | systematic error | centre | precision | recall |
+|---|---|---|---|---|---|
+| 8 caps, one by one (40 projections) | 14 % | 26 % | 70 % | 39 % | 93 % |
+| 8 caps, all summed (5) | 28 % | 18 % | 86 % | 87 % | 84 % |
+| 16 caps, one by one (80) | 12 % | 30 % | 64 % | 25 % | 98 % |
+| 16 caps, in pairs (40) | 12 % | 28 % | 67 % | 54 % | 98 % |
+| 16 caps, in fours (20) | 14 % | 25 % | 70 % | 73 % | 98 % |
+| 16 caps, all summed (5) | 22 % | 17 % | 80 % | 82 % | 96 % |
+
+Twice the caps lowers the random error at every grouping and shows more of the vessel
+(recall 95–98 %). The frame is twice as long, so the Nyquist velocity halves to
+0.35 m/s, but only 1 % of the core projections exceed it. The extra systematic error
+of the one-by-one case is partly the Hadamard decoding, which assumes the blood stands
+still over the 16 coded emissions (1.6 ms, 0.8 mm, about λ/2). *Control:* the same caps
+fired uncoded, without noise: 30 → 27 % one by one, no change (17 vs 18 %) when all
+are summed. The trade-off between floor and projections remains; 16 caps all summed
+ties the best total error so far (22 % + 17 %) with the best recall.
+
+![more caps per frame](expected/more_caps_per_frame.png)
 
 ### What the literature does
 

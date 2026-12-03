@@ -346,6 +346,15 @@ Only results backed by a discriminating run are listed.
 - **SVD = mean subtraction when tissue is still**: the strongest singular component
   is then the slow-time mean. Test SVD only with tissue motion or long packets.
 
+- **Sparse elements cannot be fired together as one source.** Elements several
+  wavelengths apart (3.6 λ here) form a sparse transmitter: their wavefronts come from
+  different centres and delays align them along one direction only. *Test:* a point
+  at 50 mm imaged at 49.95 mm with one cap, 51.95 mm (split) with a delayed pair, not
+  at all within ±10 mm with a delayed four. Fire them coded (Hadamard) and decode.
+- **Hadamard decoding assumes the scatterers stand still over the n coded
+  emissions.** Blood moving ~λ/2 during them (16 emissions, 1.6 ms, 0.5 m/s) added
+  3 points of systematic vector error against the same caps fired uncoded.
+
 **Refuted here:** receiver noise as the source of the false arrows; resolution-cell
 blur as the main cause of the flattened profile (plug control); the mean filter as
 the cause of the low readings; "ghosts land differently for each aperture half".

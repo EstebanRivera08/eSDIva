@@ -171,11 +171,13 @@ def hadamard_coded(events):
 
     Every cap fires at every emission with polarity +1 or -1 (signed apodization), so
     each emission carries n caps of energy; the n rows take turns, so one frame is
-    still n emissions. n (the number of caps) must be a power of 2.
+    still n emissions. An event may fire a group of caps with delays (a synthesized
+    source); each cap belongs to one event, so the delays simply add. n (the number of
+    events) must be a power of 2.
     """
     return [
         {
-            "delays": events[0]["delays"],
+            "delays": sum(e["delays"] for e in events),  # caps never share events
             "apodization": sum(s * e["apodization"] for s, e in zip(code, events)),
         }
         for code in hadamard(len(events))

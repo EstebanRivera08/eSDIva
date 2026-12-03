@@ -46,6 +46,7 @@ uv run examples/advanced/vector_flow_spiral/step7_receive_and_estimator.py  # tr
 uv run examples/advanced/vector_flow_spiral/step8_velocity_window.py       # speed window, levers
 uv run examples/advanced/vector_flow_spiral/step9_hypothesis_tests.py     # test each explanation
 uv run examples/advanced/vector_flow_spiral/step10_strategies.py          # other strategies, gates
+uv run examples/advanced/vector_flow_spiral/step11_more_caps_per_frame.py  # 16 caps per frame
 ```
 
 ## Lesson: transmit and receive together, and the fit
@@ -150,3 +151,12 @@ twice the random error of 40 separate projections.
 ![lowest-error strategy along and across the vessel](../expected/advanced/vector_flow_spiral/slices_strategies_best.png)
 ![fewest false arrows: 8 caps summed, image directions](../expected/advanced/vector_flow_spiral/slices_strategies_cleanest.png)
 ![the same in 3-D](../expected/advanced/vector_flow_spiral/flow_3d_strategies_cleanest.png)
+
+Step 11 fires 16 caps per frame. Caps cannot be fired together as one delayed source:
+3.6 wavelengths apart, they form a sparse transmitter whose wavefronts do not merge (a
+point at 50 mm images 2 mm deep with a delayed pair, not at all with a four). Decoded
+one by one and grouped afterwards, 16 caps lower the random error at every grouping
+and raise recall to 95–98 %; Hadamard decoding over 16 emissions adds a few points of
+systematic error because the blood moves about λ/2 meanwhile.
+
+![more caps per frame](../expected/advanced/vector_flow_spiral/more_caps_per_frame.png)
