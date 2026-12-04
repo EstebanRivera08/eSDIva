@@ -7,8 +7,8 @@ docs site can only serve files inside ``docs/``, so this mirrors them to
 
     examples/learn/expected/07_psf_1.png
         -> docs/examples/expected/learn/07_psf_1.png
-    examples/advanced/vector_flow_spiral/expected/slices.png
-        -> docs/examples/expected/advanced/vector_flow_spiral/slices.png
+    examples/advanced/05_vector_flow_spiral/expected/slices.png
+        -> docs/examples/expected/advanced/05_vector_flow_spiral/slices.png
 
 Run by ``just docs`` / ``just serve-docs`` and the docs CI workflow.
 """

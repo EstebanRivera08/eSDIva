@@ -97,5 +97,5 @@ returns the point the cap effectively radiates from — the paraxial centre of
 curvature, computed from geometry alone (no field simulation) — which is where
 delay-and-sum should reference the element. Fitting such a profile to a target
 directivity, and using its `virtual_source_m` for imaging, is
-[Example 23](../examples/advanced/multilens_element_fit.md) and
-[Example 24](../examples/advanced/multilens_matrix_psf.md).
+[Advanced study 4](../examples/advanced/04_multilens.md), steps 1 and
+[2](../examples/advanced/04_multilens.md#step-2-what-does-a-point-look-like-through-the-whole-matrix).

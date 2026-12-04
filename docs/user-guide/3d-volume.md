@@ -23,12 +23,12 @@ For imaging studies, the same scene shows a 3-D scatterer phantom together with 
 matrix probe — here a Zeus matrix array above a speckle phantom with anechoic targets
 and wires:
 
-![3-D phantom with Zeus matrix transducer](../examples/expected/advanced/3d_phantom_volume/zeus5_phantom_setup.png)
+![3-D phantom with Zeus matrix transducer](../examples/expected/advanced/02_3d_phantom_volume/zeus5_phantom_setup.png)
 
 Beamforming the received echoes reconstructs the full 3-D B-mode volume — here the
 Zeus matrix array resolving anechoic targets and wires inside the speckle:
 
-![Reconstructed 3-D B-mode volume — Zeus matrix array](../examples/expected/advanced/3d_phantom_volume/zeus10_volume_3d.png)
+![Reconstructed 3-D B-mode volume — Zeus matrix array](../examples/expected/advanced/02_3d_phantom_volume/zeus10_volume_3d.png)
 
 ### Composing scenes
 

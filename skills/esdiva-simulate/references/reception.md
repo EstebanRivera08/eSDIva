@@ -229,12 +229,12 @@ Two things to get right, and to tell the user about:
 
 The scatterers are frozen during each emission, so this models the phase shift
 *between* emissions — what every Doppler estimator reads — not an intra-pulse
-frequency shift. eSDIva ships no Doppler estimator or clutter filter; `examples/advanced/flow_doppler/`
+frequency shift. eSDIva ships no Doppler estimator or clutter filter; `examples/advanced/03_flow_doppler/`
 shows both written in a few lines of numpy.
 
 ### Doppler: what was measured, and what was ruled out
 
-These come from `examples/advanced/flow_doppler/`, each with the control that established it. Quote
+These come from `examples/advanced/03_flow_doppler/`, each with the control that established it. Quote
 them as measurements, not as intuition — and do not re-derive the refuted ones.
 
 **Established.**
@@ -311,7 +311,7 @@ unambiguous, or the estimate folds and the result is meaningless.
 
 ### Vector Doppler with a sparse 2-D aperture: what was measured
 
-From `examples/advanced/vector_flow_spiral/` (252 diverging caps on a golden spiral,
+From `examples/advanced/05_vector_flow_spiral/` (252 diverging caps on a golden spiral,
 3.6 λ pitch at 1 MHz, multi-angle Doppler + least-squares vector fit, one phantom).
 Only results backed by a discriminating run are listed.
 

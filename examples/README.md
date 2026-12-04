@@ -29,9 +29,10 @@ VS Code, Spyder or Jupyter).
 
 ## `advanced/` — case studies (minutes to hours)
 
-`3d_phantom_volume/`, `flow_doppler/` and `vector_flow_spiral/` (multi-step studies, each with its own
-README), `multilens_element_fit.py`, `multilens_matrix_psf.py`,
-`rca_xam_sound_sheet.py`. Set `SAVE_FIG = True` in `advanced/config.py` to write
+Five numbered studies, each a folder of step scripts with its own README:
+`01_rca_xam_sound_sheet/`, `02_3d_phantom_volume/`, `03_flow_doppler/`,
+`04_multilens/` (lens element fit, then the matrix PSF) and `05_vector_flow_spiral/`.
+Set `SAVE_FIG = True` in `advanced/config.py` to write
 their figures to `out/` instead of opening windows.
 
 ## Expected figures
