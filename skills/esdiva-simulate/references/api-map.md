@@ -213,21 +213,22 @@ Transducer built from Field II ``xdc_get`` patch data. `src/esdiva/transducers/f
 
 ### `Field`
 
-A scalar volume (pressure, PSF, envelope, ...) that can be moved, drawn and combined. `src/esdiva/fields.py:42`
+A scalar volume (pressure, PSF, envelope, ...) that can be moved, drawn and combined. `src/esdiva/fields.py:43`
 
-- `Field(data, coords, *, scalars='Pressure')` `src/esdiva/fields.py:63`
-  - `.transform(matrix) -> 'Field'` — Rigidly move the field (the same 4x4 you pass the transducer). `src/esdiva/fields.py:118`
-  - `.to_mesh(*, time_index=None)` — Build the posed PyVista mesh. `src/esdiva/fields.py:142`
-  - `.add_to(plotter, *, time_index=None, **kwargs)` — Draw into an existing plotter (the overlay path; caller shows last). `src/esdiva/fields.py:173`
-  - `.plot(*, time_index=None, show=True, **kwargs)` — Render on a fresh plotter (the one-shot path). `src/esdiva/fields.py:194`
-  - `.resample(onto) -> 'Field'` — Sample this field onto ``onto``'s grid (zero where it does not reach). `src/esdiva/fields.py:218`
+- `Field(data, coords, *, scalars='Pressure')` `src/esdiva/fields.py:64`
+  - `.transform(matrix) -> 'Field'` — Rigidly move the field (the same 4x4 you pass the transducer). `src/esdiva/fields.py:119`
+  - `.to_mesh(*, time_index=None)` — Build the posed PyVista mesh. `src/esdiva/fields.py:143`
+  - `.add_to(plotter, *, time_index=None, **kwargs)` — Draw into an existing plotter (the overlay path; caller shows last). `src/esdiva/fields.py:174`
+  - `.show(*, time_index=None, return_plotter=False, **kwargs)` — Render on a fresh plotter and open it (the one-shot path). `src/esdiva/fields.py:195`
+  - `.plot(*, time_index=None, show=True, **kwargs)` — Deprecated: use `show` (``show=False`` is ``return_plotter=True``). `src/esdiva/fields.py:222`
+  - `.resample(onto) -> 'Field'` — Sample this field onto ``onto``'s grid (zero where it does not reach). `src/esdiva/fields.py:249`
   - `.shape` (property) — Sample-array shape.
   - `.ndim` (property) — Number of sample axes.
   - `.dtype` (property) — Data type of the samples.
-  - `.mean(axis=None, **kwargs)` — Mean over time (``axis=0``) as a `Field`, or over everything as a number. `src/esdiva/fields.py:378`
-  - `.max(axis=None, **kwargs)` — Peak over time (``axis=0``, e.g. a peak-pressure map) or over everything. `src/esdiva/fields.py:398`
-  - `.min(axis=None, **kwargs)` — Minimum over time (``axis=0``, e.g. peak rarefaction for PNP) or over everything. `src/esdiva/fields.py:415`
-  - `.sum(axis=None, **kwargs)` — Sum over time (``axis=0``) or over everything. `src/esdiva/fields.py:432`
+  - `.mean(axis=None, **kwargs)` — Mean over time (``axis=0``) as a `Field`, or over everything as a number. `src/esdiva/fields.py:409`
+  - `.max(axis=None, **kwargs)` — Peak over time (``axis=0``, e.g. a peak-pressure map) or over everything. `src/esdiva/fields.py:429`
+  - `.min(axis=None, **kwargs)` — Minimum over time (``axis=0``, e.g. peak rarefaction for PNP) or over everything. `src/esdiva/fields.py:446`
+  - `.sum(axis=None, **kwargs)` — Sum over time (``axis=0``) or over everything. `src/esdiva/fields.py:463`
 
 
 ## Plotting
@@ -251,6 +252,12 @@ A scalar volume (pressure, PSF, envelope, ...) that can be moved, drawn and comb
 - `add_regions_mesh(pv_regions_dict, *, plotter=None, window_size=[800, 800], notebook=False, off_screen=False, kwargs_dict=None, **kwargs)` — Plot the PyVista mesh of specified BrainAtlas structures. `src/esdiva/plotting/plotting_pyvista.py:27`
 - `add_stl_mesh(stl_mesh, *, plotter=None, window_size=(800, 800), notebook=False, off_screen=False, color='lightblue', opacity=1.0, show_edges=True, edge_color='black', ambient=0.3, label=None, **kwargs)` — Add an STL mesh to a PyVista plotter. `src/esdiva/plotting/plotting_pyvista.py:599`
 - `add_transducer_mesh(TX_mesh, *, plotter=None, window_size=[800, 800], notebook=False, off_screen=False, scale=1, scalars='Apodization', color=None, colorbar_title=None, **kwargs)` — Add a transducer mesh to a PyVista plotter, colored by apodization, delays or a flat color. `src/esdiva/plotting/plotting_pyvista.py:385`
+- `add_db_volume(scene, field, *, quantity='amplitude', db_range=30.0, cmap='jet', opacity=(0.0, 0.0, 0.01, 0.03, 0.08, 0.2), title=None, show_scalar_bar=True)` — Draw a `Field` as a see-through cloud, coloured in dB below its peak. `src/esdiva/plotting/scene_style.py:162`
+- `colorbar_args(title: 'str', fmt: 'str' = '%.0f') -> 'dict'` — Give a colour bar the dark-scene look: on the right, with light text. `src/esdiva/plotting/scene_style.py:77`
+- `dark_scene(window_size=(1280, 720), off_screen=False) -> 'pv.Plotter'` — Start an empty scene with the dark background and smooth edges. `src/esdiva/plotting/scene_style.py:50`
+- `ease(t: 'float') -> 'float'` — Turn progress 0 -> 1 into a smooth move that starts and ends gently. `src/esdiva/plotting/scene_style.py:142`
+- `fade_volume(volume, fraction: 'float') -> 'None'` — Make a volume fainter or bring it back: 0 hides it, 1 shows it as first drawn. `src/esdiva/plotting/scene_style.py:248`
+- `look_at(scene, focus_mm, distance_mm, azimuth_deg, elevation_deg=25.0) -> 'None'` — Place the camera: look at a point from a distance, depth pointing down. `src/esdiva/plotting/scene_style.py:109`
 - `create_2Dimage_mesh(matrix, *, extent=None, plane_offset=None, scalars='a.u.')` — Create a PyVista structured grid from a 2D image matrix. `src/esdiva/plotting/pyvista_functions.py:161`
 - `create_3Dvol_mesh(vol_matrix, x=None, y=None, z=None, *, scalars='Values', structured=False)` — Create a PyVista volume mesh from coordinate arrays and data. `src/esdiva/plotting/pyvista_functions.py:87`
 - `load_mesh_from_stl(file_path, *, scale=1.0, translation=(0.0, 0.0, 0.0), rotation_axis=None, rotation_angle=0.0)` — Load an STL file and return a PyVista mesh with optional transformations. `src/esdiva/plotting/pyvista_functions.py:248`

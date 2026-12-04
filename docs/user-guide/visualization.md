@@ -73,3 +73,34 @@ show_fig=False)` adds a field's slices to the same scene; a field simulated on a
 single plane draws that plane only.
 
 See [Brain Atlas](brain-atlas.md) for adding anatomical overlays to these scenes.
+
+## Dark scene style (renders and movies)
+
+A dark look for 3-D figures and movies: dark blue-grey gradient, light text, smoothed
+edges, and depth pointing down so the probe sits on top of its field. Five small pieces
+in `esdiva.plotting`, composed like any PyVista scene:
+
+```python
+from esdiva import Field
+from esdiva.plotting import add_db_volume, dark_scene, ease, fade_volume, look_at
+
+scene = dark_scene(off_screen=True)                      # FXAA keeps GPU volumes fast
+volume = add_db_volume(scene, Field(p_rms, coords))      # jet, 30 dB, see-through skirt
+scene.add_mesh(tx.get_mesh(), color="#9aa4b2")
+look_at(scene, focus_mm=(0, 0, 20), distance_mm=100, azimuth_deg=-55)
+scene.screenshot("field.png")
+
+scene.open_movie("orbit.mp4", framerate=24)              # a movie: change, then write
+for k in range(96):
+    fade_volume(volume, ease(k / 23))                    # fade in over the first second
+    look_at(scene, (0, 0, 20), 100, azimuth_deg=-55 + 180 * ease(k / 95))
+    scene.write_frame()
+scene.close()
+```
+
+`add_db_volume` takes an amplitude (`quantity="amplitude"`, 20 log10) or a power
+(`"power"`, 10 log10) on the field's own regular grid and draws it as an `ImageData`
+volume: a fraction of a second per frame on the GPU, where a structured grid (what
+`Field.to_mesh` returns) falls back to a renderer that takes minutes. `colorbar_args`
+gives any other mesh's colour bar the same look.
+

@@ -27,6 +27,14 @@ from .plotting_pyvista import (
     add_stl_mesh,
     add_transducer_mesh,
 )
+from .scene_style import (
+    add_db_volume,
+    colorbar_args,
+    dark_scene,
+    ease,
+    fade_volume,
+    look_at,
+)
 from .pyvista_functions import (
     create_2Dimage_mesh,
     create_3Dvol_mesh,
@@ -62,6 +70,13 @@ __all__ = [
     "add_regions_mesh",
     "add_stl_mesh",
     "add_transducer_mesh",
+    # dark scene style for 3-D renders and movies
+    "add_db_volume",
+    "colorbar_args",
+    "dark_scene",
+    "ease",
+    "fade_volume",
+    "look_at",
     # pyvista mesh creation functions
     "create_2Dimage_mesh",
     "create_3Dvol_mesh",

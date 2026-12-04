@@ -68,3 +68,17 @@ def test_beamformer_axes_accepted():
 def test_missing_axis_raises():
     with pytest.raises(ValueError, match="missing 'z'"):
         Field(np.zeros((9, 9, 9)), {"x": AXIS, "y": AXIS})
+
+
+def test_show_returns_plotter_and_plot_is_deprecated(monkeypatch):
+    import pyvista as pv
+
+    monkeypatch.setattr(pv, "OFF_SCREEN", True)
+    ramp = Field(np.arange(9.0**3).reshape(9, 9, 9), {"x": AXIS, "y": AXIS, "z": AXIS})
+    plotter = ramp.show(return_plotter=True)
+    assert isinstance(plotter, pv.Plotter)
+    plotter.close()
+    with pytest.warns(DeprecationWarning, match="show"):
+        old = ramp.plot(show=False)
+    assert isinstance(old, pv.Plotter)
+    old.close()
