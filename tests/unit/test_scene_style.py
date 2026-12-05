@@ -22,19 +22,33 @@ def test_ease_rests_at_both_ends():
     assert ease(-1) == 0 and ease(0) == 0 and ease(0.5) == 0.5 and ease(2) == 1
 
 
-def test_db_volume_renders_and_fades():
+def _opacity_curve(volume):
+    """(value, opacity) nodes of a volume's opacity curve."""
+    curve = volume.prop.GetScalarOpacity()
+    nodes = []
+    for i in range(curve.GetSize()):
+        node = [0.0] * 4
+        curve.GetNodeValue(i, node)
+        nodes.append((node[0], node[1]))
+    return np.array(nodes)
+
+
+def test_db_volume_scale_and_fade():
+    # No rendering: headless CI has no OpenGL to draw volumes, so the test reads
+    # back what was set, the dB range and the opacity curve.
     axis = np.linspace(-1, 1, 21)
     r2 = axis[:, None, None] ** 2 + axis[None, :, None] ** 2 + axis[None, None, :] ** 2
     field = Field(np.exp(-4 * r2), {"x": axis, "y": axis, "z": axis + 10})
     scene = dark_scene(window_size=(200, 200), off_screen=True)
     volume = add_db_volume(scene, field, db_range=20, opacity=(0.0, 0.5, 1.0))
-    look_at(scene, (0, 0, 10), 8, azimuth_deg=0)
-    lit = scene.screenshot(return_img=True).astype(float).mean()
+    drawn = _opacity_curve(volume)
+    assert np.allclose(volume.mapper.scalar_range, (-20, 0))
+    assert np.isclose(drawn[:, 1].max(), 1.0, atol=0.01)  # peak as solid as asked
     fade_volume(volume, 0.0)
-    scene.render()
-    dark = scene.screenshot(return_img=True).astype(float).mean()
+    assert np.allclose(_opacity_curve(volume)[:, 1], 0.0)  # hidden
+    fade_volume(volume, 1.0)
+    assert np.allclose(_opacity_curve(volume), drawn)  # back exactly as drawn
     scene.close()
-    assert lit > dark + 1  # the volume is drawn, and fading removes it
     with pytest.raises(ValueError):
         add_db_volume(pv.Plotter(off_screen=True), field, quantity="energy")
 
