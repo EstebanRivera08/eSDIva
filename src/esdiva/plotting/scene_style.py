@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import numpy as np
 import pyvista as pv
+from pyvista.plotting.utilities.gl_checks import uses_egl
 
 __all__ = [
     "INK",
@@ -67,10 +68,13 @@ def dark_scene(window_size=(1280, 720), off_screen=False) -> pv.Plotter:
     Edges are smoothed with FXAA, a filter applied to the finished picture. The other
     smoothing PyVista offers (SSAA) blocks the graphics card from drawing volumes, and
     a large volume then takes minutes per picture instead of a fraction of a second.
+    Headless VTK builds (OSMesa/EGL, e.g. on a server) cannot do FXAA; there the edges
+    are simply left unsmoothed rather than falling back to SSAA.
     """
     scene = pv.Plotter(window_size=list(window_size), off_screen=off_screen)
     scene.set_background(BACKGROUND[0], top=BACKGROUND[1])
-    scene.enable_anti_aliasing("fxaa")
+    if not uses_egl():
+        scene.enable_anti_aliasing("fxaa")
     return scene
 
 
