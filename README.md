@@ -56,8 +56,8 @@ The SIR is available through **two kernels that feed emission and reception alik
 <td width="50%"><img src="docs/user-guide/assets/stl_simulation.png" width="100%" alt="STL mesh overlaid on a 3-D field"><br><sub><b>STL mesh overlay</b> — drop any `.stl` component into the 3-D render</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="examples/advanced/02_3d_phantom_volume/expected/zeus10_phantom_cloud.png" width="100%" alt="Phantom scatterer cloud"><br><sub><b>Phantom design</b> — scatterer cloud laid out before the run</sub></td>
-<td width="50%"><img src="examples/advanced/02_3d_phantom_volume/expected/zeus10_volume_3d.png" width="100%" alt="3-D B-mode volume"><br><sub><b>Simulated phantom</b> — 3-D B-mode volume, Zeus matrix, fast RF + DAS</sub></td>
+<td width="50%"><img src="examples/advanced/02_3d_phantom_volume/expected/vermon_phantom_setup.png" width="100%" alt="Matrix probe, virtual sources and phantom"><br><sub><b>Phantom design</b> — matrix probe, diverging-wave sources and scatterer cloud, before the run</sub></td>
+<td width="50%"><img src="examples/advanced/02_3d_phantom_volume/expected/vermon_volume_3d.png" width="100%" alt="3-D B-mode volume"><br><sub><b>Simulated phantom</b> — 3-D B-mode volume, 32×32 matrix (3 MHz), fast RF + DAS</sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="examples/advanced/04_multilens/expected/step1_element_fit_optimization.gif" width="100%" alt="Radial-profile optimization"><br><sub><b>Radial-profile optimization</b> — fit a curved cap to a target directivity</sub></td>
@@ -66,6 +66,9 @@ The SIR is available through **two kernels that feed emission and reception alik
 <tr>
 <td width="50%"><img src="examples/advanced/01_rca_xam_sound_sheet/expected/step1_xam_sequence.gif" width="100%" alt="xAM sequence in time"><br><sub><b>Modelling non-linearity with linear simulations</b> — xAM sound sheet from three linear pulses</sub></td>
 <td width="50%"><img src="examples/advanced/01_rca_xam_sound_sheet/expected/step3_sheet_in_3d.png" width="100%" alt="RCA probe with its xAM sheets"><br><sub><b>RCA probe integration</b> — row-column probe with its simulated XZ and YZ xAM sheets</sub></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><a href="examples/advanced/05_vector_flow_spiral/expected/step7_vector_flow.mp4"><img src="examples/advanced/05_vector_flow_spiral/expected/step7_vector_flow.gif" width="80%" alt="3-D vector flow movie"></a><br><sub><b>3-D vector flow</b> — spiral multilens probe, Hadamard-coded caps, Doppler projections fitted into velocity vectors (click for the full movie)</sub></td>
 </tr>
 </table>
 
