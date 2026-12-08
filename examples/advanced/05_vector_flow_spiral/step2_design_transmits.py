@@ -16,7 +16,7 @@ Four questions decide the transmit sequence of a vector-flow study.
    angles. But a cap's beam only covers about +-33 degrees, a disc of radius
    50 mm x tan 33 deg = 32 mm at the vessel: we put the caps on rings at 1/2 and 3/4
    of that radius.
-3. Fired how? Summed into one image (the caps' signals add: more SNR, one angle), one
+3. Fired how? Coherently compounded into one image (the caps' signals add: more SNR, one angle), one
    by one (one angle per cap, each at single-cap SNR), or Hadamard-coded (Tiran et al.,
    Phys. Med. Biol. 2015): every cap fires at every emission with a +1 or -1 sign, and
    the single-cap images are decoded afterwards. That gives one angle per cap AND

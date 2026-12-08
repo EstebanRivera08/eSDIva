@@ -105,7 +105,7 @@ if __name__ == "__main__":
     # One voxel near the vessel centre, through the Doppler chain of step 4.
     from helpers import step3_velocity_figure
     from step1_probe_and_phantom import PRF_EMISSION, true_velocity
-    from step4_doppler_and_receive import doppler_iq, model_direction
+    from step4_doppler_and_receive import doppler_iq, mean_path_direction
 
     near_centre = {**GRID_MM, "x_extent": [-1, 1], "y_extent": [-1, 1]}
     near_centre["z_extent"] = [48, 52]
@@ -117,7 +117,7 @@ if __name__ == "__main__":
     best = np.unravel_index(
         np.argmax(np.mean(np.abs(blood) ** 2, axis=0)), blood.shape[1:]
     )
-    direction = model_direction(voxels[best], events, np.ones(len(positions), bool))
+    direction = mean_path_direction(voxels[best], events, np.ones(len(positions), bool))
     truth = float(direction @ true_velocity(voxels[best]))
     x, y, z = voxels[best]
     line = {

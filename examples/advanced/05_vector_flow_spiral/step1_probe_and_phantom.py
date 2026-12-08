@@ -127,7 +127,7 @@ def listening_probe(positions):
 
 
 def beamform(rf, coords, events, probe, grid_mm, listening=None):
-    """Delay-and-sum, the events summed coherently; `listening` keeps chosen receivers.
+    """Delay-and-sum, the events coherently compounded; `listening` keeps chosen receivers.
 
     Listening from behind the surface lengthens both legs by |z_vs|, a constant round
     trip that `t_offset_s` removes. F-number 0.2: every cap hears every voxel.

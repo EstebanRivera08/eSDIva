@@ -603,7 +603,7 @@ def step3_figure(timeline, bmode, slow_time):
     titled(
         axs[1],
         "B   One frame (B-mode, y = 0)",
-        "4 central caps summed, 40 dB. Yellow: the vessel wall in this\n"
+        "4 central caps compounded, 40 dB. Yellow: the vessel wall in this\n"
         "plane. Blood echoes 10 dB below tissue, but speckle hides it.",
     )
     t_us, traces = slow_time
@@ -981,11 +981,11 @@ def step5_designs_figure(positions, designs):
         ax.text(
             0.02,
             0.02,
-            "SUM  +" if d["summed"] else "APART  x",
+            "COMPOUNDED  +" if d["compounded"] else "APART  x",
             transform=ax.transAxes,
             fontsize=13,
             fontweight="bold",
-            color=COLORS["blue"] if d["summed"] else COLORS["orange"],
+            color=COLORS["blue"] if d["compounded"] else COLORS["orange"],
         )
         inset = ax.inset_axes([0.74, 0.72, 0.26, 0.26])
         n = len(d["caps"])
@@ -1006,9 +1006,13 @@ def step5_designs_figure(positions, designs):
         "one frame. Diagonal: one cap per emission. Red/blue:\n"
         "Hadamard code, every cap fires every time, +1 or -1,\n"
         "decoded afterwards into one image per cap.\n\n"
-        "SUM +: the cap images are added into one image before\n"
-        "the receive groups (lower floor, fewer projections).\n"
-        "APART x: each cap image is its own projection.",
+        "COMPOUNDED +: the cap images are added coherently into\n"
+        "one image before the receive groups (lower floor,\n"
+        "fewer projections).\n"
+        "APART x: each cap image is its own projection.\n\n"
+        "Direction of a projection: mean path = (a_tx + a_rx)/2\n"
+        "from the geometry; k shift = the phase step between\n"
+        "neighbouring voxels, measured in the image.",
         va="top",
         fontsize=10.5,
         color=COLORS["muted"],

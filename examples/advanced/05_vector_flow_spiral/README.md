@@ -64,7 +64,7 @@ the receiver to the blood. Sources spread over the probe tilt `a_tx`: more angle
 cap's beam covers only ±33°, a disc of 32 mm radius at the vessel, so the caps go on
 rings at ½ and ¾ of that radius.
 
-**Fired how?** Summed into one image (more SNR, one angle), one by one (one angle per cap),
+**Fired how?** Coherently compounded into one image (more SNR, one angle), one by one (one angle per cap),
 or Hadamard-coded (Tiran et al. 2015): every cap fires at every emission with a +1 or −1
 sign, and the single-cap images are decoded afterwards. One angle per cap *and* √n more
 SNR, as long as the blood barely moves during the n emissions.
@@ -120,8 +120,9 @@ it for one voxel: each group k measures `m_k = v · d_k`, and the five equations
 point at group k: it halves the angle between the ray to the transmit source and the ray
 to group k, since the round trip changes by both legs.
 
-**Where does a projection's direction come from?** From the geometry, `(a_tx + a_rx)/2`,
-or from the image itself: the echo phase turns by `k · dr` when the blood moves `dr`, with
+**Where does a projection's direction come from?** Two ways, named after what they
+use. *Mean path*: from the geometry, `(a_tx + a_rx)/2`, the mean of the transmit and
+receive rays. *k shift*: from the image itself: the echo phase turns by `k · dr` when the blood moves `dr`, with
 `k` the image's local spatial frequency. `k` is the phase step between neighbouring voxels,
 the spatial twin of Kasai's estimator (Loupas et al. 1995 do this along depth).
 
@@ -141,11 +142,11 @@ vessel that shows an arrow.
 
 | Design | Change | Random | Systematic | Precision | Recall |
 |---|---|---|---|---|---|
-| 1 | 4 central caps summed, centre + 4 petals | 53 % | 18 % | 92 % | 53 % |
+| 1 | 4 central caps coherently compounded, centre + 4 petals | 53 % | 18 % | 92 % | 53 % |
 | 2 | 8 caps on two rings, kept apart: 40 projections | 13 % | 29 % | 33 % | 95 % |
-| 3 | the 8 caps summed before the petals | 26 % | 26 % | 86 % | 87 % |
-| 4 | directions measured in the image | 28 % | 18 % | 87 % | 84 % |
-| 5 | 16 caps per frame, all summed | 22 % | 17 % | 82 % | 96 % |
+| 3 | the 8 caps coherently compounded before the petals | 26 % | 26 % | 86 % | 87 % |
+| 4 | k-shift directions instead of mean-path ones | 28 % | 18 % | 87 % | 84 % |
+| 5 | 16 caps per frame, all coherently compounded | 22 % | 17 % | 82 % | 96 % |
 | 6 | 8 overlapping 90° receive petals | 18 % | 17 % | 81 % | 97 % |
 | 7 | 16 frames, the 8-frame clutter cutoff kept | 13 % | 14 % | 79 % | 99 % |
 
@@ -168,10 +169,10 @@ direction error, the systematic error per third of the tube, and detection:
   the vessel. Eight spread caps, each its own projection, lower the random error four
   times, but two-thirds of the shown arrows sit outside the vessel: blood echo leaking
   through the sparse probe's low, even floor (step 1).
-- **2 → 3, sum the caps.** A spread transmit aperture adds its own floor suppression to
+- **2 → 3, compound the caps.** A spread transmit aperture adds its own floor suppression to
   the receive one. Precision jumps from 33 to 86 %; with 5 projections instead of 40, the
   random error doubles.
-- **3 → 4, image directions.** The geometry overestimates the lateral part of each
+- **3 → 4, k-shift directions.** The mean path overestimates the lateral part of each
   direction, which reads as a flattened profile. Measuring `k` in each image cuts the
   systematic error from 26 to 18 %.
 - **4 → 6, more caps, more receive angles.** Both bring the random error back down.

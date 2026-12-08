@@ -18,8 +18,8 @@ petals. Each group gives its own projection, five projections of one vector with
 unknowns. A least-squares fit per voxel returns (vx, vy, vz), each projection weighted
 by its blood echo power (the multi-angle estimator of Yiu & Yu, IEEE TUFFC 2016).
 
-Each projection's direction can come from the geometry, (a_tx + a_rx) / 2, or from the
-image itself: the Doppler phase turns by k . dr when the blood moves dr, k being the
+Each projection's direction can come from the mean path, (a_tx + a_rx) / 2 from the
+geometry, or from the k shift measured in the image itself: the Doppler phase turns by k . dr when the blood moves dr, k being the
 image's local spatial frequency. k is measured as the phase step between neighbouring
 voxels, the spatial twin of Kasai's R(1) (Loupas et al., IEEE TUFFC 1995, along depth;
 here along all three axes). Step 5 compares the two.
@@ -85,7 +85,7 @@ def doppler_iq(
     grid_mm=GRID_MM,
     remove_tissue=True,
 ):
-    """Clutter-filtered IQ (frames, x, y, z) of the caps in `group`, summed, heard by
+    """Clutter-filtered IQ (frames, x, y, z) of the caps in `group`, coherently compounded, heard by
     `listening`; also the echo frequency, the voxel positions and the grid axes.
 
     The echo frequency is measured on the beamformed frames unless given: the
@@ -124,13 +124,13 @@ def kasai(iq, prf_doppler, echo_frequency):
     return velocity, np.mean(np.abs(iq) ** 2, axis=0)
 
 
-# %% Projection directions, from the geometry or from the image.
+# %% Projection directions: mean path (geometry) or k shift (image).
 def unit(vectors):
     return vectors / np.linalg.norm(vectors, axis=-1, keepdims=True)
 
 
-def model_direction(points, events, listening):
-    """(a_tx + a_rx) / 2 from the geometry: a_tx averaged over the summed sources, a_rx
+def mean_path_direction(points, events, listening):
+    """(a_tx + a_rx) / 2 from the geometry: a_tx averaged over the compounded sources, a_rx
     over the listening caps (every cap hears every voxel at F-number 0.2)."""
     a_tx = np.mean([unit(points - e["virtual_source_mm"]) for e in events], axis=0)
     total = np.zeros(points.shape)
@@ -142,7 +142,7 @@ def model_direction(points, events, listening):
         return (a_tx + unit(total)) / 2
 
 
-def image_direction(iq, echo_frequency, smooth=(3, 3, 9)):
+def k_shift_direction(iq, echo_frequency, smooth=(3, 3, 9)):
     """The direction a projection reads along, measured in its own image.
 
     Per axis, the phase step between neighbouring voxels (summed over the frames,
@@ -165,8 +165,8 @@ def image_direction(iq, echo_frequency, smooth=(3, 3, 9)):
 
 
 # %% One projection per group, then the least-squares fit.
-def measure(rf, coords, frame_events, groups, receive, image_directions=False):
-    """Every projection of one acquisition: each group of summed caps heard by each
+def measure(rf, coords, frame_events, groups, receive, k_shift=False):
+    """Every projection of one acquisition: each group of coherently compounded caps heard by each
     receive mask. Returns the projections (..., K), their directions (..., K, 3), their
     flow powers (..., K), the voxels and the axes. The echo frequency is measured once,
     on the first projection, and reused."""
@@ -182,9 +182,9 @@ def measure(rf, coords, frame_events, groups, receive, image_directions=False):
             measured.append(velocity)
             power.append(flow_power)
             directions.append(
-                image_direction(iq, echo_frequency)
-                if image_directions
-                else model_direction(
+                k_shift_direction(iq, echo_frequency)
+                if k_shift
+                else mean_path_direction(
                     voxels, [frame_events[i] for i in group], listening
                 )
             )
@@ -217,7 +217,7 @@ def fit(measured, directions, power):
 # %% Receiver noise.
 def receiver_noise_sigma(rf, coords, events):
     """Channel noise std that puts the blood BLOOD_SNR_DB above the noise in the image
-    of these events (all caps summed, all listening). Beamforming is linear, so unit
+    of these events (all caps compounded, all listening). Beamforming is linear, so unit
     noise is processed once and scaled."""
     group = range(len(events))
     blood, echo_frequency, voxels, _ = doppler_iq(rf, coords, events, group)
@@ -247,7 +247,7 @@ if __name__ == "__main__":
         rf, coords, events, range(len(events))
     )
     full_aperture = kasai(iq, PRF_EMISSION / len(events), echo_frequency)
-    direction = model_direction(voxels, events, every_cap)
+    direction = mean_path_direction(voxels, events, every_cap)
     core = np.linalg.norm(true_velocity(voxels), axis=-1) > 0.5 * PEAK_VELOCITY
     print(f"echo frequency {echo_frequency / 1e6:.2f} MHz")
     print(f"full aperture reads along {unit(direction[core].mean(axis=0)).round(2)}")

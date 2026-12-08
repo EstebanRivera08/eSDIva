@@ -5,19 +5,20 @@ Every design keeps the previous one and changes one thing, chosen to fix the fla
 previous one showed. All with receiver noise, all on the RF of step 3 (no new
 simulation).
 
-1. 4 central caps summed, centre + 4 petals. The simplest design: do the receive
+1. 4 central caps coherently compounded, centre + 4 petals. The simplest design: do the receive
    petals alone give enough angles? The caps sit together, so a_tx barely tilts.
 2. 8 caps on two rings, kept apart (Hadamard-decoded): 8 transmit angles x 5 petals =
    40 projections. Many angles, but each projection images through a sparse
    transmit-receive pair, whose diffuse floor (step 1) spreads blood echo far outside
    the vessel: false arrows.
-3. The same 8 caps summed before the petals. A spread transmit aperture adds its own
+3. The same 8 caps coherently compounded before the petals. A spread transmit aperture adds its own
    floor suppression to the receive one (a two-way floor), so the false arrows drop.
    Only 5 projections are left.
-4. Directions measured in the image instead of taken from the geometry. The geometry
-   overestimates the lateral part of each direction, which flattens the profile
-   (a systematic error); the image's own spatial frequency does not.
-5. 16 caps per frame, all summed: twice the transmit energy and floor suppression,
+4. k-shift directions instead of mean-path ones. The mean path, (a_tx + a_rx) / 2
+   from the geometry, overestimates the lateral part of each direction, which
+   flattens the profile (a systematic error). The k shift, the phase step between
+   neighbouring voxels of the image itself, does not.
+5. 16 caps per frame, all coherently compounded: twice the transmit energy and floor suppression,
    at half the frame rate.
 6. 8 overlapping receive petals (90 degrees wide, every 45) instead of 4: more
    receive angles for the same transmits.
@@ -60,9 +61,9 @@ RESULTS_FILE = OUT / "ladder.pkl"
 class Strategy(NamedTuple):
     design: str  # the acquisition of step 3
     frames: int
-    summed: bool  # caps summed into one image, or kept apart
+    compounded: bool  # caps coherently compounded into one image, or kept apart
     sectors: int  # outer receive petals, 90 degrees wide each
-    image_directions: bool
+    k_shift: bool  # direction from the k shift (True) or the mean path (False)
     title: str
 
 
@@ -90,7 +91,7 @@ STRATEGIES = [
         True,
         4,
         False,
-        "Design 3: sum the caps, lower the floor?",
+        "Design 3: compound the caps, lower the floor?",
     ),
     Strategy(
         "8 caps on two rings",
@@ -98,7 +99,7 @@ STRATEGIES = [
         True,
         4,
         True,
-        "Design 4: directions from the image?",
+        "Design 4: k-shift directions?",
     ),
     Strategy(
         "16 caps on two rings", PACKET, True, 4, True, "Design 5: more caps per frame?"
@@ -117,14 +118,14 @@ def estimate(rf, coords, events, strategy, first=0):
     """Fitted velocity, flow power and misfit of one design, from frame `first` on."""
     n = len(events)
     part = slice(first * n, (first + strategy.frames) * n)
-    groups = [range(n)] if strategy.summed else [[i] for i in range(n)]
+    groups = [range(n)] if strategy.compounded else [[i] for i in range(n)]
     measured, directions, power, voxels, axes = measure(
         rf[part],
         {**coords, "t0_per_event": coords["t0_per_event"][part]},
         events,
         groups,
         petals(strategy.sectors),
-        strategy.image_directions,
+        strategy.k_shift,
     )
     return fit(measured, directions, power), voxels, axes
 
@@ -145,7 +146,7 @@ if __name__ == "__main__":
         design = DESIGNS[strategy.design]
         n = len(design.caps)
         receive = f"centre + {strategy.sectors} petals"
-        projections = (1 if strategy.summed else n) * (strategy.sectors + 1)
+        projections = (1 if strategy.compounded else n) * (strategy.sectors + 1)
         sketches.append(
             {
                 "title": strategy.title,
@@ -153,11 +154,11 @@ if __name__ == "__main__":
                     f"TX: {n} caps, {'Hadamard' if design.coded else 'one by one'}, "
                     f"{strategy.frames} frames\n"
                     f"RX: {receive} -> {projections} projections\n"
-                    f"directions: {'image' if strategy.image_directions else 'geometry'}"
+                    f"direction: {'k shift' if strategy.k_shift else 'mean path'}"
                 ),
                 "caps": design.caps,
                 "coded": design.coded,
-                "summed": strategy.summed,
+                "compounded": strategy.compounded,
                 "sectors": strategy.sectors,
             }
         )
@@ -169,7 +170,9 @@ if __name__ == "__main__":
             sys.exit(
                 "settings.py changed since the last full run: run without --figures"
             )
-        maps, mean_map = saved["maps"], saved["control map"]
+        # Keyed by position, so renamed titles still find their maps.
+        maps = dict(zip((s.title for s in STRATEGIES), saved["maps"].values()))
+        mean_map = saved["control map"]
         voxels, axes = saved["voxels"], saved["axes"]
     else:
         sigma = receiver_noise_sigma(*acquire(DESIGNS["4 central caps"]))
