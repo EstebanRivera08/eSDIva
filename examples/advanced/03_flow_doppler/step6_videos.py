@@ -42,7 +42,6 @@ from config import fig_folder  # noqa: E402
 from step1_define_flow_phantom import (  # noqa: E402
     ANGLES_DEG,
     C,
-    DX_MM,
     E_SHORT,
     GRID_MM,
     IQ_FILE,
@@ -56,12 +55,13 @@ from step1_define_flow_phantom import (  # noqa: E402
     VESSEL_CENTER_MM,
     compound_events,
     focused_events,
-    line_positions_mm,
+    beamform_lines,
     make_probe,
 )
 
 from esdiva.beamforming import das_volume  # noqa: E402
 from esdiva.io import RFDataset  # noqa: E402
+from esdiva.plotting.scene_style import ease  # noqa: E402
 
 FPS = 30
 DPI = 135
@@ -84,12 +84,6 @@ plt.rcParams.update(
         "font.size": 12,
     }
 )
-
-
-def _ease(t):
-    """Smoothstep — linear fades look mechanical, this one breathes."""
-    t = float(np.clip(t, 0.0, 1.0))
-    return t * t * (3.0 - 2.0 * t)
 
 
 def _db(x, floor=-45.0):
@@ -157,27 +151,14 @@ def _beamformed_for_video2():
     conv_events = focused_events(probe, 1)  # one per line, un-repeated
     _, frame_events = compound_events(probe, 1)
 
-    # --- conventional: one focused transmit -> one line -------------------
+    # Conventional: the first emission of each line's packet, one line per transmit.
     rf, co = RFDataset(RF_DIRS["A"]).load_all()
-    x_lines = line_positions_mm()
-    cols = []
-    for i, x_line in enumerate(x_lines):
-        n = i * E_SHORT  # first emission of that line's packet
-        line_grid = dict(GRID_MM, x_extent=[float(x_line), float(x_line) + DX_MM])
-        vol, gc = das_volume(
-            rf[n : n + 1],
-            {"dt": co["dt"], "t0_per_event": co["t0_per_event"][n : n + 1]},
-            [conv_events[i]],
-            probe,
-            line_grid,
-            c=C,
-            fnum=1.0,
-        )
-        cols.append(vol[0, 0, :])
-    conv = np.stack(cols)  # (N_LINES, Nz)
-    z_mm = gc["z_mm"]
+    lines, x_lines, z_mm = beamform_lines(
+        rf, co, conv_events, probe, E_SHORT, n_frames=1
+    )
+    conv = lines[0]  # (N_LINES, Nz)
 
-    # --- ultrafast: each plane wave on its own, then their coherent sum ----
+    # Ultrafast: each plane wave on its own (summed later, in the video).
     rf_b, co_b = RFDataset(RF_DIRS["B"]).load_all()
     singles = []
     for k in range(N_ANGLES):
@@ -360,14 +341,14 @@ def video_one():
             axc.set_visible(False)
             ticker.set_text(f"slow-time sample {k + 1:>2}/{n_slow}")
         elif f < acts[1]:
-            t = _ease((f - acts[0]) / (acts[1] - acts[0]))
+            t = ease((f - acts[0]) / (acts[1] - acts[0]))
             title.set_text("Remove everything that does not move")
             sub.set_text("A wall filter deletes the stationary echo")
             im_b.set_alpha(1.0 - 0.85 * t)
             im_f.set_alpha(fl_a[k].T * t)
             ticker.set_text(f"slow-time sample {k + 1:>2}/{n_slow}")
         elif f < acts[2]:
-            t = _ease((f - acts[1]) / (acts[2] - acts[1]))
+            t = ease((f - acts[1]) / (acts[2] - acts[1]))
             title.set_text("Colour Doppler — how fast")
             sub.set_text(f"velocity along the beam   ±{vlim:.0f} cm/s")
             im_b.set_alpha(0.15 + 0.85 * t)
@@ -376,14 +357,14 @@ def video_one():
             ticker.set_text("")
             _key("coolwarm", "axial velocity (cm/s)", -vlim, vlim)
         elif f < acts[3]:
-            t = _ease((f - acts[2]) / (acts[3] - acts[2]))
+            t = ease((f - acts[2]) / (acts[3] - acts[2]))
             title.set_text("Power Doppler — how much")
             sub.set_text("flow strength instead of velocity")
             im_v.set_alpha(1.0 - t)
             im_p.set_alpha(t)
             _key("hot", "flow power (dB)", -20, 0)
         else:
-            t = _ease(min((f - acts[3]) / (acts[4] - acts[3]), 1.0))
+            t = ease(min((f - acts[3]) / (acts[4] - acts[3]), 1.0))
             title.set_text("Estimation of speed profile")
             sub.set_text("measured vs true velocity along the beam")
             im_p.set_alpha(1.0 - 0.5 * t)

@@ -27,19 +27,20 @@ Run with:
 
 # %% Setup.
 import sys
-import types
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pyvista as pv
+from scipy.signal import hilbert
 
 sys.path.insert(0, str(Path(__file__).parents[1]))  # advanced/, for config.py.
 from config import SAVE_FIG, fig_folder
+from step1_element_fit import optimized_aspheric
+
 from esdiva.beamforming import das_volume
 from esdiva.reception import Reception
 from esdiva.transducers import CustomTransducer
-from step1_element_fit import optimized_aspheric
-from scipy.signal import hilbert
 
 FIG_FOLDER = fig_folder(__file__)  # expected/ or out/ next to this script.
 
@@ -47,12 +48,11 @@ C0, FC, FS = 1540.0, 1e6, 50e6
 N_X, N_Y, PITCH_MM = 18, 14, 5.48  # paper's 18x14 matrix on a 5.48 mm grid
 N_SOURCES = 16  # the central 4x4 block, one diverging transmit each
 DEPTHS_MM = [30.0, 45.0, 60.0]  # paper's three scatterer depths
-NO_SUB = 20  # patches per diameter: 10 under-resolves the cap directivity (-6 dB 28 vs
-# 33 deg); 20 recovers it. Smallest subdivision that keeps the cap faithful (252x16 is heavy).
+# Patches per cap diameter: 10 under-resolves the cap beam (-6 dB at 28 instead of 33 deg).
+NO_SUB = 20
 DB_FLOOR = -30.0  # display floor of the 2D map panels (grating lobes sit near -22 dB)
 
-# One diverging cap, reused from step1_element_fit.py (the free-aspheric fit), then tiled.
-# %% Tile 252 copies of the step 1 cap on the paper's grid.
+# %% Tile 252 copies of the step 1 cap (the free-aspheric fit) on the paper's grid.
 element = optimized_aspheric(no_sub_diameter=NO_SUB)
 xs = (np.arange(N_X) - (N_X - 1) / 2) * PITCH_MM
 ys = (np.arange(N_Y) - (N_Y - 1) / 2) * PITCH_MM
@@ -72,10 +72,9 @@ rim_mm = float(
 )  # deepest patch centre
 print(f"Lens virtual source z = {Z_VS_MM:.2f} mm (rim at {rim_mm:.2f} mm)")
 
-# Separate TX and RX (same geometry): each event drives ONE TX element (one-hot apod) while
-# all RX record. sequence_rf applies the TX weights, so TX/RX must be distinct objects or the
-# one-hot would gate the receive traces too.
 # %% Transmit and receive probes, with their impulse responses.
+# Separate TX and RX objects: each event drives ONE transmit element while every element
+# records; a shared object would apply that one-element apodization on receive too.
 tx = CustomTransducer([element] * n_el, positions_mm, frequency_Hz=FC)
 rx = CustomTransducer([element] * n_el, positions_mm, frequency_Hz=FC)
 
@@ -115,14 +114,14 @@ def make_events(datum_z_mm):
     return events
 
 
-def bf_geom(datum_z_mm):
-    """Receive geometry with element centres at the datum `datum_z_mm`.
-
-    das_volume reads only `element_centers`, so this shim moves the RX datum without touching
-    the simulated `tx`/`rx`, whose patch geometry must stay physical."""
-    el = positions_mm.copy()
-    el[:, 2] = datum_z_mm
-    return types.SimpleNamespace(element_centers=el * 1e-3)
+def receive_probe_at(datum_z_mm):
+    """The probe as the beamformer hears it: every cap moved to depth `datum_z_mm`
+    (e.g. its virtual source). The simulated `tx`/`rx` keep their real geometry."""
+    shift = np.eye(4)
+    shift[2, 3] = datum_z_mm
+    probe = CustomTransducer([element] * n_el, positions_mm, frequency_Hz=FC)
+    probe.transform(shift)
+    return probe
 
 
 def datum_offset_s(datum_z_mm):
@@ -134,9 +133,8 @@ def datum_offset_s(datum_z_mm):
     return -2.0 * abs(datum_z_mm) * 1e-3 / C0
 
 
-# Receive on the WHOLE probe, uniform unit apod (paper's sequence). das_volume gates elements
-# past z/(2*fnum) of the voxel, so fnum 0.2 (half-width >= 75 mm at 30 mm > the 58.6 mm array
-# corner) keeps every element in at every depth. RECT: no F-number taper — cap directivity sets it.
+# Receive on the whole probe, uniform weights (the paper's sequence). F-number 0.2 opens
+# the aperture to 75 mm half-width at 30 mm, past the array corner: every cap listens.
 RX_APOD, FNUM = "rect", 0.2
 
 # Three unit point targets at the paper's depths, on the axis.
@@ -144,10 +142,8 @@ scat_mm = np.array([[0.0, 0.0, z] for z in DEPTHS_MM], dtype=np.float32)
 scat_amp = np.ones(len(DEPTHS_MM), dtype=np.float32)
 
 # %% Simulate the 16 diverging transmits once.
+# The RF does not depend on the beamforming datum, so it is re-beamformed for each one.
 sim = Reception(tx, rx, fs=FS, c=C0, verbose=False)
-
-# The RF is independent of the beamforming datum (the simulation uses delays/apodization,
-# not the virtual source), so it is computed once and re-beamformed for each datum below.
 rf, coords = sim.sequence_rf(scat_mm, scat_amp, make_events(Z_VS_MM))
 
 
@@ -185,7 +181,7 @@ def fine_plane(depth_mm, datum_z_mm):
         rf,
         coords,
         make_events(datum_z_mm),
-        bf_geom(datum_z_mm),
+        receive_probe_at(datum_z_mm),
         fine,
         c=C0,
         fnum=FNUM,
@@ -198,9 +194,8 @@ def fine_plane(depth_mm, datum_z_mm):
     return fax["x_mm"], fax["z_mm"], fdb[:, 0, :]
 
 
-# Datum sweep (the field proof): lateral -6 dB width per depth for {z=0, rim, virtual source}.
-# If cap curvature is what defocuses the compound, z_vs gives the tightest lobe. Reported, not assumed.
 # %% Where does a lens cap sit for the beamformer? Three choices.
+# Lateral -6 dB width per depth with the datum at z = 0, at the rim, at the virtual source.
 print("\nLateral -6 dB width (mm) vs beamforming datum:")
 print(f"  {'depth':>6} | {'z=0':>7} | {'rim':>7} | {'virt.src':>8}")
 for z in DEPTHS_MM:
@@ -211,7 +206,6 @@ for z in DEPTHS_MM:
         widths.append(fwhm_6db(xf, fdb[:, jz]))
     print(f"  {z:>5.0f} | {widths[0]:>7.2f} | {widths[1]:>7.2f} | {widths[2]:>8.2f}")
 
-# Full per-depth metrics with the chosen virtual-source datum (used for the figure too).
 # %% The point spread with the virtual-source reference.
 lat_lines, axi_lines, metrics = {}, {}, {}
 for z in DEPTHS_MM:
@@ -230,9 +224,8 @@ for z in DEPTHS_MM:
     )
 print("  (paper: 1.06 mm lateral, grating lobes -22.4 dB)")
 
-# Render volume over the paper's 104 x 70 mm box. 0.5 mm in x/z puts 2-3 samples across the
-# ~1 mm lobe (smooth, not blocky); elevation stays 1 mm since the spots sit at y~0 (~4x cost, not 8x).
 # %% Beamform the whole volume and draw it.
+# The paper's 104 x 70 mm box; 0.5 mm puts 2-3 samples across the ~1 mm main lobe.
 grid_mm = {
     "x_extent": [-52, 52],
     "y_extent": [-35, 35],
@@ -245,7 +238,7 @@ vol, axes = das_volume(
     rf,
     coords,
     make_events(Z_VS_MM),
-    bf_geom(Z_VS_MM),
+    receive_probe_at(Z_VS_MM),
     grid_mm,
     c=C0,
     fnum=FNUM,
@@ -258,10 +251,8 @@ x_mm, y_mm, z_mm = axes["x_mm"], axes["y_mm"], axes["z_mm"]
 iy0 = int(np.argmin(np.abs(y_mm - 0.0)))
 iz_mid = int(np.argmin(np.abs(z_mm - DEPTHS_MM[1])))
 
-# Fig. 2-style render: grayscale dB, LINEAR opacity over a -30 dB window, z pointing DOWN
-# (depth, probe on top). Rendered twice — with the 252-cap probe mesh overlaid, and alone.
+# Fig. 2-style render: grey dB, linear opacity over 30 dB, depth pointing down.
 RENDER_FLOOR = -30.0  # display window for the volume render
-import pyvista as pv  # noqa: E402 — deferred so a headless import failure is obvious
 
 img = pv.ImageData(
     dimensions=db.shape,

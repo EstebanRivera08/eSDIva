@@ -5,15 +5,30 @@ both read like one study: depth points down, the probe sits on top. The probe is
 in cyan and the echoes in a warm colour map, so both stand out on the dark background.
 """
 
+import sys
+from pathlib import Path
+
 import numpy as np
 import pyvista as pv
 
 from esdiva.plotting import colorbar_args, dark_scene, look_at  # noqa: F401
 from esdiva.plotting.scene_style import OUTLINE
 
+sys.path.insert(0, str(Path(__file__).parents[1]))  # advanced/, for config.py.
+from config import SAVE_FIG  # noqa: E402
+
 ECHO_CMAP = "inferno"  # dim purple speckle -> bright yellow targets
 PROBE_CYAN = "#5fd3f3"  # the elements
 AMBER = "#ffd166"  # virtual sources
+
+
+def finish(scene, path):
+    """Save the scene to `path` (SAVE_FIG) or open it in a window."""
+    if SAVE_FIG:
+        scene.image_scale = 2
+        scene.show(screenshot=str(path))
+    else:
+        scene.show()
 
 
 def frame(scene, focus, distance, azimuth_deg):

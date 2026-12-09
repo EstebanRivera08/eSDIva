@@ -164,7 +164,8 @@ def optimized_aspheric(no_sub_diameter=40):
     in `out/aspheric_fit.npz`; delete that file to refit."""
     cache = Path(__file__).parent / "out" / "aspheric_fit.npz"
     if cache.exists():
-        D, c = float(np.load(cache)["D"]), np.load(cache)["c"]
+        with np.load(cache) as fit:
+            D, c = float(fit["D"]), fit["c"]
     else:
         D, c = optimize_cap(4, (-2.0, 2.0))
         cache.parent.mkdir(exist_ok=True)

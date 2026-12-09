@@ -29,261 +29,165 @@ Run with:
 import json
 
 import numpy as np
-from doppler_tools import (
-    doppler_spectrum,
-    echo_center_frequency,
-    iq2doppler,
-    max_velocity_envelope,
-    rf2iq,
-    wfilt,
-)
+from doppler_tools import doppler_spectrum, max_velocity_envelope
 from step1_define_flow_phantom import (
     ARMS,
     C,
-    FLOW_DIR,
-    FC,
-    THETA,
-    VESSEL_CENTER_MM,
-    VESSEL_LENGTH_MM,
-    VESSEL_RADIUS_MM,
-    V_PEAK,
     CLUTTER_ROI_MM,
-    DX_MM,
     E_LONG,
     E_SHORT,
     GATE_MM,
-    GRID_MM,
     IQ_FILE,
     METRICS_FILE,
-    N_ANGLES,
     PRF_DOPPLER,
     RF_DIRS,
     SPEEDUP,
     V_AXIAL_TRUE,
+    VESSEL_RADIUS_MM,
+    beamform_compound,
+    beamform_lines,
     compound_events,
+    doppler_chain,
     focused_events,
-    line_positions_mm,
     make_probe,
+    vessel_truth,
 )
 
-from esdiva.beamforming import das_volume
 from esdiva.io import RFDataset
 from esdiva.utilities import add_noise, rf_rms
 
+# Receiver noise. eSDIva's RF is noiseless, and without noise a longer ensemble has
+# nothing to average down. The noise belongs to the receiver, not to the sequence, so
+# one level (set once, from the first arm) is used for all three arms.
+NOISE_SNR_DB = 6.0  # single-emission channel SNR, referenced to the tissue echo
+
 probe = make_probe()
 _, frame_events = compound_events(probe, 1)
-# The SAME event list the acquisition fired: das_volume recovers each transmit's
-# time origin from its own per-element delays, so a stand-in would desynchronise
-# the reconstruction from the data.
-conventional_events = focused_events(probe, 1)  # one per line, un-repeated
+# The same events the acquisition fired: das_volume reads each transmit's time origin
+# from its own delays.
+line_events = focused_events(probe, 1)  # one per line
 
 
-# %% How each sequence is beamformed, and where the vessel is.
-def _radial_profile(field, roi, radial_mm, n_bands=6):
+# %% One arm: beamform, Doppler chain, then score against the known flow.
+def nearest(axis, value):
+    return int(np.argmin(np.abs(axis - value)))
+
+
+def radial_profile(field, lumen, radial_mm, n_bands=6):
     """Mean of `field` in equal radial bands across the lumen, axis outwards."""
     edges = np.linspace(0.0, VESSEL_RADIUS_MM, n_bands + 1)
     return np.array(
         [
-            field[roi & (radial_mm >= lo) & (radial_mm < hi)].mean()
+            field[lumen & (radial_mm >= lo) & (radial_mm < hi)].mean()
             for lo, hi in zip(edges[:-1], edges[1:])
         ]
     )
 
 
-def beamform_conventional(rf, coords, ensemble):
-    """Arm A: each focused transmit -> its own line, packets -> slow time."""
-    x_lines = line_positions_mm()
-    columns = []
-    for i, x_line in enumerate(x_lines):
-        line_grid = dict(GRID_MM, x_extent=[float(x_line), float(x_line) + DX_MM])
-        frames = []
-        for e in range(ensemble):
-            n = i * ensemble + e
-            vol, gc = das_volume(
-                rf[n : n + 1],
-                {"dt": coords["dt"], "t0_per_event": coords["t0_per_event"][n : n + 1]},
-                [conventional_events[i]],
-                probe,
-                line_grid,
-                c=C,
-                fnum=1.0,
-            )
-            frames.append(vol[0, 0, :])
-        columns.append(np.stack(frames))  # (ensemble, Nz)
-        if i == 0:
-            z_mm = gc["z_mm"]
-    stacked = np.stack(columns, axis=1)  # (ensemble, N_LINES, Nz)
-    return stacked, x_lines, z_mm
-
-
-def beamform_compound(rf, coords, ensemble):
-    """Arms B and C: angles summed within a frame, frames kept separate."""
-    frames = []
-    for k in range(ensemble):
-        sl = slice(k * N_ANGLES, (k + 1) * N_ANGLES)
-        vol, gc = das_volume(
-            rf[sl],
-            {"dt": coords["dt"], "t0_per_event": coords["t0_per_event"][sl]},
-            frame_events,
-            probe,
-            GRID_MM,
-            c=C,
-            fnum=1.0,
-        )
-        frames.append(vol[:, 0, :])
-    return np.stack(frames), gc["x_mm"], gc["z_mm"]
-
-
-def vessel_geometry(x_mm, z_mm):
-    """Lumen mask and the TRUE axial velocity at every voxel of the image plane.
-
-    Every arm is scored over this same set of voxels. Scoring each arm over its
-    own power-thresholded mask would compare different pixel populations — an
-    arm that detects less flow would be judged on only its brightest voxels and
-    could look artificially clean.
-
-    The truth is evaluated voxel by voxel from the Poiseuille profile that built
-    the phantom, NOT from a closed-form average. The image plane cuts the vessel
-    along a DIAMETER, so its voxels sample the radius uniformly and their mean
-    velocity is (2/3)·v_peak — not the (1/2)·v_peak that averaging over the
-    circular cross-section would give. Computing it numerically from the actual
-    voxel set avoids having to get that distinction right twice.
-    """
-    xx, zz = np.meshgrid(x_mm, z_mm, indexing="ij")
-    pts = np.stack([xx, np.zeros_like(xx), zz], axis=-1) - VESSEL_CENTER_MM
-    along = pts @ FLOW_DIR
-    radial = np.linalg.norm(pts - along[..., None] * FLOW_DIR, axis=-1)
-    roi = (radial < VESSEL_RADIUS_MM) & (np.abs(along) < VESSEL_LENGTH_MM / 2)
-    v_true = V_PEAK * (1.0 - (radial / VESSEL_RADIUS_MM) ** 2) * np.cos(THETA)
-    return roi, v_true, radial
-
-
-# %% Receiver noise, then the same Doppler chain for every sequence.
-# eSDIva's RF is noiseless BY DESIGN, and without noise a longer ensemble has
-# nothing to average down: arm C's whole point would be invisible. Real Doppler
-# sensitivity is a contest against the receiver's thermal noise, so one is added
-# here — white, Gaussian, per channel and per emission.
-#
-# The noise level is a property of the RECEIVER, not of the sequence, so a single
-# sigma is derived once and applied identically to all three arms. Anything else
-# would hand one sequence a quieter amplifier than another.
-NOISE_SNR_DB = 6.0  # single-emission channel SNR, referenced to the tissue echo
-noise_reference = None
-noise_rng = np.random.default_rng(11)
-
-results, metrics = {}, {}
-for arm in ("A", "B", "C"):
-    rf_dir = RF_DIRS[arm]
-    if not rf_dir.exists():
-        raise SystemExit(f"No RF at {rf_dir} — run step2_acquire_RF.py first.")
-    rf, coords = RFDataset(rf_dir).load_all()
-    ensemble = ARMS[arm]["ensemble"]
-
-    if noise_reference is None:  # fixed once, from the first arm, reused for all
-        noise_reference = rf_rms(rf)
-    rf = add_noise(rf, NOISE_SNR_DB, reference=noise_reference, rng=noise_rng)
-
-    if arm == "A":
-        beamformed, x_mm, z_mm = beamform_conventional(rf, coords, ensemble)
-    else:
-        beamformed, x_mm, z_mm = beamform_compound(rf, coords, ensemble)
-
-    # Identical processing from here on, so any difference is the transmit's.
-    # The centre frequency is measured on the BEAMFORMED lines, not the channel
-    # RF: delay-and-sum low-passes the data (sample interpolation + coherent
-    # aperture summation), so the signal the estimator sees is centred below the
-    # raw echo, and every velocity scales as 1 / f_echo.
-    fs_depth = C / (2.0 * (GRID_MM["dz"] * 1e-3))
-    # Band scaled to the probe, never absolute numbers: a band left over
-    # from another probe truncates the echo and rescales every velocity.
-    f_echo = echo_center_frequency(
-        beamformed, 1.0 / fs_depth, band=(0.3 * FC, 1.7 * FC)
-    )
-    iq = rf2iq(beamformed, fs=fs_depth, fc=f_echo, axis=-1)
-    # Order 0 subtracts the ensemble mean, removing exactly what is perfectly
-    # still - all this phantom contains. Real tissue motion would need a higher
-    # order or method="eig".
-    iq_flow = wfilt(iq, method="poly", order=0, axis=0)
-    v_map, power = iq2doppler(iq_flow, PRF_DOPPLER, f_echo, c=C)
-
-    gx = int(np.argmin(np.abs(x_mm - GATE_MM[0])))
-    gz = int(np.argmin(np.abs(z_mm - GATE_MM[1])))
-    cx = int(np.argmin(np.abs(x_mm - CLUTTER_ROI_MM[0])))
-    cz = int(np.argmin(np.abs(z_mm - CLUTTER_ROI_MM[1])))
-    roi = (slice(max(cx - 4, 0), cx + 5), slice(max(cz - 8, 0), cz + 9))
-    p_tissue = 10 * np.log10(
-        (np.abs(iq_flow[:, roi[0], roi[1]]) ** 2).mean()
-        / (np.abs(iq[:, roi[0], roi[1]]) ** 2).mean()
-    )
-
-    # Average the spectrum over a few neighbouring voxels of the sample volume.
-    # A single voxel of an 8-sample ensemble is dominated by estimator variance;
-    # spatial averaging inside the gate is what a real system does too.
-    gate_block = iq_flow[:, gx - 1 : gx + 2, gz - 3 : gz + 4].reshape(ensemble, -1)
+def gate_spectrum(iq_flow, x_mm, z_mm, ensemble, f_echo):
+    """Doppler spectrum at the sample gate, averaged over a 3 x 7 voxel block (one voxel
+    of an 8-sample ensemble is mostly estimator variance), and its -6 dB top velocity."""
+    gx, gz = nearest(x_mm, GATE_MM[0]), nearest(z_mm, GATE_MM[1])
+    block = iq_flow[:, gx - 1 : gx + 2, gz - 3 : gz + 4].reshape(ensemble, -1)
     spectra = [
-        doppler_spectrum(gate_block[:, j], PRF_DOPPLER, f_echo, c=C)
-        for j in range(gate_block.shape[1])
+        doppler_spectrum(block[:, j], PRF_DOPPLER, f_echo, c=C)
+        for j in range(block.shape[1])
     ]
     v_axis = spectra[0][0]
     spectrum = np.mean([sp for _, sp in spectra], axis=0)
     spectrum /= spectrum.max()
-    v_edge = max_velocity_envelope(v_axis, spectrum, threshold=0.5)
-    v_gate = float(v_map[gx, gz])
+    return (
+        v_axis,
+        spectrum,
+        max_velocity_envelope(v_axis, spectrum, threshold=0.5),
+        (gx, gz),
+    )
 
-    mask = power > 0.05 * power.max()
-    # Score every arm over the SAME geometric lumen, and use its MEAN rather than
-    # one voxel: a single voxel of an 8-sample ensemble is dominated by estimator
-    # variance, so comparing single voxels between arms would test noise.
-    roi, v_true_map, radial_mm = vessel_geometry(x_mm, z_mm)
-    v_roi_true = float(v_true_map[roi].mean())
-    v_roi_mean = float(np.mean(v_map[roi]))
-    # Spread over that same fixed ROI is the sensitivity measure: with identical
-    # true flow, a noisier estimator scatters the map more.
-    v_std = float(np.std(v_map[roi]))
-    # Sensitivity in absolute terms: how much of the lumen carries flow power
-    # well above this arm's own tissue-region floor.
-    floor = np.median(power[~roi])
-    detected = float(np.mean(power[roi] > 10.0 * floor))
 
-    results[arm] = {
+def tissue_suppression_db(iq, iq_flow, x_mm, z_mm):
+    """Power left by the wall filter in a tissue-only patch (dB)."""
+    cx, cz = nearest(x_mm, CLUTTER_ROI_MM[0]), nearest(z_mm, CLUTTER_ROI_MM[1])
+    patch = (slice(None), slice(max(cx - 4, 0), cx + 5), slice(max(cz - 8, 0), cz + 9))
+    return 10 * np.log10(
+        (np.abs(iq_flow[patch]) ** 2).mean() / (np.abs(iq[patch]) ** 2).mean()
+    )
+
+
+def process_arm(arm, rf, coords):
+    """Beamform one arm, run the Doppler chain, score it. Returns (results, metrics)."""
+    ensemble = ARMS[arm]["ensemble"]
+    if arm == "A":
+        beamformed, x_mm, z_mm = beamform_lines(
+            rf, coords, line_events, probe, ensemble
+        )
+    else:
+        beamformed, x_mm, z_mm = beamform_compound(
+            rf, coords, frame_events, probe, ensemble
+        )
+    iq, iq_flow, v_map, power, f_echo = doppler_chain(beamformed)
+    v_axis, spectrum, v_edge, gate = gate_spectrum(
+        iq_flow, x_mm, z_mm, ensemble, f_echo
+    )
+
+    # Every arm is scored over the SAME geometric lumen (not its own power mask, which
+    # would judge a less sensitive arm on its brightest voxels only). The image plane
+    # cuts the vessel along a diameter, so the true mean is (2/3) of the axial peak.
+    lumen, radial_mm, v_true = vessel_truth(x_mm, z_mm)
+    core, wall = (
+        lumen & (radial_mm < 0.4 * VESSEL_RADIUS_MM),
+        lumen & (radial_mm > 0.8 * VESSEL_RADIUS_MM),
+    )
+    floor = np.median(
+        power[~lumen]
+    )  # the arm's own flow-power floor, outside the lumen
+    results = {
         "v_map": v_map,
         "power": power,
-        "mask": mask,
+        "mask": power > 0.05 * power.max(),
         "v_axis": v_axis,
         "spectrum": spectrum,
         "iq": iq,
         "iq_flow": iq_flow,
         "x_mm": x_mm,
         "z_mm": z_mm,
-        "gate": (gx, gz),
-        # Radial profile: measured against the parabola that built the phantom.
-        # Step 4 draws these to show how far the PSF flattens the profile.
-        "profile_measured": _radial_profile(v_map, roi, radial_mm),
-        "profile_true": _radial_profile(v_true_map, roi, radial_mm),
+        "gate": gate,
+        # Measured against the parabola that built the phantom (drawn in step 4).
+        "profile_measured": radial_profile(v_map, lumen, radial_mm),
+        "profile_true": radial_profile(v_true, lumen, radial_mm),
     }
-    metrics[arm] = {
+    metrics = {
         "label": ARMS[arm]["label"],
         "n_emissions": int(ARMS[arm]["n_emissions"]),
         "ensemble": int(ensemble),
         "f_echo_Hz": float(f_echo),
-        "v_gate_m_s": v_gate,
+        "v_gate_m_s": float(v_map[gate]),
         "v_edge_m_s": float(v_edge),
-        "v_roi_mean_m_s": v_roi_mean,
-        "v_roi_true_m_s": v_roi_true,
-        "v_std_m_s": v_std,
-        "detected_frac": detected,
-        "psf_flattening": "core reads slow, wall reads fast — see the profile",
-        "psf_core_ratio": float(
-            v_map[roi & (radial_mm < 0.4 * VESSEL_RADIUS_MM)].mean()
-            / v_true_map[roi & (radial_mm < 0.4 * VESSEL_RADIUS_MM)].mean()
-        ),
-        "psf_wall_ratio": float(
-            v_map[roi & (radial_mm > 0.8 * VESSEL_RADIUS_MM)].mean()
-            / v_true_map[roi & (radial_mm > 0.8 * VESSEL_RADIUS_MM)].mean()
-        ),
-        "flow_voxels": int(mask.sum()),
-        "wall_filter_tissue_dB": float(p_tissue),
+        "v_roi_mean_m_s": float(np.mean(v_map[lumen])),
+        "v_roi_true_m_s": float(v_true[lumen].mean()),
+        # Scatter over the same lumen: with identical flow, a noisier estimate spreads more.
+        "v_std_m_s": float(np.std(v_map[lumen])),
+        # Share of the lumen whose flow power stands 10x above the arm's own floor.
+        "detected_frac": float(np.mean(power[lumen] > 10.0 * floor)),
+        "psf_core_ratio": float(v_map[core].mean() / v_true[core].mean()),
+        "psf_wall_ratio": float(v_map[wall].mean() / v_true[wall].mean()),
+        "flow_voxels": int(results["mask"].sum()),
+        "wall_filter_tissue_dB": float(tissue_suppression_db(iq, iq_flow, x_mm, z_mm)),
     }
+    return results, metrics
+
+
+# %% Run every arm with the same receiver noise.
+results, metrics = {}, {}
+noise_reference = None
+noise_rng = np.random.default_rng(11)
+for arm in ("A", "B", "C"):
+    if not RF_DIRS[arm].exists():
+        raise SystemExit(f"No RF at {RF_DIRS[arm]} — run step2_acquire_RF.py first.")
+    rf, coords = RFDataset(RF_DIRS[arm]).load_all()
+    if noise_reference is None:
+        noise_reference = rf_rms(rf)
+    rf = add_noise(rf, NOISE_SNR_DB, reference=noise_reference, rng=noise_rng)
+    results[arm], metrics[arm] = process_arm(arm, rf, coords)
 
 # %% The paper's claims, checked.
 truth = V_AXIAL_TRUE

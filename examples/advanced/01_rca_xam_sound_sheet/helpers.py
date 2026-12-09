@@ -1,4 +1,4 @@
-"""Plotting helpers for the advanced case studies.
+"""The xAM movie of step 1.
 
 `animate_xam` turns the three linear pulses of a cross-amplitude-modulation (xAM)
 sequence into a movie: the X-wave and its two halves propagating, the linear
@@ -13,6 +13,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FFMpegWriter, FuncAnimation, PillowWriter
 
+from esdiva.plotting.scene_style import ease
+
 INK, DIM, BG = "#f2f4f7", "#9aa4b2", "#0b0e13"
 DARK = {
     "figure.facecolor": BG,
@@ -24,12 +26,6 @@ DARK = {
     "xtick.color": DIM,
     "ytick.color": DIM,
 }
-
-
-def _ease(t):
-    """Smoothstep: a fade that starts and ends at rest, not a mechanical ramp."""
-    t = float(np.clip(t, 0.0, 1.0))
-    return t * t * (3.0 - 2.0 * t)
 
 
 def animate_xam(
@@ -171,7 +167,7 @@ def animate_xam(
                 im.set_data(db(m[k], p).T)
             head.set_text(f"Instantaneous |p|   ·   t = {t_us[k]:.2f} µs")
         else:  # Blend into the time-RMS maps, then hold them.
-            t = _ease((f - n_frames) / max(n_blend, 1))
+            t = ease((f - n_frames) / max(n_blend, 1))
             for im, a, b in zip(images, last, rms_db):
                 im.set_data(((1 - t) * a + t * b).T)
             head.set_text("RMS over time: the energy each wave leaves behind")

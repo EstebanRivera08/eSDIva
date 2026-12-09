@@ -24,23 +24,18 @@ from step1_xam_sequence import (
     right,
     three_pulses,
     x_mid,
+    xam_rms,
 )
 
 from esdiva.plotting import plot3D_pressure_slices
 from esdiva.utilities import to_dB
 
 
-def xam_rms(plane):
-    """RMS over time of 2·p_L·p_R on ``plane``, a `Field` with the time axis gone."""
-    p1, p2, p3 = three_pulses(plane)
-    return np.sqrt(((p1**2 - p2**2 - p3**2) ** 2).mean(axis=0))
-
-
-xam_map = xam_rms(grid)  # (Nx, 1, Nz), across the sheet
+xam_map = xam_rms(*three_pulses(grid))  # (Nx, 1, Nz), across the sheet
 x = xam_map.coords["x"]
 x_sheet = float(x[np.argmin(np.abs(x - x_mid))])  # grid column nearest the bisector
 grid_yz = {**grid, "x_extent": [x_sheet] * 2, "dx": 0, "y_extent": [-4, 4], "dy": 0.05}
-xam_yz = xam_rms(grid_yz)  # (1, Ny, Nz), along the sheet
+xam_yz = xam_rms(*three_pulses(grid_yz))  # (1, Ny, Nz), along the sheet
 
 # %% Both planes with the probe.
 # One dB reference for both planes, so their levels compare.
@@ -92,8 +87,7 @@ for m in (xam_map, xam_yz):
 # Light from below: deep in the field (+z), aimed back at the probe face.
 plotter.remove_all_lights()
 plotter.add_light(pv.Light(position=(0, 0, 30), focal_point=(0, 0, 0)))
-plotter.view_vector((1.3, -1.0, -1.1), viewup=(0, 0, -1))  # depth points down
-plotter.camera_position = [
+plotter.camera_position = [  # (position, focal point, view-up): depth points down
     (-9.17, -18.67, 9.92),
     (-0.24, -0.79, 4.19),
     (-0.12, -0.25, -0.96),

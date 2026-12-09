@@ -30,6 +30,7 @@ from helpers import (
     add_probe,
     add_virtual_sources,
     dark_scene,
+    finish,
     frame,
 )
 from step1_define_phantom_TX_RX import FIG_DIR, SC, SCENARIO, build_phantom, phantom_map
@@ -41,15 +42,6 @@ DB_RANGE = 25  # scatterers more than 25 dB under the brightest are not drawn
 probe = SC["make_probe"](SC["fc"])
 centre = np.array([np.mean(VOLUME[k]) for k in ("x_extent", "y_extent", "z_extent")])
 focus = centre * [1, 1, 0.5]  # halfway between the probe and the volume
-
-
-def finish(scene, name):
-    """Save the scene (SAVE_FIG) or open it in a window."""
-    if SAVE_FIG:
-        scene.image_scale = 2
-        scene.show(screenshot=str(FIG_DIR / f"{SCENARIO}_{name}.png"))
-    else:
-        scene.show()
 
 
 # %% 1. The truth in three planes.
@@ -122,7 +114,7 @@ scene.add_mesh(
     scalar_bar_args=colorbar_args("echo (dB)"),
 )
 frame(scene, focus, 70, azimuth_deg=-60)
-finish(scene, "phantom_setup")
+finish(scene, FIG_DIR / f"{SCENARIO}_phantom_setup.png")
 
 # %% 3. The true targets as solids.
 scene = dark_scene((900, 1000), SAVE_FIG)
@@ -152,4 +144,4 @@ for zw in SC["wire_z"]:
     )
     scene.add_mesh(wire, color="#ff5a5a", ambient=0.5)
 frame(scene, focus, 70, azimuth_deg=-60)
-finish(scene, "phantom_cloud")
+finish(scene, FIG_DIR / f"{SCENARIO}_phantom_cloud.png")

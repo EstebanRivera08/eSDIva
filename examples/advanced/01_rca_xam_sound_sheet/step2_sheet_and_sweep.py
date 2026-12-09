@@ -26,16 +26,17 @@ from step1_xam_sequence import (
     rca,
     three_pulses,
     x_mid,
+    xam_rms,
     xwave,
 )
 
 from esdiva.utilities import to_dB
 
 tx1, tx2, tx3 = three_pulses()
-xam = tx1**2 - tx2**2 - tx3**2  # non-linear echo: 2·p_L·p_R survives
 
 # RMS over time; the (Nx, 1, Nz) maps stay Fields on the same grid.
-lin_map, xam_map = (np.sqrt((f**2).mean(axis=0)) for f in (tx1, xam))
+lin_map = np.sqrt((tx1**2).mean(axis=0))  # linear echo of TX1
+xam_map = xam_rms(tx1, tx2, tx3)  # non-linear echo: 2 p_L p_R survives
 x, z = lin_map.coords["x"], lin_map.coords["z"]
 
 # %% How much is left off the sheet, and how wide is the sheet?
@@ -77,8 +78,7 @@ def shift_x(mm):
 
 slide = 8  # bars
 d2, l2, r2 = xwave(first + slide)
-p1, p2, p3 = (emit(d2, m) for m in (l2 | r2, l2, r2))
-resimulated = np.sqrt(((p1**2 - p2**2 - p3**2) ** 2).mean(axis=0)).data
+resimulated = xam_rms(*(emit(d2, m) for m in (l2 | r2, l2, r2))).data
 moved = xam_map.transform(shift_x(slide * rca.pitch_mm)).resample(xam_map).data
 inside = np.abs(x - x_mid - slide * rca.pitch_mm) < 1.0  # away from the grid edges
 gap = np.abs(moved - resimulated)[inside].max() / resimulated.max()

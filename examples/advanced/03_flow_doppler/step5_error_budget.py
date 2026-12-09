@@ -29,37 +29,25 @@ Run with:
 """
 
 # %% Setup.
-import sys
-from pathlib import Path
-
 import numpy as np
-
-sys.path.insert(0, str(Path(__file__).parent))
-from doppler_tools import echo_center_frequency, iq2doppler, rf2iq, wfilt
 from step1_define_flow_phantom import (
     ARMS,
-    C,
     E_LONG,
-    FLOW_DIR,
-    FC,
-    GRID_MM,
-    N_ANGLES,
     OUT_DIR,
-    PRF_DOPPLER,
     PRF_EMISSION,
     RF_DIRS,
     THETA,
-    VESSEL_CENTER_MM,
-    VESSEL_LENGTH_MM,
-    VESSEL_RADIUS_MM,
     V_PEAK,
+    VESSEL_RADIUS_MM,
+    beamform_compound,
     build_phantom,
     build_simulator,
     compound_events,
+    doppler_chain,
     make_probe,
+    vessel_truth,
 )
 
-from esdiva.beamforming import das_volume
 from esdiva.io import RFDataset
 from esdiva.utilities import add_noise, rf_rms
 
@@ -71,51 +59,19 @@ probe = make_probe()
 _, frame_events = compound_events(probe, 1)
 
 
-# %% The same Doppler chain as step 3, and the vessel truth.
+# %% The same beamforming and Doppler chain as step 3.
 def process(rf, coords, wall_order=0):
-    """Beamform an ultrafast acquisition and estimate velocity + power."""
-    frames = []
-    for k in range(ENSEMBLE):
-        sl = slice(k * N_ANGLES, (k + 1) * N_ANGLES)
-        vol, gc = das_volume(
-            rf[sl],
-            {"dt": coords["dt"], "t0_per_event": coords["t0_per_event"][sl]},
-            frame_events,
-            probe,
-            GRID_MM,
-            c=C,
-            fnum=1.0,
-        )
-        frames.append(vol[:, 0, :])
-    # Measured on the BEAMFORMED lines, not the channel RF: delay-and-sum
-    # low-passes the data, and every velocity scales as 1 / f_echo.
-    bf = np.stack(frames)
-    fs_depth = C / (2 * (GRID_MM["dz"] * 1e-3))
-    # Band scaled to the probe, never absolute numbers: a band left over
-    # from another probe truncates the echo and rescales every velocity.
-    f_echo = echo_center_frequency(bf, 1.0 / fs_depth, band=(0.3 * FC, 1.7 * FC))
-    iq = rf2iq(bf, fs=fs_depth, fc=f_echo, axis=-1)
-    iq_flow = wfilt(iq, method="poly", order=wall_order, axis=0)
-    v, p = iq2doppler(iq_flow, PRF_DOPPLER, f_echo, c=C)
-    return v, p, gc["x_mm"], gc["z_mm"]
-
-
-def lumen(x_mm, z_mm):
-    """Lumen mask, per-voxel radius, and the true axial velocity of each profile."""
-    xx, zz = np.meshgrid(x_mm, z_mm, indexing="ij")
-    pts = np.stack([xx, np.zeros_like(xx), zz], axis=-1) - VESSEL_CENTER_MM
-    along = pts @ FLOW_DIR
-    radial = np.linalg.norm(pts - along[..., None] * FLOW_DIR, axis=-1)
-    roi = (radial < VESSEL_RADIUS_MM) & (np.abs(along) < VESSEL_LENGTH_MM / 2)
-    parabolic = V_PEAK * (1 - (radial / VESSEL_RADIUS_MM) ** 2) * np.cos(THETA)
-    plug = np.full_like(parabolic, V_PEAK * np.cos(THETA))
-    return roi, radial, parabolic, plug
+    """Axial velocity map, flow power and the image axes of one ultrafast acquisition."""
+    frames, x_mm, z_mm = beamform_compound(rf, coords, frame_events, probe, ENSEMBLE)
+    _, _, v, p, _ = doppler_chain(frames, wall_order)
+    return v, p, x_mm, z_mm
 
 
 # %% The Poiseuille acquisition of step 2 (long packet), without noise.
 rf_par, coords_par = RFDataset(RF_DIRS[ARM]).load_all()
 v_par, p_par, x_mm, z_mm = process(rf_par, coords_par)
-roi, radial, v_true_par, v_true_plug = lumen(x_mm, z_mm)
+roi, radial, v_true_par = vessel_truth(x_mm, z_mm)
+v_true_plug = np.full_like(v_true_par, V_PEAK * np.cos(THETA))
 truth_par = v_true_par[roi].mean()
 
 # %% The plug-flow control: the same everything, every blood scatterer at one speed.
@@ -131,16 +87,16 @@ rf_plug, coords_plug = RFDataset(PLUG_DIR).load_all()
 v_plug, p_plug, _, _ = process(rf_plug, coords_plug)
 truth_plug = v_true_plug[roi].mean()
 
+
 # %% Mean measured speed over the vessel, against the truth.
-print(f"{'':38}{'measured':>10}{'truth':>8}{'ratio':>8}")
-
-
 def report(label, v, p, truth, weights=None):
+    """Print the vessel-mean measured speed against the truth; return their ratio."""
     mean = np.average(v[roi], weights=None if weights is None else weights[roi])
     print(f"  {label:<36}{mean * 100:>9.2f}{truth * 100:>8.2f}{mean / truth:>8.2f}")
     return mean / truth
 
 
+print(f"{'':38}{'measured':>10}{'truth':>8}{'ratio':>8}")
 print("Poiseuille, no noise:")
 r_plain = report("plain spatial mean", v_par, p_par, truth_par)
 r_weighted = report("power-weighted mean", v_par, p_par, truth_par, weights=p_par)

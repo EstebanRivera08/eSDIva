@@ -66,6 +66,9 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parents[1]))  # advanced/, for config.py.
 from config import SAVE_FIG, fig_folder  # noqa: E402
 
+from doppler_tools import echo_center_frequency, iq2doppler, rf2iq, wfilt  # noqa: E402
+
+from esdiva.beamforming import das_volume  # noqa: E402
 from esdiva.reception import Reception  # noqa: E402
 from esdiva.transducers import LinearArrayTransducer  # noqa: E402
 
@@ -78,24 +81,16 @@ FC = 3e6  # Hz — probe centre frequency (NOMINAL; measured in step 3)
 PULSE_CYCLES = 2
 LAMBDA_MM = C / FC * 1e3  # 0.513 mm
 
-# A 3 MHz linear array: 64 elements on a half-wavelength pitch, which is the
-# density that samples the aperture without grating lobes at any steering angle.
-# EVERY dimension below is tied to the wavelength, because the resolution cell
-# scales with it and the cell is what this study is really about.
+# 64 elements on a half-wavelength pitch: no grating lobes at any steering angle.
 N_ELEMENTS = 64
 ELEMENT_WIDTH_MM = 0.220
 KERF_MM = 0.020
 PITCH_MM = ELEMENT_WIDTH_MM + KERF_MM  # 0.240 mm = 0.47 lambda
 APERTURE_MM = N_ELEMENTS * PITCH_MM  # 15.36 mm
 
-# Elevation: a 14 mm aperture with an acoustic lens focused ON THE VESSEL. This
-# is the axis the image cannot show, and an unfocused aperture averages in
-# out-of-plane blood that is slower, flattening the measured profile.
-# ELEVATION_FOCUS_MM is the lens RADIUS OF CURVATURE, and the lens rim is the
-# z = 0 datum, so the line focus (the arc's centre of curvature) sits one sagitta
-# shallower: radius = sqrt(z_focus^2 + (H/2)^2) puts it exactly on the vessel.
-# The sagitta is 1.46 mm here, nearly three wavelengths - far too large to
-# hand-wave, which is why the probe is asked (`elevation_focus_depth_mm`).
+# Elevation lens focused on the vessel, so out-of-plane (slower) blood stays out.
+# ELEVATION_FOCUS_MM is the lens RADIUS; the focus is one sagitta (1.46 mm) shallower:
+# radius = sqrt(z_focus^2 + (H/2)^2) puts it on the vessel.
 ELEMENT_HEIGHT_MM = 14.0
 ELEVATION_FOCUS_MM = 17.464  # -> line focus at 16.000 mm
 NO_SUB_Y = 6  # patches across the curved lens; 6 matches 10 to 0.04 mm
@@ -105,31 +100,23 @@ BOX_X_MM = 9.225  # half-width of the imaged colour box
 BOX_Z_MM = (10.5, 21.5)
 Z_MAX_MM = 22.5  # deepest scatterer — this sets PRF_max
 
-# One focused line per lateral position, spaced ~lambda/2 (the density a scanner
-# uses). 72 rather than a clinical ~100: both bill terms (scatterers x emissions)
-# grow with box width, so the speed-up is 8.0x here vs 10-15x clinically.
+# One focused line every ~lambda / 2, as a scanner does. 72 lines (clinical: ~100),
+# so the speed-up is 8x here instead of 10-15x.
 N_LINES = 72
 DX_MM = 2 * BOX_X_MM / N_LINES  # 0.256 mm, about lambda/2
 Z_FOCUS_MM = 16.0  # transmit focus, at the vessel depth
 
-# 9 tilted plane waves — the number reported to match conventional resolution.
+# 9 tilted plane waves, the number reported to match conventional resolution.
+# Wider tilts sharpen the compound focus up to the aperture half-angle (25.6 deg),
+# then stop helping (measured PSF: +/-10 deg 1.70 mm, +/-20 1.20, +/-26 1.20).
 N_ANGLES = 9
-# Span set by the APERTURE: compounding sharpens the synthesised focus only until
-# the tilt span reaches the aperture half-angle (25.6 deg here), then saturates.
-# Measured PSF: +/-5 deg -> 1.90 mm, +/-10 -> 1.70, +/-15 -> 1.50, +/-20 -> 1.20,
-# +/-26 -> 1.20. The half-lambda pitch keeps the grating-lobe condition
-# sin(theta) < lambda/pitch - 1 from ever binding.
 ANGLES_DEG = np.linspace(-20.0, 20.0, N_ANGLES)
 
-E_SHORT = 8  # ensemble length for arms A and B (a conventional packet)
-# Arm C trades A's emission budget for ensemble length. 4x rather than the
-# paper's ~15x: enough to show the variance drop, and it keeps the whole
-# three-arm comparison inside a coffee break on a laptop.
-E_LONG = 32
+E_SHORT = 8  # ensemble (packet) length of arms A and B
+E_LONG = 32  # arm C: A's emission budget spent on a 4x longer ensemble
 
-# Slow-time rate, identical in every arm so all three share one velocity scale.
-# 3.7 kHz x 9 angles = 33.3 kHz of emissions, just inside the 34.2 kHz the depth
-# allows. The rule bites exactly as the paper describes it.
+# One Doppler PRF for every arm, so all share one velocity scale.
+# 3.7 kHz x 9 angles = 33.3 kHz of emissions, just inside the 34.2 kHz depth limit.
 PRF_DOPPLER = 3700.0
 PRF_MAX = C / (2.0 * Z_MAX_MM * 1e-3)  # depth limit on the emission rate
 PRF_EMISSION = PRF_DOPPLER * N_ANGLES  # what arm B/C actually fire at
@@ -141,63 +128,46 @@ SPEEDUP = N_EMISSIONS_A / N_EMISSIONS_B
 
 # %% The vessel.
 THETA_DEG = 60.0  # tilt away from the beam axis
-# Chosen against the Nyquist limit below, not for roundness: the measured
-# spectral envelope overshoots the true axis peak by ~15 % (PSF broadening),
-# so the peak needs real headroom under v_nyquist, not just to fit under it.
+# Headroom under Nyquist: the spectral envelope overshoots the true peak by ~15 %.
 V_PEAK = 0.45  # m/s on the vessel axis -> 22.5 cm/s axial, ~44 % of Nyquist
 VESSEL_CENTER_MM = np.array([0.0, 0.0, 16.0])
-# A 4 mm lumen against the MEASURED resolution cell below. The lateral axis is
-# the weak one - coherent compounding of 9 plane waves resolves 1.25 mm where a
-# single focused transmit resolves 0.70 - so the lumen is sized against that.
+# 4 mm lumen, sized against the weakest axis of the cell: 1.25 mm lateral.
 VESSEL_RADIUS_MM = 2.0
 VESSEL_LENGTH_MM = 24.0
 
-# MEASURED resolution cell (-6 dB point-target widths), not the lambda*F#
-# estimate — the analytic formula under-predicted it 1.5x, and a scatterer count
-# only means something relative to the cell.
+# MEASURED resolution cell (-6 dB point-target widths); lambda F# under-predicts it 1.5x.
 CELL_LAT_MM = 1.25  # 9-angle compound; a single focused transmit gives 0.70
 CELL_ELEV_MM = 0.61  # matches lambda*z/H to 3 % - a FOCUSED elevation aperture
 CELL_AX_MM = 0.32
 CELL_MM3 = CELL_LAT_MM * CELL_ELEV_MM * CELL_AX_MM
 
-# Speckle is the interference of many scatterers per resolution cell, so counts
-# are set from CELL_MM3: 5 per cell for blood (the textbook target, and the one
-# that decides whether the flow map is continuous or moth-eaten) and 1.5 for
-# tissue, which is the honest compromise with runtime.
+# Scatterers per resolution cell: 5 for blood (fewer and the flow map turns patchy),
+# 1.2 for tissue (a compromise with runtime).
 N_TISSUE = 6000  # 1.2 per resolution cell
 N_BLOOD = 6180  # 5.0 per resolution cell
-# Blood scatters far more weakly than tissue — red cells are much smaller than a
-# wavelength, which is why a vessel reads as a DARK lumen on B-mode and why flow
-# has to be dug out from under the tissue echo. Field II vessel studies use 40-60
-# dB; -14 dB is used here so the lumen is visibly dark while the flow still
-# survives the SHORT 8-emission ensemble of arms A and B.
+# Blood echoes much weaker than tissue (real: -40 to -60 dB). -14 dB keeps the lumen
+# dark while the flow still survives the short 8-emission ensemble.
 BLOOD_ECHOGENICITY = 0.2
-# The slab must be thicker than the vessel in y, or the lumen would be clipped
-# out of plane and the elevation average would run over blood that is not there.
+# Thicker than the vessel in y, so the lumen is not clipped out of plane.
 BOX_MM = {"x": (-10.2, 10.2), "y": (-2.3, 2.3), "z": (9.5, Z_MAX_MM)}
 SEED = 2026
-# Tissue-only patch for measuring wall-filter suppression. The vessel crosses
-# the whole depth of the box, so the patch is offset LATERALLY instead: at
-# z = 11 mm the lumen sits near x = -8.7 mm, well clear of here.
+# Tissue-only patch (x, z) where the wall filter's tissue suppression is measured;
+# at z = 11 mm the lumen is near x = -8.7 mm, far from it.
 CLUTTER_ROI_MM = (8.0, 11.0)
 
-# %% Beamforming grid.
-# ONE elevation slice: the imaging plane is what a linear array resolves, and
-# averaging several y-slices only smears the echo axially.
+# %% Beamforming grid: one elevation slice, the plane a linear array resolves.
 GRID_MM = {
     "x_extent": [-BOX_X_MM, BOX_X_MM],
     "y_extent": [-0.05, 0.05],
     "z_extent": [BOX_Z_MM[0], BOX_Z_MM[1]],
     "dx": DX_MM,  # one voxel column per conventional line
     "dy": 0.10,
-    # The beamformed line is what the Doppler chain demodulates, so its depth
-    # step has to sample the CARRIER, not just the envelope: 0.10 mm gives
-    # fs_depth = c/(2*dz) = 7.7 MHz, about 3 samples per cycle at 2.5 MHz.
+    # Depth step samples the carrier, not just the envelope: c / (2 dz) = 7.7 MHz.
     "dz": 0.10,
 }
 GATE_MM = (0.0, 16.0)  # (x, z) of the spectral-Doppler sample volume
 
-# ---- derived ---------------------------------------------------------------
+# Derived.
 THETA = np.deg2rad(THETA_DEG)
 FLOW_DIR = np.array([np.sin(THETA), 0.0, np.cos(THETA)])
 V_AXIAL_TRUE = V_PEAK * np.cos(THETA)  # the number Doppler must recover
@@ -423,6 +393,85 @@ def build_phantom(n_emissions, prf_emission, profile="poiseuille"):
         "radius_mm": radius,
     }
     return positions, amplitudes, truth
+
+
+# %% The processing every step shares: beamform, then the Doppler chain.
+def _one_event_coords(coords, events):
+    """Time axis of a subset of emissions (an index slice or list)."""
+    return {"dt": coords["dt"], "t0_per_event": coords["t0_per_event"][events]}
+
+
+def beamform_compound(rf, coords, frame_events, probe, ensemble):
+    """Arms B and C: the N_ANGLES plane waves of each frame summed coherently, frames
+    kept apart (each frame is one slow-time sample). Returns (ensemble, Nx, Nz), x, z."""
+    frames = []
+    for k in range(ensemble):
+        frame = slice(k * N_ANGLES, (k + 1) * N_ANGLES)
+        volume, axes = das_volume(
+            rf[frame],
+            _one_event_coords(coords, frame),
+            frame_events,
+            probe,
+            GRID_MM,
+            c=C,
+            fnum=1.0,
+        )
+        frames.append(volume[:, 0, :])
+    return np.stack(frames), axes["x_mm"], axes["z_mm"]
+
+
+def beamform_lines(rf, coords, line_events, probe, ensemble, n_frames=None):
+    """Arm A: each focused transmit beamformed onto its own line (voxel column); the
+    packet on a line is its slow time. Returns (n_frames, N_LINES, Nz), x, z."""
+    x_lines = line_positions_mm()
+    columns = []
+    for i, x_line in enumerate(x_lines):
+        line_grid = dict(GRID_MM, x_extent=[float(x_line), float(x_line) + DX_MM])
+        packet = []
+        for e in range(n_frames or ensemble):
+            n = slice(i * ensemble + e, i * ensemble + e + 1)
+            volume, axes = das_volume(
+                rf[n],
+                _one_event_coords(coords, n),
+                [line_events[i]],
+                probe,
+                line_grid,
+                c=C,
+                fnum=1.0,
+            )
+            packet.append(volume[0, 0, :])
+        columns.append(np.stack(packet))  # (n_frames, Nz)
+    return np.stack(columns, axis=1), x_lines, axes["z_mm"]
+
+
+def doppler_chain(beamformed, wall_order=0):
+    """Beamformed frames (ensemble, Nx, Nz) -> IQ, wall-filtered IQ, axial velocity
+    (m/s), flow power, and the echo frequency used.
+
+    The echo frequency is measured on the BEAMFORMED lines: delay-and-sum low-passes the
+    echo, and every velocity scales as 1 / f. The search band scales with the probe.
+    Wall filter order 0 subtracts the ensemble mean, exactly what is still in this
+    phantom; real tissue motion would need a higher order."""
+    fs_depth = C / (2.0 * (GRID_MM["dz"] * 1e-3))  # a depth sample is a round trip
+    f_echo = echo_center_frequency(
+        beamformed, 1.0 / fs_depth, band=(0.3 * FC, 1.7 * FC)
+    )
+    iq = rf2iq(beamformed, fs=fs_depth, fc=f_echo, axis=-1)
+    iq_flow = wfilt(iq, method="poly", order=wall_order, axis=0)
+    v_map, power = iq2doppler(iq_flow, PRF_DOPPLER, f_echo, c=C)
+    return iq, iq_flow, v_map, power, f_echo
+
+
+def vessel_truth(x_mm, z_mm):
+    """Lumen mask, distance to the vessel axis (mm) and the true axial velocity (m/s)
+    at every voxel of the image plane (y = 0)."""
+    xx, zz = np.meshgrid(x_mm, z_mm, indexing="ij")
+    pts = np.stack([xx, np.zeros_like(xx), zz], axis=-1) - VESSEL_CENTER_MM
+    along = pts @ FLOW_DIR
+    radial = np.linalg.norm(pts - along[..., None] * FLOW_DIR, axis=-1)
+    lumen = (radial < VESSEL_RADIUS_MM) & (np.abs(along) < VESSEL_LENGTH_MM / 2)
+    v_true = V_PEAK * (1.0 - (radial / VESSEL_RADIUS_MM) ** 2) * np.cos(THETA)
+    return lumen, radial, v_true
 
 
 # %% Print the design numbers, then show the setup in 3-D.

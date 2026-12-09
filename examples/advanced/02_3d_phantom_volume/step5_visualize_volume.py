@@ -20,13 +20,12 @@ from pathlib import Path
 
 import numpy as np
 import pyvista as pv
-from scipy.ndimage import gaussian_filter1d
 
 sys.path.insert(0, str(Path(__file__).parents[1]))  # advanced/, for config.py.
 sys.path.insert(0, str(Path(__file__).parent))
 from config import SAVE_FIG
-from helpers import add_box, add_probe, colorbar_args, dark_scene, frame
-from step1_define_phantom_TX_RX import FIG_DIR, IQ_DIR, SC, SCENARIO
+from helpers import add_box, add_probe, colorbar_args, dark_scene, finish, frame
+from step1_define_phantom_TX_RX import FIG_DIR, IQ_DIR, SC, SCENARIO, depth_gain
 
 from esdiva.utilities import to_dB
 
@@ -36,26 +35,11 @@ FIG_DIR.mkdir(parents=True, exist_ok=True)
 probe = SC["make_probe"](SC["fc"])
 
 
-def finish(scene, name):
-    """Save the scene (SAVE_FIG) or open it in a window."""
-    if SAVE_FIG:
-        scene.image_scale = 2
-        scene.show(screenshot=str(FIG_DIR / f"{SCENARIO}_{name}.png"))
-    else:
-        scene.show()
-
-
 # %% Load the IQ volume and apply the same depth gain as step 4.
 with np.load(IQ_DIR / "iq_volume.npz") as d:
     iq = d["iq"]
     x_mm, y_mm, z_mm = d["x_mm"], d["y_mm"], d["z_mm"]
-# Depth-only gain from the lateral median envelope, the wire columns left out (a
-# wire spans the whole elevation and would bias the median at its depths).
-psf_mm = 1540.0 / SC["fc"] * 1e3 * SC["tier_z"] / SC["aperture_mm"]
-no_wire_cols = np.abs(x_mm - SC["wire_x"]) > max(0.5, 1.5 * psf_mm)
-profile = np.median(np.abs(iq[no_wire_cols]), axis=(0, 1))
-smooth = gaussian_filter1d(profile, sigma=2.0 / SC["grid"]["dz"])
-tgc = profile.max() / smooth.clip(min=profile.max() * 1e-3)
+tgc = depth_gain(iq, x_mm, SC)
 env_db = np.clip(to_dB(np.abs(iq) * tgc[None, None, :]), -DB_RANGE, 0.0)
 
 image = pv.ImageData(
@@ -86,7 +70,7 @@ volume = scene.add_volume(
 volume.mapper.SetAutoAdjustSampleDistances(False)
 volume.mapper.SetSampleDistance(0.05)  # mm along each ray: smooth, no steps
 frame(scene, focus, 60, azimuth_deg=-60)
-finish(scene, "volume_3d")
+finish(scene, FIG_DIR / f"{SCENARIO}_volume_3d.png")
 
 # %% 2. Cut planes through the cyst, and the bright targets.
 scene = dark_scene((900, 1000), SAVE_FIG)
@@ -105,4 +89,4 @@ scene.add_mesh(
     smooth_shading=True,
 )
 frame(scene, focus, 60, azimuth_deg=-60)
-finish(scene, "mpr_3d")
+finish(scene, FIG_DIR / f"{SCENARIO}_mpr_3d.png")

@@ -117,6 +117,12 @@ def three_pulses(plane=grid):
     return [emit(delays, m, plane) for m in (left | right, left, right)]
 
 
+def xam_rms(tx1, tx2, tx3):
+    """Time-RMS of the bubble (non-linear) echo TX1^2 - TX2^2 - TX3^2 = 2 p_L p_R.
+    A `Field` on the same grid, the time axis averaged out."""
+    return np.sqrt(((tx1**2 - tx2**2 - tx3**2) ** 2).mean(axis=0))
+
+
 # %% Fire the three pulses, check the linear echo cancels, make the movie.
 if __name__ == "__main__":
     import imageio_ffmpeg
