@@ -8,8 +8,8 @@ eSDIva models every transducer geometry as a collection of small flat rectangula
 
 | | |
 |---|---|
-| ![Linear array](../examples/assets/ex01_gallery_linear.png) | ![Matrix array](../examples/assets/ex01_gallery_matrix.png) |
-| ![Concave circular](../examples/assets/ex01_gallery_concave.png) | ![Custom helmet](../examples/assets/ex01_gallery_custom_helmet.png) |
+| ![Linear array](assets/gallery_linear.png) | ![Matrix array](assets/gallery_matrix.png) |
+| ![Concave circular](assets/gallery_concave.png) | ![Custom helmet](assets/gallery_custom_helmet.png) |
 
 <div class="grid cards" markdown>
 

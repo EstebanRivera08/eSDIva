@@ -19,7 +19,7 @@ p, coords = sim(field_points)
 # (N,3) input: p.shape == (N_points,), you reshape
 ```
 
-![Monochromatic pressure — matrix array field](../examples/assets/ex03_matrix_array_field.png)
+![Monochromatic pressure — matrix array field](assets/matrix_array_field.png)
 
 ## When to use
 

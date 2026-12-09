@@ -516,7 +516,9 @@ def das_volume(
         # bulk delay max(delays) already removed.
         tau = delays - delays.max()
         apod = np.asarray(ev.get("apodization", np.ones(el.shape[0])), np.float64)
-        act = apod > 0
+        # Any non-zero weight fires; a negative one only inverts its polarity,
+        # so it shares the timing of the wave.
+        act = apod != 0
         if not act.any():
             raise ValueError(f"event {i}: apodization silences every element.")
         if has_vs:

@@ -10,4 +10,4 @@ Unlike [3D Volume](3d-volume.md) isosurfaces, plane views preserve the exact fie
 
 | | |
 |---|---|
-| ![Sparse array 3-D planes](../examples/assets/ex18_custom_sparse_3dplanes.png) | ![Volumetric imaging MPR](../examples/assets/ex21_vermon_mpr_3d.png) |
+| ![Sparse array 3-D planes](assets/custom_sparse_3dplanes.png) | ![Volumetric imaging MPR](../examples/expected/advanced/02_3d_phantom_volume/vermon_mpr_3d.png) |

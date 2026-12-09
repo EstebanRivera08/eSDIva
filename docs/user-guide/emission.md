@@ -55,16 +55,16 @@ Raw `(N, 3)` input drops the spatial axes: `(N_points,)` / `(Nt, N_points)`.
 Steady-state amplitude at exactly the centre frequency — ideal for beam patterns and
 focal-spot characterisation.
 
-![Monochromatic pressure — linear array (XZ)](../examples/assets/ex03_linear_array_field.png)
+![Monochromatic pressure — linear array (XZ)](assets/linear_array_field.png)
 
-![Monochromatic pressure — matrix array 3-D](../examples/assets/ex03_matrix_array_pressure_field.png)
+![Monochromatic pressure — matrix array 3-D](assets/matrix_array_pressure_field.png)
 
 ## Transient field
 
 Convolve the SIR with an excitation pulse for the full time-domain wavefront —
 diverging waves, steered plane waves, propagation snapshots.
 
-![Diverging-wave transient — linear array](../examples/assets/ex04_dw_transient.gif)
+![Diverging-wave transient — linear array](assets/dw_transient.gif)
 
 ## SIR source: spectral or temporal
 

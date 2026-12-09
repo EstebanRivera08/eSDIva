@@ -50,9 +50,15 @@ Real setups built from the same pieces.
 Full studies and paper reproductions. They run for minutes to hours and assume the
 Learn tier.
 
-- [3-D phantom volume](advanced/3d_phantom_volume.md): diverging-wave matrix acquisition, `das_volume`, compounding, metrics.
-- [Ultrafast compound Doppler](advanced/flow_doppler.md): Bercoff 2011 replicated on a moving phantom.
-- [Multilens element fit](advanced/multilens_element_fit.md) and [multilens matrix PSF](advanced/multilens_matrix_psf.md).
-- [RCA xAM sound sheet](advanced/rca_xam_sound_sheet.md): nonlinear sound-sheet sequence with `Field` arithmetic.
+Numbered in reading order; each folder splits its study into step scripts and a
+README that opens every step with a question and ends with what was learnt.
 
-Figures on these pages are regenerated with `just figures`.
+1. [RCA xAM sound sheet](advanced/01_rca_xam_sound_sheet.md): a nonlinear sound-sheet sequence from linear fields and `Field` arithmetic.
+2. [3-D phantom volume](advanced/02_3d_phantom_volume.md): diverging-wave matrix acquisition, `das_volume`, compounding, metrics.
+3. [Ultrafast compound Doppler](advanced/03_flow_doppler.md): Bercoff 2011 replicated on a moving phantom.
+4. [Multilens probe](advanced/04_multilens.md): a lens element fitted as a rigid cap, then the 252-cap matrix PSF.
+5. [Spiral vector flow](advanced/05_vector_flow_spiral.md): 3-D vector Doppler with a sparse spiral of those caps.
+
+Each example's figures live next to its script in an `expected/` folder
+(`examples/learn/expected/`, `examples/advanced/<study>/expected/`, ...): run the
+example and compare your output with them.

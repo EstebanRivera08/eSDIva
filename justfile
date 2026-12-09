@@ -7,10 +7,12 @@ set windows-shell := ["pwsh.exe", "-c"]
 
 # Build documentation.
 docs:
+    uv run python scripts/sync_example_figures.py
     uv run zensical build
 
-# Serve documentation locally for development.
+# Serve documentation locally for development (rerun to pick up new example figures).
 serve-docs:
+    uv run python scripts/sync_example_figures.py
     uv run zensical serve
 
 # Clean documentation build artifacts.
@@ -29,9 +31,9 @@ test:
 test-examples:
     uv run pytest tests/regression/test_examples.py -m examples
 
-# Regenerate the documentation figures headless (no windows; plotters closed after saving).
+# Regenerate the learn/ and applications/ expected figures headless (writes each tier's expected/).
 figures:
-    $env:ESDIVA_SAVE_FIG = "1"; Get-ChildItem examples/learn, examples/applications -Filter "*.py" | ForEach-Object { uv run python tests/regression/headless.py $_.FullName }
+    $env:ESDIVA_UPDATE_EXPECTED = "1"; Get-ChildItem examples/learn, examples/applications -Filter "*.py" | ForEach-Object { uv run python tests/regression/headless.py $_.FullName }
 
 # Regenerate the golden reference values — only after an intentional numerical change.
 regen-golden:

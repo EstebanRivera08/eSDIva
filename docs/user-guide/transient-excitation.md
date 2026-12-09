@@ -25,7 +25,7 @@ in kg/m³ and the excitation read as a surface velocity in m/s; it does not depe
 `fs`. Peak negative pressure is `-p.min(axis=0)`; take `np.abs(p)` or an envelope for
 field maps. If `tx.impulse_response` is set, the velocity is the full `excitation ⊛ ir`.
 
-![Steered plane-wave transient — matrix array](../examples/assets/ex04_dw_transient.gif)
+![Steered plane-wave transient — matrix array](assets/dw_transient.gif)
 
 ## When to use
 

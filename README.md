@@ -1,7 +1,7 @@
 <h1 align="center">🌊 eSDIva</h1>
 <p align="center"><b>Efficient Sparse Delta Integration for Vectorized Acoustics.</b></p>
 <p align="center">
-Ultrasound pressure-field simulation for arbitrary transducer geometries — <b>fast and exact</b>.
+Build any ultrasound probe in a few lines, then see the sound it sends and hear the echoes it gets back.
 </p>
 
 [![PyPI version](https://img.shields.io/pypi/v/esdiva)](https://pypi.org/project/esdiva/)
@@ -12,60 +12,93 @@ Ultrasound pressure-field simulation for arbitrary transducer geometries — <b>
 
 📖 **Documentation:** <https://estebanrivera08.github.io/eSDIva/>
 
-> [!WARNING]
-> eSDIva is currently under development. The API is subject to change, and some features may be unstable. Contact me if you have any problem.
+## What is eSDIva?
 
-eSDIva is an open‑source Spatial Impulse Response (SIR) and pressure‑field simulation library that supports arbitrary transducer geometries composed of small rectangular patches with apodization and delays.
-eSDIva implements both the Fully Sampled Trapezoid (FST) and the Sparse Delta Integration (SDI) methods for computing SIRs following the Tupholme–Stepanishen formulation.
-FST reproduces the classic Field II approach, while SDI is a new, algorithmically and mathematically improved method that computes the same SIRs — under identical assumptions — but substantially faster.
-The SIR is available through **two kernels that feed emission and reception alike**: a *temporal* kernel (the sampled `h(r, t)`, FST/SDI) and a *spectral* kernel (the closed-form `H(r, ω)`, exact at any frequency). Excitation, impulse responses, attenuation and baffle obliquity are then applied in one shared frequency-domain chain, so emission and reception mirror each other.
+eSDIva is an open-source ultrasound simulator written in Python, for researchers and
+students. You describe a transducer (a linear array, a matrix probe, a curved lens, or
+a shape of your own), and eSDIva computes the pressure field it emits and the
+radio-frequency (RF) echoes it receives from a phantom. No MATLAB licence or compiled
+toolbox is needed: `pip install` and you are ready.
+
+Under the hood it uses the spatial impulse response (SIR) of Tupholme and Stepanishen,
+under the same assumptions as the classic Field II simulator: linear acoustics in a
+homogeneous medium, point scatterers, and an aperture cut into small rectangular
+patches whose contributions add up. If you have used Field II, the workflow will feel
+familiar (build a transducer, set focus and apodization, compute a field or a scattered
+RF), with Python objects instead of global state and a few more modern options.
+eSDIva computes the SIR in three ways that give the same answer:
+
+- **FST** (Fully Sampled Trapezoid), the classic Field II approach;
+- **SDI** (Sparse Delta Integration), a new method that gets the same SIR much faster;
+- **spectral**, a closed-form expression exact at every frequency, with no time sampling.
+
+You rarely need to choose: eSDIva picks the fastest one for each run. Excitation pulse,
+impulse responses, attenuation and baffle are then applied the same way in emission and
+reception, so the two always mirror each other.
+
+The code is written to be read. Each function explains the acoustics it computes, so
+you can check a result, learn from it, or adapt it to your own study.
 
 > [!NOTE]
-> eSDIva is designed as complementary material to the work presented in [https://arxiv.org/abs/2608.26891]. Its goal is to provide fundamental building blocks that researchers can inspect, reuse, contribute to, or adapt. It also leaves room for community‑driven extensions that integrate naturally with the broader scientific Python ecosystem.
-> Utilities such as the integration with the BrainGlobe atlas may still evolve to improve robustness.
+> **Status:** eSDIva is approaching a stable release, and its physics is covered by
+> automated tests. A few names may still change when we find a friendlier way to use
+> them. Questions, ideas or problems are very welcome in the
+> [issues](https://github.com/EstebanRivera08/eSDIva/issues).
+>
+> eSDIva accompanies the paper [arXiv:2608.26891](https://arxiv.org/abs/2608.26891).
+> It aims to give researchers building blocks they can inspect, reuse and extend
+> with the rest of the scientific Python ecosystem.
 
-### Main Features
+## What you can do
 
-- **Transducer objects** — Tools to create and assemble common transducer types: linear arrays, convex arrays, matrix arrays, flat/concave/focused circular transducers, and arbitrary custom arrays. These utilities compute geometric focal laws, generate apodization windows for specified F/D ratios, and more.
-
-- **SIR simulation** — The `hsir` module computes the spatial impulse response of apertures discretized into rectangular patches, with Numba‑accelerated, field‑point‑parallel kernels: `compute_h_sir` samples \( h(r, t) \) (FST, SDI or automatic), and `compute_h_sir_spectrum` evaluates its closed‑form spectrum \( H(r, \omega) \) (per patch: area × two sincs × a delay phasor) — exact, no time sampling.
-
-- **Emission simulation** — The `Emission` class turns the SIR into acoustic pressure fields: monochromatic fields (pressure amplitude at exactly `fc`) and broadband transient fields (signed pressure in pascals), with global or per‑element excitation, attenuation, a soft or rigid baffle and user transfer functions.
-
-- **Pulse‑echo reception** — The `Reception` class simulates pulse‑echo RF from scatterers with the same two kernels (auto-selected per run — temporal for a lossless single-drive RF, spectral otherwise — or forced) and the same options as emission — per‑element excitation, attenuation, baffle. Generates PSFs, focused B‑mode lines, plane‑wave / diverging‑wave event sequences, moving scatterers for flow and Doppler, and full‑matrix / synthetic‑aperture (FMC) acquisitions, with crash‑safe checkpointing of long runs.
-
-- **Attenuation** — Causal power‑law (frequency‑dependent) attenuation with Kramers–Kronig dispersion referenced at the centre frequency, applied in both emission and reception along each propagation path, with either kernel. See the [attenuation guide](https://estebanrivera08.github.io/eSDIva/user-guide/attenuation/).
-
-- **Phantoms & I/O** — Random‑scatterer phantom generation with echogenicity maps, and a checkpointed on‑disk RF store (`RFDataset`, `.npz`) with HDF5 export (UFF‑compatible fields) for MATLAB/USTB interchange.
-
-- **Brain Atlas Integration** — Maps pressure simulations onto standard brain atlases (via BrainGlobe) for neuro‑ultrasound research.
-
-- **AI assistant skills** — Portable Agent Skills (`skills/`) that teach a coding assistant how to build transducers, run emission and pulse-echo simulations, feed the RF to your own beamformer, and contribute back. Work as-is in Claude Code (`/plugin marketplace add EstebanRivera08/eSDIva`), OpenAI Codex and OpenCode (copy into `~/.agents/skills/`), or any assistant that reads Markdown. See the [AI assistant guide](https://estebanrivera08.github.io/eSDIva/user-guide/ai-assistant/).
-
-- **Visualization** — Rich plotting utilities using Matplotlib and PyVista for visualizing transducers, pressure fields, pulse‑echo setups, and brain atlases.
+- 🔧 **Build a probe.** Linear, convex, matrix and row-column arrays, flat or focused
+  discs, curved lenses, any custom layout, or a transducer imported from Field II.
+  Focusing delays and apodization take one call each.
+- 🔊 **See the sound it sends.** The beam pattern at the centre frequency, or the full
+  pulse travelling through the medium, in pascals. One drive for all elements or
+  one per element.
+- 📡 **Hear the echoes.** Pulse-echo RF from point targets or speckle phantoms: point
+  spread functions, focused lines, plane and diverging waves, synthetic aperture, and
+  moving scatterers for Doppler and flow. Long runs are saved as they go and resume
+  after a crash.
+- 🖼️ **Form images.** Delay-and-sum beamformers for 2-D and 3-D, or export the RF to
+  HDF5 (UFF field names) for MATLAB, USTB or your own beamformer.
+- 🌫️ **Add realism.** Frequency-dependent attenuation with its dispersion, soft or rigid
+  baffle, and transducer impulse responses. See the
+  [attenuation guide](https://estebanrivera08.github.io/eSDIva/user-guide/attenuation/).
+- 🧠 **Aim at the brain.** Place the field on a BrainGlobe atlas for neuro-ultrasound
+  targeting.
+- 🎬 **Look at the results.** Matplotlib slices, and PyVista 3-D scenes and movies of
+  probes, fields and phantoms.
+- 🤖 **Ask an AI assistant.** Ready-made skills (`skills/`) teach Claude Code, OpenAI
+  Codex or OpenCode how to build probes, run simulations and beamform. See the
+  [AI assistant guide](https://estebanrivera08.github.io/eSDIva/user-guide/ai-assistant/).
 
 ## Gallery
 
 <table>
 <tr>
-<td width="50%"><img src="docs/examples/assets/ex03_matrix_array_field.png" width="100%" alt="Focused pressure field"><br><sub><b>Focused monochromatic field</b> — matrix array</sub></td>
-<td width="50%"><img src="docs/examples/assets/ex05_matrix_pw_3d.gif" width="100%" alt="Steered plane-wave transient"><br><sub><b>Steered plane wave</b> — 3-D transient</sub></td>
+<td width="50%"><img src="docs/user-guide/assets/matrix_array_field.png" width="100%" alt="Focused pressure field"><br><sub><b>Focused monochromatic field</b> — matrix array</sub></td>
+<td width="50%"><img src="docs/user-guide/assets/matrix_pw_3d.gif" width="100%" alt="Steered plane-wave transient"><br><sub><b>Steered plane wave</b> — 3-D transient</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/examples/assets/ex13_rat_brain_zones.png" width="100%" alt="Atlas-registered targeting"><br><sub><b>Atlas-registered targeting</b> — rat brain, free-field beam (no skull in the acoustic model)</sub></td>
-<td width="50%"><img src="docs/examples/assets/ex15_stl_simulation.png" width="100%" alt="STL mesh overlaid on a 3-D field"><br><sub><b>STL mesh overlay</b> — drop any `.stl` component into the 3-D render</sub></td>
+<td width="50%"><img src="docs/user-guide/assets/rat_brain_zones.png" width="100%" alt="Atlas-registered targeting"><br><sub><b>Atlas-registered targeting</b> — rat brain, free-field beam (no skull in the acoustic model)</sub></td>
+<td width="50%"><img src="docs/user-guide/assets/stl_simulation.png" width="100%" alt="STL mesh overlaid on a 3-D field"><br><sub><b>STL mesh overlay</b> — drop any `.stl` component into the 3-D render</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/examples/assets/ex21_zeus10_phantom_cloud.png" width="100%" alt="Phantom scatterer cloud"><br><sub><b>Phantom design</b> — scatterer cloud laid out before the run</sub></td>
-<td width="50%"><img src="docs/examples/assets/ex21_zeus10_volume_3d.png" width="100%" alt="3-D B-mode volume"><br><sub><b>Simulated phantom</b> — 3-D B-mode volume, Zeus matrix, fast RF + DAS</sub></td>
+<td width="50%"><img src="examples/advanced/02_3d_phantom_volume/expected/vermon_phantom_setup.png" width="100%" alt="Matrix probe, virtual sources and phantom"><br><sub><b>Phantom design</b> — matrix probe, diverging-wave sources and scatterer cloud, before the run</sub></td>
+<td width="50%"><img src="examples/advanced/02_3d_phantom_volume/expected/vermon_volume_3d.png" width="100%" alt="3-D B-mode volume"><br><sub><b>Simulated phantom</b> — 3-D B-mode volume, 32×32 matrix (3 MHz), fast RF + DAS</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/examples/assets/ex23_optimization.gif" width="100%" alt="Radial-profile optimization"><br><sub><b>Radial-profile optimization</b> — fit a curved cap to a target directivity</sub></td>
-<td width="50%"><img src="docs/examples/assets/ex24_matrix_psf_probe.png" width="100%" alt="Multilens matrix point PSF"><br><sub><b>Multilens matrix PSF</b> — optimized caps, beamformed from each element's virtual centre</sub></td>
+<td width="50%"><img src="examples/advanced/04_multilens/expected/step1_element_fit_optimization.gif" width="100%" alt="Radial-profile optimization"><br><sub><b>Radial-profile optimization</b> — fit a curved cap to a target directivity</sub></td>
+<td width="50%"><img src="examples/advanced/04_multilens/expected/step2_matrix_psf_probe.png" width="100%" alt="Multilens matrix point PSF"><br><sub><b>Multilens matrix PSF</b> — optimized caps, beamformed from each element's virtual centre</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/examples/assets/rca_xam_sequence.gif" width="100%" alt="xAM sequence in time"><br><sub><b>Modelling non-linearity with linear simulations</b> — xAM sound sheet from three linear pulses</sub></td>
-<td width="50%"><img src="docs/examples/assets/rca_xam_sheet_3d.png" width="100%" alt="RCA probe with its xAM sheets"><br><sub><b>RCA probe integration</b> — row-column probe with its simulated XZ and YZ xAM sheets</sub></td>
+<td width="50%"><img src="examples/advanced/01_rca_xam_sound_sheet/expected/step1_xam_sequence.gif" width="100%" alt="xAM sequence in time"><br><sub><b>Modelling non-linearity with linear simulations</b> — xAM sound sheet from three linear pulses</sub></td>
+<td width="50%"><img src="examples/advanced/01_rca_xam_sound_sheet/expected/step3_sheet_in_3d.png" width="100%" alt="RCA probe with its xAM sheets"><br><sub><b>RCA probe integration</b> — row-column probe with its simulated XZ and YZ xAM sheets</sub></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><a href="examples/advanced/05_vector_flow_spiral/expected/step7_vector_flow.mp4"><img src="examples/advanced/05_vector_flow_spiral/expected/step7_vector_flow.gif" width="80%" alt="3-D vector flow movie"></a><br><sub><b>3-D vector flow</b> — spiral multilens probe, Hadamard-coded caps, Doppler projections fitted into velocity vectors (click for the full movie)</sub></td>
 </tr>
 </table>
 
@@ -184,7 +217,7 @@ uv run examples/learn/01_transducers.py
 
 ### Two SIR kernels: temporal and spectral
 
-Both simulators take `method=`. The physics is identical — the far‑field trapezoidal SIR of each patch — and the two agree to about 1 %; only the route differs:
+You can skip this section: by default eSDIva picks the fastest kernel for you. If you want to pin one, both simulators take `method=`. The physics is the same (the trapezoidal SIR of each patch) and the two agree to about 1 %; only the route differs:
 
 | `method` | SIR | Best for |
 | --- | --- | --- |

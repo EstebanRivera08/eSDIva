@@ -62,7 +62,12 @@ Framework: **Zensical** (MkDocs-based). Config: `zensical.toml` (root). Pages un
 `docs/` (`index.md`, `user-guide/*.md`, `api/*.md`, `examples/*.md`). Add a new page
 by creating `docs/<section>/newpage.md` and adding it to `nav` in `zensical.toml`.
 Page frontmatter sets the nav icon (`icon: lucide/<name>`). Theme/palette configured
-under `[project.theme]`.
+under `[project.theme]`. Example figures live next to their script in `expected/`
+(`examples/learn/expected/07_psf_1.png`, `examples/advanced/<study>/expected/`),
+named after the script; `scripts/sync_example_figures.py` (run by `just docs`/
+`serve-docs` and CI) copies them to the gitignored `docs/examples/expected/`, which
+docs pages link to. Running an example never writes `expected/` — only
+`ESDIVA_UPDATE_EXPECTED=1` / `just figures`. User-guide-only images: `docs/user-guide/assets/`.
 
 ## User-Facing Agent Skills (`skills/`)
 
@@ -93,7 +98,7 @@ non-Claude agents at both this file and `skills/`.
 4. **`src/esdiva/reception/`** — Reception simulation (`Reception`, backed by `ReceptionConventional`). **Primary API.**
 5. **`src/esdiva/attenuation/`** — Power-law attenuation transfer functions.
 6. **`src/esdiva/utilities/`** — Helpers, surface subdivision, brain-atlas integration.
-7. **`src/esdiva/plotting/`** — Visualization (2D Matplotlib, 3D PyVista).
+7. **`src/esdiva/plotting/`** — Visualization (2D Matplotlib, 3D PyVista); `scene_style` = the dark scene style for renders and movies (`dark_scene`, `add_db_volume`, `look_at`, `fade_volume`, `ease`).
 8. **`src/esdiva/beamforming/`** — RF post-processing: `DAS_focused_scanline` (one line), `das_rca_volume` (numba 3-D DAS for row-column plane-wave sequences), `das_volume` (general numba 3-D DAS, TX=RX: each event dict carries `delays`/`apodization` + `virtual_source_mm` (DW z<0 / focused z>0 / synthetic-aperture z≈0) or `angles_deg` (PW/multiplane (θx,θy)); the TX time origin is recovered from the event's own delays, so no min/max delay-reference convention is assumed; `coherence_weight=True` multiplies each voxel by its aperture coherence factor to suppress incoherent clutter), `envelope_db`. (Diverging waves use `das_volume` with `virtual_source_mm` z<0 — the former `das_dw_volume` was a redundant subset, removed.)
 9. **`src/esdiva/fields.py`** — `Field`: move (`transform`, same 4×4 as the probe) and combine any scalar volume (pressure, PSF, envelope) on a common grid. Recipe: `Field.canvas(grid_dict)` → `Field(vol, coords).transform(T)` → `.resample(canvas)` → `+ - * / **` point by point. Sum POWER (`** 2`) for views fired apart, signed pressure only for one coherent wavefront; `tx * rx` = two-way beam. Accepts `x_mm`-style beamformer axes. (Formerly `PressureField`, renamed without alias.)
 10. **`src/esdiva/io/`** — `RFDataset`: checkpointed on-disk RF store (one compressed `.npz` per TX event + `contents.json` with a config fingerprint; atomic writes, resume skips completed events, changed config refuses with a diff; `load_all` sums chunk groups when written with `checkpoint_chunks > 1`). `save_rf_hdf5(path, rf, coords, ...)` / `RFDataset.to_hdf5(path)` export one self-describing HDF5 file (channel data + timing, UFF-compatible field names: `sampling_frequency`/`initial_time`/`sound_speed`) for MATLAB/USTB interchange — the `.npz` store stays the internal checkpoint format.
@@ -264,7 +269,9 @@ env, coords = sim.scan_focusline([0, 0, 30], pts, amp, FoverD=2.0,
    signal (DAS low-passes it — channel RF reads 4.5 % high and biases every
    velocity); use a plug-flow control to separate a scale error from
    resolution-cell smoothing; expect elevation (`λz/H`, unfocused) to dominate
-   profile flattening; add noise before any sensitivity claim. Measurements and
+   profile flattening (linear arrays); with sparse 2-D apertures expect the
+   diffuse floor to leak flow outside the vessel and measure each projection's
+   k-vector instead of assuming (a_tx + a_rx)/2; add noise before any sensitivity claim. Measurements and
    the refuted hypotheses: `ARCHITECTURE.md` § Imaging Recipe 6.
 
 **Visualize**: `plot2D_pressure_slices(p, coords=coords, db_scale=True)` (mono 3D or

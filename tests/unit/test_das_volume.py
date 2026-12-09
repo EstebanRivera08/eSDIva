@@ -145,6 +145,26 @@ def test_point_reconstructs_at_true_position(basis):
     assert np.all(err <= tol), f"{basis}: peak off by {err} mm"
 
 
+def test_inverted_polarity_element_still_fires():
+    """A negative apodization is an inverted pulse, not a silent element: a
+    synthetic-aperture event firing one element at -1 keeps the same timing,
+    so it must beamform exactly like the +1 event."""
+    arr = _Array()
+    el = arr.element_centers
+    rf, coords = _synth_rf(el, np.linalg.norm(POINT_MM * 1e-3 - el[0]) / C, POINT_MM)
+    volumes = []
+    for weight in (1.0, -1.0):
+        apod = np.zeros(64)
+        apod[0] = weight
+        event = {
+            "delays": np.zeros(64),
+            "apodization": apod,
+            "virtual_source_mm": el[0] * 1e3,
+        }
+        volumes.append(das_volume(rf, coords, [event], arr, GRID, c=C)[0])
+    np.testing.assert_allclose(volumes[1], volumes[0])
+
+
 def test_event_requires_exactly_one_geometry_key():
     arr = _Array()
     rf = np.zeros((1, 64, 100), dtype=np.float32)

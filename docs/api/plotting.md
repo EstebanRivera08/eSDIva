@@ -49,6 +49,23 @@ built up one object at a time (pressure, transducer, STL, atlas regions, markers
 
 ::: esdiva.plotting.add_markers
 
+## Dark scene style
+
+A dark look for 3-D renders and movies, depth pointing down. See the
+[Visualization user guide](../user-guide/visualization.md#dark-scene-style-renders-and-movies).
+
+::: esdiva.plotting.dark_scene
+
+::: esdiva.plotting.add_db_volume
+
+::: esdiva.plotting.look_at
+
+::: esdiva.plotting.fade_volume
+
+::: esdiva.plotting.ease
+
+::: esdiva.plotting.colorbar_args
+
 ## PyVista mesh builders
 
 Turn raw arrays or files into PyVista meshes for use with the helpers above.

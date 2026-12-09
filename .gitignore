@@ -9,8 +9,10 @@ out/
 log/
 site/
 *.mp4
-# ...except the clips embedded in the docs site.
-!docs/examples/assets/*.mp4
+# ...except the clips an example is expected to produce.
+!examples/**/expected/*.mp4
+# Copied from examples/**/expected/ at docs build (scripts/sync_example_figures.py).
+docs/examples/expected/
 *.pth
 # *.npz
 *.egg-info

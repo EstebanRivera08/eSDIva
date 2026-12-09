@@ -16,7 +16,7 @@ import pytest
 
 EXAMPLES = Path(__file__).parents[2] / "examples"
 HEADLESS = Path(__file__).with_name("headless.py")
-ENV = {**os.environ, "ESDIVA_SAVE_FIG": "0"}
+ENV = {**os.environ, "ESDIVA_UPDATE_EXPECTED": "0"}
 
 
 @pytest.mark.examples

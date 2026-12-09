@@ -11,8 +11,8 @@ per-element delays and apodization. See the
 
 | | |
 |---|---|
-| ![Linear array](../examples/assets/ex01_gallery_linear.png) | ![Convex array](../examples/assets/ex01_gallery_convex.png) |
-| ![Matrix array](../examples/assets/ex01_gallery_matrix.png) | ![Custom array](../examples/assets/ex01_gallery_custom_helmet.png) |
+| ![Linear array](assets/gallery_linear.png) | ![Convex array](assets/gallery_convex.png) |
+| ![Matrix array](assets/gallery_matrix.png) | ![Custom array](assets/gallery_custom_helmet.png) |
 
 Radiated pressure fields for these arrays live in the [Emission guide](emission.md).
 
@@ -137,7 +137,7 @@ simulation, so their overlapping patches never radiate together. `rca.show()` co
 each set by its own apodization (`scalars="Delays"` for delays), with one colour bar
 each, and draws the rows `offset_mm` (default 0.1 mm) behind the columns so the two
 don't flicker. The offset is display only. See
-[Example 25](../examples/advanced/rca_xam_sound_sheet.md) for an xAM sound-sheet
+[advanced study 1](../examples/advanced/01_rca_xam_sound_sheet.md) for an xAM sound-sheet
 sequence on it.
 
 !!! note "The time origin already accounts for the curve"

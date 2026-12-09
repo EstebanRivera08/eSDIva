@@ -38,7 +38,7 @@ def _patch_corner_times(
     t1, t2, t3, t4, h_max = _compute_rectangle_SIR_params(
         wx, wy, xp, yp, dist, inv_c, apod, delay, dt
     )
-    if h_max < np.float32(1e-6):
+    if abs(h_max) < np.float32(1e-6):  # signed: negative apodization = inverted pulse
         return t1, t2, t3, t4, 0.0
     return t1, t2, t3, t4, h_max / (t2 - t1)
 

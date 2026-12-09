@@ -29,7 +29,7 @@ views = [Field(vol, coords).transform(T) for (vol, coords), T in results]
 
 # 4. Bring every view onto the canvas, 5. combine.
 total = sum(v.resample(canvas) for v in views)
-total.plot()        # 3-D render — or use total.data / total.coords as arrays
+total.show()        # 3-D render — or use total.data / total.coords as arrays
 ```
 
 `coords` is what the simulator or beamformer returned: `Emission` gives `"x"`/`"y"`/`"z"`,
@@ -97,10 +97,10 @@ sample to its coordinate. For a spatial reduction take `np.asarray(f)` first.
 
 ## Drawing
 
-- `field.plot()` — one-shot 3-D render on a new plotter.
+- `field.show()` — one-shot 3-D render on a new plotter (`return_plotter=True` to add more first).
 - `field.add_to(plotter)` — add to a scene you are composing; call `plotter.show()` last.
 - `field.to_mesh()` — the posed PyVista mesh. Its points carry the pose, so a rotated
   field **tilts** (a plain `create_3Dvol_mesh` `ImageData` would only shift).
 - Transient `(Nt, …)` data: pick a frame with `time_index=` before posing or combining.
 
-[Example 25](../examples/advanced/rca_xam_sound_sheet.md) uses `Field` arithmetic on transient fields to build a cross-amplitude-modulation sound sheet, and moves the sheet instead of re-simulating it.
+[Advanced study 1](../examples/advanced/01_rca_xam_sound_sheet.md) uses `Field` arithmetic on transient fields to build a cross-amplitude-modulation sound sheet, and moves the sheet instead of re-simulating it.

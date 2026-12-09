@@ -97,6 +97,36 @@ it returns is then spent and anything you add to it afterwards never appears. To
 (a second field, the transducer, a marker), leave `show_fig=False` (the default), add
 with the `add_*` helpers above, and call `show()` yourself at the end.
 
+## Dark scene style (renders and movies)
+
+A dark look for 3-D figures and movies: dark blue-grey gradient, light text, smoothed
+edges, and depth pointing down so the probe sits on top of its field. Five small pieces
+in `esdiva.plotting`, composed like any PyVista scene:
+
+```python
+from esdiva import Field
+from esdiva.plotting import add_db_volume, dark_scene, ease, fade_volume, look_at
+
+scene = dark_scene(off_screen=True)                      # FXAA keeps GPU volumes fast
+volume = add_db_volume(scene, Field(p_rms, coords))      # jet, 30 dB, see-through skirt
+scene.add_mesh(tx.get_mesh(), color="#9aa4b2")
+look_at(scene, focus_mm=(0, 0, 20), distance_mm=100, azimuth_deg=-55)
+scene.screenshot("field.png")
+
+scene.open_movie("orbit.mp4", framerate=24)              # a movie: change, then write
+for k in range(96):
+    fade_volume(volume, ease(k / 23))                    # fade in over the first second
+    look_at(scene, (0, 0, 20), 100, azimuth_deg=-55 + 180 * ease(k / 95))
+    scene.write_frame()
+scene.close()
+```
+
+`add_db_volume` takes an amplitude (`quantity="amplitude"`, 20 log10) or a power
+(`"power"`, 10 log10) on the field's own regular grid and draws it as an `ImageData`
+volume: a fraction of a second per frame on the GPU, where a structured grid (what
+`Field.to_mesh` returns) falls back to a renderer that takes minutes. `colorbar_args`
+gives any other mesh's colour bar the same look.
+
 ## Moving and combining volumes — `Field`
 
 The medium is homogeneous, so a computed volume rotates and translates *with* the
@@ -114,7 +144,7 @@ canvas = Field.canvas(grid)                       # 1. one common grid (Emission
 views  = [Field(vol, coords).transform(T)         # 2. wrap each result, 3. pose it (tx's 4x4)
           for (vol, coords), T in results]
 total  = sum(v.resample(canvas) for v in views)   # 4. bring every view onto the canvas
-total.plot()                                      # 5. draw — or use total.data / total.coords
+total.show()                                      # 5. draw — or use total.data / total.coords
 ```
 
 | Case | Combine on the canvas | Why |
@@ -130,7 +160,7 @@ Rules that decide whether the result is right:
   real dropout. Coverage mask of a pose: `Field(np.ones_like(vol), coords).transform(T).resample(canvas).data > 0.999`.
 - Grid step ≤ λ/3: `resample` is trilinear; on a λ/3 grid moved-vs-re-simulated agrees to
   ~2 % of peak beyond the near field (5 MHz linear array tilted 15°).
-- Runnable demo (transient xAM arithmetic + moving a sheet): `examples/advanced/rca_xam_sound_sheet.py`.
+- Runnable demo (transient xAM arithmetic + moving a sheet): `examples/advanced/01_rca_xam_sound_sheet/`.
 
 Details:
 - **`transform(T)`** is deferred and chainable, and returns a *copy* (the field is
@@ -140,8 +170,9 @@ Details:
   `ImageData`, whose lazy direction matrix the contouring ignores — a rotated `ImageData`
   only *shifts*. Pass `structured=True`, or just use `Field`, when the volume
   will be reoriented.)
-- **`add_to(plotter)`** draws into a shared plotter (the overlay path); **`plot()`** is
-  the one-shot (new plotter, shows by default).
+- **`add_to(plotter)`** draws into a shared plotter (the overlay path); **`show()`** is
+  the one-shot (new plotter, opens it; `return_plotter=True` hands it back first), like
+  the transducers' and `Reception`'s `show()`.
 - **`resample(onto)`** puts a posed field on another's grid; `+ - * / **` then act point
   by point (scalars too). `a + b` on differently-posed fields resamples `b` onto `a`'s
   grid for you, but an explicit canvas is clearer and keeps every view on equal terms.

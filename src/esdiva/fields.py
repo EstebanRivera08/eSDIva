@@ -12,7 +12,7 @@ aperture: move the result instead of re-simulating a steered or displaced probe.
 - **combine** volumes as linear algebra on one grid: build a `canvas`, `resample`
   each posed volume onto it, then ``a + b``, ``a - b``, ``a * b``, ``2 * a`` act
   point by point (coherent sum of views, difference maps, TX x RX products);
-- **render** it (`to_mesh` / `add_to` / `plot`) with the pose baked into points,
+- **render** it (`to_mesh` / `add_to` / `show`) with the pose baked into points,
   so it tilts rather than shifts.
 
 Recommended steps::
@@ -21,7 +21,7 @@ Recommended steps::
                            "z_extent": [20, 60], "dx": 0.1, "dy": 0.1, "dz": 0.1})
     views = [Field(p, coords).transform(T) for (p, coords), T in results]
     total = sum(v.resample(canvas) for v in views)   # every view on one grid
-    total.plot()                                     # or total.data / total.coords
+    total.show()                                     # or total.data / total.coords
 
 Values keep the simulation's units (Pa for pressure); coordinates are in mm.
 """
@@ -29,6 +29,7 @@ Values keep the simulation's units (Pa for pressure); coordinates are in mm.
 from __future__ import annotations
 
 import operator
+import warnings
 
 import numpy as np
 from scipy.ndimage import map_coordinates
@@ -191,27 +192,57 @@ class Field:
             self.to_mesh(time_index=time_index), plotter=plotter, **kwargs
         )
 
+    def show(self, *, time_index=None, return_plotter=False, **kwargs):
+        """Render on a fresh plotter and open it (the one-shot path).
+
+        Same name and switch as `Reception.show` and the transducers' ``show``:
+        it opens the window, unless ``return_plotter`` asks for the plotter to
+        add more to it first.
+
+        Parameters
+        ----------
+        time_index : int, optional
+            Time frame for a transient field (see `to_mesh`).
+        return_plotter : bool, default: False
+            Return the plotter without showing it.
+        **kwargs
+            Forwarded to `esdiva.plotting.add_pressure_vol`.
+
+        Returns
+        -------
+        pyvista.Plotter or None
+            The plotter when ``return_plotter`` is True, otherwise None.
+        """
+        plotter = add_pressure_vol(self.to_mesh(time_index=time_index), **kwargs)
+        if return_plotter:
+            return plotter
+        plotter.show()
+        return None
+
     def plot(self, *, time_index=None, show=True, **kwargs):
-        """Render on a fresh plotter (the one-shot path).
+        """Deprecated: use `show` (``show=False`` is ``return_plotter=True``).
 
         Parameters
         ----------
         time_index : int, optional
             Time frame for a transient field (see `to_mesh`).
         show : bool, default: True
-            Call ``plotter.show()`` before returning.
+            Open the window; False returns the plotter unshown.
         **kwargs
             Forwarded to `esdiva.plotting.add_pressure_vol`.
 
         Returns
         -------
-        pyvista.Plotter
-            The plotter (shown when ``show`` is True).
+        pyvista.Plotter or None
+            As `show`.
         """
-        plotter = add_pressure_vol(self.to_mesh(time_index=time_index), **kwargs)
-        if show:
-            plotter.show()
-        return plotter
+        warnings.warn(
+            "Field.plot() is renamed Field.show(); plot(show=False) is "
+            "show(return_plotter=True).",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.show(time_index=time_index, return_plotter=not show, **kwargs)
 
     # -- linear algebra on a shared grid -----------------------------------
 

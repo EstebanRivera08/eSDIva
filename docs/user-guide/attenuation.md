@@ -40,7 +40,7 @@ sim_near = Emission(tx, fs=200e6, excitation=pulse, alpha0=0.5,
                     fast_attenuation=False)   # one path per element
 ```
 
-![Monochromatic field with brain attenuation](../examples/assets/ex11_attenuation_brain.png)
+![Monochromatic field with brain attenuation](assets/attenuation_brain.png)
 
 ## Reception
 

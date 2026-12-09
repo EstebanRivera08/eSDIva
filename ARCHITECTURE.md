@@ -415,7 +415,7 @@ value, so two flows cannot be mixed in one store, and the grid sentinels are
 recomputed per event (a moved cloud moves the near/far extremes that pin the time
 grid). Scatterers are frozen *within* one emission: the RF carries the inter-emission
 phase shift a Doppler estimator reads, not an intra-pulse frequency shift — the same
-modelling boundary as Field II's flow approach. See `examples/advanced/flow_doppler/`.
+modelling boundary as Field II's flow approach. See `examples/advanced/03_flow_doppler/`.
 
 ### synthetic_aperture_rf (Full Matrix Capture / synthetic aperture)
 
@@ -438,7 +438,7 @@ One conventional focused scan line: recompute TX focus+apod from `focus_mm`,
 
 ## Imaging Simulation Recipe (phantom / sequence studies)
 
-Distilled from the `examples/advanced/3d_phantom_volume/` case study (its `README.md` "Design notes &
+Distilled from the `examples/advanced/02_3d_phantom_volume/` case study (its `README.md` "Design notes &
 pitfalls" holds the measured evidence). Follow this order when designing any pulse-echo imaging
 simulation; each rule below cost at least one wasted multi-hour acquisition.
 
@@ -514,7 +514,7 @@ yourself; resume cannot detect it.
 - Display: after TGC speckle fills ~30 dB; a 40+ dB window makes normal sidelobes
   look like artefacts.
 
-### 6. Flow & Doppler (measured in `examples/advanced/flow_doppler/`, with the control that showed it)
+### 6. Flow & Doppler (measured in `examples/advanced/03_flow_doppler/`, with the control that showed it)
 
 - **Measure the echo centre frequency on the BEAMFORMED signal, not the channel
   RF.** DAS low-passes the data (sample interpolation + coherent aperture
@@ -573,6 +573,15 @@ yourself; resume cannot detect it.
   emission rate (a compounded frame fires N angles back to back). Get it wrong
   and one sequence's velocities are scaled by N, which reads as a physics result.
 
+- **Sparse 2-D apertures (`examples/advanced/05_vector_flow_spiral/`):** the diffuse
+  floor of an aperiodic sparse array (~1/N per point) sums over an extended moving
+  vessel and leaks real Doppler power and velocity far outside it (flat −11 to
+  −13 dB plateau out to 15 mm; present without noise). Coherently summing spread
+  transmits lowers it 6–8 dB; coherence/residual/split-aperture gates cannot reject
+  it (it is real blood), flow power can. A multi-angle projection reads along the
+  image's measured k, not the geometric (a_tx + a_rx)/2 (lateral part overestimated
+  up to 40 %; plug centre 69 → 79 % with measured k). Full list with tests:
+  `skills/esdiva-simulate/references/reception.md`.
 ### 7. Symptom → cause quick table
 
 | Symptom | First suspect |

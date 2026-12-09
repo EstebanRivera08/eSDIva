@@ -15,7 +15,7 @@ All helpers operate on a shared `pv.Plotter` instance, so scenes are built incre
 
 | | |
 |---|---|
-| ![STL scene with lighting](../examples/assets/ex14_stl_lighting.png) | ![STL + simulation](../examples/assets/ex15_stl_simulation.png) |
+| ![STL scene with lighting](assets/stl_lighting.png) | ![STL + simulation](assets/stl_simulation.png) |
 
 ## All PyVista functions
 

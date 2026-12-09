@@ -99,24 +99,24 @@ Abstract base class for all transducer types. `src/esdiva/transducers/base.py:41
   - `.impulse_response` (property) — Electromechanical impulse response of the transducer element.
   - `.baffle` (property) — Baffle around the aperture: ``"rigid"`` (default) or ``"soft"``.
   - `.excitation` (property) — Excitation pulse for this transducer.
-  - `.compute_delays(focus_mm=None, *, angle_steering_deg=None, c: Optional[float] = None, inplace: bool = True, plot: bool = False) -> numpy.ndarray` — Compute per-element time delays for electronic focusing or plane-wave steering. `src/esdiva/transducers/base.py:484`
-  - `.compute_apodization(focus_mm=None, *, FoverD: Optional[float] = None, apodization_type: Optional[str] = None, plot: bool = False, inplace: bool = True) -> numpy.ndarray` — Return uniform full-aperture apodization (all ones). `src/esdiva/transducers/base.py:591`
-  - `.set_apodization(weights: numpy.ndarray) -> None` — Set per-element apodization weights directly. `src/esdiva/transducers/base.py:645`
-  - `.set_delays(delays: numpy.ndarray) -> None` — Set per-element delays directly (normalised so minimum = 0). `src/esdiva/transducers/base.py:655`
-  - `.set_impulse_response(ir: Optional[numpy.ndarray]) -> None` — Set the transducers impulse response. `src/esdiva/transducers/base.py:666`
-  - `.set_excitation(exc: Optional[numpy.ndarray]) -> None` — Set the transducers excitation pulse. `src/esdiva/transducers/base.py:677`
-  - `.get_mesh() -> pyvista.core.pointset.PolyData` — Build a PyVista surface mesh of the transducer. `src/esdiva/transducers/base.py:688`
-  - `.show(*, window_size: Tuple[int, int] = (800, 600), scalars: str = 'Apodization', notebook: bool = False, jupyter_backend: Optional[str] = None, colorbar_title: Optional[str] = None, **kwargs) -> None` — Interactive 3-D visualisation of the transducer surface. `src/esdiva/transducers/base.py:705`
-  - `.add_to_plotter(plotter: pyvista.plotting.plotter.Plotter, *, scalars: str = 'Apodization', colorbar_title: Optional[str] = None, shift_mm: Optional[numpy.ndarray] = None, **kwargs) -> None` — Add the transducer surface, coloured by apodization or delays, to a scene. `src/esdiva/transducers/base.py:739`
-  - `.plot_apodization(apodization: Optional[numpy.ndarray] = None, *, figsize: Tuple[int, int] = (6, 5), ax=None)` — Plot apodization weights as a line/stem chart. `src/esdiva/transducers/base.py:818`
-  - `.plot_delays(delays: Optional[numpy.ndarray] = None, *, figsize: Tuple[int, int] = (6, 5), ax=None)` — Plot per-element delays in microseconds. `src/esdiva/transducers/base.py:869`
-  - `.plot_delays_apodization(figsize: Tuple[int, int] = (10, 4)) -> None` — Side-by-side delay and apodization plot. `src/esdiva/transducers/base.py:918`
-  - `.transform(T_matrix) -> None` — Rigidly move the aperture in space (rotation then translation). `src/esdiva/transducers/base.py:933`
-  - `.aim(position_mm, target_mm, roll_deg: float = 0.0) -> None` — Place the aperture at `position_mm` with its beam axis pointing at `target_mm`. `src/esdiva/transducers/base.py:998`
-  - `.clean() -> None` — Release cached geometry arrays to free memory. `src/esdiva/transducers/base.py:1032`
-  - `.copy() -> 'TransducerBase'` — Return a deep copy of this transducer, including all state and cached geometry. `src/esdiva/transducers/base.py:1041`
-  - `.get_state_dict() -> Dict[str, Any]` — Return a snapshot of the current apodization / delay state. `src/esdiva/transducers/base.py:1052`
-  - `.set_state_dict(state: Dict[str, Any]) -> None` — Restore apodization / delay state from a dictionary. `src/esdiva/transducers/base.py:1067`
+  - `.compute_delays(focus_mm=None, *, angle_steering_deg=None, c: Optional[float] = None, inplace: bool = True, plot: bool = False) -> numpy.ndarray` — Compute per-element time delays for electronic focusing or plane-wave steering. `src/esdiva/transducers/base.py:487`
+  - `.compute_apodization(focus_mm=None, *, FoverD: Optional[float] = None, apodization_type: Optional[str] = None, plot: bool = False, inplace: bool = True) -> numpy.ndarray` — Return uniform full-aperture apodization (all ones). `src/esdiva/transducers/base.py:594`
+  - `.set_apodization(weights: numpy.ndarray) -> None` — Set per-element apodization weights directly. `src/esdiva/transducers/base.py:648`
+  - `.set_delays(delays: numpy.ndarray) -> None` — Set per-element delays directly (normalised so minimum = 0). `src/esdiva/transducers/base.py:658`
+  - `.set_impulse_response(ir: Optional[numpy.ndarray]) -> None` — Set the transducers impulse response. `src/esdiva/transducers/base.py:669`
+  - `.set_excitation(exc: Optional[numpy.ndarray]) -> None` — Set the transducers excitation pulse. `src/esdiva/transducers/base.py:680`
+  - `.get_mesh() -> pyvista.core.pointset.PolyData` — Build a PyVista surface mesh of the transducer. `src/esdiva/transducers/base.py:691`
+  - `.show(*, window_size: Tuple[int, int] = (800, 600), scalars: str = 'Apodization', notebook: bool = False, jupyter_backend: Optional[str] = None, colorbar_title: Optional[str] = None, **kwargs) -> None` — Interactive 3-D visualisation of the transducer surface. `src/esdiva/transducers/base.py:708`
+  - `.add_to_plotter(plotter: pyvista.plotting.plotter.Plotter, *, scalars: str = 'Apodization', colorbar_title: Optional[str] = None, shift_mm: Optional[numpy.ndarray] = None, **kwargs) -> None` — Add the transducer surface, coloured by apodization or delays, to a scene. `src/esdiva/transducers/base.py:742`
+  - `.plot_apodization(apodization: Optional[numpy.ndarray] = None, *, figsize: Tuple[int, int] = (6, 5), ax=None)` — Plot apodization weights as a line/stem chart. `src/esdiva/transducers/base.py:821`
+  - `.plot_delays(delays: Optional[numpy.ndarray] = None, *, figsize: Tuple[int, int] = (6, 5), ax=None)` — Plot per-element delays in microseconds. `src/esdiva/transducers/base.py:872`
+  - `.plot_delays_apodization(figsize: Tuple[int, int] = (10, 4)) -> None` — Side-by-side delay and apodization plot. `src/esdiva/transducers/base.py:921`
+  - `.transform(T_matrix) -> None` — Rigidly move the aperture in space (rotation then translation). `src/esdiva/transducers/base.py:936`
+  - `.aim(position_mm, target_mm, roll_deg: float = 0.0) -> None` — Place the aperture at `position_mm` with its beam axis pointing at `target_mm`. `src/esdiva/transducers/base.py:1001`
+  - `.clean() -> None` — Release cached geometry arrays to free memory. `src/esdiva/transducers/base.py:1035`
+  - `.copy() -> 'TransducerBase'` — Return a deep copy of this transducer, including all state and cached geometry. `src/esdiva/transducers/base.py:1044`
+  - `.get_state_dict() -> Dict[str, Any]` — Return a snapshot of the current apodization / delay state. `src/esdiva/transducers/base.py:1055`
+  - `.set_state_dict(state: Dict[str, Any]) -> None` — Restore apodization / delay state from a dictionary. `src/esdiva/transducers/base.py:1070`
 
 ### `LinearArrayTransducer`
 
@@ -213,21 +213,22 @@ Transducer built from Field II ``xdc_get`` patch data. `src/esdiva/transducers/f
 
 ### `Field`
 
-A scalar volume (pressure, PSF, envelope, ...) that can be moved, drawn and combined. `src/esdiva/fields.py:42`
+A scalar volume (pressure, PSF, envelope, ...) that can be moved, drawn and combined. `src/esdiva/fields.py:43`
 
-- `Field(data, coords, *, scalars='Pressure')` `src/esdiva/fields.py:63`
-  - `.transform(matrix) -> 'Field'` — Rigidly move the field (the same 4x4 you pass the transducer). `src/esdiva/fields.py:118`
-  - `.to_mesh(*, time_index=None)` — Build the posed PyVista mesh. `src/esdiva/fields.py:142`
-  - `.add_to(plotter, *, time_index=None, **kwargs)` — Draw into an existing plotter (the overlay path; caller shows last). `src/esdiva/fields.py:173`
-  - `.plot(*, time_index=None, show=True, **kwargs)` — Render on a fresh plotter (the one-shot path). `src/esdiva/fields.py:194`
-  - `.resample(onto) -> 'Field'` — Sample this field onto ``onto``'s grid (zero where it does not reach). `src/esdiva/fields.py:218`
+- `Field(data, coords, *, scalars='Pressure')` `src/esdiva/fields.py:64`
+  - `.transform(matrix) -> 'Field'` — Rigidly move the field (the same 4x4 you pass the transducer). `src/esdiva/fields.py:119`
+  - `.to_mesh(*, time_index=None)` — Build the posed PyVista mesh. `src/esdiva/fields.py:143`
+  - `.add_to(plotter, *, time_index=None, **kwargs)` — Draw into an existing plotter (the overlay path; caller shows last). `src/esdiva/fields.py:174`
+  - `.show(*, time_index=None, return_plotter=False, **kwargs)` — Render on a fresh plotter and open it (the one-shot path). `src/esdiva/fields.py:195`
+  - `.plot(*, time_index=None, show=True, **kwargs)` — Deprecated: use `show` (``show=False`` is ``return_plotter=True``). `src/esdiva/fields.py:222`
+  - `.resample(onto) -> 'Field'` — Sample this field onto ``onto``'s grid (zero where it does not reach). `src/esdiva/fields.py:249`
   - `.shape` (property) — Sample-array shape.
   - `.ndim` (property) — Number of sample axes.
   - `.dtype` (property) — Data type of the samples.
-  - `.mean(axis=None, **kwargs)` — Mean over time (``axis=0``) as a `Field`, or over everything as a number. `src/esdiva/fields.py:378`
-  - `.max(axis=None, **kwargs)` — Peak over time (``axis=0``, e.g. a peak-pressure map) or over everything. `src/esdiva/fields.py:398`
-  - `.min(axis=None, **kwargs)` — Minimum over time (``axis=0``, e.g. peak rarefaction for PNP) or over everything. `src/esdiva/fields.py:415`
-  - `.sum(axis=None, **kwargs)` — Sum over time (``axis=0``) or over everything. `src/esdiva/fields.py:432`
+  - `.mean(axis=None, **kwargs)` — Mean over time (``axis=0``) as a `Field`, or over everything as a number. `src/esdiva/fields.py:409`
+  - `.max(axis=None, **kwargs)` — Peak over time (``axis=0``, e.g. a peak-pressure map) or over everything. `src/esdiva/fields.py:429`
+  - `.min(axis=None, **kwargs)` — Minimum over time (``axis=0``, e.g. peak rarefaction for PNP) or over everything. `src/esdiva/fields.py:446`
+  - `.sum(axis=None, **kwargs)` — Sum over time (``axis=0``) or over everything. `src/esdiva/fields.py:463`
 
 
 ## Plotting
@@ -251,6 +252,12 @@ A scalar volume (pressure, PSF, envelope, ...) that can be moved, drawn and comb
 - `add_regions_mesh(pv_regions_dict, *, plotter=None, window_size=[800, 800], notebook=False, off_screen=False, kwargs_dict=None, **kwargs)` — Plot the PyVista mesh of specified BrainAtlas structures. `src/esdiva/plotting/plotting_pyvista.py:27`
 - `add_stl_mesh(stl_mesh, *, plotter=None, window_size=(800, 800), notebook=False, off_screen=False, color='lightblue', opacity=1.0, show_edges=True, edge_color='black', ambient=0.3, label=None, **kwargs)` — Add an STL mesh to a PyVista plotter. `src/esdiva/plotting/plotting_pyvista.py:599`
 - `add_transducer_mesh(TX_mesh, *, plotter=None, window_size=[800, 800], notebook=False, off_screen=False, scale=1, scalars='Apodization', color=None, colorbar_title=None, **kwargs)` — Add a transducer mesh to a PyVista plotter, colored by apodization, delays or a flat color. `src/esdiva/plotting/plotting_pyvista.py:385`
+- `add_db_volume(scene, field, *, quantity='amplitude', db_range=30.0, cmap='jet', opacity=(0.0, 0.0, 0.01, 0.03, 0.08, 0.2), title=None, show_scalar_bar=True)` — Draw a `Field` as a see-through cloud, coloured in dB below its peak. `src/esdiva/plotting/scene_style.py:170`
+- `colorbar_args(title: 'str', fmt: 'str' = '%.0f') -> 'dict'` — Give a colour bar the dark-scene look: on the right, with light text. `src/esdiva/plotting/scene_style.py:81`
+- `dark_scene(window_size=(1280, 720), off_screen=False) -> 'pv.Plotter'` — Start an empty scene with the dark background and smooth edges. `src/esdiva/plotting/scene_style.py:51`
+- `ease(t: 'float') -> 'float'` — Turn progress 0 -> 1 into a smooth move that starts and ends gently. `src/esdiva/plotting/scene_style.py:150`
+- `fade_volume(volume, fraction: 'float') -> 'None'` — Make a volume fainter or bring it back: 0 hides it, 1 shows it as first drawn. `src/esdiva/plotting/scene_style.py:256`
+- `look_at(scene, focus_mm, distance_mm, azimuth_deg, elevation_deg=25.0) -> 'None'` — Place the camera: look at a point from a distance, depth pointing down. `src/esdiva/plotting/scene_style.py:117`
 - `create_2Dimage_mesh(matrix, *, extent=None, plane_offset=None, scalars='a.u.')` — Create a PyVista structured grid from a 2D image matrix. `src/esdiva/plotting/pyvista_functions.py:161`
 - `create_3Dvol_mesh(vol_matrix, x=None, y=None, z=None, *, scalars='Values', structured=False)` — Create a PyVista volume mesh from coordinate arrays and data. `src/esdiva/plotting/pyvista_functions.py:87`
 - `load_mesh_from_stl(file_path, *, scale=1.0, translation=(0.0, 0.0, 0.0), rotation_axis=None, rotation_angle=0.0)` — Load an STL file and return a PyVista mesh with optional transformations. `src/esdiva/plotting/pyvista_functions.py:248`
@@ -260,7 +267,7 @@ A scalar volume (pressure, PSF, envelope, ...) that can be moved, drawn and comb
 - `DAS_focused_scanline(rf: 'npt.NDArray[np.floating]', coords: 'dict', rx, focus_mm: 'list[float]', c: 'float' = 1540.0) -> 'npt.NDArray[np.float32]'` — Delay-and-sum beamformer for a single focused scanline. `src/esdiva/beamforming/das.py:12`
 - `das_rca_volume(rf: 'npt.NDArray[np.floating]', coords: 'dict', *, angles_deg, tx_centers_mm, rx_centers_mm, rx_length_mm: 'float', grid_mm: 'dict', c: 'float' = 1540.0, fnum: 'float' = 1.0, rx_apodization: 'str' = 'hann', t_offset_s: 'float' = 0.0) -> 'tuple[npt.NDArray[np.float32], dict]'` — 3-D delay-and-sum for a row-column (RCA) plane-wave sequence. `src/esdiva/beamforming/das.py:151`
 - `das_volume(rf: 'npt.NDArray[np.floating]', coords: 'dict', tx_events: 'list[dict]', transducer, grid_mm: 'dict', *, c: 'float' = 1540.0, fnum: 'float' = 1.0, rx_apodization: 'str' = 'hann', t_offset_s: 'float' = 0.0, coherence_weight: 'bool' = False) -> 'tuple[npt.NDArray[np.float32], dict]'` — 3-D delay-and-sum for any transmission basis (TX aperture = RX aperture). `src/esdiva/beamforming/das.py:391`
-- `envelope_db(rf: 'npt.NDArray[np.floating]', vmin: 'float | None' = None) -> 'npt.NDArray[np.float64]'` — Compute log-compressed Hilbert envelope. `src/esdiva/beamforming/das.py:583`
+- `envelope_db(rf: 'npt.NDArray[np.floating]', vmin: 'float | None' = None) -> 'npt.NDArray[np.float64]'` — Compute log-compressed Hilbert envelope. `src/esdiva/beamforming/das.py:585`
 
 ## RF storage and export
 

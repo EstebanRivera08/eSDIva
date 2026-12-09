@@ -119,15 +119,15 @@ own cloud, which is what makes flow and Doppler possible — see
 `sim.show(scatterer_positions_mm, amplitudes)` renders TX/RX meshes and the
 scatterer cloud in 3-D — run it before a long simulation.
 
-![Dual-probe pulse-echo setup](../examples/assets/ex19_dualprobe_setup.png)
+![Dual-probe pulse-echo setup](assets/dualprobe_setup.png)
 
 ## Examples
 
 | Figure | Study |
 |--------|-------|
-| ![Lateral PSF](../examples/assets/07_psf_1.png) | [Point spread function](../examples/learn/07_psf.md) |
-| ![FMC](../examples/assets/09_full_matrix_capture_1.png) | [Full Matrix Capture](../examples/learn/09_full_matrix_capture.md) |
-| ![Phantom B-mode](../examples/assets/10_speckle_phantom_2.png) | [Speckle phantom](../examples/learn/10_speckle_phantom.md) |
+| ![Lateral PSF](../examples/expected/learn/07_psf_1.png) | [Point spread function](../examples/learn/07_psf.md) |
+| ![FMC](../examples/expected/learn/09_full_matrix_capture_1.png) | [Full Matrix Capture](../examples/learn/09_full_matrix_capture.md) |
+| ![Phantom B-mode](../examples/expected/learn/10_speckle_phantom_2.png) | [Speckle phantom](../examples/learn/10_speckle_phantom.md) |
 
 ## Beamforming note
 
