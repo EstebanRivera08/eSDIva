@@ -29,29 +29,27 @@ import pickle
 
 from step5_strategies import RESULTS_FILE
 
-# %% Run: the table and the two figures of design 7.
-if __name__ == "__main__":
-    from helpers import render_3d, save, slices_figure, step6_figure
 
-    results = pickle.loads(RESULTS_FILE.read_bytes())
-    scores = results["scores"]
+def print_table(scores, control):
     print(f"{'':47s}random  systematic  precision  recall")
     for name, s in scores.items():
         print(
             f"{name:47s}{s['random']:5.0f} %{s['systematic']:9.0f} %"
             f"{s['precision']:10.0f} %{s['recall']:7.0f} %"
         )
-    print(
-        f"design 7 as two 8-frame maps averaged: systematic {results['control']:.1f} %"
-    )
+    print(f"design 7 as two 8-frame maps averaged: systematic {control:.1f} %")
 
+
+# %% Run: the table and the two figures of design 7.
+if __name__ == "__main__":
+    from figures import render_3d, save, slices_figure, step6_figure
+
+    results = pickle.loads(RESULTS_FILE.read_bytes())
+    print_table(results["scores"], results["control"])
     image_3d = render_3d(*results["best"], results["voxels"], "")
-    save(step6_figure(scores, results["control"], image_3d), "step6_conclusion")
     save(
-        slices_figure(
-            *results["best"],
-            results["axes"],
-            "Design 7: 16 caps compounded, centre + 8 overlapping petals, 16 frames",
-        ),
-        "step6_best_design",
+        step6_figure(results["scores"], results["control"], image_3d),
+        "step6_conclusion",
     )
+    title = "Design 7: 16 caps compounded, centre + 8 overlapping petals, 16 frames"
+    save(slices_figure(*results["best"], results["axes"], title), "step6_best_design")

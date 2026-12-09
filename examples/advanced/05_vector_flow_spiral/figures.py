@@ -1,9 +1,9 @@
 """
-Figures and scores shared by the six steps.
+The figures of the six steps.
 
-Nothing here simulates or beamforms: the step scripts do the acoustics and hand their
-results over. First the look of every figure, then how an estimate is scored against
-the known flow, then one figure function per step.
+Nothing here simulates, beamforms or scores: the step scripts do the acoustics and
+`scoring.py` checks them against the known flow. First the look shared by every
+figure, then the shared panels, then one figure function per step.
 """
 
 import sys
@@ -14,11 +14,18 @@ import numpy as np
 import pyvista as pv
 from matplotlib.patches import Wedge
 from scipy.linalg import hadamard
-from scipy.ndimage import map_coordinates
 
 sys.path.append(str(Path(__file__).parents[1]))
 from config import SAVE_FIG, fig_folder  # noqa: E402
 
+from scoring import (  # noqa: E402
+    POOL_MM,
+    block_size,
+    kept_blocks,
+    sample,
+    trust,
+    vessel_cut,
+)
 from settings import FIGURE_SUFFIX, N_BLOOD  # noqa: E402
 from step1_probe_and_phantom import (  # noqa: E402
     APERTURE_RADIUS_MM,
@@ -32,8 +39,11 @@ from step1_probe_and_phantom import (  # noqa: E402
     C as C_SOUND,
     along_and_across,
     true_velocity,
+    unit,
+    vessel_frame,
 )
 
+# %% The look shared by every figure.
 FIG_FOLDER = fig_folder(__file__)  # expected/ or out/ next to this script
 COLORS = {
     "blue": "#2a78d6",
@@ -72,8 +82,6 @@ plt.rcParams.update(
         "lines.linewidth": 2,
     }
 )
-POOL_MM = 1.0  # arrows of the 2-D cuts: one per 1 x 1 mm block
-SCORE_POOL_MM = 2.0  # blocks scored for precision and recall, and the 3-D arrows
 CAPTION = {"va": "bottom", "fontsize": 9, "color": COLORS["muted"]}
 SUPTITLE = {"x": 0.01, "ha": "left", "fontsize": 14, "fontweight": "bold"}
 DB_GRAY = {"cmap": "gray", "vmin": -40, "vmax": 0}  # B-mode images, 40 dB
@@ -93,120 +101,7 @@ def save(fig, name):
         plt.show()
 
 
-# --- Scoring: the phantom is known, so every estimate is checked against the truth. ---
-
-
-def unit(vectors):
-    return vectors / np.linalg.norm(vectors, axis=-1, keepdims=True)
-
-
-def voxel_step(voxels):
-    return [
-        voxels[1, 0, 0, 0] - voxels[0, 0, 0, 0],
-        voxels[0, 1, 0, 1] - voxels[0, 0, 0, 1],
-        voxels[0, 0, 1, 2] - voxels[0, 0, 0, 2],
-    ]
-
-
-def trust(flow_power, residual):
-    """How far to believe a voxel: a strong blood echo whose projections agree.
-
-    Flow power is the echo left after the clutter filter; the residual (m/s) is how
-    much the projections disagree with the fitted vector. The 5 %-of-peak floor keeps
-    projections that agree by chance from dominating.
-    """
-    return flow_power / (residual**2 + (0.05 * PEAK_VELOCITY) ** 2)
-
-
-def pool(values, weight, block):
-    """Weighted mean of `values` (..., k) over blocks of `block` samples per axis, and
-    each block's summed weight. Samples past the last whole block are dropped."""
-    shape = [n // b * b for n, b in zip(weight.shape, block)]
-    crop = tuple(slice(0, n) for n in shape)
-    split = [d for n, b in zip(shape, block) for d in (n // b, b)]
-    w = np.nan_to_num(weight[crop]).reshape(split)
-    v = np.nan_to_num(values[crop]).reshape(*split, values.shape[-1])
-    inner = tuple(range(1, 2 * len(block), 2))
-    total = w.sum(axis=inner)
-    mean = (v * w[..., None]).sum(axis=inner) / np.maximum(total, 1e-30)[..., None]
-    return mean, total
-
-
-def kept_blocks(points, velocity, weight, block, keep=0.05):
-    """Block centres, trust-pooled vectors, and which blocks are shown: those whose
-    trust reaches `keep` of the best block."""
-    pooled, total = pool(velocity, weight, block)
-    centres, _ = pool(points, np.ones(weight.shape), block)
-    return centres, pooled, total >= keep * total.max()
-
-
-def score(velocity, flow_power, residual, voxels):
-    """Four numbers, in % (errors of the 0.5 m/s peak), over the vessel core (true
-    speed above half the peak), each the mean over the three thirds of the tube:
-
-    - random error: spread of the lateral components around their own mean;
-    - systematic error: length of the mean error vector (what averaging cannot remove);
-    - precision: shown 2 mm arrows that sit on real flow;
-    - recall: vessel blocks that show an arrow.
-
-    Also, for the detailed figure: random error and mean signed error per component
-    (vx, vy, vz), random and systematic error per third (shallow, middle, deep), and the
-    angle between measured and true velocity (mean, SD; degrees).
-    """
-    core = np.linalg.norm(true_velocity(voxels), axis=-1) > 0.5 * PEAK_VELOCITY
-    third = np.digitize(
-        along_and_across(voxels)[0], np.array([-1, 1]) * VESSEL_LENGTH_MM / 6
-    )
-    error = 100 * (velocity - true_velocity(voxels)) / PEAK_VELOCITY
-    cosine = np.sum(unit(velocity) * FLOW_DIRECTION, axis=-1)
-    angle = np.degrees(np.arccos(np.clip(cosine, -1, 1)))  # direction error
-    parts = [error[core & (third == k)] for k in range(3)]
-    block = tuple(int(round(SCORE_POOL_MM / s)) for s in voxel_step(voxels))
-    centres, _, kept = kept_blocks(voxels, velocity, trust(flow_power, residual), block)
-    inside = np.linalg.norm(true_velocity(centres), axis=-1) > 0
-    return {
-        "random": np.mean([p[:, :2].std(axis=0).mean() for p in parts]),
-        "systematic": np.mean([np.linalg.norm(p.mean(axis=0)) for p in parts]),
-        "precision": 100 * inside[kept].mean(),
-        "recall": 100 * kept[inside].mean(),
-        "random xyz": np.mean([p.std(axis=0) for p in parts], axis=0),
-        "bias xyz": np.mean([p.mean(axis=0) for p in parts], axis=0),
-        "random thirds": [p[:, :2].std(axis=0).mean() for p in parts],
-        "systematic thirds": [np.linalg.norm(p.mean(axis=0)) for p in parts],
-        "direction": [np.nanmean(angle[core]), np.nanstd(angle[core])],
-    }
-
-
-# --- Cuts through the vessel, and the flow drawn on them. ---
-
-
-def vessel_frame():
-    """Unit vectors along the vessel (u), across it horizontally (side), and across it
-    toward depth (w)."""
-    side = unit(np.cross(FLOW_DIRECTION, [0.0, 0.0, 1.0]))
-    return FLOW_DIRECTION, side, np.cross(side, FLOW_DIRECTION)
-
-
-def sample(volume, axes, points):
-    """Linear interpolation of a voxel volume (Nx, Ny, Nz[, k]) at points (mm)."""
-    grid = [np.asarray(a) for a in axes.values()]
-    index = [(points[..., k] - g[0]) / (g[1] - g[0]) for k, g in enumerate(grid)]
-    if volume.ndim == 3:
-        return map_coordinates(volume, index, order=1, cval=np.nan)
-    return np.stack(
-        [sample(volume[..., k], axes, points) for k in range(volume.shape[-1])], -1
-    )
-
-
-def vessel_cut(step):
-    """The plane holding the vessel axis and the depth direction: along (s), across (t)
-    and the points (S, T, 3)."""
-    u, _, w = vessel_frame()
-    s = np.arange(-VESSEL_LENGTH_MM / 2 - 6, VESSEL_LENGTH_MM / 2 + 6, step)
-    t = np.arange(-VESSEL_RADIUS_MM - 6, VESSEL_RADIUS_MM + 6, step)
-    return s, t, VESSEL_CENTER_MM + s[:, None, None] * u + t[None, :, None] * w
-
-
+# %% Shared panels: the flow on a cut through the vessel, the probe from above.
 def flow_cut(ax, velocity, flow_power, residual, axes, pool_mm=(POOL_MM, POOL_MM)):
     """Power Doppler along the vessel, with trust-pooled arrows (coloured by speed) over
     the true flow (white); one arrow per block of `pool_mm` (along, across the vessel).
@@ -257,12 +152,11 @@ def flow_cut(ax, velocity, flow_power, residual, axes, pool_mm=(POOL_MM, POOL_MM
     return measured
 
 
-def slices_figure(velocity, flow_power, residual, axes, title):
-    """Longitudinal cut with arrows (A), the lumen seen end-on (B), the profile (C)."""
+def _mean_cross_section(velocity, flow_power, residual, axes):
+    """Speed along the vessel on a square cut across it, averaged (weighted by trust)
+    over the central 30 mm: the flow is the same all along a straight tube."""
     u, side, w = vessel_frame()
     step = float(np.diff(axes["z_mm"][:2])[0])
-    # Flow is the same all along a straight tube, so cuts across its central 30 mm are
-    # averaged (weighted by trust) to beat down speckle.
     a = np.arange(-VESSEL_RADIUS_MM - 3, VESSEL_RADIUS_MM + 3 + step, step)
     cuts = (
         VESSEL_CENTER_MM
@@ -272,13 +166,13 @@ def slices_figure(velocity, flow_power, residual, axes, title):
     )
     through = np.nan_to_num(sample(velocity, axes, cuts) @ u)
     weight = np.nan_to_num(sample(trust(flow_power, residual), axes, cuts))
-    lumen = np.sum(through * weight, 0) / np.maximum(weight.sum(0), 1e-30)
+    return a, np.sum(through * weight, 0) / np.maximum(weight.sum(0), 1e-30)
 
-    fig = plt.figure(figsize=(13, 10), layout="constrained")
-    top, bottom = fig.subfigures(2, 1, height_ratios=[1, 1.1])
-    along = top.subplots()
+
+def _along_panel(subfig, velocity, flow_power, residual, axes):
+    along = subfig.subplots()
     arrows = flow_cut(along, velocity, flow_power, residual, axes)
-    top.colorbar(
+    subfig.colorbar(
         arrows, cax=along.inset_axes([1.015, 0, 0.018, 1]), label="measured speed (m/s)"
     )
     titled(
@@ -289,41 +183,40 @@ def slices_figure(velocity, flow_power, residual, axes, title):
         " mm block, drawn where the block is trusted; length grows with speed.",
     )
 
-    end_on, profile = bottom.subplots(1, 2, width_ratios=[1, 1.35])
-    end_on.grid(False)
-    image = end_on.imshow(
+
+def _end_on_panel(subfig, ax, a, lumen):
+    ax.grid(False)
+    image = ax.imshow(
         lumen.T,
         extent=[a[0], a[-1], a[-1], a[0]],
         cmap=SPEED_CMAP,
         vmin=0,
         vmax=PEAK_VELOCITY,
     )
-    end_on.add_patch(
+    ax.add_patch(
         plt.Circle((0, 0), VESSEL_RADIUS_MM, fill=False, color="white", lw=1.5)
     )
-    end_on.set(xlabel="horizontal (mm)", ylabel="depth (mm)")
+    ax.set(xlabel="horizontal (mm)", ylabel="depth (mm)")
     titled(
-        end_on,
+        ax,
         "B   Cross-section: measured speed",
         "White circle: vessel wall. Mean over the\ncentral 30 mm of tube.",
     )
-    bottom.colorbar(image, ax=end_on, label="m/s", shrink=0.8)
+    subfig.colorbar(image, ax=ax, label="m/s", shrink=0.8)
 
+
+def _profile_panel(ax, a, lumen):
     centre = len(a) // 2
-    profile.axvspan(-VESSEL_RADIUS_MM, VESSEL_RADIUS_MM, color=COLORS["grid"], lw=0)
-    profile.text(
+    ax.axvspan(-VESSEL_RADIUS_MM, VESSEL_RADIUS_MM, color=COLORS["grid"], lw=0)
+    ax.text(
         0, 1.33 * PEAK_VELOCITY, "inside the vessel", ha="center", color=COLORS["muted"]
     )
     true_profile = PEAK_VELOCITY * np.clip(1 - (a / VESSEL_RADIUS_MM) ** 2, 0, None)
-    profile.plot(a, true_profile, color=COLORS["ink"], lw=2.5, label="true")
-    profile.plot(
-        a, lumen[:, centre], color=COLORS["blue"], label="measured, horizontal"
-    )
-    profile.plot(
-        a, lumen[centre, :], color=COLORS["orange"], label="measured, in depth"
-    )
+    ax.plot(a, true_profile, color=COLORS["ink"], lw=2.5, label="true")
+    ax.plot(a, lumen[:, centre], color=COLORS["blue"], label="measured, horizontal")
+    ax.plot(a, lumen[centre, :], color=COLORS["orange"], label="measured, in depth")
     peak = 100 * lumen[centre, centre] / PEAK_VELOCITY
-    profile.annotate(
+    ax.annotate(
         f"measured peak = {peak:.0f} % of the true peak",
         xy=(0, lumen[centre, centre]),
         xytext=(-6.8, 1.12 * PEAK_VELOCITY),
@@ -331,24 +224,35 @@ def slices_figure(velocity, flow_power, residual, axes, title):
         color=COLORS["muted"],
     )
     titled(
-        profile,
+        ax,
         "C   Velocity profile across the vessel",
         "Speed along the vessel through its axis, same mean as B. Flatter and\n"
         "lower than the true curve = a systematic error.",
     )
-    profile.set(
+    ax.set(
         xlabel="distance from the vessel axis (mm)",
         ylabel="speed along the vessel (m/s)",
         ylim=(-0.1 * PEAK_VELOCITY, 1.4 * PEAK_VELOCITY),
     )
-    profile.legend(loc="upper right")
+    ax.legend(loc="upper right")
+
+
+def slices_figure(velocity, flow_power, residual, axes, title):
+    """Longitudinal cut with arrows (A), the lumen seen end-on (B), the profile (C)."""
+    a, lumen = _mean_cross_section(velocity, flow_power, residual, axes)
+    fig = plt.figure(figsize=(13, 10), layout="constrained")
+    top, bottom = fig.subfigures(2, 1, height_ratios=[1, 1.1])
+    _along_panel(top, velocity, flow_power, residual, axes)
+    end_on, profile = bottom.subplots(1, 2, width_ratios=[1, 1.35])
+    _end_on_panel(bottom, end_on, a, lumen)
+    _profile_panel(profile, a, lumen)
     fig.suptitle(title, **SUPTITLE)
     return fig
 
 
 def render_3d(velocity, flow_power, residual, voxels, title):
     """Trust-pooled 2 mm vectors in 3-D around the true vessel; returns the image."""
-    block = tuple(int(round(SCORE_POOL_MM / s)) for s in voxel_step(voxels))
+    block = block_size(voxels)
     centres, vectors, kept = kept_blocks(
         voxels, velocity, trust(flow_power, residual), block
     )
@@ -410,10 +314,9 @@ def probe_axes(ax, positions, title, caption):
     titled(ax, title, caption)
 
 
-# --- One figure per step. ---
-
-
+# %% Step 1: point images through the grid and the spiral, and the phantom.
 def step1_figure(images, axes, positions, scatterers):
+    """A, B: a point through the grid and the spiral. C, D: the phantom, top and side."""
     fig, axs = plt.subplots(2, 2, figsize=(12, 11.5), layout="constrained")
     for ax, (name, image), caption in zip(
         axs[0],
@@ -459,11 +362,8 @@ def step1_figure(images, axes, positions, scatterers):
     return fig
 
 
-def step2_figure(positions, layouts, windows, speeds, point_images):
-    fig = plt.figure(figsize=(10, 7.4), layout="constrained")
-    top, bottom = fig.subfigures(2, 1, height_ratios=[1.2, 0.8])
-    left, right = top.subfigures(1, 2, width_ratios=[1, 1.25])
-    ax = left.subplots()
+# %% Step 2: the transmit designs on paper.
+def _firing_caps_panel(ax, positions, layouts, rings):
     probe_axes(
         ax,
         positions,
@@ -481,7 +381,7 @@ def step2_figure(positions, layouts, windows, speeds, point_images):
             edgecolor="white",
             zorder=3 - size / 100,
         )
-    for radius in windows["rings"]:
+    for radius in rings:
         ax.add_patch(
             plt.Circle((0, 0), radius, fill=False, ls="--", color=COLORS["muted"])
         )
@@ -495,9 +395,12 @@ def step2_figure(positions, layouts, windows, speeds, point_images):
         columnspacing=0.6,
     )
 
+
+def _speed_windows_panel(subfig, names, windows, speeds):
+    """One histogram per design: projected speeds against its measurable window."""
     bins = np.geomspace(0.01, 6, 50)
-    rows = right.subplots(len(layouts), 1, sharex=True)
-    for row, name in zip(rows, layouts):
+    rows = subfig.subplots(len(names), 1, sharex=True)
+    for row, name in zip(rows, names):
         low, high = windows[name]
         row.grid(False)
         row.axvspan(0.01, low, color=COLORS["red"], alpha=0.12, lw=0)
@@ -523,22 +426,24 @@ def step2_figure(positions, layouts, windows, speeds, point_images):
             fontsize=8.5,
         )
     rows[-1].set_xlabel("speed along one projection (m/s)")
-    right.suptitle(
+    subfig.suptitle(
         "B   Which speeds each design can measure\n",
         x=0.0,
         ha="left",
         fontsize=11.5,
         fontweight="bold",
     )
-    right.text(
+    subfig.text(
         0.0,
         0.955,
         "Blue: speeds the vessel core shows to each TX-RX pair. White band: measured.",
-        transform=right.transSubfigure,
+        transform=subfig.transSubfigure,
         **{**CAPTION, "va": "top"},
     )
 
-    axs = bottom.subplots(1, len(point_images), sharey=True)
+
+def _fired_together_panel(subfig, point_images):
+    axs = subfig.subplots(1, len(point_images), sharey=True)
     for ax, (name, (x, z, envelope)) in zip(axs, point_images.items()):
         ax.grid(False)
         image = 20 * np.log10(envelope / envelope.max() + 1e-6)
@@ -550,34 +455,44 @@ def step2_figure(positions, layouts, windows, speeds, point_images):
         ax.set(xlabel="x (mm)")
         ax.set_title(f"{name}: {z[k]:.1f} mm", fontsize=10)
     axs[0].set_ylabel("depth z (mm)")
-    bottom.suptitle(
+    subfig.suptitle(
         "C   Can caps fire together as one source?  A point at 50 mm (yellow +)",
         x=0.01,
         ha="left",
         fontsize=11.5,
         fontweight="bold",
     )
+
+
+def step2_figure(positions, layouts, windows, speeds, point_images):
+    """A: the firing caps of each design. B: their speed windows. C: caps fired together."""
+    fig = plt.figure(figsize=(10, 7.4), layout="constrained")
+    top, bottom = fig.subfigures(2, 1, height_ratios=[1.2, 0.8])
+    left, right = top.subfigures(1, 2, width_ratios=[1, 1.25])
+    _firing_caps_panel(left.subplots(), positions, layouts, windows["rings"])
+    _speed_windows_panel(right, list(layouts), windows, speeds)
+    _fired_together_panel(bottom, point_images)
     return fig
 
 
-def step3_figure(timeline, bmode, slow_time):
-    fig, axs = plt.subplots(1, 3, figsize=(19, 5.8), layout="constrained")
+# %% Step 3: the acquisition, and one echo followed to a velocity.
+def _timeline_panel(ax, timeline):
     for row, (name, (n_caps, frames)) in enumerate(timeline.items()):
         times = np.arange(n_caps * frames) / PRF_EMISSION * 1e3
         colors = [
             COLORS["blue"] if (k // n_caps) % 2 else COLORS["orange"]
             for k in range(len(times))
         ]
-        axs[0].scatter(times, 0 * times + row, marker="|", s=200, c=colors)
-        axs[0].text(
+        ax.scatter(times, 0 * times + row, marker="|", s=200, c=colors)
+        ax.text(
             0,
             row - 0.32,
             f"{name}: frame = {n_caps} emissions, Doppler PRF "
             f"{PRF_EMISSION / n_caps / 1e3:.2f} kHz, packet {times[-1] + 0.1:.1f} ms",
             fontsize=9,
         )
-    axs[0].set(xlabel="time (ms)", ylim=(len(timeline) - 0.5, -0.7), yticks=[])
-    axs[0].legend(
+    ax.set(xlabel="time (ms)", ylim=(len(timeline) - 0.5, -0.7), yticks=[])
+    ax.legend(
         handles=[
             plt.Line2D([], [], marker="|", ls="", ms=12, color=COLORS[c], label=label)
             for c, label in (
@@ -588,109 +503,130 @@ def step3_figure(timeline, bmode, slow_time):
         loc="lower right",
     )
     titled(
-        axs[0],
+        ax,
         "A   The emissions of one Doppler packet",
         "One tick = one emission (10 kHz): the firing caps transmit, all 252 caps\n"
         "record. One frame = one emission per firing cap; colours tell frames apart.",
     )
+
+
+def _bmode_panel(ax, bmode):
     image, x_mm, z_mm = bmode
-    axs[1].grid(False)
-    axs[1].imshow(image.T, extent=[x_mm[0], x_mm[-1], z_mm[-1], z_mm[0]], **DB_GRAY)
+    ax.grid(False)
+    ax.imshow(image.T, extent=[x_mm[0], x_mm[-1], z_mm[-1], z_mm[0]], **DB_GRAY)
     x, z = np.meshgrid(x_mm, z_mm, indexing="ij")
     across = along_and_across(np.stack([x, 0 * x, z], axis=-1))[1]
-    axs[1].contour(x_mm, z_mm, across.T, [VESSEL_RADIUS_MM], colors=COLORS["yellow"])
-    axs[1].set(xlabel="x (mm)", ylabel="depth z (mm)", aspect="equal")
+    ax.contour(x_mm, z_mm, across.T, [VESSEL_RADIUS_MM], colors=COLORS["yellow"])
+    ax.set(xlabel="x (mm)", ylabel="depth z (mm)", aspect="equal")
     titled(
-        axs[1],
+        ax,
         "B   One frame (B-mode, y = 0)",
         "4 central caps compounded, 40 dB. Yellow: the vessel wall in this\n"
         "plane. Blood echoes 10 dB below tissue, but speckle hides it.",
     )
+
+
+def _slow_time_panel(ax, slow_time):
     t_us, traces = slow_time
     scale = 0.45 / np.abs(traces).max()
     for k, trace in enumerate(traces):
-        axs[2].plot(t_us, k + scale * trace, color=COLORS["faint"], lw=1.6)
+        ax.plot(t_us, k + scale * trace, color=COLORS["faint"], lw=1.6)
         change = scale * (trace - traces.mean(0))
-        axs[2].plot(t_us, k + change, color=COLORS["red"], lw=1.2)
-    axs[2].set(
+        ax.plot(t_us, k + change, color=COLORS["red"], lw=1.2)
+    ax.set(
         xlabel="time after the emission (us)", ylabel="frame", ylim=(len(traces), -1)
     )
     titled(
-        axs[2],
+        ax,
         "C   One cap's echo, frame after frame",
         "Grey: the raw echo, almost the same in every frame (still tissue).\n"
         "Red: what changes from frame to frame: the moving blood.",
     )
+
+
+def step3_figure(timeline, bmode, slow_time):
+    """A: emission timing. B: one beamformed frame. C: one cap's echo over the packet."""
+    fig, axs = plt.subplots(1, 3, figsize=(19, 5.8), layout="constrained")
+    _timeline_panel(axs[0], timeline)
+    _bmode_panel(axs[1], bmode)
+    _slow_time_panel(axs[2], slow_time)
     return fig
 
 
-def step3_velocity_figure(depth_mm, rf, iq, prf, echo_frequency, truth):
-    """From one voxel's echo over the packet to one velocity.
-
-    `rf`: (frames, depth) beamformed echo on a short depth line through the voxel;
-    `iq`: (frames,) the voxel's IQ value after the clutter filter; `truth`: the true
-    velocity along this voxel's direction (m/s).
-    """
-    fig, axs = plt.subplots(
-        1, 3, figsize=(13, 4.6), layout="constrained", width_ratios=[1, 1, 1.1]
-    )
-    frames = np.arange(len(rf))
-    rf = rf / np.abs(rf).max()
-    blood = rf - rf.mean(axis=0)
-    blood /= np.abs(blood).max()
+def _raw_echo_panel(ax, depth_mm, rf):
     for trace in rf:
-        axs[0].plot(depth_mm, trace, color=COLORS["faint"], lw=1.2)
-    axs[0].plot(depth_mm, rf.mean(axis=0), color=COLORS["ink"], lw=2.2)
-    axs[0].set(xlabel="depth (mm)", yticks=[], ylim=(-1.1, 1.1))
-    titled(axs[0], "A   Raw echo, 8 frames", "Grey: each frame. Black: their mean.")
+        ax.plot(depth_mm, trace, color=COLORS["faint"], lw=1.2)
+    ax.plot(depth_mm, rf.mean(axis=0), color=COLORS["ink"], lw=2.2)
+    ax.set(xlabel="depth (mm)", yticks=[], ylim=(-1.1, 1.1))
+    titled(ax, "A   Raw echo, 8 frames", "Grey: each frame. Black: their mean.")
 
-    # Follow one crest of the blood echo from frame to frame.
+
+def _blood_echo_panel(ax, depth_mm, blood):
+    """The blood echo frame after frame, with one crest followed as it moves."""
+    frames = np.arange(len(blood))
     crests = [depth_mm[len(depth_mm) // 2]]
     for trace in blood:
         near = np.abs(depth_mm - crests[-1]) < 0.2
         crests.append(depth_mm[near][np.argmax(trace[near])])
     for k, trace in enumerate(blood):
-        axs[1].plot(depth_mm, k - 0.45 * trace, color=COLORS["red"], lw=1.4)
-    axs[1].plot(crests[1:], frames - 0.45, "o--", color=COLORS["ink"], lw=1, ms=4)
+        ax.plot(depth_mm, k - 0.45 * trace, color=COLORS["red"], lw=1.4)
+    ax.plot(crests[1:], frames - 0.45, "o--", color=COLORS["ink"], lw=1, ms=4)
+    ax.set(
+        xlabel="depth (mm)",
+        ylabel="frame",
+        ylim=(len(blood) - 0.4, -0.7),
+        yticks=frames,
+        yticklabels=frames + 1,
+    )
+    titled(ax, "B   Mean removed: the blood", "Dots: one crest, frame after frame.")
 
-    # Kasai: the mean phase turn between frames is the echo's shift per frame.
+
+def _kasai_panel(ax, iq, prf, echo_frequency, truth):
+    """Kasai: the mean phase turn between frames is the echo's shift per frame."""
+    frames = np.arange(len(iq))
     r1 = np.mean(np.conj(iq[:-1]) * iq[1:])
     mm_per_rad = 1e3 * C_SOUND / (4 * np.pi * echo_frequency)
     shift = -mm_per_rad * np.unwrap(np.angle(iq) - np.angle(iq[0]))
     fitted = -mm_per_rad * np.angle(r1) * frames
-    axs[1].set(
-        xlabel="depth (mm)",
-        ylabel="frame",
-        ylim=(len(rf) - 0.4, -0.7),
-        yticks=frames,
-        yticklabels=frames + 1,
-    )
-    titled(axs[1], "B   Mean removed: the blood", "Dots: one crest, frame after frame.")
-
     time_ms = 1e3 * frames / prf
     velocity = -C_SOUND * prf / (4 * np.pi * echo_frequency) * np.angle(r1)
-    axs[2].plot(time_ms, 1e3 * shift, "o", color=COLORS["red"], ms=7)
-    axs[2].plot(time_ms, 1e3 * fitted, "--", color=COLORS["ink"])
-    axs[2].plot(time_ms, truth * time_ms * 1e3, ":", color=COLORS["muted"])
-    axs[2].text(
+    ax.plot(time_ms, 1e3 * shift, "o", color=COLORS["red"], ms=7)
+    ax.plot(time_ms, 1e3 * fitted, "--", color=COLORS["ink"])
+    ax.plot(time_ms, truth * time_ms * 1e3, ":", color=COLORS["muted"])
+    ax.text(
         0.04,
         0.95,
         f"slope = {velocity:.2f} m/s" + chr(10) + f"true    {truth:.2f} m/s",
-        transform=axs[2].transAxes,
+        transform=ax.transAxes,
         va="top",
         family="monospace",
         fontsize=10,
     )
-    axs[2].set(xlabel="time (ms)", ylabel="shift along the beam (um)")
+    ax.set(xlabel="time (ms)", ylabel="shift along the beam (um)")
     titled(
-        axs[2],
+        ax,
         "C   Shift over time = speed",
         "Dots: each frame. Dashed: Kasai. Dotted: true.",
     )
+
+
+def step3_velocity_figure(depth_mm, rf, iq, prf, echo_frequency, truth):
+    """One voxel's echo to one velocity. `rf` (frames, depth): echo on a depth line through
+    the voxel; `iq` (frames,): its clutter-filtered IQ; `truth`: true projected speed (m/s)."""
+    fig, axs = plt.subplots(
+        1, 3, figsize=(13, 4.6), layout="constrained", width_ratios=[1, 1, 1.1]
+    )
+    rf = rf / np.abs(rf).max()
+    blood = rf - rf.mean(axis=0)
+    blood /= np.abs(blood).max()
+    _raw_echo_panel(axs[0], depth_mm, rf)
+    _blood_echo_panel(axs[1], depth_mm, blood)
+    _kasai_panel(axs[2], iq, prf, echo_frequency, truth)
     return fig
 
 
-def projection_scheme(ax, positions, petal_masks, source, palette):
+# %% Step 4: the receive groups, their projections, the fitted vectors.
+def _projection_sketch_panel(ax, positions, petal_masks, source, palette):
     """Side view (x, depth) of how one voxel gets several projections of one velocity."""
     point = VESSEL_CENTER_MM[[0, 2]]
     ax.grid(False)
@@ -756,27 +692,16 @@ def projection_scheme(ax, positions, petal_masks, source, palette):
     )
 
 
-def step4_figure(
-    positions, petal_masks, source, maps, velocity, flow_power, residual, axes
-):
-    palette = [COLORS[k] for k in ("ink", "blue", "orange", "aqua", "violet")]
-    fig, panels = plt.subplot_mosaic(
-        [["A", "B"], ["m0", "m3"], ["m1", "m4"], ["m2", "m5"], ["D", "D"]],
-        figsize=(12, 15),
-        layout="constrained",
-        height_ratios=[4.6, 1.8, 1.8, 1.8, 4.0],
-    )
-    fig.get_layout_engine().set(h_pad=0.06, w_pad=0.06)
-    left, right = panels["A"], panels["B"]
+def _receive_groups_panel(ax, positions, petal_masks, palette):
     probe_axes(
-        left,
+        ax,
         positions,
         "A   Five receive groups",
         "The centre and four outer petals.",
     )
     for k, mask in enumerate(petal_masks):
-        left.scatter(*positions[mask, :2].T, s=22, color=palette[k])
-        left.text(
+        ax.scatter(*positions[mask, :2].T, s=22, color=palette[k])
+        ax.text(
             *positions[mask, :2].mean(axis=0),
             str(k + 1),
             fontsize=16,
@@ -786,9 +711,11 @@ def step4_figure(
             color="white",
             bbox={"boxstyle": "circle", "fc": palette[k], "ec": "none"},
         )
-    projection_scheme(right, positions, petal_masks, source, palette)
+
+
+def _projection_maps_panel(fig, grid, maps, axes, palette):
+    """Six small maps on the vessel cut: the projected speed each group measures."""
     s, t, _ = vessel_cut(float(np.diff(axes["z_mm"][:2])[0]))
-    grid = [panels[f"m{k}"] for k in range(6)]
     for k, (ax, (name, image)) in enumerate(zip(grid, maps.items())):
         ax.grid(False)
         shown = ax.imshow(
@@ -808,18 +735,37 @@ def step4_figure(
     for ax in (grid[2], grid[5]):
         ax.set_xlabel("along the vessel (mm)")
     fig.colorbar(shown, ax=grid, label="projected speed (m/s)", shrink=0.7)
-    ax = panels["D"]
-    arrows = flow_cut(ax, velocity, flow_power, residual, axes)
-    fig.colorbar(arrows, ax=ax, label="measured speed (m/s)", shrink=0.9)
+
+
+def step4_figure(
+    positions, petal_masks, source, maps, velocity, flow_power, residual, axes
+):
+    """A: receive groups. B: projections of one voxel. C: each group's map. D: the fit."""
+    palette = [COLORS[k] for k in ("ink", "blue", "orange", "aqua", "violet")]
+    fig, panels = plt.subplot_mosaic(
+        [["A", "B"], ["m0", "m3"], ["m1", "m4"], ["m2", "m5"], ["D", "D"]],
+        figsize=(12, 15),
+        layout="constrained",
+        height_ratios=[4.6, 1.8, 1.8, 1.8, 4.0],
+    )
+    fig.get_layout_engine().set(h_pad=0.06, w_pad=0.06)
+    _receive_groups_panel(panels["A"], positions, petal_masks, palette)
+    _projection_sketch_panel(panels["B"], positions, petal_masks, source, palette)
+    grid = [panels[f"m{k}"] for k in range(6)]
+    _projection_maps_panel(fig, grid, maps, axes, palette)
+    arrows = flow_cut(panels["D"], velocity, flow_power, residual, axes)
+    fig.colorbar(arrows, ax=panels["D"], label="measured speed (m/s)", shrink=0.9)
     titled(
-        ax,
+        panels["D"],
         "D   The five projections fitted into one vector per voxel",
         "Colour: measured. White: true. Yellow: vessel wall.",
     )
     return fig
 
 
+# %% Step 5: the seven designs, their maps and their numbers.
 def step5_figure(designs, axes):
+    """One flow cut per design with its three headline numbers, and a reading guide."""
     fig, axs = plt.subplots(4, 2, figsize=(16, 15), layout="constrained")
     for ax, (title, estimate, numbers) in zip(axs.flat, designs):
         arrows = flow_cut(ax, *estimate, axes, pool_mm=(2 * POOL_MM, POOL_MM))
@@ -858,9 +804,8 @@ def step5_figure(designs, axes):
 
 
 def step5_numbers_figure(scores):
-    """Every number behind the ranking, one row per design: the error of each velocity
-    component (mean +- SD), the direction error, the error per third of the tube, and
-    detection."""
+    """Every number behind the ranking, one row per design: error per component,
+    direction error, error per third of the tube, and detection."""
     titles = list(scores)
     values = list(scores.values())
     rows = np.arange(len(values))
@@ -872,10 +817,11 @@ def step5_numbers_figure(scores):
         sharey=True,
         width_ratios=[2.2, 1, 1, 1],
     )
-    for ax in axs:
+    for ax in axs:  # zebra rows, one per design
         for row in rows[1::2]:
             ax.axhspan(row - 0.5, row + 0.5, color=COLORS["grid"], alpha=0.6, lw=0)
         ax.grid(axis="y", visible=False)
+    # A: mean +- SD error of each velocity component.
     components = zip(
         ("vx", "vy", "vz (depth)"), ("blue", "orange", "aqua"), (-0.25, 0, 0.25)
     )
@@ -902,6 +848,7 @@ def step5_numbers_figure(scores):
     )
     titled(axs[0], "A   Each component", "Closer to 0 and shorter is better.")
 
+    # B: angle between measured and true velocity.
     mean, spread = np.transpose([v["direction"] for v in values])
     axs[1].barh(rows, mean, 0.55, color="#9aa4b2")
     axs[1].errorbar(
@@ -910,6 +857,7 @@ def step5_numbers_figure(scores):
     axs[1].set(xlabel="direction error (deg)", xlim=(0, None))
     titled(axs[1], "B   Direction", "Mean +- SD.")
 
+    # C: systematic error in each third of the tube.
     thirds = zip(
         ("shallow", "middle", "deep"), ("violet", "yellow", "ink"), (-0.25, 0, 0.25)
     )
@@ -932,6 +880,7 @@ def step5_numbers_figure(scores):
     )
     titled(axs[2], "C   Along the tube", "Each third on its own.")
 
+    # D: precision and recall of the shown arrows.
     for key, color, shift in (("precision", "blue", -0.15), ("recall", "aqua", 0.15)):
         axs[3].barh(
             rows + shift, [v[key] for v in values], 0.3, color=COLORS[color], label=key
@@ -944,55 +893,60 @@ def step5_numbers_figure(scores):
     return fig
 
 
+def _design_sketch(ax, positions, d):
+    """TX caps (stars), RX groups (shaded), compounding mode, and the sign matrix."""
+    probe_axes(ax, positions, d["title"], d["caption"])
+    ax.set(xlabel="", ylabel="")
+    ax.add_patch(
+        plt.Circle(
+            (0, 0), APERTURE_RADIUS_MM / 2, color=COLORS["ink"], alpha=0.07, lw=0
+        )
+    )
+    for k in range(d["rx_petals"]):
+        centre = 360 * k / d["rx_petals"]
+        ax.add_patch(
+            Wedge(
+                (0, 0),
+                APERTURE_RADIUS_MM,
+                centre - 45,
+                centre + 45,
+                width=APERTURE_RADIUS_MM / 2,
+                alpha=0.08,
+                color=plt.get_cmap("tab10")(k),
+            )
+        )
+    ax.scatter(
+        *positions[d["caps"], :2].T,
+        s=300,
+        marker="*",
+        color=COLORS["red"],
+        edgecolor="white",
+        zorder=3,
+    )
+    ax.text(
+        0.02,
+        0.02,
+        "COMPOUNDED  +" if d["compound_tx"] else "APART  x",
+        transform=ax.transAxes,
+        fontsize=13,
+        fontweight="bold",
+        color=COLORS["blue"] if d["compound_tx"] else COLORS["orange"],
+    )
+    inset = ax.inset_axes([0.74, 0.72, 0.26, 0.26])
+    n = len(d["caps"])
+    signs = hadamard(n) if d["coded"] else np.eye(n)
+    inset.imshow(signs, cmap="bwr", vmin=-1, vmax=1)
+    inset.set(xticks=[], yticks=[], xlabel="cap", ylabel="emission")
+    inset.set_title("+-1 signs" if d["coded"] else "one cap each", fontsize=8.5)
+
+
 def step5_designs_figure(positions, designs):
     """One sketch per design: which caps fire (TX), how their images are combined,
     which groups listen (RX), and the emission x cap sign matrix of one frame."""
     fig, axs = plt.subplots(2, 4, figsize=(20, 12.5), layout="constrained")
     fig.get_layout_engine().set(h_pad=0.25)
     for ax, d in zip(axs.flat, designs):
-        probe_axes(ax, positions, d["title"], d["caption"])
-        ax.set(xlabel="", ylabel="")
-        ax.add_patch(
-            plt.Circle(
-                (0, 0), APERTURE_RADIUS_MM / 2, color=COLORS["ink"], alpha=0.07, lw=0
-            )
-        )
-        for k in range(d["sectors"]):
-            centre = 360 * k / d["sectors"]
-            ax.add_patch(
-                Wedge(
-                    (0, 0),
-                    APERTURE_RADIUS_MM,
-                    centre - 45,
-                    centre + 45,
-                    width=APERTURE_RADIUS_MM / 2,
-                    alpha=0.08,
-                    color=plt.get_cmap("tab10")(k),
-                )
-            )
-        ax.scatter(
-            *positions[d["caps"], :2].T,
-            s=300,
-            marker="*",
-            color=COLORS["red"],
-            edgecolor="white",
-            zorder=3,
-        )
-        ax.text(
-            0.02,
-            0.02,
-            "COMPOUNDED  +" if d["compounded"] else "APART  x",
-            transform=ax.transAxes,
-            fontsize=13,
-            fontweight="bold",
-            color=COLORS["blue"] if d["compounded"] else COLORS["orange"],
-        )
-        inset = ax.inset_axes([0.74, 0.72, 0.26, 0.26])
-        n = len(d["caps"])
-        signs = hadamard(n) if d["coded"] else np.eye(n)
-        inset.imshow(signs, cmap="bwr", vmin=-1, vmax=1)
-        inset.set(xticks=[], yticks=[], xlabel="cap", ylabel="emission")
-        inset.set_title("+-1 signs" if d["coded"] else "one cap each", fontsize=8.5)
+        _design_sketch(ax, positions, d)
     legend = axs.flat[-1]
     legend.set_axis_off()
     legend.text(
@@ -1023,7 +977,9 @@ def step5_designs_figure(positions, designs):
     return fig
 
 
+# %% Step 6: the ranking and the best design in 3-D.
 def step6_figure(scores, control, image_3d):
+    """A: errors per design (+ the design 7 control). B: detection. C: design 7 in 3-D."""
     fig, axs = plt.subplots(
         1, 3, figsize=(21, 6.5), layout="constrained", width_ratios=[1, 1, 1.3]
     )

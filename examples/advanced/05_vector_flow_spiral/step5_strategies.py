@@ -46,12 +46,13 @@ import numpy as np
 
 from settings import OUT, PACKET, SETTINGS
 from step2_design_transmits import DESIGNS, decode
-from step3_acquire_rf import acquire
+from step3_acquire_rf import acquire, frame_coords
 from step4_doppler_and_receive import (
     add_receiver_noise,
-    fit,
-    measure,
+    fit_velocity,
     petals,
+    positions,
+    projections,
     receiver_noise_sigma,
 )
 
@@ -61,166 +62,133 @@ RESULTS_FILE = OUT / "ladder.pkl"
 class Strategy(NamedTuple):
     design: str  # the acquisition of step 3
     frames: int
-    compounded: bool  # caps coherently compounded into one image, or kept apart
-    sectors: int  # outer receive petals, 90 degrees wide each
+    compound_tx: bool  # TX caps coherently compounded into one image, or kept apart
+    rx_petals: int  # outer receive petals, 90 degrees wide each
     k_shift: bool  # direction from the k shift (True) or the mean path (False)
     title: str
 
 
 # %% The seven designs, each changing one thing.
+FOUR, EIGHT, SIXTEEN = DESIGNS  # the design names of step 2
 STRATEGIES = [
+    Strategy(FOUR, PACKET, True, 4, False, "Design 1: is the simplest design enough?"),
+    Strategy(EIGHT, PACKET, False, 4, False, "Design 2: do transmit angles help?"),
     Strategy(
-        "4 central caps",
-        PACKET,
-        True,
-        4,
-        False,
-        "Design 1: is the simplest design enough?",
+        EIGHT, PACKET, True, 4, False, "Design 3: compound the caps, lower the floor?"
     ),
-    Strategy(
-        "8 caps on two rings",
-        PACKET,
-        False,
-        4,
-        False,
-        "Design 2: do transmit angles help?",
-    ),
-    Strategy(
-        "8 caps on two rings",
-        PACKET,
-        True,
-        4,
-        False,
-        "Design 3: compound the caps, lower the floor?",
-    ),
-    Strategy(
-        "8 caps on two rings",
-        PACKET,
-        True,
-        4,
-        True,
-        "Design 4: k-shift directions?",
-    ),
-    Strategy(
-        "16 caps on two rings", PACKET, True, 4, True, "Design 5: more caps per frame?"
-    ),
-    Strategy(
-        "16 caps on two rings", PACKET, True, 8, True, "Design 6: more receive angles?"
-    ),
-    Strategy(
-        "16 caps on two rings", 2 * PACKET, True, 8, True, "Design 7: more frames?"
-    ),
+    Strategy(EIGHT, PACKET, True, 4, True, "Design 4: k-shift directions?"),
+    Strategy(SIXTEEN, PACKET, True, 4, True, "Design 5: more caps per frame?"),
+    Strategy(SIXTEEN, PACKET, True, 8, True, "Design 6: more receive angles?"),
+    Strategy(SIXTEEN, 2 * PACKET, True, 8, True, "Design 7: more frames?"),
 ]
 
 
 # %% Estimate the velocity map of one design.
-def estimate(rf, coords, events, strategy, first=0):
-    """Fitted velocity, flow power and misfit of one design, from frame `first` on."""
+def estimate(rf, coords, events, strategy, first_frame=0):
+    """Fitted (velocity, flow power, misfit) of one design from `first_frame` on,
+    with the voxels and axes."""
     n = len(events)
-    part = slice(first * n, (first + strategy.frames) * n)
-    groups = [range(n)] if strategy.compounded else [[i] for i in range(n)]
-    measured, directions, power, voxels, axes = measure(
+    part = slice(first_frame * n, (first_frame + strategy.frames) * n)
+    tx_groups = [range(n)] if strategy.compound_tx else [[i] for i in range(n)]
+    measured, directions, power, voxels, axes = projections(
         rf[part],
-        {**coords, "t0_per_event": coords["t0_per_event"][part]},
+        frame_coords(coords, part),
         events,
-        groups,
-        petals(strategy.sectors),
+        tx_groups,
+        petals(strategy.rx_petals),
         strategy.k_shift,
     )
-    return fit(measured, directions, power), voxels, axes
+    return fit_velocity(measured, directions, power), voxels, axes
 
 
-# %% Run: score every design (or redraw from the cache with --figures).
-if __name__ == "__main__":
-    from helpers import (
-        save,
-        score,
-        step5_designs_figure,
-        step5_figure,
-        step5_numbers_figure,
-    )
-    from step4_doppler_and_receive import positions
+def estimate_all():
+    """Every design's map, plus design 7's control: its two 8-frame halves averaged."""
+    sigma = receiver_noise_sigma(*acquire(DESIGNS[FOUR]))
+    maps = {}
+    for name, design in DESIGNS.items():
+        rf, coords, events = acquire(design)
+        rf = add_receiver_noise(rf, sigma)
+        if design.coded:
+            rf = decode(rf, len(events))
+        for strategy in (s for s in STRATEGIES if s.design == name):
+            print(strategy.title)
+            maps[strategy.title], voxels, axes = estimate(rf, coords, events, strategy)
+        if name == SIXTEEN:
+            half = STRATEGIES[-1]._replace(frames=PACKET)
+            halves = [estimate(rf, coords, events, half, f)[0] for f in (0, PACKET)]
+            control_map = (halves[0][0] + halves[1][0]) / 2
+    return maps, control_map, voxels, axes
 
+
+def load_saved():
+    """The maps of the last full run, for `--figures`."""
+    saved = pickle.loads(RESULTS_FILE.read_bytes())
+    if saved["settings"] != SETTINGS:
+        sys.exit("settings.py changed since the last full run: run without --figures")
+    # Matched by position, so renamed titles still find their maps.
+    maps = dict(zip((s.title for s in STRATEGIES), saved["maps"].values()))
+    return maps, saved["control map"], saved["voxels"], saved["axes"]
+
+
+def design_sketches():
+    """Title, caption and layout of each design, for the sketch figure."""
     sketches = []
     for strategy in STRATEGIES:
         design = DESIGNS[strategy.design]
         n = len(design.caps)
-        receive = f"centre + {strategy.sectors} petals"
-        projections = (1 if strategy.compounded else n) * (strategy.sectors + 1)
+        count = (1 if strategy.compound_tx else n) * (strategy.rx_petals + 1)
+        firing = "Hadamard" if design.coded else "one by one"
+        direction = "k shift" if strategy.k_shift else "mean path"
         sketches.append(
             {
                 "title": strategy.title,
                 "caption": (
-                    f"TX: {n} caps, {'Hadamard' if design.coded else 'one by one'}, "
-                    f"{strategy.frames} frames\n"
-                    f"RX: {receive} -> {projections} projections\n"
-                    f"direction: {'k shift' if strategy.k_shift else 'mean path'}"
+                    f"TX: {n} caps, {firing}, {strategy.frames} frames\n"
+                    f"RX: centre + {strategy.rx_petals} petals -> {count} projections\n"
+                    f"direction: {direction}"
                 ),
                 "caps": design.caps,
                 "coded": design.coded,
-                "compounded": strategy.compounded,
-                "sectors": strategy.sectors,
+                "compound_tx": strategy.compound_tx,
+                "rx_petals": strategy.rx_petals,
             }
         )
-    save(step5_designs_figure(positions, sketches), "step5_designs")
+    return sketches
 
-    if "--figures" in sys.argv:  # redraw from the maps of the last full run
-        saved = pickle.loads(RESULTS_FILE.read_bytes())
-        if saved["settings"] != SETTINGS:
-            sys.exit(
-                "settings.py changed since the last full run: run without --figures"
-            )
-        # Keyed by position, so renamed titles still find their maps.
-        maps = dict(zip((s.title for s in STRATEGIES), saved["maps"].values()))
-        mean_map = saved["control map"]
-        voxels, axes = saved["voxels"], saved["axes"]
+
+# %% Run: score every design (or redraw from the saved maps with --figures).
+if __name__ == "__main__":
+    from figures import save, step5_designs_figure, step5_figure, step5_numbers_figure
+    from scoring import score
+
+    save(step5_designs_figure(positions, design_sketches()), "step5_designs")
+    if "--figures" in sys.argv:
+        maps, control_map, voxels, axes = load_saved()
     else:
-        sigma = receiver_noise_sigma(*acquire(DESIGNS["4 central caps"]))
-        maps = {}
-        for name, design in DESIGNS.items():
-            rf, coords, events = acquire(design)
-            rf = add_receiver_noise(rf, sigma)
-            if design.coded:
-                rf = decode(rf, len(events))
-            for strategy in (s for s in STRATEGIES if s.design == name):
-                print(strategy.title)
-                maps[strategy.title], voxels, axes = estimate(
-                    rf, coords, events, strategy
-                )
-            if name == "16 caps on two rings":
-                halves = [
-                    estimate(
-                        rf, coords, events, STRATEGIES[-1]._replace(frames=PACKET), f
-                    )
-                    for f in (0, PACKET)
-                ]
-                mean_map = (halves[0][0][0] + halves[1][0][0]) / 2
+        maps, control_map, voxels, axes = estimate_all()
 
     # Scores are cheap: always recomputed from the maps, so a new score needs no rerun.
-    results = {title: score(*fitted, voxels) for title, fitted in maps.items()}
-    for title, numbers in results.items():
+    scores = {title: score(*fitted, voxels) for title, fitted in maps.items()}
+    for title, numbers in scores.items():
         print(
             title,
             {k: round(float(v), 1) for k, v in numbers.items() if np.ndim(v) == 0},
         )
-    fitted = maps[STRATEGIES[-1].title]
-    control = score(mean_map, *fitted[1:], voxels)["systematic"]
+    best = maps[STRATEGIES[-1].title]
+    control = score(control_map, *best[1:], voxels)["systematic"]
     print(f"design 7, two 8-frame maps averaged: systematic {control:.1f} %")
-    shown = [(title, maps[title], results[title]) for title in maps]
 
-    RESULTS_FILE.write_bytes(
-        pickle.dumps(
-            {
-                "settings": SETTINGS,
-                "maps": maps,  # (velocity, flow power, misfit) of every design
-                "control map": mean_map,
-                "scores": results,
-                "control": control,
-                "best": fitted,
-                "voxels": voxels,
-                "axes": axes,
-            }
-        )
-    )
+    results = {
+        "settings": SETTINGS,
+        "maps": maps,  # (velocity, flow power, misfit) of every design
+        "control map": control_map,
+        "scores": scores,
+        "control": control,
+        "best": best,
+        "voxels": voxels,
+        "axes": axes,
+    }
+    RESULTS_FILE.write_bytes(pickle.dumps(results))
+    shown = [(title, maps[title], scores[title]) for title in maps]
     save(step5_figure(shown, axes), "step5_ladder")
-    save(step5_numbers_figure(results), "step5_numbers")
+    save(step5_numbers_figure(scores), "step5_numbers")

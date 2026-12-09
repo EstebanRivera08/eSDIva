@@ -52,14 +52,13 @@ from step1_probe_and_phantom import (
     beamform,
     central_caps,
     diverging_transmits,
-    listening_probe,
     make_simulator,
+    probe_at_virtual_sources,
     spiral_positions,
+    unit,
 )
 
-ECHO_FREQUENCY_HZ = (
-    0.68e6  # measured on the beamformed echo (step 4), not the 1 MHz drive
-)
+ECHO_FREQUENCY_HZ = 0.68e6  # measured on the beamformed echo (step 4), not the drive
 BEAM_RADIUS_MM = VESSEL_CENTER_MM[2] * np.tan(np.deg2rad(CAP_BEAM_HALF_ANGLE_DEG))
 positions = spiral_positions()
 
@@ -76,6 +75,14 @@ def caps_on_ring(count, radius_mm, rotation_deg=0.0):
     return np.array(chosen)
 
 
+def two_rings(per_ring):
+    """`per_ring` caps at 1/2 and at 3/4 of the beam radius, the outer ring turned by
+    half a step so no two caps line up."""
+    inner = caps_on_ring(per_ring, BEAM_RADIUS_MM / 2)
+    outer = caps_on_ring(per_ring, 0.75 * BEAM_RADIUS_MM, rotation_deg=180 / per_ring)
+    return np.concatenate([inner, outer])
+
+
 class Design(NamedTuple):
     caps: np.ndarray
     coded: bool  # Hadamard-coded firing
@@ -86,37 +93,19 @@ class Design(NamedTuple):
 DESIGNS = {
     "4 central caps": Design(central_caps(positions), False, PACKET, "RF_4_central"),
     "8 caps on two rings": Design(
-        np.concatenate(
-            [
-                caps_on_ring(4, BEAM_RADIUS_MM / 2),
-                caps_on_ring(4, 0.75 * BEAM_RADIUS_MM, rotation_deg=45),
-            ]
-        ),
-        True,
-        PACKET,
-        "RF_8_at_two_rings_Hadamard",
+        two_rings(4), True, PACKET, "RF_8_at_two_rings_Hadamard"
     ),
+    # Design 7 of step 5 uses all 2 x PACKET frames, the others the first PACKET.
     "16 caps on two rings": Design(
-        np.concatenate(
-            [
-                caps_on_ring(8, BEAM_RADIUS_MM / 2),
-                caps_on_ring(8, 0.75 * BEAM_RADIUS_MM, rotation_deg=22.5),
-            ]
-        ),
-        True,
-        2 * PACKET,  # design 7 of step 5 uses all of it, the others the first PACKET
-        f"RF_16_caps_Hadamard_{2 * PACKET}_frames",
+        two_rings(8), True, 2 * PACKET, f"RF_16_caps_Hadamard_{2 * PACKET}_frames"
     ),
 }
 
 
 # %% Hadamard coding: every cap fires every emission, with a sign.
 def hadamard_coded(events):
-    """The same caps, all fired at every emission, signs from one Hadamard row each.
-
-    n caps take n emissions per frame, as when fired one by one, but each emission
-    carries n caps of energy. n must be a power of 2.
-    """
+    """n caps all fired at every emission, signs from one Hadamard row each: n emissions
+    per frame as one by one, but n caps of energy each (n a power of 2)."""
     return [
         {
             "delays": sum(e["delays"] for e in events),
@@ -127,11 +116,8 @@ def hadamard_coded(events):
 
 
 def decode(coded_rf, n):
-    """Back to one cap per emission, frame by frame: H^-1 = H^T / n.
-
-    Echoes add in phase over the n rows and receiver noise does not, so each decoded
-    image has sqrt(n) more SNR than one cap fired alone.
-    """
+    """Back to one cap per emission, frame by frame: H^-1 = H^T / n. Echoes add in
+    phase over the n rows, noise does not: sqrt(n) more SNR than one cap alone."""
     frames = coded_rf.reshape(-1, n, *coded_rf.shape[1:])
     decoded = np.einsum("ij,fi...->fj...", hadamard(n), frames) / n
     return decoded.reshape(coded_rf.shape).astype(np.float32)
@@ -140,35 +126,26 @@ def decode(coded_rf, n):
 # %% Which speeds a design can measure.
 def velocity_window(prf_doppler, frames=PACKET):
     """Lowest and highest projected speed (m/s) one design can measure.
-
-    Bottom: where subtracting the mean of `frames` frames passes half the power of a
-    slow-time tone (found numerically). Top: the Nyquist velocity.
-    """
+    Bottom: half-power cutoff of the mean-subtraction clutter filter; top: Nyquist."""
     shifts = np.linspace(0, 0.5, 2001)  # Doppler shift / PRF
     tones = np.exp(2j * np.pi * np.outer(np.arange(frames), shifts))
     passed = np.mean(np.abs(tones - tones.mean(axis=0)) ** 2, axis=0)
     cutoff = shifts[np.argmax(passed >= 0.5)]
-    return (
-        C * cutoff * prf_doppler / (2 * ECHO_FREQUENCY_HZ),
-        C * prf_doppler / (4 * ECHO_FREQUENCY_HZ),
-    )
+    low = C * cutoff * prf_doppler / (2 * ECHO_FREQUENCY_HZ)
+    return low, C * prf_doppler / (4 * ECHO_FREQUENCY_HZ)
 
 
-def paper_projections(caps):
-    """|v . (a_tx + a_rx) / 2| at the vessel centre, core speeds 0.25-0.5 m/s, for every
-    cap and five receivers: the probe centre and four petal centres (about 0.7 of the
-    aperture radius out)."""
+def projected_speeds(caps):
+    """|v . (a_tx + a_rx) / 2| at the vessel centre for core speeds 0.25 and 0.5 m/s,
+    for every cap and 5 receivers: probe centre and 4 petal centres (0.7 radius out)."""
     receivers = np.array([[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]]) * 0.7
     receivers = np.column_stack([APERTURE_RADIUS_MM * receivers, np.zeros(5)])
     sources = positions[caps] + [0, 0, VIRTUAL_SOURCE_DEPTH_MM]
-    a_tx = VESSEL_CENTER_MM - sources
-    a_rx = VESSEL_CENTER_MM - receivers
-    a_tx /= np.linalg.norm(a_tx, axis=-1, keepdims=True)
-    a_rx /= np.linalg.norm(a_rx, axis=-1, keepdims=True)
+    a_tx = unit(VESSEL_CENTER_MM - sources)
+    a_rx = unit(VESSEL_CENTER_MM - receivers)
     direction = (a_tx[:, None] + a_rx[None]) / 2
-    return (
-        np.abs(direction @ FLOW_DIRECTION).ravel()[:, None] * [0.5, 1] * PEAK_VELOCITY
-    )
+    cosine = np.abs(direction @ FLOW_DIRECTION).ravel()
+    return cosine[:, None] * [0.5, 1] * PEAK_VELOCITY
 
 
 # %% Can caps fire together? Image one point.
@@ -179,7 +156,8 @@ def point_image(events):
     rf, coords = make_simulator(positions).sequence_rf(point, [1.0], events)
     grid = {"x_extent": [-8, 8], "y_extent": [-0.25, 0.25], "z_extent": [44, 58]}
     grid |= {"dx": 0.2, "dy": 0.5, "dz": 0.05}
-    volume, axes = beamform(rf, coords, events, listening_probe(positions), grid)
+    probe = probe_at_virtual_sources(positions)
+    volume, axes = beamform(rf, coords, events, probe, grid)
     return axes["x_mm"], axes["z_mm"], np.abs(hilbert(volume, axis=-1)).max(axis=1)
 
 
@@ -197,42 +175,40 @@ def fired_together(group):
 
 # %% Run: the speed windows and the point images.
 if __name__ == "__main__":
-    from helpers import save, step2_figure
+    from figures import save, step2_figure
 
+    # 1. Emissions per frame -> Doppler PRF -> Nyquist velocity.
     print("emissions | Doppler PRF | Nyquist  | 8-frame packet")
     for n in (1, 4, 8, 16):
         prf = PRF_EMISSION / n
+        nyquist = C * prf / (4 * ECHO_FREQUENCY_HZ)
+        packet_ms = PACKET / prf * 1e3
         print(
-            f"{n:9d} | {prf / 1e3:7.2f} kHz | {C * prf / (4 * ECHO_FREQUENCY_HZ):4.2f} m/s"
-            f" | {PACKET / prf * 1e3:5.1f} ms"
+            f"{n:9d} | {prf / 1e3:7.2f} kHz | {nyquist:4.2f} m/s | {packet_ms:5.1f} ms"
         )
 
+    # 2. Speed window of each design against the speeds the vessel shows it.
     windows = {"rings": [BEAM_RADIUS_MM / 2, 0.75 * BEAM_RADIUS_MM]}
     speeds = {}
     for name, design in DESIGNS.items():
         windows[name] = velocity_window(PRF_EMISSION / len(design.caps))
-        speeds[name] = paper_projections(design.caps).ravel()
+        speeds[name] = projected_speeds(design.caps).ravel()
         low, high = windows[name]
         print(f"{name}: measures {low:.2f} to {high:.2f} m/s along one projection")
 
+    # 3. One cap against 2 and 4 caps fired together, on one point.
     pair = [DESIGNS["16 caps on two rings"].caps[k] for k in (0, 8)]
-    inner, outer = (
-        caps_on_ring(16, BEAM_RADIUS_MM / 2),
-        caps_on_ring(16, 0.75 * BEAM_RADIUS_MM, rotation_deg=11.25),
-    )
+    inner = caps_on_ring(16, BEAM_RADIUS_MM / 2)
+    outer = caps_on_ring(16, 0.75 * BEAM_RADIUS_MM, rotation_deg=11.25)
     point_images = {
         "1 cap": point_image(diverging_transmits(positions, pair[:1])),
         "2 caps fired together": point_image(fired_together(pair)),
-        "4 caps fired together": point_image(
-            fired_together([inner[0], inner[1], outer[0], outer[1]])
-        ),
+        "4 caps fired together": point_image(fired_together([*inner[:2], *outer[:2]])),
     }
     for name, (x, z, envelope) in point_images.items():
         i, k = np.unravel_index(envelope.argmax(), envelope.shape)
         print(f"{name}: the point at (0, 50) mm images at ({x[i]:.2f}, {z[k]:.2f}) mm")
 
     layouts = {name: design.caps for name, design in DESIGNS.items()}
-    save(
-        step2_figure(positions, layouts, windows, speeds, point_images),
-        "step2_transmit_design",
-    )
+    figure = step2_figure(positions, layouts, windows, speeds, point_images)
+    save(figure, "step2_transmit_design")
