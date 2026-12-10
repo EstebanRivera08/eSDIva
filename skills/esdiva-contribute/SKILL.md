@@ -102,7 +102,7 @@ Work on a branch in your fork; never commit to `main`.
 - **Docstrings are for ultrasound researchers, not programmers.** Explain the
   physics first and inline: name the quantity, give its units, say why. Every
   docstring and comment must stand alone — **never cite a markdown file** (no "see
-  `ARCHITECTURE.md`", no "see the module docstring"); those drift and the reader may
+  `README.md`", no "see the module docstring"); those drift and the reader may
   not have them. Private functions get the same care.
 - **Comment the why**, never the obvious. NumPy docstring format, `list[...]` /
   `tuple[...]` syntax, array shapes as `(X, Y, Z) numpy.ndarray`.

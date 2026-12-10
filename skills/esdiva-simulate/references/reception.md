@@ -537,3 +537,17 @@ numbers and treat CF as a ceiling.
 6. Beamform with `t_offset_s=0.0` and each event's own `t0`.
 7. Metrics: TGC estimated from speckle only, ROIs and margins scaled in PSF units
    (λz/D, not mm), plain DAS numbers, ~30 dB display window.
+
+## Symptom → first suspect
+
+| Symptom | First suspect |
+|---|---|
+| PSF wide, timing exact | missing impulse responses (checklist 1) |
+| Iso-range sidelobe arcs | missing IRs or too-bright wire |
+| Depth brightness banding | virtual-source coverage violated (checklist 2) |
+| Anechoic target filled (≫ PSF-sized) | clutter floor — check the received spectrum |
+| Point misplaced ~1 mm | delay-reference convention (beamform with each event's own `t0`) |
+| Whole image deep-shifted | foreign RF (raw Field II `calc_scat`) still carrying the pulse lag — set `t_offset_s` |
+| Metrics collapse on a new probe only | fixed-mm ROIs on a different PSF (checklist 7) |
+| Velocities low by a few %, flat vs radius | centre frequency taken from channel RF, not beamformed |
+| Doppler profile flattened at the vessel axis | out-of-plane averaging by an unfocused elevation aperture — real, not a bug |

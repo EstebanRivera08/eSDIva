@@ -19,7 +19,7 @@ computation (with `file:line`). Use it before grepping.
    pulse-centre lag and `t0` convention, plane-wave delays.
 3. `.claude/rules/attenuation.md` — causal power-law transfer function, the f0
    reference, the y=1 vs y≠1 phase.
-4. The gotcha list in `CLAUDE.md` / `ARCHITECTURE.md` for bugs not to reintroduce.
+4. The gotcha list in `CLAUDE.md` / `.claude/rules/risky-implementations.md` for bugs not to reintroduce.
 
 ## Scope the question with the graph before reading source
 If `graphify-out/` exists, start there — it returns a smaller, focused subgraph
