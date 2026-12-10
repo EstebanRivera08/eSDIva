@@ -10,8 +10,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\settings.json": {
-    "mtime": 1796115714.5550702,
-    "ast_hash": "5d6ecd96cf065b16e8bb9fbf5d7d8f0d",
+    "mtime": 1796912609.2912195,
+    "ast_hash": "c40efcce9bf83a5d7dd825daf7b53218",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\settings.local.json": {
@@ -520,8 +520,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\agents\\esdiva-physics.md": {
-    "mtime": 1796115714.5550702,
-    "ast_hash": "6cd3f3e7835f2fe3b1a864a8aee9549c",
+    "mtime": 1796912433.7106974,
+    "ast_hash": "ae14c19358101869973ff3cbfdaf5519",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\agents\\esdiva-plot.md": {
@@ -540,8 +540,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\rules\\coding-guidelines.md": {
-    "mtime": 1796389414.3957355,
-    "ast_hash": "41a84f8110ecee27bcd3a088e98785d9",
+    "mtime": 1796904601.2630036,
+    "ast_hash": "5a6a1e747b488f1bccc5f9e2cd9b534f",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\rules\\physics-context.md": {
@@ -550,8 +550,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\rules\\transducers.md": {
-    "mtime": 1796115714.5550702,
-    "ast_hash": "d66f5cab398b1f507bf5e091211c092e",
+    "mtime": 1796915091.7764242,
+    "ast_hash": "1ff3b124f139643dba5bb2b75982c1ec",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\skills\\graphify\\SKILL.md": {
@@ -609,19 +609,14 @@
     "ast_hash": "88a495e9bb8f76d26e3ae35fe37c625f",
     "semantic_hash": ""
   },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\ARCHITECTURE.md": {
-    "mtime": 1796389414.4065046,
-    "ast_hash": "01e8603bf36a6a9ad47aeed79a2c0b58",
-    "semantic_hash": ""
-  },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\CLAUDE.md": {
-    "mtime": 1796404607.114077,
-    "ast_hash": "40fe1d98e3850c29f9e53b8e48b057de",
+    "mtime": 1796915091.6978152,
+    "ast_hash": "61dd98c8bdbaa0a64354dcb3a73fb7ec",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\README.md": {
-    "mtime": 1796750186.1215734,
-    "ast_hash": "e51973c7a21dcd6145c80deda3375e9a",
+    "mtime": 1796819682.381946,
+    "ast_hash": "a497e9df001f071e1239cc77463e90a0",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\codecov.yml": {
@@ -855,8 +850,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva-contribute\\SKILL.md": {
-    "mtime": 1796115715.141273,
-    "ast_hash": "152c1e50ccd6b847b89a12ec421d5a69",
+    "mtime": 1796904593.2405958,
+    "ast_hash": "4a07935b27a51bd8b6eeeeb71946a55f",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva-sdi\\SKILL.md": {
@@ -895,8 +890,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva-simulate\\references\\reception.md": {
-    "mtime": 1796389414.4780383,
-    "ast_hash": "ed17377579e5be1a966c711134110ef8",
+    "mtime": 1796904561.7696743,
+    "ast_hash": "457ce246b876adb3a2fa748ba312166d",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva-simulate\\references\\transducers.md": {
@@ -1922,6 +1917,21 @@
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step7_vector_flow.gif": {
     "mtime": 1796750160.164009,
     "ast_hash": "0b768d08171ff44f15ae73f77e9fabaf",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\rules\\docs-and-skills.md": {
+    "mtime": 1796915091.7263508,
+    "ast_hash": "d554582dc40ab43311cd766f855fd293",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\rules\\risky-implementations.md": {
+    "mtime": 1796915091.7407491,
+    "ast_hash": "9cf7a50ee65e3111f705149a4008f250",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\rules\\simulation-pipeline.md": {
+    "mtime": 1796915091.7623408,
+    "ast_hash": "93c63f775907b4cca15427a8d2e972f2",
     "semantic_hash": ""
   }
 }
