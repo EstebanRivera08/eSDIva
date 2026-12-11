@@ -1,16 +1,16 @@
-# Graph Report - eSDIva  (2026-12-10)
+# Graph Report - eSDIva  (2026-12-11)
 
 ## Corpus Check
-- 268 files · ~4,134,787 words
+- 268 files · ~4,135,152 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 4360 nodes · 6093 edges · 375 communities (306 shown, 69 thin omitted)
+- 4395 nodes · 6134 edges · 383 communities (312 shown, 71 thin omitted)
 - Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 415 edges (avg confidence: 0.71)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `005bc8fa`
+- Built from commit: `2cc43e18`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -366,12 +366,20 @@
 - [[_COMMUNITY_Community 361|Community 361]]
 - [[_COMMUNITY_Community 362|Community 362]]
 - [[_COMMUNITY_Community 363|Community 363]]
+- [[_COMMUNITY_Community 364|Community 364]]
+- [[_COMMUNITY_Community 365|Community 365]]
 - [[_COMMUNITY_Community 366|Community 366]]
+- [[_COMMUNITY_Community 367|Community 367]]
+- [[_COMMUNITY_Community 368|Community 368]]
 - [[_COMMUNITY_Community 369|Community 369]]
 - [[_COMMUNITY_Community 370|Community 370]]
 - [[_COMMUNITY_Community 371|Community 371]]
 - [[_COMMUNITY_Community 372|Community 372]]
+- [[_COMMUNITY_Community 373|Community 373]]
 - [[_COMMUNITY_Community 374|Community 374]]
+- [[_COMMUNITY_Community 375|Community 375]]
+- [[_COMMUNITY_Community 376|Community 376]]
+- [[_COMMUNITY_Community 377|Community 377]]
 - [[_COMMUNITY_Community 380|Community 380]]
 - [[_COMMUNITY_Community 382|Community 382]]
 - [[_COMMUNITY_Community 383|Community 383]]
@@ -384,17 +392,17 @@
 3. `LinearArrayTransducer` - 51 edges
 4. `Reception` - 47 edges
 5. `Field` - 45 edges
-6. `ReceptionBase` - 38 edges
+6. `ReceptionBase` - 40 edges
 7. `causal_attenuation_tf()` - 34 edges
-8. `_make_emission()` - 27 edges
-9. `TestSequenceCheckpoint` - 27 edges
+8. `TestSequenceCheckpoint` - 28 edges
+9. `_make_emission()` - 27 edges
 10. `sim()` - 26 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `test_ease_rests_at_both_ends()` --calls--> `ease()`  [INFERRED]
-  tests/unit/test_scene_style.py → src/esdiva/plotting/scene_style.py
 - `emit()` --calls--> `Field`  [INFERRED]
   examples/advanced/01_rca_xam_sound_sheet/step1_xam_sequence.py → src/esdiva/fields.py
+- `frame()` --calls--> `look_at()`  [INFERRED]
+  examples/advanced/02_3d_phantom_volume/helpers.py → src/esdiva/plotting/scene_style.py
 - `matrix_probe()` --calls--> `MatrixArrayTransducer`  [INFERRED]
   examples/advanced/02_3d_phantom_volume/step1_define_phantom_TX_RX.py → src/esdiva/transducers/matrix.py
 - `make_zeus()` --calls--> `MatrixArrayTransducer`  [INFERRED]
@@ -407,7 +415,7 @@
 - 3-file cycle: `src/esdiva/transducers/__init__.py -> src/esdiva/transducers/saved_transducers.py -> src/esdiva/transducers/linear.py -> src/esdiva/transducers/__init__.py`
 - 3-file cycle: `src/esdiva/transducers/__init__.py -> src/esdiva/transducers/saved_transducers.py -> src/esdiva/transducers/matrix.py -> src/esdiva/transducers/__init__.py`
 
-## Communities (375 total, 69 thin omitted)
+## Communities (383 total, 71 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.20
@@ -434,8 +442,8 @@ Cohesion: 0.06
 Nodes (19): Tests for esdiva.transducers.linear.LinearArrayTransducer., Rim patches sit at z≈0; the centre is recessed to ≈ −sag (rim-referenced)., Dimensions are stored in SI units (metres)., On-axis focus should yield symmetric delays., When no frequency_Hz is given, a warning is printed., Element centers should be symmetric around x=0., All element centers sit on the z=0 plane., All element centers sit on the y=0 plane. (+11 more)
 
 ### Community 6 - "Community 6"
-Cohesion: 0.09
-Nodes (18): Four zero-amplitude points that pin the pulse-echo time grid.          The RF, Four zero-amplitude points that pin the pulse-echo time grid.          The RF, Open/create the checkpoint folder for ``sequence_rf``.          The fingerprin, Open/create the checkpoint folder for ``sequence_rf``.          The fingerprin, Open/create the checkpoint folder for ``sequence_rf``.          The fingerprin, Four zero-amplitude points that pin the pulse-echo time grid.          The RF, Four zero-amplitude points that pin the pulse-echo time grid.          The RF, Four zero-amplitude points that pin the pulse-echo time grid.          The RF (+10 more)
+Cohesion: 0.11
+Nodes (16): Four zero-amplitude points that pin the pulse-echo time grid.          The RF, Four zero-amplitude points that pin the pulse-echo time grid.          The RF, Four zero-amplitude points that pin the pulse-echo time grid.          The RF, Four zero-amplitude points that pin the pulse-echo time grid.          The RF, Four zero-amplitude points that pin the pulse-echo time grid.          The RF, Four zero-amplitude points that pin the pulse-echo time grid.          The RF, Resolve a static or per-event scatterer cloud into an event indexer., Resolve a static or per-event scatterer cloud into an event indexer. (+8 more)
 
 ### Community 7 - "Community 7"
 Cohesion: 0.06
@@ -458,8 +466,8 @@ Cohesion: 0.07
 Nodes (27): Spectral PE core: closed-form one-way SIR spectra, multiplied — no forward FFT., Spectral PE core: closed-form one-way SIR spectra, multiplied — no forward FFT., Spectral PE core: closed-form one-way SIR spectra, multiplied — no forward FFT., Spectral PE core: closed-form one-way SIR spectra, multiplied — no forward FFT., Spectral PE core: closed-form one-way SIR spectra, multiplied — no forward FFT., Spectral SDI PE core: closed-form one-way spectra, multiplied — no forward FFT., Spectral SDI PE core: closed-form one-way spectra, multiplied — no forward FFT., Lay per-element patch arrays out element-by-element, CSR-style.          The f (+19 more)
 
 ### Community 12 - "Community 12"
-Cohesion: 0.05
-Nodes (39): Add the wall-clock time of the enclosed block to ``self.time_log[key]``., Add the wall-clock time of the enclosed block to ``self.time_log[key]``., Transmitted pulse ``exc ⊛ ir`` at full length ``L + L_ir − 1`` (float32)., Add the wall-clock time of the enclosed block to ``self.time_log[key]``., Add the wall-clock time of the enclosed block to ``self.time_log[key]``., Add the wall-clock time of the enclosed block to ``self.time_log[key]``., Add the wall-clock time of the enclosed block to ``self.time_log[key]``., Compute h_sir summed over all patches, returns (T, P) float32.          Parame (+31 more)
+Cohesion: 0.09
+Nodes (21): Add the wall-clock time of the enclosed block to ``self.time_log[key]``., Add the wall-clock time of the enclosed block to ``self.time_log[key]``., Transmitted pulse ``exc ⊛ ir`` at full length ``L + L_ir − 1`` (float32)., Add the wall-clock time of the enclosed block to ``self.time_log[key]``., Add the wall-clock time of the enclosed block to ``self.time_log[key]``., Add the wall-clock time of the enclosed block to ``self.time_log[key]``., Add the wall-clock time of the enclosed block to ``self.time_log[key]``., Compute h_sir summed over all patches, returns (T, P) float32.          Parame (+13 more)
 
 ### Community 13 - "Community 13"
 Cohesion: 0.18
@@ -478,8 +486,8 @@ Cohesion: 0.10
 Nodes (13): _config(), dataset(), Tests for RFDataset — checkpointed per-event RF storage with a contents file., Baseline simulation fingerprint config; override single keys per test., A crash mid-write leaves only a *.tmp file — never a valid event., Version-1 stores kept a geometric `t0` with the pulse lag left over.      `t0`, A chunked dataset collapses to per-event RF by summing chunks., Partial chunk groups must not be summed into a half-event RF. (+5 more)
 
 ### Community 17 - "Community 17"
-Cohesion: 0.09
-Nodes (15): int, ndarray, str, Lens datum and lens-sag conventions (Field II correspondence)., Concave recedes (+), convex protrudes (-), magnitudes identical., The defining property of a lens: one point sees every patch alike.          Th, One flat 1 mm × 2·half_h patch centred at the origin., One flat 1 mm × 2·half_h patch centred at the origin. (+7 more)
+Cohesion: 0.10
+Nodes (12): Lens datum and lens-sag conventions (Field II correspondence)., Concave recedes (+), convex protrudes (-), magnitudes identical., The defining property of a lens: one point sees every patch alike.          Th, One flat 1 mm × 2·half_h patch centred at the origin., One flat 1 mm × 2·half_h patch centred at the origin., Field II lens datum: face (curved-axis rim) at z = 0, centre at -sag., Field II lens datum: face (curved-axis rim) at z = 0, centre at -sag., The lens is built as geometry, so its geometry is what gets checked. (+4 more)
 
 ### Community 18 - "Community 18"
 Cohesion: 0.14
@@ -503,15 +511,15 @@ Nodes (22): bool, float, int, ndarray, str, Validation utilities for transducer 
 
 ### Community 23 - "Community 23"
 Cohesion: 0.11
-Nodes (16): Same folder + different scatterers must raise, never mix data., Same folder + different scatterers must raise, never mix data., Same folder + different scatterers must raise, never mix data., Same folder + different scatterers must raise, never mix data., Same folder + different scatterers must raise, never mix data., Same folder + different scatterers must raise, never mix data., Same folder + different scatterers must raise, never mix data., Same folder + different scatterers must raise, never mix data. (+8 more)
+Nodes (17): Same folder + different scatterers must raise, never mix data., Same folder + different scatterers must raise, never mix data., Same folder + different scatterers must raise, never mix data., Same folder + different scatterers must raise, never mix data., Same folder + different scatterers must raise, never mix data., Same folder + different scatterers must raise, never mix data., Same folder + different scatterers must raise, never mix data., Same folder + different scatterers must raise, never mix data. (+9 more)
 
 ### Community 24 - "Community 24"
-Cohesion: 0.11
-Nodes (14): bool, float, int, ndarray, str, CustomTransducer, CustomTransducer — composite array from arbitrary mono-element transducers.  R, Element centres are the user-supplied positions (in metres).          These ar (+6 more)
+Cohesion: 0.06
+Nodes (42): ABC, bool, float, int, ndarray, str, str, float (+34 more)
 
 ### Community 25 - "Community 25"
 Cohesion: 0.19
-Nodes (12): add_3D_vol(), add_markers(), add_regions_mesh(), add_stl_mesh(), PyVista 3-D visualisation utilities for pressure fields and transducers., Add a 3-D volume to a PyVista plotter.      Parameters     ----------     vo, Plot the PyVista mesh of specified BrainAtlas structures.      Parameters, Add marker points and optional labels to a PyVista plotter.      Parameters (+4 more)
+Nodes (17): Plotting module for 2D and 3D pressure field visualization., add_2D_image(), add_3D_vol(), add_markers(), add_regions_mesh(), add_stl_mesh(), add_transducer_mesh(), PyVista 3-D visualisation utilities for pressure fields and transducers. (+9 more)
 
 ### Community 26 - "Community 26"
 Cohesion: 0.18
@@ -542,8 +550,8 @@ Cohesion: 0.08
 Nodes (19): Separate TX and RX SIR sample grids.          Returns ``(time_grid_tx, t0_tx,, Separate TX and RX SIR sample grids.          Returns ``(time_grid_tx, t0_tx,, Pulse-echo RF by placing each scatterer's short echo (lossless, summed)., Pulse-echo RF by placing each scatterer's short echo (lossless, summed)., Pulse-echo RF, split into depth bins for short per-bin FFTs.          Same phy, Shared computation core for pulse_echo_rf (and the mixin wrappers).          B, Shared computation core for pulse_echo_rf (and the mixin wrappers).          B, Shared computation core for pulse_echo_rf (and the mixin wrappers).          B (+11 more)
 
 ### Community 33 - "Community 33"
-Cohesion: 0.13
-Nodes (19): float, int, ndarray, str, ASPHERIC(), CONCAVE(), CONVEX(), _max_corner_angle_dev() (+11 more)
+Cohesion: 0.26
+Nodes (12): ASPHERIC(), CONCAVE(), CONVEX(), _max_corner_angle_dev(), Radial subdivision and RadialProfileTransducer: geometry + far-field checks., Largest deviation (deg) of any patch corner angle from 90°., test_coverage_near_unity(), test_flat_piston_matches_analytic_jinc() (+4 more)
 
 ### Community 34 - "Community 34"
 Cohesion: 0.09
@@ -558,12 +566,12 @@ Cohesion: 0.12
 Nodes (14): Attenuation Implementation Rules, Attenuation Parameter Convention, Core Principle, Distance Options, Frequency-Independent Shortcut, General case (y != 1):, Integration in SDI Pipeline, Key References (+6 more)
 
 ### Community 37 - "Community 37"
-Cohesion: 0.10
-Nodes (26): bool, float, int, ndarray, str, _circle(), _linear(), Elevation profiles: the free-shape lens must reproduce the circular one exactly, (+18 more)
+Cohesion: 0.09
+Nodes (28): bool, float, int, ndarray, str, _circle(), _linear(), Elevation profiles: the free-shape lens must reproduce the circular one exactly, (+20 more)
 
 ### Community 38 - "Community 38"
 Cohesion: 0.18
-Nodes (9): _causal_atten_factor(), convert_alpha0_to_nepers(), Causal power-law attenuation transfer functions and distance helpers.  Standal, Causal power-law attenuation H_att for one angular frequency over one path., Causal power-law attenuation H_att for one angular frequency over one path., Convert attenuation coefficient from dB/(MHz^y·cm) to Np/(Hz^y·m).      Parame, Causal power-law attenuation transfer functions and distance utilities., float (+1 more)
+Nodes (9): _causal_atten_factor(), compute_reception_distances(), Causal power-law attenuation transfer functions and distance helpers.  Standal, Causal power-law attenuation H_att for one angular frequency over one path., Causal power-law attenuation H_att for one angular frequency over one path., Round-trip distances for per-element Reception attenuation.      Two-path mode, Round-trip distances for per-element Reception attenuation.      Two-path mode, Causal power-law attenuation transfer functions and distance utilities. (+1 more)
 
 ### Community 39 - "Community 39"
 Cohesion: 0.12
@@ -582,12 +590,12 @@ Cohesion: 0.18
 Nodes (9): focused_transducer(), End-to-end integration tests: transducer -> simulation -> result check., A small focused transducer for integration tests., A 2D XZ plane grid for integration testing., Full pipeline: transducer -> Emission -> monochromatic output., The pressure field should not be all zeros., Pressure near the focal point should be the global maximum., TestMonochromaticSimulation (+1 more)
 
 ### Community 43 - "Community 43"
-Cohesion: 0.23
-Nodes (4): compute_attenuation_distances(), Propagation distance for attenuation.      Parameters     ----------     fie, Propagation distance for attenuation.      Parameters     ----------     fie, TestComputeAttenuationDistances
+Cohesion: 0.21
+Nodes (5): compute_attenuation_distances(), Propagation distance for attenuation.      Parameters     ----------     fie, Propagation distance for attenuation.      Parameters     ----------     fie, str, TestComputeAttenuationDistances
 
 ### Community 44 - "Community 44"
-Cohesion: 0.17
-Nodes (10): Normalise and validate positions + amplitudes, return (points_m, amps)., Normalise and validate positions + amplitudes, return (points_m, amps)., Normalise and validate positions + amplitudes, return (points_m, amps)., Normalise and validate positions + amplitudes, return (points_m, amps)., Normalise and validate positions + amplitudes, return (points_m, amps)., Interactive 3-D preview of the pulse-echo setup (TX, RX, scatterers)., Interactive 3-D preview of the pulse-echo setup (TX, RX, scatterers)., Interactive 3-D preview of the pulse-echo setup (TX, RX, scatterers). (+2 more)
+Cohesion: 0.14
+Nodes (12): Normalise and validate positions + amplitudes, return (points_m, amps)., Normalise and validate positions + amplitudes, return (points_m, amps)., Normalise and validate positions + amplitudes, return (points_m, amps)., Normalise and validate positions + amplitudes, return (points_m, amps)., Normalise and validate positions + amplitudes, return (points_m, amps)., Normalise and validate positions + amplitudes, return (points_m, amps)., Interactive 3-D preview of the pulse-echo setup (TX, RX, scatterers)., Interactive 3-D preview of the pulse-echo setup (TX, RX, scatterers). (+4 more)
 
 ### Community 45 - "Community 45"
 Cohesion: 0.21
@@ -602,12 +610,12 @@ Cohesion: 0.28
 Nodes (11): _crossed_centers(), _delta_rf(), _peak_mm(), Tests for das_rca_volume — 3-D row-column plane-wave delay-and-sum.  Two level, Full chain: Reception RCA sequence → DAS → peak at the scatterer.      This is, Element centres (mm) for crossed TX/RX linear arrays at the origin., RF with a split-sample delta at each channel's analytic two-way delay.      Us, Delta at the analytic delay must beamform to the true voxel (both     orientati (+3 more)
 
 ### Community 48 - "Community 48"
-Cohesion: 0.09
-Nodes (22): bool, float, int, ndarray, Translate all patch corners and centers along z by ``dz`` (in place).      Set, Translate all patch corners and centers along z by ``dz`` (in place).      Use, Single element centred at the origin., Single element centred at the origin. (+14 more)
+Cohesion: 0.07
+Nodes (25): bool, float, int, ndarray, str, FocusedCircularTransducer, Single element centred at the origin., Single element centred at the origin. (+17 more)
 
 ### Community 49 - "Community 49"
-Cohesion: 0.19
-Nodes (17): bool, float, int, ndarray, Subdivide the spherical cap using the chosen method., Subdivide the spherical cap using the chosen method., Subdivide the convex dome using the chosen method., Subdivide the convex dome using the chosen method. (+9 more)
+Cohesion: 0.16
+Nodes (20): bool, float, int, ndarray, Translate all patch corners and centers along z by ``dz`` (in place).      Set, Translate all patch corners and centers along z by ``dz`` (in place).      Use, Subdivide the spherical cap using the chosen method., Subdivide the spherical cap using the chosen method. (+12 more)
 
 ### Community 50 - "Community 50"
 Cohesion: 0.17
@@ -618,20 +626,20 @@ Cohesion: 0.23
 Nodes (7): _homogeneous(), Rigid-body motion of transducer geometry via ``TransducerBase.transform``., CW amplitude at p from the canonical pose equals the amplitude at         T(p), _rot_y(), TestAim, TestTransformGeometry, TestTransformPhysics
 
 ### Community 52 - "Community 52"
-Cohesion: 0.10
-Nodes (16): on_axis_scatterer(), Tests for Reception class — pulse-echo RF simulation., Attenuation handling., alpha0=None → no attenuation applied., alpha0 > 0 must reduce RF amplitude compared to no attenuation., downsampling=10 → output Nt = ceil(Nt_full / 10)., 4-element linear array for TX with focused delays., Runtime parameter update via .set(). (+8 more)
+Cohesion: 0.14
+Nodes (13): on_axis_scatterer(), Tests for Reception class — pulse-echo RF simulation., Attenuation handling., alpha0=None → no attenuation applied., alpha0 > 0 must reduce RF amplitude compared to no attenuation., downsampling=10 → output Nt = ceil(Nt_full / 10)., 4-element linear array for TX with focused delays., 4-element linear array for RX (no focusing delays). (+5 more)
 
 ### Community 53 - "Community 53"
-Cohesion: 0.10
-Nodes (21): Emission, Update a simulation parameter at runtime.          Parameters         -------, Update a simulation parameter at runtime.          Parameters         ----------, Update a simulation parameter at runtime.          Parameters         ----------, Update a simulation parameter at runtime.          Parameters         ----------, Update a simulation parameter at runtime.          Parameters         -------, Update a simulation parameter at runtime.          Parameters         -------, Compute emitted acoustic pressure fields.      Parameters     ---------- (+13 more)
+Cohesion: 0.09
+Nodes (23): Emission, Update a simulation parameter at runtime.          Parameters         -------, Update a simulation parameter at runtime.          Parameters         ----------, Update a simulation parameter at runtime.          Parameters         ----------, Update a simulation parameter at runtime.          Parameters         ----------, Update a simulation parameter at runtime.          Parameters         -------, Update a simulation parameter at runtime.          Parameters         -------, Compute emitted acoustic pressure fields.      Parameters     ---------- (+15 more)
 
 ### Community 54 - "Community 54"
 Cohesion: 0.17
 Nodes (9): Example 21 — 3-D volume imaging with a matrix array, Reference results, Running it, Symptom → likely cause, The beamformer, The phantom (one shared truth), The pipeline, The scenarios (+1 more)
 
 ### Community 55 - "Community 55"
-Cohesion: 0.11
-Nodes (15): Build the list of TX element-index groups for synthetic_aperture_rf., Build the list of TX element-index groups for synthetic_aperture_rf., Checkpointed single-shot pulse-echo = a one-event sequence.          Backend f, Checkpointed single-shot pulse-echo = a one-event sequence.          Backend f, Synthetic-aperture RF: each TX element/group fires alone, all RX record., Checkpointed single-shot pulse-echo = a one-event sequence.          Backend f, Build the list of TX element-index groups for synthetic_aperture_rf., Build the list of TX element-index groups for synthetic_aperture_rf. (+7 more)
+Cohesion: 0.14
+Nodes (12): Checkpointed single-shot pulse-echo = a one-event sequence.          Backend f, Checkpointed single-shot pulse-echo = a one-event sequence.          Backend f, Checkpointed single-shot pulse-echo = a one-event sequence.          Backend f, Checkpointed single-shot pulse-echo = a one-event sequence.          Backend f, Synthetic-aperture RF: each TX element/group fires alone, all RX record., Synthetic-aperture RF: each TX element/group fires alone, all RX record., Synthetic-aperture RF: each TX element/group fires alone, all RX record., Synthetic-aperture RF: each TX element/group fires alone, all RX record. (+4 more)
 
 ### Community 56 - "Community 56"
 Cohesion: 0.14
@@ -647,19 +655,19 @@ Nodes (15): concave_circular(), convex_6elem(), convex_circular(), flat_circular
 
 ### Community 59 - "Community 59"
 Cohesion: 0.14
-Nodes (10): TestEmissionMonochromatic, TestEmissionPulsed, excitation=None → pure PE SIR derivative (no excitation conv)., Basic Reception functionality., RF output shape must be (E_rx, Nt)., RF must be non-zero for on-axis scatterer., A grid dict must equal the same lattice passed as explicit points., TX == RX (same transducer) must produce valid result.          ``simple_tx`` i (+2 more)
+Nodes (9): TestEmissionPulsed, excitation=None → pure PE SIR derivative (no excitation conv)., Basic Reception functionality., RF output shape must be (E_rx, Nt)., RF must be non-zero for on-axis scatterer., A grid dict must equal the same lattice passed as explicit points., TX == RX (same transducer) must produce valid result.          ``simple_tx`` i, TestReceptionBasic (+1 more)
 
 ### Community 60 - "Community 60"
-Cohesion: 0.10
-Nodes (26): beamform(), central_caps(), diverging_transmits(), listening_probe(), make_probe(), make_simulator(), point_seen_from_above(), probe_at_virtual_sources() (+18 more)
+Cohesion: 0.08
+Nodes (34): along_and_across(), beamform(), build_phantom(), central_caps(), diverging_transmits(), listening_probe(), make_probe(), make_simulator() (+26 more)
 
 ### Community 61 - "Community 61"
 Cohesion: 0.13
 Nodes (13): `advanced/` — case studies (minutes to hours), API Coverage, Applications (12 – 19), `applications/` — real setups, Attenuation & Safety Metrics (10 – 11), Configuration, eSDIva examples, Expected figures (+5 more)
 
 ### Community 62 - "Community 62"
-Cohesion: 0.10
-Nodes (25): frame(), `look_at` from that direction, then fit everything in the frame., `look_at` from that direction, then fit everything in the frame., Plotting module for 2D and 3D pressure field visualization., add_db_volume(), colorbar_args(), dark_scene(), fade_volume() (+17 more)
+Cohesion: 0.12
+Nodes (20): add_db_volume(), colorbar_args(), dark_scene(), fade_volume(), look_at(), A dark look for 3-D pictures and movies of ultrasound fields.  Dark blue-grey, Place the camera: look at a point from a distance, depth pointing down.      P, Draw a `Field` as a see-through cloud, coloured in dB below its peak.      Par (+12 more)
 
 ### Community 63 - "Community 63"
 Cohesion: 0.17
@@ -750,12 +758,8 @@ Cohesion: 0.20
 Nodes (8): Advanced case studies, Applications, Attenuation & Safety Metrics, Examples, Learn — start here, Prerequisites, Reception & Imaging, Transducers & Emission
 
 ### Community 85 - "Community 85"
-Cohesion: 0.07
-Nodes (23): Number of output channels the spectral core produces (1 if focused_sum)., Number of output channels the spectral core produces (1 if focused_sum)., Lay the per-element RX patch arrays out element-by-element, CSR-style., Number of output channels the spectral core produces (1 if focused_sum)., Number of output channels the spectral core produces (1 if focused_sum)., Number of output channels the spectral core produces (1 if focused_sum)., Number of output channels the spectral core produces (1 if focused_sum)., Lay the per-element RX patch arrays out element-by-element, CSR-style. (+15 more)
-
-### Community 86 - "Community 86"
-Cohesion: 0.07
-Nodes (23): str, str, Field II lens datum: face (curved-axis rim) at z = 0, centre at -sag., Field II lens datum: face (curved-axis rim) at z = 0, centre at -sag., ConcaveCircularTransducer, ConvexCircularTransducer, FocusedCircularTransducer, Spherically focused single-element transducer (bowl / concave disc).      The (+15 more)
+Cohesion: 0.11
+Nodes (16): Lay the per-element RX patch arrays out element-by-element, CSR-style., Lay the per-element RX patch arrays out element-by-element, CSR-style., Lay the per-element RX patch arrays out element-by-element, CSR-style., Summed spectral RF, split into depth bins for short per-bin windows., Summed spectral RF, split into depth bins for short per-bin windows., Summed spectral RF, split into depth bins for short per-bin windows., Summed spectral RF, split into depth bins for short per-bin windows., Pulse-echo RF from point scatterers.          The core reception primitive: am (+8 more)
 
 ### Community 87 - "Community 87"
 Cohesion: 0.25
@@ -970,8 +974,8 @@ Cohesion: 0.15
 Nodes (12): emit(), Step 1 — the probe and the three linear pulses of a cross-amplitude-modulation (, TX1 (both halves), TX2 (left), TX3 (right) on ``plane``, one time axis., Time-RMS of the bubble (non-linear) echo TX1^2 - TX2^2 - TX3^2 = 2 p_L p_R., Delays and half-aperture masks of an X-wave from elements first..first+2N-1., Signed transient pressure of the elements in ``mask`` as a `Field`.      Delay, three_pulses(), xam_rms() (+4 more)
 
 ### Community 152 - "Community 152"
-Cohesion: 0.13
-Nodes (12): Set focusing delays + apodization on ``trans`` from ``focus`` (mm)., Set focusing delays + apodization on ``trans`` from ``focus`` (mm)., One conventional focused scan line (Field II ``calc_scat`` match).          Re, One conventional focused scan line (Field II ``calc_scat`` match).          Re, Set focusing delays + apodization on ``trans`` from ``focus`` (mm)., Set focusing delays + apodization on ``trans`` from ``focus`` (mm)., One conventional focused scan line (Field II ``calc_scat`` match).          Re, One conventional focused scan line (Field II ``calc_scat`` match).          Re (+4 more)
+Cohesion: 0.20
+Nodes (10): Set focusing delays + apodization on ``trans`` from ``focus`` (mm)., Set focusing delays + apodization on ``trans`` from ``focus`` (mm)., One conventional focused scan line (Field II ``calc_scat`` match).          Re, One conventional focused scan line (Field II ``calc_scat`` match).          Re, Set focusing delays + apodization on ``trans`` from ``focus`` (mm)., Set focusing delays + apodization on ``trans`` from ``focus`` (mm)., One conventional focused scan line (Field II ``calc_scat`` match).          Re, One conventional focused scan line (Field II ``calc_scat`` match).          Re (+2 more)
 
 ### Community 153 - "Community 153"
 Cohesion: 0.15
@@ -986,8 +990,8 @@ Cohesion: 0.25
 Nodes (7): Advanced — xAM Sound Sheet from a Row-Column Probe, Run, Sweeping the sheet by moving it, The probe, The sheet in 3-D, The xAM sequence, What it shows
 
 ### Community 156 - "Community 156"
-Cohesion: 0.40
-Nodes (4): Envelope-centre lag of the two-way pulse (seconds), for the beamformer., Envelope-centre lag of the two-way pulse (seconds), removed from ``t0``., Envelope-centre lag of the two-way pulse (seconds), removed from ``t0``., float
+Cohesion: 0.22
+Nodes (7): Beamforming ``t0``, coords dict, and optional anti-aliased decimation., Beamforming ``t0``, coords dict, and optional anti-aliased decimation., Envelope-centre lag of the two-way pulse (seconds), for the beamformer., Envelope-centre lag of the two-way pulse (seconds), removed from ``t0``., Envelope-centre lag of the two-way pulse (seconds), removed from ``t0``., Envelope-centre lag of the two-way pulse (seconds), removed from ``t0``., float
 
 ### Community 157 - "Community 157"
 Cohesion: 0.14
@@ -1006,16 +1010,16 @@ Cohesion: 0.33
 Nodes (5): Advanced — A Diverging Multilens Element as a Rigid Cap, Fitting to the directivity, The parametric surface, The three caps, Watching the fit converge
 
 ### Community 161 - "Community 161"
-Cohesion: 0.33
-Nodes (5): Choose how many depth bins to split the scatterers into (1 = no binning)., Choose how many depth bins to split the scatterers into (1 = no binning)., Choose how many depth bins to split the scatterers into (1 = no binning)., Choose how many depth bins to split the scatterers into (1 = no binning)., Choose how many depth bins to split the scatterers into (1 = no binning).
+Cohesion: 0.29
+Nodes (6): Choose how many depth bins to split the scatterers into (1 = no binning)., Choose how many depth bins to split the scatterers into (1 = no binning)., Choose how many depth bins to split the scatterers into (1 = no binning)., Choose how many depth bins to split the scatterers into (1 = no binning)., Choose how many depth bins to split the scatterers into (1 = no binning)., Choose how many depth bins to split the scatterers into (1 = no binning).
 
 ### Community 162 - "Community 162"
 Cohesion: 0.15
 Nodes (13): beamform_compound(), build_phantom(), compound_events(), _one_event_coords(), Step 1 — define the Bercoff compound-Doppler experiment.  Reproduces the centr, Arms B and C: `N_ANGLES` tilted plane waves, re-fired every frame.      The SA, Stationary tissue speckle + a tilted vessel, one cloud per emission.      Para, Arms B and C: `N_ANGLES` tilted plane waves, re-fired every frame.      The SA (+5 more)
 
 ### Community 163 - "Community 163"
-Cohesion: 0.40
-Nodes (4): Compute the RF one depth bin at a time and sum onto one shared time axis., Compute the RF one depth bin at a time and sum onto one shared time axis., Compute the RF one depth bin at a time and sum onto one shared time axis., Compute the RF one depth bin at a time and sum onto one shared time axis.
+Cohesion: 0.33
+Nodes (5): Compute the RF one depth bin at a time and sum onto one shared time axis., Compute the RF one depth bin at a time and sum onto one shared time axis., Compute the RF one depth bin at a time and sum onto one shared time axis., Compute the RF one depth bin at a time and sum onto one shared time axis., Compute the RF one depth bin at a time and sum onto one shared time axis.
 
 ### Community 164 - "Community 164"
 Cohesion: 0.16
@@ -1038,8 +1042,8 @@ Cohesion: 0.10
 Nodes (28): _along_panel(), flow_cut(), _mean_cross_section(), Power Doppler along the vessel, with trust-pooled arrows (coloured by speed) ove, Speed along the vessel on a square cut across it, averaged (weighted by trust), Trust-pooled 2 mm vectors in 3-D around the true vessel; returns the image., render_3d(), block_size() (+20 more)
 
 ### Community 184 - "Community 184"
-Cohesion: 0.08
-Nodes (24): `coords["t0"]` is the beamforming reference, not the first-sample instant., Two-cycle Hann-windowed burst, symmetric about its centre sample., Two-cycle Hann-windowed burst, symmetric about its centre sample., `coords["t0"]` is the beamforming reference, not the first-sample instant., A point scatterer's envelope peak lands on its geometric arrival.          Wit, `coords["t0"]` is the beamforming reference, not the first-sample instant., A point scatterer's envelope peak lands on its geometric arrival.          Wit, Two-cycle Hann-windowed burst, symmetric about its centre sample. (+16 more)
+Cohesion: 0.07
+Nodes (27): `coords["t0"]` is the beamforming reference, not the first-sample instant., Two-cycle Hann-windowed burst, symmetric about its centre sample., pulse_echo_rf(out_path=...) must equal the direct call exactly.          The c, Two-cycle Hann-windowed burst, symmetric about its centre sample., `coords["t0"]` is the beamforming reference, not the first-sample instant., A point scatterer's envelope peak lands on its geometric arrival.          Wit, `coords["t0"]` is the beamforming reference, not the first-sample instant., A point scatterer's envelope peak lands on its geometric arrival.          Wit (+19 more)
 
 ### Community 185 - "Community 185"
 Cohesion: 0.17
@@ -1050,16 +1054,16 @@ Cohesion: 0.12
 Nodes (17): _accum_oneway_band(), _accum_patch_band(), compute_oneway_spectrum_band(), _oneway_spectrum_patches(), _oneway_spectrum_points(), Closed-form one-way SIR spectrum at each scatterer → (P, N_band) complex128., Closed-form one-way SIR spectrum for one field point → (1, N_band) complex128., Closed-form one-way SIR spectrum on in-band frequencies (factored SDI form). (+9 more)
 
 ### Community 187 - "Community 187"
-Cohesion: 0.09
-Nodes (34): ABC, bool, float, Base class for all eSDIva transducer types.  Every transducer is built from re, Abstract base class for all transducer types.      Subclasses must implement:, TransducerBase, FlatCircularTransducer, Mono-element circular transducer types.  All four classes model single-element (+26 more)
+Cohesion: 0.08
+Nodes (27): bool, float, int, ndarray, str, available_transducers(), Transducer geometry classes for the eSDIva acoustic simulator.  Notes -----, Return the names of the concrete transducer classes.      Excludes the abstrac (+19 more)
 
 ### Community 188 - "Community 188"
 Cohesion: 0.10
 Nodes (18): Elevation is the axis that bites, and designing it away is the evidence, "Ensemble" means slow-time samples, not frames of equal cost, Example 22 — Ultrafast compound Doppler, How each sequence is beamformed, Previously refuted, on the 5 MHz configuration, Receiver noise is added on purpose, References, Results (+10 more)
 
 ### Community 189 - "Community 189"
-Cohesion: 0.15
-Nodes (12): add_box(), add_probe(), add_virtual_sources(), finish(), The 3-D scenes of this study: eSDIva's dark scene style, plus the probe and phan, Save the scene to `path` (SAVE_FIG) or open it in a window., The probe face: a dark plate outlined in cyan, one bright dot per element., The probe face: a dark plate outlined in cyan, one bright dot per element. (+4 more)
+Cohesion: 0.12
+Nodes (15): add_box(), add_probe(), add_virtual_sources(), finish(), frame(), The 3-D scenes of this study: eSDIva's dark scene style, plus the probe and phan, `look_at` from that direction, then fit everything in the frame., Save the scene to `path` (SAVE_FIG) or open it in a window. (+7 more)
 
 ### Community 190 - "Community 190"
 Cohesion: 0.20
@@ -1094,15 +1098,15 @@ Cohesion: 0.27
 Nodes (10): author, name, url, description, homepage, keywords, license, name (+2 more)
 
 ### Community 198 - "Community 198"
-Cohesion: 0.32
-Nodes (5): compute_reception_distances(), Round-trip distances for per-element Reception attenuation.      Two-path mode, Round-trip distances for per-element Reception attenuation.      Two-path mode, ndarray, TestComputeReceptionDistances
+Cohesion: 0.09
+Nodes (16): Pre-extract per-element patch arrays (outside E-loop for efficiency)., Pre-extract per-element patch arrays (outside E-loop for efficiency)., Compute h_sir for a batch, returns (cols, T) float32.          Parameters, Compute h_sir for a batch, returns (cols, T) float32.          Parameters, Batch size for P-loop: 400 MB budget (float32 h_pad + 2× complex64 arrays)., Compute the pressure field at given field points.          Modes (instance state, Shared rfft length + frequency-domain filters for the transient paths., Shared rfft length + frequency-domain filters for the transient paths. (+8 more)
 
 ### Community 199 - "Community 199"
 Cohesion: 0.17
 Nodes (9): _group_delay_s(), Tests for psimulation.attenuation — causal power-law TF and distance helpers., y=1 absorption: |H| = exp(-alpha0 * |f| * d)., Dispersion group delay −dφ/dω of H_att at ``f_hz`` (central difference)., Tissue-like dispersion: phase speed grows with f, so 8 MHz leads 2 MHz., The y≠1 branch must converge to the y=1 (O'Donnell) branch., Referenced at f0: the dispersion adds no phase at f0 (c is exact there)., TestCausalAttenuationTfDispersion (+1 more)
 
 ### Community 200 - "Community 200"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (13): sequence_rf with a cloud that moves between emissions (flow/Doppler)., Each event must equal a single shot fired at that event's cloud.          The, sequence_rf with a cloud that moves between emissions (flow/Doppler)., A cloud repeated per event == passing it once (guards the refactor)., Each event must equal a single shot fired at that event's cloud.          The, Zeroing an event's amplitudes silences that event only.          This is how a, Per-event arrays must carry exactly one entry per TX event., A cloud repeated per event == passing it once (guards the refactor). (+5 more)
 
 ### Community 202 - "Community 202"
@@ -1111,7 +1115,7 @@ Nodes (9): Attenuation, Derived quantities, Emission — transmitted pressure fi
 
 ### Community 203 - "Community 203"
 Cohesion: 0.27
-Nodes (6): Reduce per-patch distances (P, M) to per-element distances (P, E).      Parame, Reduce per-patch distances (P, M) to per-element distances (P, E).      Parame, reduce_patch_distances_to_element(), int, str, TestReducePatchDistancesToElement
+Nodes (6): Reduce per-patch distances (P, M) to per-element distances (P, E).      Parame, Reduce per-patch distances (P, M) to per-element distances (P, E).      Parame, reduce_patch_distances_to_element(), int, ndarray, TestReducePatchDistancesToElement
 
 ### Community 204 - "Community 204"
 Cohesion: 0.27
@@ -1190,8 +1194,8 @@ Cohesion: 0.25
 Nodes (7): 2. A 3-D B-mode volume with a matrix probe, Step 1: the probe, the phantom and the transmits, Step 2: look before simulating, Step 3: acquire the RF, Step 4: beamform, add up, measure, Step 5: the volume in 3-D, What you can observe in this example
 
 ### Community 223 - "Community 223"
-Cohesion: 0.33
-Nodes (3): Zero the per-phase wall-clock log at the start of an RF computation., Add the wall-clock time of the enclosed block to ``self.time_log[key]``., ``compute_h_sir`` timed into ``time_log["sir_s"]`` (the SIR kernel cost).
+Cohesion: 0.11
+Nodes (15): Shared state + public API for `Reception` and `ReceptionConventional`.      Su, Zero the per-phase wall-clock log at the start of an RF computation., Add the wall-clock time of the enclosed block to ``self.time_log[key]``., Zero the per-phase wall-clock log at the start of an RF computation., Add the wall-clock time of the enclosed block to ``self.time_log[key]``., ``compute_h_sir`` timed into ``time_log["sir_s"]`` (the SIR kernel cost)., One-line ``time_grid/sir/fft`` breakdown of the last RF computation., ``compute_h_sir`` timed into ``time_log["sir_s"]`` (the SIR kernel cost). (+7 more)
 
 ### Community 224 - "Community 224"
 Cohesion: 0.25
@@ -1211,19 +1215,19 @@ Nodes (12): _base_ring(), base_ring_plus(), depth_gain(), lateral_psf_mm(), Step
 
 ### Community 228 - "Community 228"
 Cohesion: 0.14
-Nodes (10): bool, float, int, ndarray, str, Rectangular grid of element centres in the z=0 plane.          Handles non-uni, Flat rectangular patches tiling every element.          Each element uses its, Compute per-element 2-D apodization for focusing at ``focus_mm``.          The (+2 more)
+Nodes (9): _make_emission(), set('transfer_function', ...) updates TF and rejects non-callables., set('transfer_function', ...) updates TF and rejects non-callables., method=None: spectral for monochromatic / per-element, else temporal., On axis, far from a small piston: p(t) = ρ·A/(2πz)·v'(t − z/c) — Rayleigh,, method=None: spectral for monochromatic / per-element, else temporal., On axis, far from a small piston: p(t) = ρ·A/(2πz)·v'(t − z/c) — Rayleigh,, TestEmissionInit (+1 more)
 
 ### Community 229 - "Community 229"
 Cohesion: 0.11
-Nodes (16): ndarray, Set per-element apodization weights directly.          Parameters         ---, Set per-element delays directly (normalised so minimum = 0).          Paramete, Set per-element apodization weights directly.          Parameters         ---, Set the transducers impulse response.          Parameters         ----------, Set per-element delays directly (normalised so minimum = 0).          Paramete, Set the transducers excitation pulse.          Parameters         ----------, Set the transducers impulse response.          Parameters         ---------- (+8 more)
+Nodes (16): ndarray, 3-D element centre positions, shape ``(n_elements, 3)`` in metres.          Re, Return element centre positions, shape ``(n_elements, 3)`` in metres., Return element centre positions, shape ``(n_elements, 3)`` in metres., Return element centre positions, shape ``(n_elements, 3)`` in metres., Return element centre positions, shape ``(n_elements, 3)`` in metres., Set per-element delays directly (normalised so minimum = 0).          Paramete, Set per-element delays directly (normalised so minimum = 0).          Paramete (+8 more)
 
 ### Community 230 - "Community 230"
-Cohesion: 0.10
-Nodes (19): Receive-beamformed line via in-kernel focused sum.          Backend hook for `, Lazily build (and cache) the `ReceptionConventional` used for the conventional, Lazily build (and cache) the `ReceptionConventional` used for the conventional, Lazily build (and cache) the `ReceptionConventional` used for the conventional, Lazily build (and cache) the `ReceptionConventional` used for the conventional, Dispatch on ``self.method`` (spectral / conventional family).          ``"spec, Lazily build (and cache) the `ReceptionConventional` used for the conventional, Lazily build (and cache) the `ReceptionConventional` used for the conventional (+11 more)
+Cohesion: 0.15
+Nodes (12): Lazily build (and cache) the `ReceptionConventional` used for the conventional, Lazily build (and cache) the `ReceptionConventional` used for the conventional, Lazily build (and cache) the `ReceptionConventional` used for the conventional, Lazily build (and cache) the `ReceptionConventional` used for the conventional, Dispatch on ``self.method`` (spectral / conventional family).          ``"spec, Lazily build (and cache) the `ReceptionConventional` used for the conventional, Lazily build (and cache) the `ReceptionConventional` used for the conventional, Dispatch on ``self.method`` (spectral / conventional family).          ``"spec (+4 more)
 
 ### Community 231 - "Community 231"
-Cohesion: 0.07
-Nodes (29): _make_emission(), _make_excitation(), Tests for Emission class — Batch 3 test gate., Uniform per-element excitation (same pulse × E) must equal global excitation., TF(f)=1 must give same result as no transfer function (global exc)., TF(f)=1 must give same result as no transfer function (global exc)., TF(f)=1 must give same result as no TF (per-element exc)., TF(f)=1 must give same result as no TF (per-element exc). (+21 more)
+Cohesion: 0.12
+Nodes (15): _make_excitation(), Tests for Emission class — Batch 3 test gate., Uniform per-element excitation (same pulse × E) must equal global excitation., TF(f)=1 must give same result as no transfer function (global exc)., TF(f)=1 must give same result as no transfer function (global exc)., TF(f)=1 must give same result as no TF (per-element exc)., TF(f)=1 must give same result as no TF (per-element exc)., TF(f)=0 must suppress all output. (+7 more)
 
 ### Community 232 - "Community 232"
 Cohesion: 0.25
@@ -1246,8 +1250,8 @@ Cohesion: 0.25
 Nodes (7): 2. A 3-D B-mode volume with a matrix probe, Step 1: the probe, the phantom and the transmits, Step 2: look before simulating, Step 3: acquire the RF, Step 4: beamform, add up, measure, Step 5: the volume in 3-D, What you can observe in this example
 
 ### Community 238 - "Community 238"
-Cohesion: 0.18
-Nodes (18): _pick_slice_indices(), plot2D_planes(), plot2D_pressure_plane(), plot2D_pressure_slices(), plot2D_transient_slices(), Matplotlib plotting helpers for 2D pressure field visualization., Plot three orthogonal 2D planes (XZ, XY, YZ) side-by-side with a shared colorbar, Pick the (i, j, k) grid indices the three orthogonal slices pass through. (+10 more)
+Cohesion: 0.20
+Nodes (16): _pick_slice_indices(), plot2D_planes(), plot2D_pressure_plane(), plot2D_pressure_slices(), Matplotlib plotting helpers for 2D pressure field visualization., Plot three orthogonal 2D planes (XZ, XY, YZ) side-by-side with a shared colorbar, Pick the (i, j, k) grid indices the three orthogonal slices pass through., Plot orthogonal 2D slices of a pressure field.      Handles both monochromatic (+8 more)
 
 ### Community 239 - "Community 239"
 Cohesion: 0.18
@@ -1262,8 +1266,8 @@ Cohesion: 0.33
 Nodes (6): Benchmark Reference (LinearArrayTransducer E=128, M=1280, P=60501, nfft=8192, 12.5 MHz), Key Performance Rules, Memory Architecture (Per-Element Mode), Per-Element Mode Breakdown, Performance Bottlenecks, Potential Optimizations (not yet implemented)
 
 ### Community 245 - "Community 245"
-Cohesion: 0.11
-Nodes (28): compute_plane_extents(), infer_coords(), _infer_coords_from_planes(), parse_planes(), _PlaneMeta, PlaneSpec, Unified plane handling utilities for 2D and 3D pressure field plotting.  Singl, Infer missing coordinate arrays from plane shapes.      For each axis, finds a (+20 more)
+Cohesion: 0.19
+Nodes (16): compute_plane_extents(), infer_coords(), _infer_coords_from_planes(), parse_planes(), _PlaneMeta, PlaneSpec, Unified plane handling utilities for 2D and 3D pressure field plotting.  Singl, Infer missing coordinate arrays from plane shapes.      For each axis, finds a (+8 more)
 
 ### Community 246 - "Community 246"
 Cohesion: 0.29
@@ -1278,12 +1282,12 @@ Cohesion: 0.29
 Nodes (5): Example 23: A Diverging Multilens Element as a Rigid Cap, Fitting to the directivity, The parametric surface, The three caps, Watching the fit converge
 
 ### Community 249 - "Community 249"
-Cohesion: 0.08
-Nodes (26): sequence_rf(out_path=...) — checkpointed, resumable acquisition., sequence_rf(out_path=...) — checkpointed, resumable acquisition., sequence_rf(out_path=...) — checkpointed, resumable acquisition., sequence_rf(out_path=...) — checkpointed, resumable acquisition., sequence_rf(out_path=...) — checkpointed, resumable acquisition., Same object as TX and RX + per-event delays must raise: the event's         TX, sequence_rf(out_path=...) — checkpointed, resumable acquisition., pulse_echo_rf(out_path=...) must equal the direct call exactly.          The c (+18 more)
+Cohesion: 0.10
+Nodes (18): Same object as TX and RX + per-event delays must raise: the event's         TX, pulse_echo_rf(out_path=...) must equal the direct call exactly.          The c, Same object as TX and RX + per-event delays must raise: the event's         TX, Same object as TX and RX + per-event delays must raise: the event's         TX, Same object as TX and RX + per-event delays must raise: the event's         TX, pulse_echo_rf(out_path=...) must equal the direct call exactly.          The c, pulse_echo_rf(out_path=...) must equal the direct call exactly.          The c, Same object as TX and RX + per-event delays must raise: the event's         TX (+10 more)
 
 ### Community 250 - "Community 250"
-Cohesion: 0.10
-Nodes (19): Chunked RF must be the same waveform as the unchunked one.          The sentin, Splitting the cloud into 2 or 3 chunks must give the same RF.          The gri, Splitting the cloud into 2 or 3 chunks must give the same RF.          The gri, Chunked RF must be the same waveform as the unchunked one.          The sentin, Re-running recomputes ONLY missing events, and the result is intact., Chunked RF must be the same waveform as the unchunked one.          The sentin, Splitting the cloud into 2 or 3 chunks must give the same RF.          The gri, Chunked RF must be the same waveform as the unchunked one.          The sentin (+11 more)
+Cohesion: 0.08
+Nodes (29): sequence_rf(out_path=...) — checkpointed, resumable acquisition., sequence_rf(out_path=...) — checkpointed, resumable acquisition., sequence_rf(out_path=...) — checkpointed, resumable acquisition., Chunked RF must be the same waveform as the unchunked one.          The sentin, sequence_rf(out_path=...) — checkpointed, resumable acquisition., sequence_rf(out_path=...) — checkpointed, resumable acquisition., sequence_rf(out_path=...) — checkpointed, resumable acquisition., Splitting the cloud into 2 or 3 chunks must give the same RF.          The gri (+21 more)
 
 ### Community 251 - "Community 251"
 Cohesion: 0.22
@@ -1326,8 +1330,8 @@ Cohesion: 0.18
 Nodes (13): beamform_lines(), focused_events(), line_positions_mm(), Lateral centre of each conventional scan line.      Deliberately the SAME late, Arm A: one focused transmit per line, each repeated `ensemble` times.      A c, Lateral centre of each conventional scan line.      Deliberately the SAME late, Arm A: one focused transmit per line, each repeated `ensemble` times.      A c, Arm A: each focused transmit beamformed onto its own line (voxel column); the (+5 more)
 
 ### Community 263 - "Community 263"
-Cohesion: 0.27
-Nodes (8): create_2Dimage_mesh(), Helper functions for PyVista mesh creation and styling., Create a PyVista structured grid from a 2D image matrix.      Parameters, Create a PyVista structured grid from a 2D image matrix.      Parameters, Apply a consistent axis-label and gridline style to a PyVista plotter.      Dr, Recompute the bounds of a PyVista plotter based on its current meshes.      Pa, _recompute_bounds(), _set_custom_style()
+Cohesion: 0.21
+Nodes (11): _anti_alias_decimate(), _countdown(), _focused_sum_rf(), pulse_echo_rf(), Shared base class for Reception and ReceptionConventional.  `ReceptionBase` ho, Anti-aliased decimation along the last (time) axis (linear-phase FIR)., Anti-aliased decimation along the last (time) axis (linear-phase FIR)., Print a 10 s abortable countdown before a heavy computation. (+3 more)
 
 ### Community 264 - "Community 264"
 Cohesion: 0.20
@@ -1390,8 +1394,8 @@ Cohesion: 0.25
 Nodes (7): A PSF on a common canvas, Drawing, Moving & Combining Volumes, NumPy on a field, Recommended steps, Two things that decide whether the result is right, Which combination is physically right
 
 ### Community 281 - "Community 281"
-Cohesion: 0.08
-Nodes (27): _anti_alias_decimate(), _countdown(), _focused_sum_rf(), pulse_echo_rf(), Shared base class for Reception and ReceptionConventional.  `ReceptionBase` ho, One-line ``time_grid/sir/fft`` breakdown of the last RF computation., Pre-extract per-RX-element patch arrays., Receive patch groups feeding the per-element / per-line SIR.          ``focuse (+19 more)
+Cohesion: 0.14
+Nodes (12): Warn when RX delays are nonzero or apodization is non-uniform.      Reception, Warn when RX delays are nonzero or apodization is non-uniform.      Reception, _warn_if_rx_delays_apods_not_default(), ReceptionConventional: pulse-echo RF by direct spatial-impulse-response convolut, SIR sample grid for ``pts`` on ``aperture`` snapped to the global lattice., Pulse-echo RF by direct two-way SIR convolution (Jensen's model).      Compute, Pulse-echo RF by direct two-way SIR convolution (Jensen's model).      Compute, ReceptionConventional (+4 more)
 
 ### Community 283 - "Community 283"
 Cohesion: 0.33
@@ -1402,8 +1406,8 @@ Cohesion: 0.40
 Nodes (4): Common ground every route shares, eSDIva — front door, Know the API before touching source, Route
 
 ### Community 285 - "Community 285"
-Cohesion: 0.15
-Nodes (18): Volumes you can move in space and combine: pressure fields, PSFs, envelopes., main(), plot_pressure_planes(), Acoustic field simulator based on the spatial impulse response method (eSDIva)., Plot pressure planes (deprecated, use `plot2D_pressure_slices`).      Paramete, Plot pressure planes (deprecated, use `plot2D_pressure_slices`).      Paramete, Greet the user and run a small timed demo field, then show it in 3-D.      Ent, Greet the user and run a small timed demo field, then show it in 3-D.      Ent (+10 more)
+Cohesion: 0.09
+Nodes (36): Volumes you can move in space and combine: pressure fields, PSFs, envelopes., main(), plot_pressure_planes(), Acoustic field simulator based on the spatial impulse response method (eSDIva)., Plot pressure planes (deprecated, use `plot2D_pressure_slices`).      Paramete, Plot pressure planes (deprecated, use `plot2D_pressure_slices`).      Paramete, Greet the user and run a small timed demo field, then show it in 3-D.      Ent, Greet the user and run a small timed demo field, then show it in 3-D.      Ent (+28 more)
 
 ### Community 291 - "Community 291"
 Cohesion: 0.50
@@ -1455,11 +1459,11 @@ Nodes (3): Number of sample axes.          Returns         -------         int, 
 
 ### Community 304 - "Community 304"
 Cohesion: 0.12
-Nodes (14): A conventional-family method delegates and is reported verbatim., A conventional-family method delegates and is reported verbatim., A conventional-family method delegates and is reported verbatim., A conventional-family method delegates and is reported verbatim., A conventional-family method delegates and is reported verbatim., A conventional-family method delegates and is reported verbatim., A conventional-family method delegates and is reported verbatim., A conventional-family method delegates and is reported verbatim. (+6 more)
+Nodes (15): A conventional-family method delegates and is reported verbatim., A conventional-family method delegates and is reported verbatim., A conventional-family method delegates and is reported verbatim., A conventional-family method delegates and is reported verbatim., A conventional-family method delegates and is reported verbatim., A conventional-family method delegates and is reported verbatim., A conventional-family method delegates and is reported verbatim., A conventional-family method delegates and is reported verbatim. (+7 more)
 
 ### Community 305 - "Community 305"
-Cohesion: 0.22
-Nodes (8): Disk round-trip must return exactly the in-RAM sequence result., Disk round-trip must return exactly the in-RAM sequence result., sequence_rf(out_path=...) — checkpointed, resumable acquisition., Disk round-trip must return exactly the in-RAM sequence result., Disk round-trip must return exactly the in-RAM sequence result., Disk round-trip must return exactly the in-RAM sequence result., Disk round-trip must return exactly the in-RAM sequence result., Disk round-trip must return exactly the in-RAM sequence result.
+Cohesion: 0.25
+Nodes (7): Disk round-trip must return exactly the in-RAM sequence result., Disk round-trip must return exactly the in-RAM sequence result., sequence_rf(out_path=...) — checkpointed, resumable acquisition., Disk round-trip must return exactly the in-RAM sequence result., Disk round-trip must return exactly the in-RAM sequence result., Disk round-trip must return exactly the in-RAM sequence result., Disk round-trip must return exactly the in-RAM sequence result.
 
 ### Community 306 - "Community 306"
 Cohesion: 0.20
@@ -1470,8 +1474,8 @@ Cohesion: 0.29
 Nodes (6): Example 25: xAM Sound Sheet from a Row-Column Probe, Run, Sweeping the sheet by moving it, The probe, The xAM sequence, What it shows
 
 ### Community 309 - "Community 309"
-Cohesion: 0.67
-Nodes (3): A Field II aperture export must rebuild the same patch mosaic as the native prob, _sorted_patch_centres(), test_fieldii_rect_import_matches_native_linear_array()
+Cohesion: 0.13
+Nodes (17): bool, float, int, ndarray, str, A Field II aperture export must rebuild the same patch mosaic as the native prob, _sorted_patch_centres(), test_fieldii_rect_import_matches_native_linear_array() (+9 more)
 
 ### Community 348 - "Community 348"
 Cohesion: 0.20
@@ -1482,12 +1486,12 @@ Cohesion: 0.20
 Nodes (8): List of quad-vertex arrays ``(4, 3)`` for every patch, in metres.          Ret, List of quad-vertex arrays ``(4, 3)`` for every patch, in metres.          Ret, List of quad-vertex arrays ``(4, 3)`` for every patch, in metres.          Ret, List of quad-vertex arrays ``(4, 3)`` for every patch, in metres.          Ret, Build rectangular sub-patches for the entire aperture.          Returns, Build rectangular sub-patches for the entire aperture.          Returns, Build rectangular sub-patches for the entire aperture.          Returns, Build rectangular sub-patches for the entire aperture.          Returns
 
 ### Community 350 - "Community 350"
-Cohesion: 0.08
-Nodes (21): Compute pulse-echo RF from point scatterers via sparse delta integration (SDI)., Compute pulse-echo RF from point scatterers via sparse delta integration (SDI)., Update a parameter at runtime, then invalidate the conventional delegate., Update a parameter at runtime, then invalidate the conventional delegate., Update a parameter at runtime, then invalidate the conventional delegate., Pick the faster formulation when ``method`` is left as ``None`` (auto)., Time grid covering both TX and RX propagation paths.          Returns the comb, Pick the faster formulation when ``method`` is left as ``None`` (auto). (+13 more)
+Cohesion: 0.12
+Nodes (14): Compute pulse-echo RF from point scatterers via sparse delta integration (SDI)., Compute pulse-echo RF from point scatterers via sparse delta integration (SDI)., Update a parameter at runtime, then invalidate the conventional delegate., Update a parameter at runtime, then invalidate the conventional delegate., Update a parameter at runtime, then invalidate the conventional delegate., Update a parameter at runtime, then invalidate the conventional delegate., Update a parameter at runtime, then invalidate the conventional delegate., Update a parameter at runtime, then invalidate the conventional delegate. (+6 more)
 
 ### Community 351 - "Community 351"
-Cohesion: 0.22
-Nodes (7): 3-D element centre positions, shape ``(n_elements, 3)`` in metres.          Re, Return element centre positions, shape ``(n_elements, 3)`` in metres., Return element centre positions, shape ``(n_elements, 3)`` in metres., Return element centre positions, shape ``(n_elements, 3)`` in metres., Return element centre positions, shape ``(n_elements, 3)`` in metres., 3-D element centre positions, shape ``(n_elements, 3)`` in metres.          Re, 3-D element centre positions, shape ``(n_elements, 3)`` in metres.          Re
+Cohesion: 0.20
+Nodes (8): Pick the faster formulation when ``method`` is left as ``None`` (auto)., Time grid covering both TX and RX propagation paths.          Returns the comb, Pick the faster formulation when ``method`` is left as ``None`` (auto)., Time grid covering both TX and RX propagation paths.          Returns the comb, Time grid covering both TX and RX propagation paths.          Returns the comb, Time grid covering both TX and RX propagation paths.          Returns the comb, Time grid covering both TX and RX propagation paths.          Returns the comb, Time grid covering both TX and RX propagation paths.          Returns the comb
 
 ### Community 352 - "Community 352"
 Cohesion: 0.22
@@ -1495,11 +1499,11 @@ Nodes (8): Design, design_sketches(), load_saved(), Step 5: from the simplest to
 
 ### Community 353 - "Community 353"
 Cohesion: 0.08
-Nodes (31): Poiseuille velocity vector (m/s) at each point; zero outside the lumen., Poiseuille velocity vector (m/s) at each point; zero outside the lumen., true_velocity(), advect(), arrows(), camera(), flow(), Movie (+23 more)
+Nodes (32): Poiseuille velocity vector (m/s) at each point; zero outside the lumen., Poiseuille velocity vector (m/s) at each point; zero outside the lumen., true_velocity(), advect(), arrows(), camera(), flow(), Movie (+24 more)
 
 ### Community 354 - "Community 354"
-Cohesion: 0.25
-Nodes (8): along_and_across(), build_phantom(), Distance of each point along the vessel axis, and away from it., Distance of each point along the vessel axis, and away from it., Blood leaving one end of the tube comes back in at the other: the tube stays ful, Scatterer positions for every emission (n_emissions, N_scat, 3), and amplitudes., Scatterer positions for every emission (n_emissions, N_scat, 3), and amplitudes., wrap_along()
+Cohesion: 0.22
+Nodes (7): Open/create the checkpoint folder for ``sequence_rf``.          The fingerprin, Open/create the checkpoint folder for ``sequence_rf``.          The fingerprin, Open/create the checkpoint folder for ``sequence_rf``.          The fingerprin, Open/create the checkpoint folder for ``sequence_rf``.          The fingerprin, Arrays of one aperture (``"tx"``/``"rx"``) that shape its SIR and pulse., Open/create the checkpoint folder for ``sequence_rf``.          The fingerprin, Open/create the checkpoint folder for ``sequence_rf``.          The fingerprin
 
 ### Community 355 - "Community 355"
 Cohesion: 0.25
@@ -1530,16 +1534,32 @@ Cohesion: 0.50
 Nodes (3): Docs Site and User Skills, Documentation System, User-Facing Agent Skills (`skills/`)
 
 ### Community 362 - "Community 362"
-Cohesion: 0.50
-Nodes (4): available_transducers(), Return the names of the concrete transducer classes.      Excludes the abstrac, Return the names of the concrete transducer classes.      Excludes the abstract, Return the names of the concrete transducer classes.      Excludes the abstrac
+Cohesion: 0.22
+Nodes (7): Set per-element apodization weights directly.          Parameters         ---, Set per-element apodization weights directly.          Parameters         ---, Set the transducers impulse response.          Parameters         ----------, Set the transducers impulse response.          Parameters         ----------, Set per-element apodization weights directly.          Parameters         ---, Set per-element apodization weights directly.          Parameters         ---, Set the transducers impulse response.          Parameters         ----------
 
 ### Community 363 - "Community 363"
 Cohesion: 0.67
 Nodes (3): identity_tangents(), Flat-patch local frames for M patches: u = (1,0,0), v = (0,1,0).      Used whe, Flat-patch local frames for M patches: u = (1,0,0), v = (0,1,0).      Used whe
 
+### Community 364 - "Community 364"
+Cohesion: 0.36
+Nodes (4): convert_alpha0_to_nepers(), Convert attenuation coefficient from dB/(MHz^y·cm) to Np/(Hz^y·m).      Parame, float, TestConvertAlpha0
+
+### Community 365 - "Community 365"
+Cohesion: 0.25
+Nodes (7): Receive-beamformed line via in-kernel focused sum.          Backend hook for `, Receive-beamformed line via in-kernel focused sum.          Backend hook for `, Receive-beamformed line via in-kernel focused sum.          Backend hook for `, Receive-beamformed line via in-kernel focused sum.          Backend hook for `, Receive-beamformed line via in-kernel focused sum.          Backend hook for `, Receive-beamformed line via in-kernel focused sum.          Backend hook for `, Receive-beamformed line via in-kernel focused sum.          Backend hook for `
+
 ### Community 366 - "Community 366"
 Cohesion: 0.20
 Nodes (9): hadamard_coded(), n caps all fired at every emission, signs from one Hadamard row each: n emission, The same caps, all fired at every emission, signs from one Hadamard row each., acquire(), one_cap_over_frames(), Step 3: fire the three designs and record every cap.  Each emission gets its own, RF (emissions, caps, samples) of one design, its time axis, and its events, RF (emissions, caps, samples) of one design, its time axis, and its events     ( (+1 more)
+
+### Community 367 - "Community 367"
+Cohesion: 0.25
+Nodes (7): Number of output channels the spectral core produces (1 if focused_sum)., Number of output channels the spectral core produces (1 if focused_sum)., Number of output channels the spectral core produces (1 if focused_sum)., Number of output channels the spectral core produces (1 if focused_sum)., Number of output channels the spectral core produces (1 if focused_sum)., Number of output channels the spectral core produces (1 if focused_sum)., Number of output channels the spectral core produces (1 if focused_sum).
+
+### Community 368 - "Community 368"
+Cohesion: 0.25
+Nodes (3): Runtime parameter update via .set()., Setting 'tx' must refresh sub-element attributes., TestReceptionSet
 
 ### Community 369 - "Community 369"
 Cohesion: 0.23
@@ -1557,9 +1577,21 @@ Nodes (5): lumen(), Step 5 — where does the vessel-mean velocity deficit come 
 Cohesion: 0.29
 Nodes (7): Tests for esdiva.utilities.phantom.make_phantom., test_extents_as_array_and_bad_map(), test_map_sampling_zeroes_anechoic_half(), test_positions_inside_box_and_reproducible(), make_phantom(), Random scatterer phantoms for pulse-echo (speckle) simulation., Random scatterer cloud for a speckle phantom.      Tissue in pulse-echo simula
 
+### Community 373 - "Community 373"
+Cohesion: 0.29
+Nodes (6): Build the list of TX element-index groups for synthetic_aperture_rf., Build the list of TX element-index groups for synthetic_aperture_rf., Build the list of TX element-index groups for synthetic_aperture_rf., Build the list of TX element-index groups for synthetic_aperture_rf., Build the list of TX element-index groups for synthetic_aperture_rf., Build the list of TX element-index groups for synthetic_aperture_rf.
+
 ### Community 374 - "Community 374"
 Cohesion: 0.20
 Nodes (8): Per-patch rigid-body frames used by the SIR kernel.          Returns a dict wi, Per-patch rigid-body frames used by the SIR kernel.          Returns a dict wi, Per-patch rigid-body frames used by the SIR kernel.          Returns a dict wi, Default patch-frame builder for **flat** transducers.          Computes each p, Per-patch rigid-body frames used by the SIR kernel.          Returns a dict wi, Default patch-frame builder for **flat** transducers.          Computes each p, Default patch-frame builder for **flat** transducers.          Computes each p, Default patch-frame builder for **flat** transducers.          Computes each p
+
+### Community 375 - "Community 375"
+Cohesion: 0.29
+Nodes (5): Extract patch arrays from both TX and RX transducers., Extract patch arrays from both TX and RX transducers., Update a simulation parameter at runtime.          Parameters         -------, Update a simulation parameter at runtime.          Parameters         -------, str
+
+### Community 376 - "Community 376"
+Cohesion: 0.29
+Nodes (6): exc + tx.impulse_response must equal driving the full pulse exc ⊛ ir., exc + tx.impulse_response must equal driving the full pulse exc ⊛ ir., exc + tx.impulse_response must equal driving the full pulse exc ⊛ ir., exc + tx.impulse_response must equal driving the full pulse exc ⊛ ir., exc + tx.impulse_response must equal driving the full pulse exc ⊛ ir., exc + tx.impulse_response must equal driving the full pulse exc ⊛ ir.
 
 ### Community 380 - "Community 380"
 Cohesion: 0.29
@@ -1584,17 +1616,17 @@ Nodes (3): dw_events(), One diverging-wave event per virtual source.      Elemen
 ## Knowledge Gaps
 - **878 isolated node(s):** `name`, `url`, `description`, `version`, `name` (+873 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **69 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **71 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `LinearArrayTransducer` connect `Community 37` to `Community 1`, `Community 260`, `Community 5`, `Community 7`, `Community 9`, `Community 13`, `Community 17`, `Community 149`, `Community 153`, `Community 27`, `Community 165`, `Community 42`, `Community 47`, `Community 52`, `Community 58`, `Community 187`, `Community 76`, `Community 212`, `Community 86`, `Community 231`, `Community 370`?**
-  _High betweenness centrality (0.147) - this node is a cross-community bridge._
-- **Why does `Emission` connect `Community 53` to `Community 249`, `Community 231`, `Community 200`, `Community 59`, `Community 42`, `Community 235`, `Community 12`, `Community 27`, `Community 15`, `Community 210`, `Community 51`, `Community 52`, `Community 149`, `Community 184`, `Community 153`, `Community 219`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
-- **Why does `TransducerBase` connect `Community 187` to `Community 133`, `Community 9`, `Community 14`, `Community 17`, `Community 20`, `Community 24`, `Community 30`, `Community 33`, `Community 37`, `Community 296`, `Community 298`, `Community 48`, `Community 196`, `Community 86`, `Community 349`, `Community 351`, `Community 228`, `Community 229`, `Community 357`, `Community 359`, `Community 358`, `Community 360`, `Community 374`, `Community 255`?**
-  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+- **Why does `LinearArrayTransducer` connect `Community 37` to `Community 1`, `Community 260`, `Community 5`, `Community 7`, `Community 9`, `Community 13`, `Community 17`, `Community 149`, `Community 24`, `Community 153`, `Community 27`, `Community 165`, `Community 42`, `Community 47`, `Community 52`, `Community 58`, `Community 187`, `Community 76`, `Community 212`, `Community 228`, `Community 368`, `Community 370`?**
+  _High betweenness centrality (0.154) - this node is a cross-community bridge._
+- **Why does `Emission` connect `Community 53` to `Community 12`, `Community 15`, `Community 149`, `Community 153`, `Community 27`, `Community 42`, `Community 51`, `Community 52`, `Community 184`, `Community 59`, `Community 198`, `Community 200`, `Community 210`, `Community 219`, `Community 228`, `Community 231`, `Community 235`, `Community 368`, `Community 250`?**
+  _High betweenness centrality (0.073) - this node is a cross-community bridge._
+- **Why does `TransducerBase` connect `Community 24` to `Community 133`, `Community 9`, `Community 14`, `Community 20`, `Community 30`, `Community 37`, `Community 296`, `Community 298`, `Community 48`, `Community 309`, `Community 187`, `Community 196`, `Community 349`, `Community 229`, `Community 357`, `Community 359`, `Community 358`, `Community 360`, `Community 362`, `Community 374`, `Community 255`?**
+  _High betweenness centrality (0.061) - this node is a cross-community bridge._
 - **Are the 45 inferred relationships involving `TransducerBase` (e.g. with `bool` and `float`) actually correct?**
   _`TransducerBase` has 45 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 27 inferred relationships involving `Emission` (e.g. with `Figure` and `TestMonochromaticSimulation`) actually correct?**

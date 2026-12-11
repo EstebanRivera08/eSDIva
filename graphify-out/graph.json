@@ -486,7 +486,7 @@
       "source_file": "examples/advanced/02_3d_phantom_volume/helpers.py",
       "source_location": "L34",
       "id": "02_3d_phantom_volume_helpers_frame",
-      "community": 62,
+      "community": 189,
       "norm_label": "frame()"
     },
     {
@@ -540,7 +540,7 @@
       "source_file": "examples/advanced/02_3d_phantom_volume/helpers.py",
       "source_location": "L35",
       "id": "02_3d_phantom_volume_helpers_rationale_35",
-      "community": 62,
+      "community": 189,
       "norm_label": "`look_at` from that direction, then fit everything in the frame."
     },
     {
@@ -2763,7 +2763,7 @@
       "source_file": "examples/advanced/05_vector_flow_spiral/step1_probe_and_phantom.py",
       "source_location": "L171",
       "id": "05_vector_flow_spiral_step1_probe_and_phantom_along_and_across",
-      "community": 354,
+      "community": 60,
       "norm_label": "along_and_across()"
     },
     {
@@ -2772,7 +2772,7 @@
       "source_file": "examples/advanced/05_vector_flow_spiral/step1_probe_and_phantom.py",
       "source_location": "L179",
       "id": "05_vector_flow_spiral_step1_probe_and_phantom_wrap_along",
-      "community": 354,
+      "community": 60,
       "norm_label": "wrap_along()"
     },
     {
@@ -2790,7 +2790,7 @@
       "source_file": "examples/advanced/05_vector_flow_spiral/step1_probe_and_phantom.py",
       "source_location": "L192",
       "id": "05_vector_flow_spiral_step1_probe_and_phantom_build_phantom",
-      "community": 354,
+      "community": 60,
       "norm_label": "build_phantom()"
     },
     {
@@ -2880,7 +2880,7 @@
       "source_file": "examples/advanced/05_vector_flow_spiral/step1_probe_and_phantom.py",
       "source_location": "L172",
       "id": "05_vector_flow_spiral_step1_probe_and_phantom_rationale_172",
-      "community": 354,
+      "community": 60,
       "norm_label": "distance of each point along the vessel axis, and away from it."
     },
     {
@@ -2889,7 +2889,7 @@
       "source_file": "examples/advanced/05_vector_flow_spiral/step1_probe_and_phantom.py",
       "source_location": "L180",
       "id": "05_vector_flow_spiral_step1_probe_and_phantom_rationale_180",
-      "community": 354,
+      "community": 60,
       "norm_label": "blood leaving one end of the tube comes back in at the other: the tube stays ful"
     },
     {
@@ -2907,7 +2907,7 @@
       "source_file": "examples/advanced/05_vector_flow_spiral/step1_probe_and_phantom.py",
       "source_location": "L193",
       "id": "05_vector_flow_spiral_step1_probe_and_phantom_rationale_193",
-      "community": 354,
+      "community": 60,
       "norm_label": "scatterer positions for every emission (n_emissions, n_scat, 3), and amplitudes."
     },
     {
@@ -4500,7 +4500,7 @@
       "source_file": "src/esdiva/attenuation/attenuation.py",
       "source_location": "L38",
       "id": "attenuation_attenuation_convert_alpha0_to_nepers",
-      "community": 38,
+      "community": 364,
       "norm_label": "convert_alpha0_to_nepers()"
     },
     {
@@ -4509,7 +4509,7 @@
       "source_file": "src/esdiva/attenuation/attenuation.py",
       "source_location": "L38",
       "id": "src_esdiva_attenuation_attenuation_py_float",
-      "community": 38,
+      "community": 364,
       "norm_label": "float"
     },
     {
@@ -4527,7 +4527,7 @@
       "source_file": "src/esdiva/attenuation/attenuation.py",
       "source_location": "L70",
       "id": "src_esdiva_attenuation_attenuation_py_ndarray",
-      "community": 198,
+      "community": 203,
       "norm_label": "ndarray"
     },
     {
@@ -4554,7 +4554,7 @@
       "source_file": "src/esdiva/attenuation/attenuation.py",
       "source_location": "L230",
       "id": "src_esdiva_attenuation_attenuation_py_str",
-      "community": 203,
+      "community": 43,
       "norm_label": "str"
     },
     {
@@ -4581,7 +4581,7 @@
       "source_file": "src/esdiva/attenuation/attenuation.py",
       "source_location": "L340",
       "id": "attenuation_attenuation_compute_reception_distances",
-      "community": 198,
+      "community": 38,
       "norm_label": "compute_reception_distances()"
     },
     {
@@ -4599,7 +4599,7 @@
       "source_file": "src/esdiva/attenuation/attenuation.py",
       "source_location": "L39",
       "id": "attenuation_attenuation_rationale_39",
-      "community": 38,
+      "community": 364,
       "norm_label": "convert attenuation coefficient from db/(mhz^y\u00b7cm) to np/(hz^y\u00b7m).      parame"
     },
     {
@@ -4644,7 +4644,7 @@
       "source_file": "src/esdiva/attenuation/attenuation.py",
       "source_location": "L345",
       "id": "attenuation_attenuation_rationale_345",
-      "community": 198,
+      "community": 38,
       "norm_label": "round-trip distances for per-element reception attenuation.      two-path mode"
     },
     {
@@ -6786,7 +6786,7 @@
       "source_file": "src/esdiva/plotting/__init__.py",
       "source_location": "L1",
       "id": "plotting_init",
-      "community": 62,
+      "community": 25,
       "norm_label": "__init__.py"
     },
     {
@@ -6795,7 +6795,7 @@
       "source_file": "src/esdiva/plotting/__init__.py",
       "source_location": "L1",
       "id": "plotting_init_rationale_1",
-      "community": 62,
+      "community": 25,
       "norm_label": "plotting module for 2d and 3d pressure field visualization."
     },
     {
@@ -7191,7 +7191,7 @@
       "source_file": "src/esdiva/plotting/plotting2D.py",
       "source_location": "L703",
       "id": "plotting_plotting2d_plot2d_transient_slices",
-      "community": 238,
+      "community": 245,
       "norm_label": "plot2d_transient_slices()"
     },
     {
@@ -7245,7 +7245,7 @@
       "source_file": "src/esdiva/plotting/plotting2D.py",
       "source_location": "L724",
       "id": "plotting_plotting2d_rationale_724",
-      "community": 238,
+      "community": 245,
       "norm_label": "animate orthogonal pressure slices of transient data with matplotlib.      acc"
     },
     {
@@ -7254,7 +7254,7 @@
       "source_file": "src/esdiva/plotting/plotting3D.py",
       "source_location": "L1",
       "id": "plotting_plotting3d",
-      "community": 245,
+      "community": 285,
       "norm_label": "plotting3d.py"
     },
     {
@@ -7272,7 +7272,7 @@
       "source_file": "src/esdiva/plotting/plotting3D.py",
       "source_location": "L165",
       "id": "plotting_plotting3d_plot3d_pressure_slices",
-      "community": 245,
+      "community": 285,
       "norm_label": "plot3d_pressure_slices()"
     },
     {
@@ -7281,7 +7281,7 @@
       "source_file": "src/esdiva/plotting/plotting3D.py",
       "source_location": "L342",
       "id": "plotting_plotting3d_plot3d_transient_slices",
-      "community": 245,
+      "community": 285,
       "norm_label": "plot3d_transient_slices()"
     },
     {
@@ -7290,7 +7290,7 @@
       "source_file": "src/esdiva/plotting/plotting3D.py",
       "source_location": "L1",
       "id": "plotting_plotting3d_rationale_1",
-      "community": 245,
+      "community": 285,
       "norm_label": "3d pressure field visualization using pyvista."
     },
     {
@@ -7308,7 +7308,7 @@
       "source_file": "src/esdiva/plotting/plotting3D.py",
       "source_location": "L189",
       "id": "plotting_plotting3d_rationale_189",
-      "community": 245,
+      "community": 285,
       "norm_label": "plot orthogonal xz/xy/yz slices of a 3d pressure field using pyvista.      par"
     },
     {
@@ -7317,7 +7317,7 @@
       "source_file": "src/esdiva/plotting/plotting3D.py",
       "source_location": "L375",
       "id": "plotting_plotting3d_rationale_375",
-      "community": 245,
+      "community": 285,
       "norm_label": "plot transient pressure slices with pyvista time slider or video.      accepts"
     },
     {
@@ -7362,7 +7362,7 @@
       "source_file": "src/esdiva/plotting/plotting_pyvista.py",
       "source_location": "L175",
       "id": "plotting_plotting_pyvista_add_2d_image",
-      "community": 245,
+      "community": 25,
       "norm_label": "add_2d_image()"
     },
     {
@@ -7380,7 +7380,7 @@
       "source_file": "src/esdiva/plotting/plotting_pyvista.py",
       "source_location": "L385",
       "id": "plotting_plotting_pyvista_add_transducer_mesh",
-      "community": 285,
+      "community": 25,
       "norm_label": "add_transducer_mesh()"
     },
     {
@@ -7434,7 +7434,7 @@
       "source_file": "src/esdiva/plotting/plotting_pyvista.py",
       "source_location": "L186",
       "id": "plotting_plotting_pyvista_rationale_186",
-      "community": 245,
+      "community": 25,
       "norm_label": "add a 2d image as a mesh to a pyvista plotter.      parameters     ----------"
     },
     {
@@ -7452,7 +7452,7 @@
       "source_file": "src/esdiva/plotting/plotting_pyvista.py",
       "source_location": "L398",
       "id": "plotting_plotting_pyvista_rationale_398",
-      "community": 285,
+      "community": 25,
       "norm_label": "add a transducer mesh to a pyvista plotter, colored by apodization, delays or a"
     },
     {
@@ -7479,7 +7479,7 @@
       "source_file": "src/esdiva/plotting/pyvista_functions.py",
       "source_location": "L1",
       "id": "plotting_pyvista_functions",
-      "community": 263,
+      "community": 285,
       "norm_label": "pyvista_functions.py"
     },
     {
@@ -7488,7 +7488,7 @@
       "source_file": "src/esdiva/plotting/pyvista_functions.py",
       "source_location": "L7",
       "id": "plotting_pyvista_functions_recompute_bounds",
-      "community": 263,
+      "community": 285,
       "norm_label": "_recompute_bounds()"
     },
     {
@@ -7497,7 +7497,7 @@
       "source_file": "src/esdiva/plotting/pyvista_functions.py",
       "source_location": "L34",
       "id": "plotting_pyvista_functions_normalize_window_size",
-      "community": 245,
+      "community": 285,
       "norm_label": "_normalize_window_size()"
     },
     {
@@ -7506,7 +7506,7 @@
       "source_file": "src/esdiva/plotting/pyvista_functions.py",
       "source_location": "L50",
       "id": "plotting_pyvista_functions_set_custom_style",
-      "community": 263,
+      "community": 285,
       "norm_label": "_set_custom_style()"
     },
     {
@@ -7524,7 +7524,7 @@
       "source_file": "src/esdiva/plotting/pyvista_functions.py",
       "source_location": "L161",
       "id": "plotting_pyvista_functions_create_2dimage_mesh",
-      "community": 263,
+      "community": 285,
       "norm_label": "create_2dimage_mesh()"
     },
     {
@@ -7542,7 +7542,7 @@
       "source_file": "src/esdiva/plotting/pyvista_functions.py",
       "source_location": "L1",
       "id": "plotting_pyvista_functions_rationale_1",
-      "community": 263,
+      "community": 285,
       "norm_label": "helper functions for pyvista mesh creation and styling."
     },
     {
@@ -7551,7 +7551,7 @@
       "source_file": "src/esdiva/plotting/pyvista_functions.py",
       "source_location": "L8",
       "id": "plotting_pyvista_functions_rationale_8",
-      "community": 263,
+      "community": 285,
       "norm_label": "recompute the bounds of a pyvista plotter based on its current meshes.      pa"
     },
     {
@@ -7560,7 +7560,7 @@
       "source_file": "src/esdiva/plotting/pyvista_functions.py",
       "source_location": "L35",
       "id": "plotting_pyvista_functions_rationale_35",
-      "community": 245,
+      "community": 285,
       "norm_label": "return ``window_size`` scaled and rounded to a valid ``(width, height)`` tuple."
     },
     {
@@ -7569,7 +7569,7 @@
       "source_file": "src/esdiva/plotting/pyvista_functions.py",
       "source_location": "L51",
       "id": "plotting_pyvista_functions_rationale_51",
-      "community": 263,
+      "community": 285,
       "norm_label": "apply a consistent axis-label and gridline style to a pyvista plotter.      dr"
     },
     {
@@ -7587,7 +7587,7 @@
       "source_file": "src/esdiva/plotting/pyvista_functions.py",
       "source_location": "L162",
       "id": "plotting_pyvista_functions_rationale_162",
-      "community": 263,
+      "community": 285,
       "norm_label": "create a pyvista structured grid from a 2d image matrix.      parameters"
     },
     {
@@ -7848,14 +7848,14 @@
       "source_file": "src/esdiva/reception/base.py",
       "source_location": "L1",
       "id": "reception_base",
-      "community": 281,
+      "community": 263,
       "norm_label": "base.py"
     },
     {
       "label": "_warn_if_rx_delays_apods_not_default()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L56",
+      "source_location": "L62",
       "id": "reception_base_warn_if_rx_delays_apods_not_default",
       "community": 281,
       "norm_label": "_warn_if_rx_delays_apods_not_default()"
@@ -7864,79 +7864,79 @@
       "label": "_anti_alias_decimate()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L75",
+      "source_location": "L81",
       "id": "reception_base_anti_alias_decimate",
-      "community": 281,
+      "community": 263,
       "norm_label": "_anti_alias_decimate()"
     },
     {
       "label": "_countdown()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L83",
+      "source_location": "L89",
       "id": "reception_base_countdown",
-      "community": 281,
+      "community": 263,
       "norm_label": "_countdown()"
     },
     {
       "label": "ReceptionBase",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L97",
+      "source_location": "L103",
       "id": "reception_base_receptionbase",
-      "community": 281,
+      "community": 223,
       "norm_label": "receptionbase"
     },
     {
       "label": "pulse_echo_rf()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L117",
+      "source_location": "L126",
       "id": "reception_base_pulse_echo_rf",
-      "community": 281,
+      "community": 263,
       "norm_label": "pulse_echo_rf()"
     },
     {
       "label": "Any",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L117",
+      "source_location": "L126",
       "id": "src_esdiva_reception_base_py_any",
-      "community": 281,
+      "community": 263,
       "norm_label": "any"
     },
     {
       "label": "ndarray",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L117",
+      "source_location": "L126",
       "id": "src_esdiva_reception_base_py_ndarray",
-      "community": 281,
+      "community": 263,
       "norm_label": "ndarray"
     },
     {
       "label": "_focused_sum_rf()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L120",
+      "source_location": "L129",
       "id": "reception_base_focused_sum_rf",
-      "community": 281,
+      "community": 263,
       "norm_label": "_focused_sum_rf()"
     },
     {
       "label": ".__call__()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L125",
+      "source_location": "L134",
       "id": "reception_base_receptionbase_call",
-      "community": 281,
+      "community": 263,
       "norm_label": ".__call__()"
     },
     {
       "label": "._reset_time_log()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L132",
+      "source_location": "L141",
       "id": "reception_base_receptionbase_reset_time_log",
       "community": 223,
       "norm_label": "._reset_time_log()"
@@ -7945,7 +7945,7 @@
       "label": "._timer()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L137",
+      "source_location": "L146",
       "id": "reception_base_receptionbase_timer",
       "community": 223,
       "norm_label": "._timer()"
@@ -7954,7 +7954,7 @@
       "label": "._timed_h_sir()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L147",
+      "source_location": "L156",
       "id": "reception_base_receptionbase_timed_h_sir",
       "community": 223,
       "norm_label": "._timed_h_sir()"
@@ -7963,61 +7963,61 @@
       "label": "._fmt_time_log()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L152",
+      "source_location": "L161",
       "id": "reception_base_receptionbase_fmt_time_log",
-      "community": 281,
+      "community": 223,
       "norm_label": "._fmt_time_log()"
     },
     {
       "label": "._refresh_sub_elem_attributes()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L164",
+      "source_location": "L173",
       "id": "reception_base_receptionbase_refresh_sub_elem_attributes",
-      "community": 152,
+      "community": 375,
       "norm_label": "._refresh_sub_elem_attributes()"
     },
     {
       "label": ".set()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L196",
+      "source_location": "L205",
       "id": "reception_base_receptionbase_set",
-      "community": 152,
+      "community": 375,
       "norm_label": ".set()"
     },
     {
       "label": "str",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L196",
+      "source_location": "L205",
       "id": "src_esdiva_reception_base_py_str",
-      "community": 152,
+      "community": 375,
       "norm_label": "str"
     },
     {
       "label": "._extract_rx_element_patches()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L219",
+      "source_location": "L228",
       "id": "reception_base_receptionbase_extract_rx_element_patches",
-      "community": 281,
+      "community": 223,
       "norm_label": "._extract_rx_element_patches()"
     },
     {
       "label": "._rx_groups()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L235",
+      "source_location": "L244",
       "id": "reception_base_receptionbase_rx_groups",
-      "community": 281,
+      "community": 223,
       "norm_label": "._rx_groups()"
     },
     {
       "label": "._oneway_time_grid()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L257",
+      "source_location": "L266",
       "id": "reception_base_receptionbase_oneway_time_grid",
       "community": 55,
       "norm_label": "._oneway_time_grid()"
@@ -8026,16 +8026,16 @@
       "label": "._finalize()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L294",
+      "source_location": "L303",
       "id": "reception_base_receptionbase_finalize",
-      "community": 281,
+      "community": 156,
       "norm_label": "._finalize()"
     },
     {
       "label": "._pulse_center_lag_s()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L337",
+      "source_location": "L346",
       "id": "reception_base_receptionbase_pulse_center_lag_s",
       "community": 156,
       "norm_label": "._pulse_center_lag_s()"
@@ -8044,7 +8044,7 @@
       "label": "float",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L337",
+      "source_location": "L346",
       "id": "src_esdiva_reception_base_py_float",
       "community": 156,
       "norm_label": "float"
@@ -8053,7 +8053,7 @@
       "label": "._accumulate_depth_bins()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L365",
+      "source_location": "L374",
       "id": "reception_base_receptionbase_accumulate_depth_bins",
       "community": 163,
       "norm_label": "._accumulate_depth_bins()"
@@ -8062,7 +8062,7 @@
       "label": "._auto_depth_bins()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L387",
+      "source_location": "L396",
       "id": "reception_base_receptionbase_auto_depth_bins",
       "community": 161,
       "norm_label": "._auto_depth_bins()"
@@ -8071,7 +8071,7 @@
       "label": "._validate_scatterer_inputs()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L422",
+      "source_location": "L431",
       "id": "reception_base_receptionbase_validate_scatterer_inputs",
       "community": 44,
       "norm_label": "._validate_scatterer_inputs()"
@@ -8080,7 +8080,7 @@
       "label": "._per_event_cloud()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L466",
+      "source_location": "L475",
       "id": "reception_base_receptionbase_per_event_cloud",
       "community": 6,
       "norm_label": "._per_event_cloud()"
@@ -8089,7 +8089,7 @@
       "label": ".show()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L550",
+      "source_location": "L559",
       "id": "reception_base_receptionbase_show",
       "community": 44,
       "norm_label": ".show()"
@@ -8098,7 +8098,7 @@
       "label": ".sequence_rf()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L809",
+      "source_location": "L818",
       "id": "reception_base_receptionbase_sequence_rf",
       "community": 6,
       "norm_label": ".sequence_rf()"
@@ -8107,7 +8107,7 @@
       "label": "._checkpointed_pulse_echo()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L1072",
+      "source_location": "L1081",
       "id": "reception_base_receptionbase_checkpointed_pulse_echo",
       "community": 55,
       "norm_label": "._checkpointed_pulse_echo()"
@@ -8116,16 +8116,25 @@
       "label": "._open_sequence_dataset()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L1109",
+      "source_location": "L1118",
       "id": "reception_base_receptionbase_open_sequence_dataset",
-      "community": 6,
+      "community": 354,
       "norm_label": "._open_sequence_dataset()"
+    },
+    {
+      "label": "._probe_fingerprint()",
+      "file_type": "code",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1186",
+      "id": "reception_base_receptionbase_probe_fingerprint",
+      "community": 354,
+      "norm_label": "._probe_fingerprint()"
     },
     {
       "label": "._grid_sentinels_mm()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L1155",
+      "source_location": "L1205",
       "id": "reception_base_receptionbase_grid_sentinels_mm",
       "community": 6,
       "norm_label": "._grid_sentinels_mm()"
@@ -8134,16 +8143,16 @@
       "label": "._resolve_tx_groups()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L1204",
+      "source_location": "L1254",
       "id": "reception_base_receptionbase_resolve_tx_groups",
-      "community": 55,
+      "community": 373,
       "norm_label": "._resolve_tx_groups()"
     },
     {
       "label": ".synthetic_aperture_rf()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L1215",
+      "source_location": "L1265",
       "id": "reception_base_receptionbase_synthetic_aperture_rf",
       "community": 55,
       "norm_label": ".synthetic_aperture_rf()"
@@ -8152,7 +8161,7 @@
       "label": "._apply_focus_apod()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L1315",
+      "source_location": "L1365",
       "id": "reception_base_receptionbase_apply_focus_apod",
       "community": 152,
       "norm_label": "._apply_focus_apod()"
@@ -8161,7 +8170,7 @@
       "label": ".scan_focusline()",
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L1329",
+      "source_location": "L1379",
       "id": "reception_base_receptionbase_scan_focusline",
       "community": 152,
       "norm_label": ".scan_focusline()"
@@ -8172,15 +8181,15 @@
       "source_file": "src/esdiva/reception/base.py",
       "source_location": "L1",
       "id": "reception_base_rationale_1",
-      "community": 281,
+      "community": 263,
       "norm_label": "shared base class for reception and receptionconventional.  `receptionbase` ho"
     },
     {
       "label": "Warn when RX delays are nonzero or apodization is non-uniform.      Reception",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L57",
-      "id": "reception_base_rationale_57",
+      "source_location": "L63",
+      "id": "reception_base_rationale_63",
       "community": 281,
       "norm_label": "warn when rx delays are nonzero or apodization is non-uniform.      reception"
     },
@@ -8188,35 +8197,35 @@
       "label": "Anti-aliased decimation along the last (time) axis (linear-phase FIR).",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L76",
-      "id": "reception_base_rationale_76",
-      "community": 281,
+      "source_location": "L82",
+      "id": "reception_base_rationale_82",
+      "community": 263,
       "norm_label": "anti-aliased decimation along the last (time) axis (linear-phase fir)."
     },
     {
       "label": "Print a 10 s abortable countdown before a heavy computation.",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L84",
-      "id": "reception_base_rationale_84",
-      "community": 281,
+      "source_location": "L90",
+      "id": "reception_base_rationale_90",
+      "community": 263,
       "norm_label": "print a 10 s abortable countdown before a heavy computation."
     },
     {
       "label": "Shared state + public API for `Reception` and `ReceptionConventional`.      Su",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L98",
-      "id": "reception_base_rationale_98",
-      "community": 281,
+      "source_location": "L104",
+      "id": "reception_base_rationale_104",
+      "community": 223,
       "norm_label": "shared state + public api for `reception` and `receptionconventional`.      su"
     },
     {
       "label": "Zero the per-phase wall-clock log at the start of an RF computation.",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L133",
-      "id": "reception_base_rationale_133",
+      "source_location": "L142",
+      "id": "reception_base_rationale_142",
       "community": 223,
       "norm_label": "zero the per-phase wall-clock log at the start of an rf computation."
     },
@@ -8224,8 +8233,8 @@
       "label": "Add the wall-clock time of the enclosed block to ``self.time_log[key]``.",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L138",
-      "id": "reception_base_rationale_138",
+      "source_location": "L147",
+      "id": "reception_base_rationale_147",
       "community": 223,
       "norm_label": "add the wall-clock time of the enclosed block to ``self.time_log[key]``."
     },
@@ -8233,8 +8242,8 @@
       "label": "``compute_h_sir`` timed into ``time_log[\"sir_s\"]`` (the SIR kernel cost).",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L148",
-      "id": "reception_base_rationale_148",
+      "source_location": "L157",
+      "id": "reception_base_rationale_157",
       "community": 223,
       "norm_label": "``compute_h_sir`` timed into ``time_log[\"sir_s\"]`` (the sir kernel cost)."
     },
@@ -8242,53 +8251,53 @@
       "label": "One-line ``time_grid/sir/fft`` breakdown of the last RF computation.",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L153",
-      "id": "reception_base_rationale_153",
-      "community": 281,
+      "source_location": "L162",
+      "id": "reception_base_rationale_162",
+      "community": 223,
       "norm_label": "one-line ``time_grid/sir/fft`` breakdown of the last rf computation."
     },
     {
       "label": "Extract patch arrays from both TX and RX transducers.",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L165",
-      "id": "reception_base_rationale_165",
-      "community": 152,
+      "source_location": "L174",
+      "id": "reception_base_rationale_174",
+      "community": 375,
       "norm_label": "extract patch arrays from both tx and rx transducers."
     },
     {
       "label": "Update a simulation parameter at runtime.          Parameters         -------",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L197",
-      "id": "reception_base_rationale_197",
-      "community": 152,
+      "source_location": "L206",
+      "id": "reception_base_rationale_206",
+      "community": 375,
       "norm_label": "update a simulation parameter at runtime.          parameters         -------"
     },
     {
       "label": "Pre-extract per-RX-element patch arrays.",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L220",
-      "id": "reception_base_rationale_220",
-      "community": 281,
+      "source_location": "L229",
+      "id": "reception_base_rationale_229",
+      "community": 223,
       "norm_label": "pre-extract per-rx-element patch arrays."
     },
     {
       "label": "Receive patch groups feeding the per-element / per-line SIR.          ``focuse",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L236",
-      "id": "reception_base_rationale_236",
-      "community": 281,
+      "source_location": "L245",
+      "id": "reception_base_rationale_245",
+      "community": 223,
       "norm_label": "receive patch groups feeding the per-element / per-line sir.          ``focuse"
     },
     {
       "label": "Far-field SIR sample grid for one aperture (``\"tx\"`` or ``\"rx\"``).          Wr",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L258",
-      "id": "reception_base_rationale_258",
+      "source_location": "L267",
+      "id": "reception_base_rationale_267",
       "community": 55,
       "norm_label": "far-field sir sample grid for one aperture (``\"tx\"`` or ``\"rx\"``).          wr"
     },
@@ -8296,17 +8305,17 @@
       "label": "Beamforming ``t0``, coords dict, and optional anti-aliased decimation.",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L295",
-      "id": "reception_base_rationale_295",
-      "community": 281,
+      "source_location": "L304",
+      "id": "reception_base_rationale_304",
+      "community": 156,
       "norm_label": "beamforming ``t0``, coords dict, and optional anti-aliased decimation."
     },
     {
       "label": "Envelope-centre lag of the two-way pulse (seconds), removed from ``t0``.",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L338",
-      "id": "reception_base_rationale_338",
+      "source_location": "L347",
+      "id": "reception_base_rationale_347",
       "community": 156,
       "norm_label": "envelope-centre lag of the two-way pulse (seconds), removed from ``t0``."
     },
@@ -8314,8 +8323,8 @@
       "label": "Compute the RF one depth bin at a time and sum onto one shared time axis.",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L366",
-      "id": "reception_base_rationale_366",
+      "source_location": "L375",
+      "id": "reception_base_rationale_375",
       "community": 163,
       "norm_label": "compute the rf one depth bin at a time and sum onto one shared time axis."
     },
@@ -8323,8 +8332,8 @@
       "label": "Choose how many depth bins to split the scatterers into (1 = no binning).",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L388",
-      "id": "reception_base_rationale_388",
+      "source_location": "L397",
+      "id": "reception_base_rationale_397",
       "community": 161,
       "norm_label": "choose how many depth bins to split the scatterers into (1 = no binning)."
     },
@@ -8332,8 +8341,8 @@
       "label": "Normalise and validate positions + amplitudes, return (points_m, amps).",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L423",
-      "id": "reception_base_rationale_423",
+      "source_location": "L432",
+      "id": "reception_base_rationale_432",
       "community": 44,
       "norm_label": "normalise and validate positions + amplitudes, return (points_m, amps)."
     },
@@ -8341,8 +8350,8 @@
       "label": "Resolve a static or per-event scatterer cloud into an event indexer.",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L467",
-      "id": "reception_base_rationale_467",
+      "source_location": "L476",
+      "id": "reception_base_rationale_476",
       "community": 6,
       "norm_label": "resolve a static or per-event scatterer cloud into an event indexer."
     },
@@ -8350,8 +8359,8 @@
       "label": "Interactive 3-D preview of the pulse-echo setup (TX, RX, scatterers).",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L572",
-      "id": "reception_base_rationale_572",
+      "source_location": "L581",
+      "id": "reception_base_rationale_581",
       "community": 44,
       "norm_label": "interactive 3-d preview of the pulse-echo setup (tx, rx, scatterers)."
     },
@@ -8359,8 +8368,8 @@
       "label": "Pulse-echo RF for a sequence of TX events (emission basis: PW/DW/...).",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L819",
-      "id": "reception_base_rationale_819",
+      "source_location": "L828",
+      "id": "reception_base_rationale_828",
       "community": 6,
       "norm_label": "pulse-echo rf for a sequence of tx events (emission basis: pw/dw/...)."
     },
@@ -8368,8 +8377,8 @@
       "label": "Checkpointed single-shot pulse-echo = a one-event sequence.          Backend f",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L1082",
-      "id": "reception_base_rationale_1082",
+      "source_location": "L1091",
+      "id": "reception_base_rationale_1091",
       "community": 55,
       "norm_label": "checkpointed single-shot pulse-echo = a one-event sequence.          backend f"
     },
@@ -8377,17 +8386,26 @@
       "label": "Open/create the checkpoint folder for ``sequence_rf``.          The fingerprin",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L1118",
-      "id": "reception_base_rationale_1118",
-      "community": 6,
+      "source_location": "L1127",
+      "id": "reception_base_rationale_1127",
+      "community": 354,
       "norm_label": "open/create the checkpoint folder for ``sequence_rf``.          the fingerprin"
+    },
+    {
+      "label": "Arrays of one aperture (``\"tx\"``/``\"rx\"``) that shape its SIR and pulse.",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1187",
+      "id": "reception_base_rationale_1187",
+      "community": 354,
+      "norm_label": "arrays of one aperture (``\"tx\"``/``\"rx\"``) that shape its sir and pulse."
     },
     {
       "label": "Four zero-amplitude points that pin the pulse-echo time grid.          The RF",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L1156",
-      "id": "reception_base_rationale_1156",
+      "source_location": "L1206",
+      "id": "reception_base_rationale_1206",
       "community": 6,
       "norm_label": "four zero-amplitude points that pin the pulse-echo time grid.          the rf"
     },
@@ -8395,17 +8413,17 @@
       "label": "Build the list of TX element-index groups for synthetic_aperture_rf.",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L1205",
-      "id": "reception_base_rationale_1205",
-      "community": 55,
+      "source_location": "L1255",
+      "id": "reception_base_rationale_1255",
+      "community": 373,
       "norm_label": "build the list of tx element-index groups for synthetic_aperture_rf."
     },
     {
       "label": "Synthetic-aperture RF: each TX element/group fires alone, all RX record.",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L1226",
-      "id": "reception_base_rationale_1226",
+      "source_location": "L1276",
+      "id": "reception_base_rationale_1276",
       "community": 55,
       "norm_label": "synthetic-aperture rf: each tx element/group fires alone, all rx record."
     },
@@ -8413,8 +8431,8 @@
       "label": "Set focusing delays + apodization on ``trans`` from ``focus`` (mm).",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L1316",
-      "id": "reception_base_rationale_1316",
+      "source_location": "L1366",
+      "id": "reception_base_rationale_1366",
       "community": 152,
       "norm_label": "set focusing delays + apodization on ``trans`` from ``focus`` (mm)."
     },
@@ -8422,8 +8440,8 @@
       "label": "One conventional focused scan line (Field II ``calc_scat`` match).          Re",
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L1342",
-      "id": "reception_base_rationale_1342",
+      "source_location": "L1392",
+      "id": "reception_base_rationale_1392",
       "community": 152,
       "norm_label": "one conventional focused scan line (field ii ``calc_scat`` match).          re"
     },
@@ -8712,7 +8730,7 @@
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L213",
       "id": "reception_reception_reception_resolve_method",
-      "community": 350,
+      "community": 351,
       "norm_label": "._resolve_method()"
     },
     {
@@ -8730,7 +8748,7 @@
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L255",
       "id": "reception_reception_reception_compute_pe_time_grid",
-      "community": 350,
+      "community": 351,
       "norm_label": "._compute_pe_time_grid()"
     },
     {
@@ -8784,7 +8802,7 @@
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L638",
       "id": "reception_reception_reception_n_spectral_out",
-      "community": 85,
+      "community": 367,
       "norm_label": "._n_spectral_out()"
     },
     {
@@ -8856,7 +8874,7 @@
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L918",
       "id": "reception_reception_reception_focused_sum_rf",
-      "community": 230,
+      "community": 365,
       "norm_label": "._focused_sum_rf()"
     },
     {
@@ -8874,7 +8892,7 @@
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L933",
       "id": "src_esdiva_reception_reception_py_str",
-      "community": 281,
+      "community": 350,
       "norm_label": "str"
     },
     {
@@ -8901,7 +8919,7 @@
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L214",
       "id": "reception_reception_rationale_214",
-      "community": 350,
+      "community": 351,
       "norm_label": "pick the faster formulation when ``method`` is left as ``none`` (auto)."
     },
     {
@@ -8919,7 +8937,7 @@
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L256",
       "id": "reception_reception_rationale_256",
-      "community": 350,
+      "community": 351,
       "norm_label": "time grid covering both tx and rx propagation paths.          returns the comb"
     },
     {
@@ -8973,7 +8991,7 @@
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L639",
       "id": "reception_reception_rationale_639",
-      "community": 85,
+      "community": 367,
       "norm_label": "number of output channels the spectral core produces (1 if focused_sum)."
     },
     {
@@ -9045,7 +9063,7 @@
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L919",
       "id": "reception_reception_rationale_919",
-      "community": 230,
+      "community": 365,
       "norm_label": "receive-beamformed line via in-kernel focused sum.          backend hook for `"
     },
     {
@@ -9198,7 +9216,7 @@
       "source_file": "src/esdiva/transducers/__init__.py",
       "source_location": "L98",
       "id": "transducers_init_available_transducers",
-      "community": 362,
+      "community": 187,
       "norm_label": "available_transducers()"
     },
     {
@@ -9207,7 +9225,7 @@
       "source_file": "src/esdiva/transducers/__init__.py",
       "source_location": "L118",
       "id": "transducers_init_create_transducer",
-      "community": 86,
+      "community": 24,
       "norm_label": "create_transducer()"
     },
     {
@@ -9216,7 +9234,7 @@
       "source_file": "src/esdiva/transducers/__init__.py",
       "source_location": "L118",
       "id": "src_esdiva_transducers_init_py_str",
-      "community": 86,
+      "community": 24,
       "norm_label": "str"
     },
     {
@@ -9234,7 +9252,7 @@
       "source_file": "src/esdiva/transducers/__init__.py",
       "source_location": "L99",
       "id": "transducers_init_rationale_99",
-      "community": 362,
+      "community": 187,
       "norm_label": "return the names of the concrete transducer classes.      excludes the abstrac"
     },
     {
@@ -9243,7 +9261,7 @@
       "source_file": "src/esdiva/transducers/__init__.py",
       "source_location": "L119",
       "id": "transducers_init_rationale_119",
-      "community": 86,
+      "community": 24,
       "norm_label": "instantiate a transducer by kind name.      parameters     ----------     ki"
     },
     {
@@ -9252,7 +9270,7 @@
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L1",
       "id": "transducers_base",
-      "community": 187,
+      "community": 24,
       "norm_label": "base.py"
     },
     {
@@ -9288,7 +9306,7 @@
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L41",
       "id": "transducers_base_transducerbase",
-      "community": 187,
+      "community": 24,
       "norm_label": "transducerbase"
     },
     {
@@ -9297,7 +9315,7 @@
       "source_file": "",
       "source_location": "",
       "id": "abc",
-      "community": 187,
+      "community": 24,
       "norm_label": "abc"
     },
     {
@@ -9306,7 +9324,7 @@
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L72",
       "id": "transducers_base_transducerbase_init",
-      "community": 187,
+      "community": 24,
       "norm_label": ".__init__()"
     },
     {
@@ -9315,7 +9333,7 @@
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L106",
       "id": "transducers_base_transducerbase_element_centers",
-      "community": 351,
+      "community": 229,
       "norm_label": ".element_centers()"
     },
     {
@@ -9477,7 +9495,7 @@
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L466",
       "id": "transducers_base_transducerbase_compute_element_centers",
-      "community": 351,
+      "community": 229,
       "norm_label": "._compute_element_centers()"
     },
     {
@@ -9522,7 +9540,7 @@
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L648",
       "id": "transducers_base_transducerbase_set_apodization",
-      "community": 229,
+      "community": 362,
       "norm_label": ".set_apodization()"
     },
     {
@@ -9540,7 +9558,7 @@
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L669",
       "id": "transducers_base_transducerbase_set_impulse_response",
-      "community": 229,
+      "community": 362,
       "norm_label": ".set_impulse_response()"
     },
     {
@@ -9693,7 +9711,7 @@
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L1",
       "id": "transducers_base_rationale_1",
-      "community": 187,
+      "community": 24,
       "norm_label": "base class for all esdiva transducer types.  every transducer is built from re"
     },
     {
@@ -9711,7 +9729,7 @@
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L42",
       "id": "transducers_base_rationale_42",
-      "community": 187,
+      "community": 24,
       "norm_label": "abstract base class for all transducer types.      subclasses must implement:"
     },
     {
@@ -9720,7 +9738,7 @@
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L107",
       "id": "transducers_base_rationale_107",
-      "community": 351,
+      "community": 229,
       "norm_label": "3-d element centre positions, shape ``(n_elements, 3)`` in metres.          re"
     },
     {
@@ -9909,7 +9927,7 @@
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L467",
       "id": "transducers_base_rationale_467",
-      "community": 351,
+      "community": 229,
       "norm_label": "return element centre positions, shape ``(n_elements, 3)`` in metres."
     },
     {
@@ -9945,7 +9963,7 @@
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L649",
       "id": "transducers_base_rationale_649",
-      "community": 229,
+      "community": 362,
       "norm_label": "set per-element apodization weights directly.          parameters         ---"
     },
     {
@@ -9963,7 +9981,7 @@
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L670",
       "id": "transducers_base_rationale_670",
-      "community": 229,
+      "community": 362,
       "norm_label": "set the transducers impulse response.          parameters         ----------"
     },
     {
@@ -10089,7 +10107,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L1",
       "id": "transducers_circular",
-      "community": 187,
+      "community": 24,
       "norm_label": "circular.py"
     },
     {
@@ -10134,7 +10152,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L141",
       "id": "transducers_circular_shift_frames_z",
-      "community": 48,
+      "community": 49,
       "norm_label": "_shift_frames_z()"
     },
     {
@@ -10143,7 +10161,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L157",
       "id": "transducers_circular_flatcirculartransducer",
-      "community": 187,
+      "community": 24,
       "norm_label": "flatcirculartransducer"
     },
     {
@@ -10179,7 +10197,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L245",
       "id": "transducers_circular_flatcirculartransducer_repr",
-      "community": 86,
+      "community": 48,
       "norm_label": ".__repr__()"
     },
     {
@@ -10188,7 +10206,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L245",
       "id": "src_esdiva_transducers_circular_py_str",
-      "community": 86,
+      "community": 48,
       "norm_label": "str"
     },
     {
@@ -10197,7 +10215,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L260",
       "id": "transducers_circular_concavecirculartransducer",
-      "community": 86,
+      "community": 24,
       "norm_label": "concavecirculartransducer"
     },
     {
@@ -10251,7 +10269,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L456",
       "id": "transducers_circular_concavecirculartransducer_repr",
-      "community": 86,
+      "community": 48,
       "norm_label": ".__repr__()"
     },
     {
@@ -10260,7 +10278,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L471",
       "id": "transducers_circular_convexcirculartransducer",
-      "community": 86,
+      "community": 24,
       "norm_label": "convexcirculartransducer"
     },
     {
@@ -10296,7 +10314,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L654",
       "id": "transducers_circular_convexcirculartransducer_build_patch_frames",
-      "community": 86,
+      "community": 377,
       "norm_label": "._build_patch_frames()"
     },
     {
@@ -10305,7 +10323,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L660",
       "id": "transducers_circular_convexcirculartransducer_repr",
-      "community": 86,
+      "community": 48,
       "norm_label": ".__repr__()"
     },
     {
@@ -10314,7 +10332,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L675",
       "id": "transducers_circular_focusedcirculartransducer",
-      "community": 86,
+      "community": 48,
       "norm_label": "focusedcirculartransducer"
     },
     {
@@ -10359,7 +10377,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L851",
       "id": "transducers_circular_focusedcirculartransducer_build_patch_frames",
-      "community": 86,
+      "community": 48,
       "norm_label": "._build_patch_frames()"
     },
     {
@@ -10368,7 +10386,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L857",
       "id": "transducers_circular_focusedcirculartransducer_repr",
-      "community": 86,
+      "community": 48,
       "norm_label": ".__repr__()"
     },
     {
@@ -10377,7 +10395,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L1",
       "id": "transducers_circular_rationale_1",
-      "community": 187,
+      "community": 24,
       "norm_label": "mono-element circular transducer types.  all four classes model single-element"
     },
     {
@@ -10395,7 +10413,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L142",
       "id": "transducers_circular_rationale_142",
-      "community": 48,
+      "community": 49,
       "norm_label": "translate all patch corners and centers along z by ``dz`` (in place).      set"
     },
     {
@@ -10404,7 +10422,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L158",
       "id": "transducers_circular_rationale_158",
-      "community": 187,
+      "community": 24,
       "norm_label": "flat circular piston transducer (mono-element).      the aperture is approxima"
     },
     {
@@ -10422,7 +10440,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L261",
       "id": "transducers_circular_rationale_261",
-      "community": 86,
+      "community": 24,
       "norm_label": "spherically focused single-element transducer (bowl / concave disc).      the"
     },
     {
@@ -10458,7 +10476,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L472",
       "id": "transducers_circular_rationale_472",
-      "community": 86,
+      "community": 24,
       "norm_label": "spherically convex single-element transducer (dome / convex disc).      the su"
     },
     {
@@ -10485,7 +10503,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L655",
       "id": "transducers_circular_rationale_655",
-      "community": 86,
+      "community": 377,
       "norm_label": "frames already built inside _build_subdivisions; just return them."
     },
     {
@@ -10494,7 +10512,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L676",
       "id": "transducers_circular_rationale_676",
-      "community": 86,
+      "community": 48,
       "norm_label": "cylindrically focused single-element transducer (line focus).      the apertur"
     },
     {
@@ -10530,7 +10548,7 @@
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L852",
       "id": "transducers_circular_rationale_852",
-      "community": 86,
+      "community": 48,
       "norm_label": "frames already built inside _build_subdivisions; just return them."
     },
     {
@@ -10746,7 +10764,7 @@
       "source_file": "src/esdiva/transducers/elevation.py",
       "source_location": "L1",
       "id": "transducers_elevation",
-      "community": 187,
+      "community": 24,
       "norm_label": "elevation.py"
     },
     {
@@ -10854,7 +10872,7 @@
       "source_file": "src/esdiva/transducers/elevation.py",
       "source_location": "L1",
       "id": "transducers_elevation_rationale_1",
-      "community": 187,
+      "community": 24,
       "norm_label": "single rectangular element with an arbitrary elevation surface profile ``z(y)``."
     },
     {
@@ -10881,7 +10899,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L1",
       "id": "transducers_fieldii_compat",
-      "community": 187,
+      "community": 309,
       "norm_label": "fieldii_compat.py"
     },
     {
@@ -10890,7 +10908,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L59",
       "id": "transducers_fieldii_compat_fieldiitransducer",
-      "community": 17,
+      "community": 309,
       "norm_label": "fieldiitransducer"
     },
     {
@@ -10899,7 +10917,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L94",
       "id": "transducers_fieldii_compat_fieldiitransducer_init",
-      "community": 17,
+      "community": 309,
       "norm_label": ".__init__()"
     },
     {
@@ -10908,7 +10926,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L94",
       "id": "src_esdiva_transducers_fieldii_compat_py_ndarray",
-      "community": 17,
+      "community": 309,
       "norm_label": "ndarray"
     },
     {
@@ -10917,7 +10935,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L94",
       "id": "src_esdiva_transducers_fieldii_compat_py_float",
-      "community": 187,
+      "community": 309,
       "norm_label": "float"
     },
     {
@@ -10926,7 +10944,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L150",
       "id": "transducers_fieldii_compat_fieldiitransducer_compute_element_centers",
-      "community": 17,
+      "community": 309,
       "norm_label": "._compute_element_centers()"
     },
     {
@@ -10935,7 +10953,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L153",
       "id": "transducers_fieldii_compat_fieldiitransducer_build_subdivisions",
-      "community": 17,
+      "community": 309,
       "norm_label": "._build_subdivisions()"
     },
     {
@@ -10944,7 +10962,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L153",
       "id": "src_esdiva_transducers_fieldii_compat_py_int",
-      "community": 17,
+      "community": 309,
       "norm_label": "int"
     },
     {
@@ -10953,7 +10971,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L164",
       "id": "transducers_fieldii_compat_fieldiitransducer_repr",
-      "community": 17,
+      "community": 309,
       "norm_label": ".__repr__()"
     },
     {
@@ -10962,7 +10980,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L164",
       "id": "src_esdiva_transducers_fieldii_compat_py_str",
-      "community": 17,
+      "community": 309,
       "norm_label": "str"
     },
     {
@@ -10971,7 +10989,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L171",
       "id": "transducers_fieldii_compat_from_fieldii_xdc_data",
-      "community": 187,
+      "community": 309,
       "norm_label": "from_fieldii_xdc_data()"
     },
     {
@@ -10980,7 +10998,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L296",
       "id": "transducers_fieldii_compat_from_fieldii_rect_data",
-      "community": 187,
+      "community": 309,
       "norm_label": "from_fieldii_rect_data()"
     },
     {
@@ -10989,7 +11007,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L383",
       "id": "transducers_fieldii_compat_from_fieldii_patch_arrays",
-      "community": 187,
+      "community": 309,
       "norm_label": "from_fieldii_patch_arrays()"
     },
     {
@@ -10998,7 +11016,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L383",
       "id": "src_esdiva_transducers_fieldii_compat_py_bool",
-      "community": 187,
+      "community": 309,
       "norm_label": "bool"
     },
     {
@@ -11007,7 +11025,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L1",
       "id": "transducers_fieldii_compat_rationale_1",
-      "community": 187,
+      "community": 309,
       "norm_label": "import field ii transducer geometry into esdiva.  converts the output of matla"
     },
     {
@@ -11016,7 +11034,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L60",
       "id": "transducers_fieldii_compat_rationale_60",
-      "community": 17,
+      "community": 309,
       "norm_label": "transducer built from field ii ``xdc_get`` patch data.      each patch is trea"
     },
     {
@@ -11025,7 +11043,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L177",
       "id": "transducers_fieldii_compat_rationale_177",
-      "community": 187,
+      "community": 309,
       "norm_label": "create a :class:`fieldiitransducer` from ``xdc_get(th, 'all')`` output.      p"
     },
     {
@@ -11034,7 +11052,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L302",
       "id": "transducers_fieldii_compat_rationale_302",
-      "community": 187,
+      "community": 309,
       "norm_label": "create a :class:`fieldiitransducer` from ``xdc_get(th, 'rect')`` output."
     },
     {
@@ -11043,7 +11061,7 @@
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L396",
       "id": "transducers_fieldii_compat_rationale_396",
-      "community": 187,
+      "community": 309,
       "norm_label": "build a :class:`fieldiitransducer` from explicit patch arrays.      use this w"
     },
     {
@@ -11250,7 +11268,7 @@
       "source_file": "src/esdiva/transducers/linear.py",
       "source_location": "L1",
       "id": "transducers_linear",
-      "community": 187,
+      "community": 37,
       "norm_label": "linear.py"
     },
     {
@@ -11448,7 +11466,7 @@
       "source_file": "src/esdiva/transducers/linear.py",
       "source_location": "L1",
       "id": "transducers_linear_rationale_1",
-      "community": 187,
+      "community": 37,
       "norm_label": "linear and convex array transducers.  lineararraytransducer     n rectangular"
     },
     {
@@ -11583,7 +11601,7 @@
       "source_file": "src/esdiva/transducers/matrix.py",
       "source_location": "L51",
       "id": "transducers_matrix_matrixarraytransducer_init",
-      "community": 228,
+      "community": 187,
       "norm_label": ".__init__()"
     },
     {
@@ -11592,7 +11610,7 @@
       "source_file": "src/esdiva/transducers/matrix.py",
       "source_location": "L51",
       "id": "src_esdiva_transducers_matrix_py_int",
-      "community": 228,
+      "community": 187,
       "norm_label": "int"
     },
     {
@@ -11601,7 +11619,7 @@
       "source_file": "src/esdiva/transducers/matrix.py",
       "source_location": "L51",
       "id": "src_esdiva_transducers_matrix_py_float",
-      "community": 228,
+      "community": 187,
       "norm_label": "float"
     },
     {
@@ -11610,7 +11628,7 @@
       "source_file": "src/esdiva/transducers/matrix.py",
       "source_location": "L123",
       "id": "transducers_matrix_matrixarraytransducer_compute_element_centers",
-      "community": 228,
+      "community": 187,
       "norm_label": "._compute_element_centers()"
     },
     {
@@ -11619,7 +11637,7 @@
       "source_file": "src/esdiva/transducers/matrix.py",
       "source_location": "L123",
       "id": "src_esdiva_transducers_matrix_py_ndarray",
-      "community": 228,
+      "community": 187,
       "norm_label": "ndarray"
     },
     {
@@ -11628,7 +11646,7 @@
       "source_file": "src/esdiva/transducers/matrix.py",
       "source_location": "L144",
       "id": "transducers_matrix_matrixarraytransducer_build_subdivisions",
-      "community": 228,
+      "community": 187,
       "norm_label": "._build_subdivisions()"
     },
     {
@@ -11637,7 +11655,7 @@
       "source_file": "src/esdiva/transducers/matrix.py",
       "source_location": "L189",
       "id": "transducers_matrix_matrixarraytransducer_compute_apodization",
-      "community": 228,
+      "community": 187,
       "norm_label": ".compute_apodization()"
     },
     {
@@ -11646,7 +11664,7 @@
       "source_file": "src/esdiva/transducers/matrix.py",
       "source_location": "L189",
       "id": "src_esdiva_transducers_matrix_py_str",
-      "community": 228,
+      "community": 187,
       "norm_label": "str"
     },
     {
@@ -11655,7 +11673,7 @@
       "source_file": "src/esdiva/transducers/matrix.py",
       "source_location": "L189",
       "id": "src_esdiva_transducers_matrix_py_bool",
-      "community": 228,
+      "community": 187,
       "norm_label": "bool"
     },
     {
@@ -11664,7 +11682,7 @@
       "source_file": "src/esdiva/transducers/matrix.py",
       "source_location": "L312",
       "id": "transducers_matrix_matrixarraytransducer_plot_apodization",
-      "community": 228,
+      "community": 187,
       "norm_label": ".plot_apodization()"
     },
     {
@@ -11673,7 +11691,7 @@
       "source_file": "src/esdiva/transducers/matrix.py",
       "source_location": "L365",
       "id": "transducers_matrix_matrixarraytransducer_plot_delays",
-      "community": 228,
+      "community": 187,
       "norm_label": ".plot_delays()"
     },
     {
@@ -11682,7 +11700,7 @@
       "source_file": "src/esdiva/transducers/matrix.py",
       "source_location": "L415",
       "id": "transducers_matrix_matrixarraytransducer_repr",
-      "community": 228,
+      "community": 187,
       "norm_label": ".__repr__()"
     },
     {
@@ -11709,7 +11727,7 @@
       "source_file": "src/esdiva/transducers/matrix.py",
       "source_location": "L124",
       "id": "transducers_matrix_rationale_124",
-      "community": 228,
+      "community": 187,
       "norm_label": "rectangular grid of element centres in the z=0 plane.          handles non-uni"
     },
     {
@@ -11718,7 +11736,7 @@
       "source_file": "src/esdiva/transducers/matrix.py",
       "source_location": "L147",
       "id": "transducers_matrix_rationale_147",
-      "community": 228,
+      "community": 187,
       "norm_label": "flat rectangular patches tiling every element.          each element uses its"
     },
     {
@@ -11727,7 +11745,7 @@
       "source_file": "src/esdiva/transducers/matrix.py",
       "source_location": "L198",
       "id": "transducers_matrix_rationale_198",
-      "community": 228,
+      "community": 187,
       "norm_label": "compute per-element 2-d apodization for focusing at ``focus_mm``.          the"
     },
     {
@@ -11736,7 +11754,7 @@
       "source_file": "src/esdiva/transducers/matrix.py",
       "source_location": "L320",
       "id": "transducers_matrix_rationale_320",
-      "community": 228,
+      "community": 187,
       "norm_label": "display the 2-d apodization map as an image.          parameters         ----"
     },
     {
@@ -11745,7 +11763,7 @@
       "source_file": "src/esdiva/transducers/matrix.py",
       "source_location": "L373",
       "id": "transducers_matrix_rationale_373",
-      "community": 228,
+      "community": 187,
       "norm_label": "display the 2-d delay map as an image.          parameters         ----------"
     },
     {
@@ -11754,7 +11772,7 @@
       "source_file": "src/esdiva/transducers/radial.py",
       "source_location": "L1",
       "id": "transducers_radial",
-      "community": 187,
+      "community": 24,
       "norm_label": "radial.py"
     },
     {
@@ -11763,7 +11781,7 @@
       "source_file": "src/esdiva/transducers/radial.py",
       "source_location": "L13",
       "id": "transducers_radial_radialprofiletransducer",
-      "community": 33,
+      "community": 24,
       "norm_label": "radialprofiletransducer"
     },
     {
@@ -11772,7 +11790,7 @@
       "source_file": "src/esdiva/transducers/radial.py",
       "source_location": "L43",
       "id": "transducers_radial_radialprofiletransducer_init",
-      "community": 33,
+      "community": 24,
       "norm_label": ".__init__()"
     },
     {
@@ -11781,7 +11799,7 @@
       "source_file": "src/esdiva/transducers/radial.py",
       "source_location": "L43",
       "id": "src_esdiva_transducers_radial_py_float",
-      "community": 33,
+      "community": 24,
       "norm_label": "float"
     },
     {
@@ -11790,7 +11808,7 @@
       "source_file": "src/esdiva/transducers/radial.py",
       "source_location": "L43",
       "id": "src_esdiva_transducers_radial_py_ndarray",
-      "community": 33,
+      "community": 24,
       "norm_label": "ndarray"
     },
     {
@@ -11799,7 +11817,7 @@
       "source_file": "src/esdiva/transducers/radial.py",
       "source_location": "L43",
       "id": "src_esdiva_transducers_radial_py_int",
-      "community": 33,
+      "community": 24,
       "norm_label": "int"
     },
     {
@@ -11808,7 +11826,7 @@
       "source_file": "src/esdiva/transducers/radial.py",
       "source_location": "L43",
       "id": "src_esdiva_transducers_radial_py_str",
-      "community": 33,
+      "community": 24,
       "norm_label": "str"
     },
     {
@@ -11817,7 +11835,7 @@
       "source_file": "src/esdiva/transducers/radial.py",
       "source_location": "L82",
       "id": "transducers_radial_radialprofiletransducer_compute_element_centers",
-      "community": 33,
+      "community": 24,
       "norm_label": "._compute_element_centers()"
     },
     {
@@ -11826,7 +11844,7 @@
       "source_file": "src/esdiva/transducers/radial.py",
       "source_location": "L85",
       "id": "transducers_radial_radialprofiletransducer_build_subdivisions",
-      "community": 33,
+      "community": 24,
       "norm_label": "._build_subdivisions()"
     },
     {
@@ -11835,7 +11853,7 @@
       "source_file": "src/esdiva/transducers/radial.py",
       "source_location": "L119",
       "id": "transducers_radial_radialprofiletransducer_build_patch_frames",
-      "community": 33,
+      "community": 24,
       "norm_label": "._build_patch_frames()"
     },
     {
@@ -11844,7 +11862,7 @@
       "source_file": "src/esdiva/transducers/radial.py",
       "source_location": "L125",
       "id": "transducers_radial_radialprofiletransducer_virtual_source_m",
-      "community": 33,
+      "community": 24,
       "norm_label": ".virtual_source_m()"
     },
     {
@@ -11853,7 +11871,7 @@
       "source_file": "src/esdiva/transducers/radial.py",
       "source_location": "L160",
       "id": "transducers_radial_radialprofiletransducer_repr",
-      "community": 33,
+      "community": 24,
       "norm_label": ".__repr__()"
     },
     {
@@ -11862,7 +11880,7 @@
       "source_file": "src/esdiva/transducers/radial.py",
       "source_location": "L1",
       "id": "transducers_radial_rationale_1",
-      "community": 187,
+      "community": 24,
       "norm_label": "single-element transducer with an arbitrary radial surface profile ``z(r)``."
     },
     {
@@ -11871,7 +11889,7 @@
       "source_file": "src/esdiva/transducers/radial.py",
       "source_location": "L14",
       "id": "transducers_radial_rationale_14",
-      "community": 33,
+      "community": 24,
       "norm_label": "rigid single element whose surface is any radial sag ``z(r)``.      covers eve"
     },
     {
@@ -11880,7 +11898,7 @@
       "source_file": "src/esdiva/transducers/radial.py",
       "source_location": "L126",
       "id": "transducers_radial_rationale_126",
-      "community": 33,
+      "community": 24,
       "norm_label": "acoustic centre the cap radiates from \u2014 where a beamformer references delays."
     },
     {
@@ -11889,7 +11907,7 @@
       "source_file": "src/esdiva/transducers/rca.py",
       "source_location": "L1",
       "id": "transducers_rca",
-      "community": 187,
+      "community": 37,
       "norm_label": "rca.py"
     },
     {
@@ -11988,7 +12006,7 @@
       "source_file": "src/esdiva/transducers/rca.py",
       "source_location": "L1",
       "id": "transducers_rca_rationale_1",
-      "community": 187,
+      "community": 37,
       "norm_label": "row-column addressed (rca) array: two crossed linear arrays on one face."
     },
     {
@@ -14751,7 +14769,7 @@
       "source_file": "tests/unit/test_psimulation/test_attenuation.py",
       "source_location": "L20",
       "id": "test_psimulation_test_attenuation_testconvertalpha0",
-      "community": 38,
+      "community": 364,
       "norm_label": "testconvertalpha0"
     },
     {
@@ -14760,7 +14778,7 @@
       "source_file": "tests/unit/test_psimulation/test_attenuation.py",
       "source_location": "L21",
       "id": "test_psimulation_test_attenuation_testconvertalpha0_test_zero_input",
-      "community": 38,
+      "community": 364,
       "norm_label": ".test_zero_input()"
     },
     {
@@ -14769,7 +14787,7 @@
       "source_file": "tests/unit/test_psimulation/test_attenuation.py",
       "source_location": "L24",
       "id": "test_psimulation_test_attenuation_testconvertalpha0_test_known_value_y1",
-      "community": 38,
+      "community": 364,
       "norm_label": ".test_known_value_y1()"
     },
     {
@@ -14778,7 +14796,7 @@
       "source_file": "tests/unit/test_psimulation/test_attenuation.py",
       "source_location": "L29",
       "id": "test_psimulation_test_attenuation_testconvertalpha0_test_known_value_y15",
-      "community": 38,
+      "community": 364,
       "norm_label": ".test_known_value_y15()"
     },
     {
@@ -14787,7 +14805,7 @@
       "source_file": "tests/unit/test_psimulation/test_attenuation.py",
       "source_location": "L33",
       "id": "test_psimulation_test_attenuation_testconvertalpha0_test_result_positive",
-      "community": 38,
+      "community": 364,
       "norm_label": ".test_result_positive()"
     },
     {
@@ -15093,7 +15111,7 @@
       "source_file": "tests/unit/test_psimulation/test_attenuation.py",
       "source_location": "L256",
       "id": "test_psimulation_test_attenuation_testcomputereceptiondistances",
-      "community": 198,
+      "community": 38,
       "norm_label": "testcomputereceptiondistances"
     },
     {
@@ -15102,7 +15120,7 @@
       "source_file": "tests/unit/test_psimulation/test_attenuation.py",
       "source_location": "L257",
       "id": "test_psimulation_test_attenuation_testcomputereceptiondistances_test_shape",
-      "community": 198,
+      "community": 38,
       "norm_label": ".test_shape()"
     },
     {
@@ -15111,7 +15129,7 @@
       "source_file": "tests/unit/test_psimulation/test_attenuation.py",
       "source_location": "L264",
       "id": "test_psimulation_test_attenuation_testcomputereceptiondistances_test_round_trip_positive",
-      "community": 198,
+      "community": 38,
       "norm_label": ".test_round_trip_positive()"
     },
     {
@@ -15120,7 +15138,7 @@
       "source_file": "tests/unit/test_psimulation/test_attenuation.py",
       "source_location": "L271",
       "id": "test_psimulation_test_attenuation_testcomputereceptiondistances_test_round_trip_greater_than_one_way",
-      "community": 198,
+      "community": 38,
       "norm_label": ".test_round_trip_greater_than_one_way()"
     },
     {
@@ -15219,7 +15237,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L17",
       "id": "test_psimulation_test_emission_make_emission",
-      "community": 231,
+      "community": 228,
       "norm_label": "_make_emission()"
     },
     {
@@ -15228,7 +15246,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L28",
       "id": "test_psimulation_test_emission_testemissioninit",
-      "community": 231,
+      "community": 228,
       "norm_label": "testemissioninit"
     },
     {
@@ -15237,7 +15255,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L29",
       "id": "test_psimulation_test_emission_testemissioninit_test_set_valid",
-      "community": 231,
+      "community": 228,
       "norm_label": ".test_set_valid()"
     },
     {
@@ -15246,7 +15264,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L36",
       "id": "test_psimulation_test_emission_testemissioninit_test_set_monochromatic",
-      "community": 231,
+      "community": 228,
       "norm_label": ".test_set_monochromatic()"
     },
     {
@@ -15255,7 +15273,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L41",
       "id": "test_psimulation_test_emission_testemissioninit_test_set_unknown_raises",
-      "community": 231,
+      "community": 228,
       "norm_label": ".test_set_unknown_raises()"
     },
     {
@@ -15264,7 +15282,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L46",
       "id": "test_psimulation_test_emission_testemissioninit_test_set_wrong_type_raises",
-      "community": 231,
+      "community": 228,
       "norm_label": ".test_set_wrong_type_raises()"
     },
     {
@@ -15273,7 +15291,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L57",
       "id": "test_psimulation_test_emission_testemissionmonochromatic",
-      "community": 59,
+      "community": 231,
       "norm_label": "testemissionmonochromatic"
     },
     {
@@ -15426,7 +15444,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L248",
       "id": "test_psimulation_test_emission_testtransferfunction_test_set_transfer_function",
-      "community": 231,
+      "community": 228,
       "norm_label": ".test_set_transfer_function()"
     },
     {
@@ -15435,7 +15453,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L264",
       "id": "test_psimulation_test_emission_testspectraltemporalparity",
-      "community": 231,
+      "community": 228,
       "norm_label": "testspectraltemporalparity"
     },
     {
@@ -15444,7 +15462,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L267",
       "id": "test_psimulation_test_emission_testspectraltemporalparity_test_soft_baffle_lowers_off_axis_field",
-      "community": 231,
+      "community": 228,
       "norm_label": ".test_soft_baffle_lowers_off_axis_field()"
     },
     {
@@ -15453,7 +15471,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L276",
       "id": "test_psimulation_test_emission_testspectraltemporalparity_test_transfer_function_applies_in_monochromatic",
-      "community": 231,
+      "community": 228,
       "norm_label": ".test_transfer_function_applies_in_monochromatic()"
     },
     {
@@ -15462,7 +15480,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L296",
       "id": "test_psimulation_test_emission_testspectraltemporalparity_test_default_picks_faster_method",
-      "community": 231,
+      "community": 228,
       "norm_label": ".test_default_picks_faster_method()"
     },
     {
@@ -15471,7 +15489,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L310",
       "id": "test_psimulation_test_emission_testspectraltemporalparity_test_far_field_is_signed_rayleigh",
-      "community": 231,
+      "community": 228,
       "norm_label": ".test_far_field_is_signed_rayleigh()"
     },
     {
@@ -15480,7 +15498,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L343",
       "id": "test_psimulation_test_emission_testspectraltemporalparity_test_unknown_method_raises",
-      "community": 231,
+      "community": 228,
       "norm_label": ".test_unknown_method_raises()"
     },
     {
@@ -15498,7 +15516,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L355",
       "id": "test_psimulation_test_emission_testimpulseresponse_test_ir_equals_preconvolved_pulse",
-      "community": 231,
+      "community": 376,
       "norm_label": ".test_ir_equals_preconvolved_pulse()"
     },
     {
@@ -15552,7 +15570,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L249",
       "id": "test_psimulation_test_emission_rationale_249",
-      "community": 231,
+      "community": 228,
       "norm_label": "set('transfer_function', ...) updates tf and rejects non-callables."
     },
     {
@@ -15561,7 +15579,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L297",
       "id": "test_psimulation_test_emission_rationale_297",
-      "community": 231,
+      "community": 228,
       "norm_label": "method=none: spectral for monochromatic / per-element, else temporal."
     },
     {
@@ -15570,7 +15588,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L311",
       "id": "test_psimulation_test_emission_rationale_311",
-      "community": 231,
+      "community": 228,
       "norm_label": "on axis, far from a small piston: p(t) = \u03c1\u00b7a/(2\u03c0z)\u00b7v'(t \u2212 z/c) \u2014 rayleigh,"
     },
     {
@@ -15579,7 +15597,7 @@
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L356",
       "id": "test_psimulation_test_emission_rationale_356",
-      "community": 231,
+      "community": 376,
       "norm_label": "exc + tx.impulse_response must equal driving the full pulse exc \u229b ir."
     },
     {
@@ -15912,7 +15930,7 @@
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L171",
       "id": "test_psimulation_test_reception_testreceptionset",
-      "community": 52,
+      "community": 368,
       "norm_label": "testreceptionset"
     },
     {
@@ -15921,7 +15939,7 @@
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L174",
       "id": "test_psimulation_test_reception_testreceptionset_test_set_alpha0",
-      "community": 52,
+      "community": 368,
       "norm_label": ".test_set_alpha0()"
     },
     {
@@ -15930,7 +15948,7 @@
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L179",
       "id": "test_psimulation_test_reception_testreceptionset_test_set_excitation",
-      "community": 52,
+      "community": 368,
       "norm_label": ".test_set_excitation()"
     },
     {
@@ -15939,7 +15957,7 @@
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L185",
       "id": "test_psimulation_test_reception_testreceptionset_test_set_unknown_raises",
-      "community": 52,
+      "community": 368,
       "norm_label": ".test_set_unknown_raises()"
     },
     {
@@ -15948,7 +15966,7 @@
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L190",
       "id": "test_psimulation_test_reception_testreceptionset_test_set_wrong_type_raises",
-      "community": 52,
+      "community": 368,
       "norm_label": ".test_set_wrong_type_raises()"
     },
     {
@@ -15957,7 +15975,7 @@
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L195",
       "id": "test_psimulation_test_reception_testreceptionset_test_set_tx_refreshes",
-      "community": 52,
+      "community": 368,
       "norm_label": ".test_set_tx_refreshes()"
     },
     {
@@ -16209,7 +16227,7 @@
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L628",
       "id": "test_psimulation_test_reception_testsequencecheckpoint",
-      "community": 249,
+      "community": 250,
       "norm_label": "testsequencecheckpoint"
     },
     {
@@ -16218,7 +16236,7 @@
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L632",
       "id": "test_psimulation_test_reception_testsequencecheckpoint_events",
-      "community": 200,
+      "community": 250,
       "norm_label": "._events()"
     },
     {
@@ -16254,7 +16272,7 @@
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L698",
       "id": "test_psimulation_test_reception_testsequencecheckpoint_cloud",
-      "community": 249,
+      "community": 250,
       "norm_label": "._cloud()"
     },
     {
@@ -16303,19 +16321,28 @@
       "norm_label": ".test_moving_resume_and_refuse()"
     },
     {
-      "label": ".test_chunks_require_out_path()",
+      "label": ".test_probe_change_refused_and_legacy_resumes()",
       "file_type": "code",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L826",
+      "id": "test_psimulation_test_reception_testsequencecheckpoint_test_probe_change_refused_and_legacy_resumes",
+      "community": 250,
+      "norm_label": ".test_probe_change_refused_and_legacy_resumes()"
+    },
+    {
+      "label": ".test_chunks_require_out_path()",
+      "file_type": "code",
+      "source_file": "tests/unit/test_psimulation/test_reception.py",
+      "source_location": "L862",
       "id": "test_psimulation_test_reception_testsequencecheckpoint_test_chunks_require_out_path",
-      "community": 249,
+      "community": 250,
       "norm_label": ".test_chunks_require_out_path()"
     },
     {
       "label": ".test_shared_tx_rx_with_events_refused()",
       "file_type": "code",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
-      "source_location": "L832",
+      "source_location": "L868",
       "id": "test_psimulation_test_reception_testsequencecheckpoint_test_shared_tx_rx_with_events_refused",
       "community": 249,
       "norm_label": ".test_shared_tx_rx_with_events_refused()"
@@ -16324,7 +16351,7 @@
       "label": ".test_pulse_echo_checkpointed_matches_direct()",
       "file_type": "code",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
-      "source_location": "L842",
+      "source_location": "L878",
       "id": "test_psimulation_test_reception_testsequencecheckpoint_test_pulse_echo_checkpointed_matches_direct",
       "community": 249,
       "norm_label": ".test_pulse_echo_checkpointed_matches_direct()"
@@ -16333,7 +16360,7 @@
       "label": ".test_synthetic_aperture_checkpointed_matches_in_ram()",
       "file_type": "code",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
-      "source_location": "L869",
+      "source_location": "L905",
       "id": "test_psimulation_test_reception_testsequencecheckpoint_test_synthetic_aperture_checkpointed_matches_in_ram",
       "community": 23,
       "norm_label": ".test_synthetic_aperture_checkpointed_matches_in_ram()"
@@ -16342,7 +16369,7 @@
       "label": "TestTimeReference",
       "file_type": "code",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
-      "source_location": "L891",
+      "source_location": "L927",
       "id": "test_psimulation_test_reception_testtimereference",
       "community": 184,
       "norm_label": "testtimereference"
@@ -16351,7 +16378,7 @@
       "label": "._burst()",
       "file_type": "code",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
-      "source_location": "L902",
+      "source_location": "L938",
       "id": "test_psimulation_test_reception_testtimereference_burst",
       "community": 184,
       "norm_label": "._burst()"
@@ -16360,7 +16387,7 @@
       "label": ".test_echo_peaks_at_geometric_round_trip()",
       "file_type": "code",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
-      "source_location": "L907",
+      "source_location": "L943",
       "id": "test_psimulation_test_reception_testtimereference_test_echo_peaks_at_geometric_round_trip",
       "community": 184,
       "norm_label": ".test_echo_peaks_at_geometric_round_trip()"
@@ -16497,7 +16524,7 @@
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L172",
       "id": "test_psimulation_test_reception_rationale_172",
-      "community": 52,
+      "community": 368,
       "norm_label": "runtime parameter update via .set()."
     },
     {
@@ -16506,7 +16533,7 @@
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L196",
       "id": "test_psimulation_test_reception_rationale_196",
-      "community": 52,
+      "community": 368,
       "norm_label": "setting 'tx' must refresh sub-element attributes."
     },
     {
@@ -16704,7 +16731,7 @@
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L629",
       "id": "test_psimulation_test_reception_rationale_629",
-      "community": 249,
+      "community": 250,
       "norm_label": "sequence_rf(out_path=...) \u2014 checkpointed, resumable acquisition."
     },
     {
@@ -16722,7 +16749,7 @@
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L661",
       "id": "test_psimulation_test_reception_rationale_661",
-      "community": 250,
+      "community": 304,
       "norm_label": "re-running recomputes only missing events, and the result is intact."
     },
     {
@@ -16780,11 +16807,20 @@
       "norm_label": "a moving run resumes per event, and a moved cloud is a config change."
     },
     {
+      "label": "A changed receive impulse response refuses the resume; a folder         written",
+      "file_type": "rationale",
+      "source_file": "tests/unit/test_psimulation/test_reception.py",
+      "source_location": "L829",
+      "id": "test_psimulation_test_reception_rationale_829",
+      "community": 250,
+      "norm_label": "a changed receive impulse response refuses the resume; a folder         written"
+    },
+    {
       "label": "Same object as TX and RX + per-event delays must raise: the event's         TX",
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
-      "source_location": "L833",
-      "id": "test_psimulation_test_reception_rationale_833",
+      "source_location": "L869",
+      "id": "test_psimulation_test_reception_rationale_869",
       "community": 249,
       "norm_label": "same object as tx and rx + per-event delays must raise: the event's         tx"
     },
@@ -16792,8 +16828,8 @@
       "label": "pulse_echo_rf(out_path=...) must equal the direct call exactly.          The c",
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
-      "source_location": "L845",
-      "id": "test_psimulation_test_reception_rationale_845",
+      "source_location": "L881",
+      "id": "test_psimulation_test_reception_rationale_881",
       "community": 249,
       "norm_label": "pulse_echo_rf(out_path=...) must equal the direct call exactly.          the c"
     },
@@ -16801,8 +16837,8 @@
       "label": "FMC via checkpoints must equal the in-RAM run (one file per group).",
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
-      "source_location": "L872",
-      "id": "test_psimulation_test_reception_rationale_872",
+      "source_location": "L908",
+      "id": "test_psimulation_test_reception_rationale_908",
       "community": 23,
       "norm_label": "fmc via checkpoints must equal the in-ram run (one file per group)."
     },
@@ -16810,8 +16846,8 @@
       "label": "`coords[\"t0\"]` is the beamforming reference, not the first-sample instant.",
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
-      "source_location": "L892",
-      "id": "test_psimulation_test_reception_rationale_892",
+      "source_location": "L928",
+      "id": "test_psimulation_test_reception_rationale_928",
       "community": 184,
       "norm_label": "`coords[\"t0\"]` is the beamforming reference, not the first-sample instant."
     },
@@ -16819,8 +16855,8 @@
       "label": "Two-cycle Hann-windowed burst, symmetric about its centre sample.",
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
-      "source_location": "L903",
-      "id": "test_psimulation_test_reception_rationale_903",
+      "source_location": "L939",
+      "id": "test_psimulation_test_reception_rationale_939",
       "community": 184,
       "norm_label": "two-cycle hann-windowed burst, symmetric about its centre sample."
     },
@@ -16828,8 +16864,8 @@
       "label": "A point scatterer's envelope peak lands on its geometric arrival.          Wit",
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
-      "source_location": "L908",
-      "id": "test_psimulation_test_reception_rationale_908",
+      "source_location": "L944",
+      "id": "test_psimulation_test_reception_rationale_944",
       "community": 184,
       "norm_label": "a point scatterer's envelope peak lands on its geometric arrival.          wit"
     },
@@ -16857,7 +16893,7 @@
       "source_file": "tests/unit/test_scene_style.py",
       "source_location": "L21",
       "id": "unit_test_scene_style_test_ease_rests_at_both_ends",
-      "community": 62,
+      "community": 353,
       "norm_label": "test_ease_rests_at_both_ends()"
     },
     {
@@ -17361,7 +17397,7 @@
       "source_file": "tests/unit/test_transducers/test_lens_conventions.py",
       "source_location": "L64",
       "id": "test_transducers_test_lens_conventions_testfocusedcirculardatum_test_rim_at_z0_centre_dished_back",
-      "community": 86,
+      "community": 17,
       "norm_label": ".test_rim_at_z0_centre_dished_back()"
     },
     {
@@ -17442,7 +17478,7 @@
       "source_file": "tests/unit/test_transducers/test_lens_conventions.py",
       "source_location": "L65",
       "id": "test_transducers_test_lens_conventions_rationale_65",
-      "community": 86,
+      "community": 17,
       "norm_label": "field ii lens datum: face (curved-axis rim) at z = 0, centre at -sag."
     },
     {
@@ -25294,6 +25330,303 @@
       "norm_label": "common ground every route shares"
     },
     {
+      "label": "Warn when RX delays are nonzero or apodization is non-uniform.      Reception",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L57",
+      "community": 281,
+      "norm_label": "warn when rx delays are nonzero or apodization is non-uniform.      reception",
+      "id": "reception_base_rationale_57"
+    },
+    {
+      "label": "Anti-aliased decimation along the last (time) axis (linear-phase FIR).",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L76",
+      "community": 263,
+      "norm_label": "anti-aliased decimation along the last (time) axis (linear-phase fir).",
+      "id": "reception_base_rationale_76"
+    },
+    {
+      "label": "Print a 10 s abortable countdown before a heavy computation.",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L84",
+      "community": 263,
+      "norm_label": "print a 10 s abortable countdown before a heavy computation.",
+      "id": "reception_base_rationale_84"
+    },
+    {
+      "label": "Shared state + public API for `Reception` and `ReceptionConventional`.      Su",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L98",
+      "community": 223,
+      "norm_label": "shared state + public api for `reception` and `receptionconventional`.      su",
+      "id": "reception_base_rationale_98"
+    },
+    {
+      "label": "Zero the per-phase wall-clock log at the start of an RF computation.",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L133",
+      "community": 223,
+      "norm_label": "zero the per-phase wall-clock log at the start of an rf computation.",
+      "id": "reception_base_rationale_133"
+    },
+    {
+      "label": "Add the wall-clock time of the enclosed block to ``self.time_log[key]``.",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L138",
+      "community": 223,
+      "norm_label": "add the wall-clock time of the enclosed block to ``self.time_log[key]``.",
+      "id": "reception_base_rationale_138"
+    },
+    {
+      "label": "``compute_h_sir`` timed into ``time_log[\"sir_s\"]`` (the SIR kernel cost).",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L148",
+      "community": 223,
+      "norm_label": "``compute_h_sir`` timed into ``time_log[\"sir_s\"]`` (the sir kernel cost).",
+      "id": "reception_base_rationale_148"
+    },
+    {
+      "label": "One-line ``time_grid/sir/fft`` breakdown of the last RF computation.",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L153",
+      "community": 223,
+      "norm_label": "one-line ``time_grid/sir/fft`` breakdown of the last rf computation.",
+      "id": "reception_base_rationale_153"
+    },
+    {
+      "label": "Extract patch arrays from both TX and RX transducers.",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L165",
+      "community": 375,
+      "norm_label": "extract patch arrays from both tx and rx transducers.",
+      "id": "reception_base_rationale_165"
+    },
+    {
+      "label": "Update a simulation parameter at runtime.          Parameters         -------",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L197",
+      "community": 375,
+      "norm_label": "update a simulation parameter at runtime.          parameters         -------",
+      "id": "reception_base_rationale_197"
+    },
+    {
+      "label": "Pre-extract per-RX-element patch arrays.",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L220",
+      "community": 223,
+      "norm_label": "pre-extract per-rx-element patch arrays.",
+      "id": "reception_base_rationale_220"
+    },
+    {
+      "label": "Receive patch groups feeding the per-element / per-line SIR.          ``focuse",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L236",
+      "community": 223,
+      "norm_label": "receive patch groups feeding the per-element / per-line sir.          ``focuse",
+      "id": "reception_base_rationale_236"
+    },
+    {
+      "label": "Far-field SIR sample grid for one aperture (``\"tx\"`` or ``\"rx\"``).          Wr",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L258",
+      "community": 55,
+      "norm_label": "far-field sir sample grid for one aperture (``\"tx\"`` or ``\"rx\"``).          wr",
+      "id": "reception_base_rationale_258"
+    },
+    {
+      "label": "Beamforming ``t0``, coords dict, and optional anti-aliased decimation.",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L295",
+      "community": 156,
+      "norm_label": "beamforming ``t0``, coords dict, and optional anti-aliased decimation.",
+      "id": "reception_base_rationale_295"
+    },
+    {
+      "label": "Envelope-centre lag of the two-way pulse (seconds), removed from ``t0``.",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L338",
+      "community": 156,
+      "norm_label": "envelope-centre lag of the two-way pulse (seconds), removed from ``t0``.",
+      "id": "reception_base_rationale_338"
+    },
+    {
+      "label": "Compute the RF one depth bin at a time and sum onto one shared time axis.",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L366",
+      "community": 163,
+      "norm_label": "compute the rf one depth bin at a time and sum onto one shared time axis.",
+      "id": "reception_base_rationale_366"
+    },
+    {
+      "label": "Choose how many depth bins to split the scatterers into (1 = no binning).",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L388",
+      "community": 161,
+      "norm_label": "choose how many depth bins to split the scatterers into (1 = no binning).",
+      "id": "reception_base_rationale_388"
+    },
+    {
+      "label": "Normalise and validate positions + amplitudes, return (points_m, amps).",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L423",
+      "community": 44,
+      "norm_label": "normalise and validate positions + amplitudes, return (points_m, amps).",
+      "id": "reception_base_rationale_423"
+    },
+    {
+      "label": "Resolve a static or per-event scatterer cloud into an event indexer.",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L467",
+      "community": 6,
+      "norm_label": "resolve a static or per-event scatterer cloud into an event indexer.",
+      "id": "reception_base_rationale_467"
+    },
+    {
+      "label": "Interactive 3-D preview of the pulse-echo setup (TX, RX, scatterers).",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L572",
+      "community": 44,
+      "norm_label": "interactive 3-d preview of the pulse-echo setup (tx, rx, scatterers).",
+      "id": "reception_base_rationale_572"
+    },
+    {
+      "label": "Pulse-echo RF for a sequence of TX events (emission basis: PW/DW/...).",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L819",
+      "community": 6,
+      "norm_label": "pulse-echo rf for a sequence of tx events (emission basis: pw/dw/...).",
+      "id": "reception_base_rationale_819"
+    },
+    {
+      "label": "Checkpointed single-shot pulse-echo = a one-event sequence.          Backend f",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1082",
+      "community": 55,
+      "norm_label": "checkpointed single-shot pulse-echo = a one-event sequence.          backend f",
+      "id": "reception_base_rationale_1082"
+    },
+    {
+      "label": "Open/create the checkpoint folder for ``sequence_rf``.          The fingerprin",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1118",
+      "community": 354,
+      "norm_label": "open/create the checkpoint folder for ``sequence_rf``.          the fingerprin",
+      "id": "reception_base_rationale_1118"
+    },
+    {
+      "label": "Four zero-amplitude points that pin the pulse-echo time grid.          The RF",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1156",
+      "community": 6,
+      "norm_label": "four zero-amplitude points that pin the pulse-echo time grid.          the rf",
+      "id": "reception_base_rationale_1156"
+    },
+    {
+      "label": "Build the list of TX element-index groups for synthetic_aperture_rf.",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1205",
+      "community": 373,
+      "norm_label": "build the list of tx element-index groups for synthetic_aperture_rf.",
+      "id": "reception_base_rationale_1205"
+    },
+    {
+      "label": "Synthetic-aperture RF: each TX element/group fires alone, all RX record.",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1226",
+      "community": 55,
+      "norm_label": "synthetic-aperture rf: each tx element/group fires alone, all rx record.",
+      "id": "reception_base_rationale_1226"
+    },
+    {
+      "label": "Set focusing delays + apodization on ``trans`` from ``focus`` (mm).",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1316",
+      "community": 152,
+      "norm_label": "set focusing delays + apodization on ``trans`` from ``focus`` (mm).",
+      "id": "reception_base_rationale_1316"
+    },
+    {
+      "label": "One conventional focused scan line (Field II ``calc_scat`` match).          Re",
+      "file_type": "rationale",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1342",
+      "community": 152,
+      "norm_label": "one conventional focused scan line (field ii ``calc_scat`` match).          re",
+      "id": "reception_base_rationale_1342"
+    },
+    {
+      "label": "Same object as TX and RX + per-event delays must raise: the event's         TX",
+      "file_type": "rationale",
+      "source_file": "tests/unit/test_psimulation/test_reception.py",
+      "source_location": "L833",
+      "community": 249,
+      "norm_label": "same object as tx and rx + per-event delays must raise: the event's         tx",
+      "id": "test_psimulation_test_reception_rationale_833"
+    },
+    {
+      "label": "pulse_echo_rf(out_path=...) must equal the direct call exactly.          The c",
+      "file_type": "rationale",
+      "source_file": "tests/unit/test_psimulation/test_reception.py",
+      "source_location": "L845",
+      "community": 249,
+      "norm_label": "pulse_echo_rf(out_path=...) must equal the direct call exactly.          the c",
+      "id": "test_psimulation_test_reception_rationale_845"
+    },
+    {
+      "label": "FMC via checkpoints must equal the in-RAM run (one file per group).",
+      "file_type": "rationale",
+      "source_file": "tests/unit/test_psimulation/test_reception.py",
+      "source_location": "L872",
+      "community": 23,
+      "norm_label": "fmc via checkpoints must equal the in-ram run (one file per group).",
+      "id": "test_psimulation_test_reception_rationale_872"
+    },
+    {
+      "label": "`coords[\"t0\"]` is the beamforming reference, not the first-sample instant.",
+      "file_type": "rationale",
+      "source_file": "tests/unit/test_psimulation/test_reception.py",
+      "source_location": "L892",
+      "community": 184,
+      "norm_label": "`coords[\"t0\"]` is the beamforming reference, not the first-sample instant.",
+      "id": "test_psimulation_test_reception_rationale_892"
+    },
+    {
+      "label": "Two-cycle Hann-windowed burst, symmetric about its centre sample.",
+      "file_type": "rationale",
+      "source_file": "tests/unit/test_psimulation/test_reception.py",
+      "source_location": "L903",
+      "community": 184,
+      "norm_label": "two-cycle hann-windowed burst, symmetric about its centre sample.",
+      "id": "test_psimulation_test_reception_rationale_903"
+    },
+    {
       "label": "internals.md",
       "file_type": "document",
       "source_file": ".claude/rules/internals.md",
@@ -26045,7 +26378,7 @@
       "file_type": "rationale",
       "source_file": "examples/advanced/02_3d_phantom_volume/helpers.py",
       "source_location": "L20",
-      "community": 62,
+      "community": 189,
       "norm_label": "`look_at` from that direction, then fit everything in the frame.",
       "id": "02_3d_phantom_volume_helpers_rationale_20"
     },
@@ -26594,7 +26927,7 @@
       "file_type": "rationale",
       "source_file": "examples/advanced/05_vector_flow_spiral/step1_probe_and_phantom.py",
       "source_location": "L165",
-      "community": 354,
+      "community": 60,
       "norm_label": "distance of each point along the vessel axis, and away from it.",
       "id": "05_vector_flow_spiral_step1_probe_and_phantom_rationale_165"
     },
@@ -26612,7 +26945,7 @@
       "file_type": "rationale",
       "source_file": "examples/advanced/05_vector_flow_spiral/step1_probe_and_phantom.py",
       "source_location": "L181",
-      "community": 354,
+      "community": 60,
       "norm_label": "scatterer positions for every emission (n_emissions, n_scat, 3), and amplitudes.",
       "id": "05_vector_flow_spiral_step1_probe_and_phantom_rationale_181"
     },
@@ -28088,7 +28421,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/plotting/plotting3D.py",
       "source_location": "L392",
-      "community": 245,
+      "community": 285,
       "norm_label": "plot transient pressure slices with pyvista time slider or video.      accepts",
       "id": "plotting_plotting3d_rationale_392"
     },
@@ -28097,7 +28430,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L89",
-      "community": 351,
+      "community": 229,
       "norm_label": "3-d element centre positions, shape ``(n_elements, 3)`` in metres.          re",
       "id": "transducers_base_rationale_89"
     },
@@ -28277,7 +28610,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L446",
-      "community": 351,
+      "community": 229,
       "norm_label": "return element centre positions, shape ``(n_elements, 3)`` in metres.",
       "id": "transducers_base_rationale_446"
     },
@@ -28313,7 +28646,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L628",
-      "community": 229,
+      "community": 362,
       "norm_label": "set per-element apodization weights directly.          parameters         ---",
       "id": "transducers_base_rationale_628"
     },
@@ -28610,7 +28943,7 @@
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L594",
-      "community": 249,
+      "community": 250,
       "norm_label": "sequence_rf(out_path=...) \u2014 checkpointed, resumable acquisition.",
       "id": "test_psimulation_test_reception_rationale_594"
     },
@@ -28700,7 +29033,7 @@
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L810",
-      "community": 249,
+      "community": 184,
       "norm_label": "pulse_echo_rf(out_path=...) must equal the direct call exactly.          the c",
       "id": "test_psimulation_test_reception_rationale_810"
     },
@@ -30824,7 +31157,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L211",
-      "community": 350,
+      "community": 351,
       "norm_label": "pick the faster formulation when ``method`` is left as ``none`` (auto).",
       "id": "reception_reception_rationale_211"
     },
@@ -30842,7 +31175,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L253",
-      "community": 350,
+      "community": 351,
       "norm_label": "time grid covering both tx and rx propagation paths.          returns the comb",
       "id": "reception_reception_rationale_253"
     },
@@ -30896,7 +31229,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L636",
-      "community": 85,
+      "community": 367,
       "norm_label": "number of output channels the spectral core produces (1 if focused_sum).",
       "id": "reception_reception_rationale_636"
     },
@@ -30968,7 +31301,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L916",
-      "community": 230,
+      "community": 365,
       "norm_label": "receive-beamformed line via in-kernel focused sum.          backend hook for `",
       "id": "reception_reception_rationale_916"
     },
@@ -30977,7 +31310,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/__init__.py",
       "source_location": "L91",
-      "community": 362,
+      "community": 187,
       "norm_label": "return the names of the concrete transducer classes.      excludes the abstract",
       "id": "transducers_init_rationale_91"
     },
@@ -30986,7 +31319,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/__init__.py",
       "source_location": "L111",
-      "community": 86,
+      "community": 24,
       "norm_label": "instantiate a transducer by kind name.      parameters     ----------     kind :",
       "id": "transducers_init_rationale_111"
     },
@@ -31112,7 +31445,7 @@
       "file_type": "code",
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L278",
-      "community": 231,
+      "community": 228,
       "norm_label": ".test_same_field()",
       "id": "test_psimulation_test_emission_testspectraltemporalparity_test_same_field"
     },
@@ -31121,7 +31454,7 @@
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L323",
-      "community": 231,
+      "community": 228,
       "norm_label": "method=none: spectral for monochromatic / per-element, else temporal.",
       "id": "test_psimulation_test_emission_rationale_323"
     },
@@ -31130,7 +31463,7 @@
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L337",
-      "community": 231,
+      "community": 228,
       "norm_label": "on axis, far from a small piston: p(t) = \u03c1\u00b7a/(2\u03c0z)\u00b7v'(t \u2212 z/c) \u2014 rayleigh,",
       "id": "test_psimulation_test_emission_rationale_337"
     },
@@ -31139,7 +31472,7 @@
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L382",
-      "community": 231,
+      "community": 376,
       "norm_label": "exc + tx.impulse_response must equal driving the full pulse exc \u229b ir.",
       "id": "test_psimulation_test_emission_rationale_382"
     },
@@ -31247,7 +31580,7 @@
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L631",
-      "community": 249,
+      "community": 250,
       "norm_label": "sequence_rf(out_path=...) \u2014 checkpointed, resumable acquisition.",
       "id": "test_psimulation_test_reception_rationale_631"
     },
@@ -31256,7 +31589,7 @@
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L646",
-      "community": 305,
+      "community": 250,
       "norm_label": "disk round-trip must return exactly the in-ram sequence result.",
       "id": "test_psimulation_test_reception_rationale_646"
     },
@@ -31877,7 +32210,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/plotting/plotting3D.py",
       "source_location": "L1",
-      "community": 245,
+      "community": 285,
       "norm_label": "plotting3d.py",
       "id": "src_esdiva_plotting_plotting3d_py"
     },
@@ -31886,7 +32219,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/plotting/plotting3D.py",
       "source_location": "L185",
-      "community": 245,
+      "community": 285,
       "norm_label": "plot orthogonal xz/xy/yz slices of a 3d pressure field using pyvista.      par",
       "id": "plotting_plotting3d_rationale_185"
     },
@@ -31895,7 +32228,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/plotting/plotting3D.py",
       "source_location": "L388",
-      "community": 245,
+      "community": 285,
       "norm_label": "plot transient pressure slices with pyvista time slider or video.      accepts",
       "id": "plotting_plotting3d_rationale_388"
     },
@@ -31913,7 +32246,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/plotting/pyvista_functions.py",
       "source_location": "L1",
-      "community": 263,
+      "community": 285,
       "norm_label": "pyvista_functions.py",
       "id": "src_esdiva_plotting_pyvista_functions_py"
     },
@@ -31931,7 +32264,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/plotting/pyvista_functions.py",
       "source_location": "L147",
-      "community": 263,
+      "community": 285,
       "norm_label": "create a pyvista structured grid from a 2d image matrix.      parameters",
       "id": "plotting_pyvista_functions_rationale_147"
     },
@@ -31958,7 +32291,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/plotting/__init__.py",
       "source_location": "L1",
-      "community": 238,
+      "community": 25,
       "norm_label": "__init__.py",
       "id": "src_esdiva_plotting_init_py"
     },
@@ -31967,7 +32300,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/reception/base.py",
       "source_location": "L1",
-      "community": 281,
+      "community": 263,
       "norm_label": "base.py",
       "id": "src_esdiva_reception_base_py"
     },
@@ -32012,7 +32345,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L226",
-      "community": 350,
+      "community": 351,
       "norm_label": "time grid covering both tx and rx propagation paths.          returns the comb",
       "id": "reception_reception_rationale_226"
     },
@@ -32066,7 +32399,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L609",
-      "community": 85,
+      "community": 367,
       "norm_label": "number of output channels the spectral core produces (1 if focused_sum).",
       "id": "reception_reception_rationale_609"
     },
@@ -32138,7 +32471,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L889",
-      "community": 230,
+      "community": 365,
       "norm_label": "receive-beamformed line via in-kernel focused sum.          backend hook for `",
       "id": "reception_reception_rationale_889"
     },
@@ -32156,7 +32489,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L1",
-      "community": 187,
+      "community": 24,
       "norm_label": "base.py",
       "id": "src_esdiva_transducers_base_py"
     },
@@ -32165,7 +32498,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L1",
-      "community": 187,
+      "community": 24,
       "norm_label": "circular.py",
       "id": "src_esdiva_transducers_circular_py"
     },
@@ -32174,7 +32507,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/transducers/custom.py",
       "source_location": "L1",
-      "community": 187,
+      "community": 24,
       "norm_label": "custom.py",
       "id": "src_esdiva_transducers_custom_py"
     },
@@ -32183,7 +32516,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/transducers/fieldii_compat.py",
       "source_location": "L1",
-      "community": 187,
+      "community": 309,
       "norm_label": "fieldii_compat.py",
       "id": "src_esdiva_transducers_fieldii_compat_py"
     },
@@ -32201,7 +32534,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/transducers/linear.py",
       "source_location": "L1",
-      "community": 187,
+      "community": 24,
       "norm_label": "linear.py",
       "id": "src_esdiva_transducers_linear_py"
     },
@@ -32219,7 +32552,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/transducers/radial.py",
       "source_location": "L1",
-      "community": 187,
+      "community": 24,
       "norm_label": "radial.py",
       "id": "src_esdiva_transducers_radial_py"
     },
@@ -32246,7 +32579,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/transducers/__init__.py",
       "source_location": "L1",
-      "community": 187,
+      "community": 24,
       "norm_label": "__init__.py",
       "id": "src_esdiva_transducers_init_py"
     },
@@ -32588,7 +32921,7 @@
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L615",
-      "community": 249,
+      "community": 250,
       "norm_label": "sequence_rf(out_path=...) \u2014 checkpointed, resumable acquisition.",
       "id": "test_psimulation_test_reception_rationale_615"
     },
@@ -34451,7 +34784,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L212",
-      "community": 350,
+      "community": 351,
       "norm_label": "time grid covering both tx and rx propagation paths.          returns the comb",
       "id": "reception_reception_rationale_212"
     },
@@ -34496,7 +34829,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L595",
-      "community": 85,
+      "community": 367,
       "norm_label": "number of output channels the spectral core produces (1 if focused_sum).",
       "id": "reception_reception_rationale_595"
     },
@@ -34559,7 +34892,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L875",
-      "community": 230,
+      "community": 365,
       "norm_label": "receive-beamformed line via in-kernel focused sum.          backend hook for `",
       "id": "reception_reception_rationale_875"
     },
@@ -34946,7 +35279,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L145",
-      "community": 48,
+      "community": 49,
       "norm_label": "translate all patch corners and centers along z by ``dz`` (in place).      use",
       "id": "transducers_circular_rationale_145"
     },
@@ -34955,7 +35288,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L162",
-      "community": 187,
+      "community": 24,
       "norm_label": "flat circular piston transducer (mono-element).      the aperture is approxima",
       "id": "transducers_circular_rationale_162"
     },
@@ -34973,7 +35306,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L265",
-      "community": 86,
+      "community": 24,
       "norm_label": "spherically focused single-element transducer (bowl / concave disc).      the",
       "id": "transducers_circular_rationale_265"
     },
@@ -35009,7 +35342,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L477",
-      "community": 86,
+      "community": 24,
       "norm_label": "spherically convex single-element transducer (dome / convex disc).      the su",
       "id": "transducers_circular_rationale_477"
     },
@@ -35036,7 +35369,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L660",
-      "community": 86,
+      "community": 377,
       "norm_label": "frames already built inside _build_subdivisions; just return them.",
       "id": "transducers_circular_rationale_660"
     },
@@ -35045,7 +35378,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L681",
-      "community": 86,
+      "community": 48,
       "norm_label": "cylindrically focused single-element transducer (line focus).      the apertur",
       "id": "transducers_circular_rationale_681"
     },
@@ -35081,7 +35414,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/circular.py",
       "source_location": "L857",
-      "community": 86,
+      "community": 48,
       "norm_label": "frames already built inside _build_subdivisions; just return them.",
       "id": "transducers_circular_rationale_857"
     },
@@ -35090,7 +35423,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/__init__.py",
       "source_location": "L87",
-      "community": 362,
+      "community": 187,
       "norm_label": "return the names of the concrete transducer classes.      excludes the abstrac",
       "id": "transducers_init_rationale_87"
     },
@@ -35099,7 +35432,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/__init__.py",
       "source_location": "L107",
-      "community": 86,
+      "community": 24,
       "norm_label": "instantiate a transducer by kind name.      parameters     ----------     ki",
       "id": "transducers_init_rationale_107"
     },
@@ -35585,7 +35918,7 @@
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L371",
-      "community": 231,
+      "community": 376,
       "norm_label": "exc + tx.impulse_response must equal driving the full pulse exc \u229b ir.",
       "id": "test_psimulation_test_emission_rationale_371"
     },
@@ -35702,7 +36035,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/plotting/plotting3D.py",
       "source_location": "L183",
-      "community": 245,
+      "community": 285,
       "norm_label": "plot orthogonal xz/xy/yz slices of a 3d pressure field using pyvista.      par",
       "id": "plotting_plotting3d_rationale_183"
     },
@@ -35711,7 +36044,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/plotting/plotting3D.py",
       "source_location": "L384",
-      "community": 245,
+      "community": 285,
       "norm_label": "plot transient pressure slices with pyvista time slider or video.      accepts",
       "id": "plotting_plotting3d_rationale_384"
     },
@@ -35729,7 +36062,7 @@
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L348",
-      "community": 231,
+      "community": 376,
       "norm_label": "exc + tx.impulse_response must equal driving the full pulse exc \u229b ir.",
       "id": "test_psimulation_test_emission_rationale_348"
     },
@@ -35846,7 +36179,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L421",
-      "community": 12,
+      "community": 198,
       "norm_label": "compute the pressure field at given field points.          modes (instance state",
       "id": "emission_emission_rationale_421"
     },
@@ -35954,7 +36287,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
       "source_location": "L1116",
-      "community": 6,
+      "community": 354,
       "norm_label": "open/create the checkpoint folder for ``sequence_rf``.          the fingerprin",
       "id": "reception_base_rationale_1116"
     },
@@ -35972,7 +36305,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
       "source_location": "L1203",
-      "community": 55,
+      "community": 373,
       "norm_label": "build the list of tx element-index groups for synthetic_aperture_rf.",
       "id": "reception_base_rationale_1203"
     },
@@ -36098,7 +36431,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L596",
-      "community": 85,
+      "community": 367,
       "norm_label": "number of output channels the spectral core produces (1 if focused_sum).",
       "id": "reception_reception_rationale_596"
     },
@@ -36152,7 +36485,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L853",
-      "community": 230,
+      "community": 365,
       "norm_label": "receive-beamformed line via in-kernel focused sum.          backend hook for `",
       "id": "reception_reception_rationale_853"
     },
@@ -36188,7 +36521,7 @@
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L244",
-      "community": 231,
+      "community": 228,
       "norm_label": "set('transfer_function', ...) updates tf and rejects non-callables.",
       "id": "test_psimulation_test_emission_rationale_244"
     },
@@ -36197,7 +36530,7 @@
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L320",
-      "community": 231,
+      "community": 376,
       "norm_label": "exc + tx.impulse_response must equal driving the full pulse exc \u229b ir.",
       "id": "test_psimulation_test_emission_rationale_320"
     },
@@ -36251,7 +36584,7 @@
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L559",
-      "community": 249,
+      "community": 250,
       "norm_label": "sequence_rf(out_path=...) \u2014 checkpointed, resumable acquisition.",
       "id": "test_psimulation_test_reception_rationale_559"
     },
@@ -36368,7 +36701,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L355",
-      "community": 12,
+      "community": 198,
       "norm_label": "._extract_patch_slices()",
       "id": "emission_emission_emission_extract_patch_slices"
     },
@@ -36377,7 +36710,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L371",
-      "community": 12,
+      "community": 198,
       "norm_label": "._compute_h_sir_batch()",
       "id": "emission_emission_emission_compute_h_sir_batch"
     },
@@ -36386,7 +36719,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L420",
-      "community": 12,
+      "community": 198,
       "norm_label": "._batch_p()",
       "id": "emission_emission_emission_batch_p"
     },
@@ -36395,7 +36728,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L426",
-      "community": 12,
+      "community": 198,
       "norm_label": "._build_freq_filters()",
       "id": "emission_emission_emission_build_freq_filters"
     },
@@ -36404,7 +36737,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L460",
-      "community": 12,
+      "community": 198,
       "norm_label": "._causal_tf_at_fc()",
       "id": "emission_emission_emission_causal_tf_at_fc"
     },
@@ -36413,7 +36746,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L471",
-      "community": 12,
+      "community": 53,
       "norm_label": "._announce_mode()",
       "id": "emission_emission_emission_announce_mode"
     },
@@ -36431,7 +36764,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L526",
-      "community": 12,
+      "community": 198,
       "norm_label": "._transient_global()",
       "id": "emission_emission_emission_transient_global"
     },
@@ -36440,7 +36773,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L598",
-      "community": 12,
+      "community": 198,
       "norm_label": "._mono_per_element()",
       "id": "emission_emission_emission_mono_per_element"
     },
@@ -36449,7 +36782,7 @@
       "file_type": "code",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L659",
-      "community": 12,
+      "community": 198,
       "norm_label": "._transient_per_element()",
       "id": "emission_emission_emission_transient_per_element"
     },
@@ -36521,7 +36854,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L356",
-      "community": 12,
+      "community": 198,
       "norm_label": "pre-extract per-element patch arrays (outside e-loop for efficiency).",
       "id": "emission_emission_rationale_356"
     },
@@ -36530,7 +36863,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L374",
-      "community": 12,
+      "community": 198,
       "norm_label": "compute h_sir for a batch, returns (cols, t) float32.          parameters",
       "id": "emission_emission_rationale_374"
     },
@@ -36539,7 +36872,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L427",
-      "community": 12,
+      "community": 198,
       "norm_label": "shared rfft length + frequency-domain filters for the transient paths.",
       "id": "emission_emission_rationale_427"
     },
@@ -36548,7 +36881,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L461",
-      "community": 12,
+      "community": 198,
       "norm_label": "evaluate causal attenuation tf at fc only. returns (p,) complex64.",
       "id": "emission_emission_rationale_461"
     },
@@ -36557,7 +36890,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L472",
-      "community": 12,
+      "community": 53,
       "norm_label": "print mode summary before heavy computation.",
       "id": "emission_emission_rationale_472"
     },
@@ -36575,7 +36908,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L529",
-      "community": 12,
+      "community": 198,
       "norm_label": "global path for pulsed and global-excitation modes.          parameters",
       "id": "emission_emission_rationale_529"
     },
@@ -36584,7 +36917,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L599",
-      "community": 12,
+      "community": 198,
       "norm_label": "monochromatic, per-element: dot(h_e, exp(-j2\u03c0fc\u00b7t)) \u00d7 h_att_e, accumulate.",
       "id": "emission_emission_rationale_599"
     },
@@ -36593,7 +36926,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L660",
-      "community": 12,
+      "community": 198,
       "norm_label": "per-element path for pulsed/global/per-element excitation with attenuation.",
       "id": "emission_emission_rationale_660"
     },
@@ -36701,7 +37034,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
       "source_location": "L1142",
-      "community": 6,
+      "community": 354,
       "norm_label": "open/create the checkpoint folder for ``sequence_rf``.          the fingerprin",
       "id": "reception_base_rationale_1142"
     },
@@ -36719,7 +37052,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
       "source_location": "L1229",
-      "community": 55,
+      "community": 373,
       "norm_label": "build the list of tx element-index groups for synthetic_aperture_rf.",
       "id": "reception_base_rationale_1229"
     },
@@ -36733,20 +37066,11 @@
       "id": "reception_base_rationale_1250"
     },
     {
-      "label": "One conventional focused scan line (Field II ``calc_scat`` match).          Re",
-      "file_type": "rationale",
-      "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L1366",
-      "community": 152,
-      "norm_label": "one conventional focused scan line (field ii ``calc_scat`` match).          re",
-      "id": "reception_base_rationale_1366"
-    },
-    {
       "label": "exc + tx.impulse_response must equal driving the full pulse exc \u229b ir.",
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_emission.py",
       "source_location": "L262",
-      "community": 231,
+      "community": 376,
       "norm_label": "exc + tx.impulse_response must equal driving the full pulse exc \u229b ir.",
       "id": "test_psimulation_test_emission_rationale_262"
     },
@@ -36791,7 +37115,7 @@
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L565",
-      "community": 249,
+      "community": 250,
       "norm_label": "sequence_rf(out_path=...) \u2014 checkpointed, resumable acquisition.",
       "id": "test_psimulation_test_reception_rationale_565"
     },
@@ -37178,7 +37502,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L243",
-      "community": 350,
+      "community": 351,
       "norm_label": "time grid covering both tx and rx propagation paths.          returns the comb",
       "id": "reception_reception_rationale_243"
     },
@@ -37232,7 +37556,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L655",
-      "community": 85,
+      "community": 367,
       "norm_label": "number of output channels the spectral core produces (1 if focused_sum).",
       "id": "reception_reception_rationale_655"
     },
@@ -37286,7 +37610,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L929",
-      "community": 230,
+      "community": 365,
       "norm_label": "receive-beamformed line via in-kernel focused sum.          backend hook for `",
       "id": "reception_reception_rationale_929"
     },
@@ -37295,7 +37619,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L88",
-      "community": 351,
+      "community": 229,
       "norm_label": "3-d element centre positions, shape ``(n_elements, 3)`` in metres.          re",
       "id": "transducers_base_rationale_88"
     },
@@ -37457,7 +37781,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L410",
-      "community": 351,
+      "community": 229,
       "norm_label": "return element centre positions, shape ``(n_elements, 3)`` in metres.",
       "id": "transducers_base_rationale_410"
     },
@@ -37493,7 +37817,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L592",
-      "community": 229,
+      "community": 362,
       "norm_label": "set per-element apodization weights directly.          parameters         ---",
       "id": "transducers_base_rationale_592"
     },
@@ -37511,7 +37835,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L613",
-      "community": 229,
+      "community": 362,
       "norm_label": "set the transducers impulse response.          parameters         ----------",
       "id": "transducers_base_rationale_613"
     },
@@ -37628,7 +37952,7 @@
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L547",
-      "community": 249,
+      "community": 250,
       "norm_label": "sequence_rf(out_path=...) \u2014 checkpointed, resumable acquisition.",
       "id": "test_psimulation_test_reception_rationale_547"
     },
@@ -37772,7 +38096,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/attenuation/attenuation.py",
       "source_location": "L334",
-      "community": 198,
+      "community": 38,
       "norm_label": "round-trip distances for per-element reception attenuation.      two-path mode",
       "id": "attenuation_attenuation_rationale_334"
     },
@@ -37799,7 +38123,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L355",
-      "community": 12,
+      "community": 198,
       "norm_label": "pre-extract per-element patch arrays (outside e-loop for efficiency).",
       "id": "emission_emission_rationale_355"
     },
@@ -37808,7 +38132,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L373",
-      "community": 12,
+      "community": 198,
       "norm_label": "compute h_sir for a batch, returns (cols, t) float32.          parameters",
       "id": "emission_emission_rationale_373"
     },
@@ -37817,7 +38141,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L420",
-      "community": 12,
+      "community": 198,
       "norm_label": "batch size for p-loop: 400 mb budget (float32 h_pad + 2\u00d7 complex64 arrays).",
       "id": "emission_emission_rationale_420"
     },
@@ -37826,7 +38150,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L426",
-      "community": 12,
+      "community": 198,
       "norm_label": "shared rfft length + frequency-domain filters for the transient paths.",
       "id": "emission_emission_rationale_426"
     },
@@ -37835,7 +38159,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L460",
-      "community": 12,
+      "community": 198,
       "norm_label": "evaluate causal attenuation tf at fc only. returns (p,) complex64.",
       "id": "emission_emission_rationale_460"
     },
@@ -37844,7 +38168,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L471",
-      "community": 12,
+      "community": 53,
       "norm_label": "print mode summary before heavy computation.",
       "id": "emission_emission_rationale_471"
     },
@@ -37862,7 +38186,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L528",
-      "community": 12,
+      "community": 198,
       "norm_label": "global path for pulsed and global-excitation modes.          parameters",
       "id": "emission_emission_rationale_528"
     },
@@ -37871,7 +38195,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L598",
-      "community": 12,
+      "community": 198,
       "norm_label": "monochromatic, per-element: dot(h_e, exp(-j2\u03c0fc\u00b7t)) \u00d7 h_att_e, accumulate.",
       "id": "emission_emission_rationale_598"
     },
@@ -37880,7 +38204,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/emission/emission.py",
       "source_location": "L659",
-      "community": 12,
+      "community": 198,
       "norm_label": "per-element path for pulsed/global/per-element excitation with attenuation.",
       "id": "emission_emission_rationale_659"
     },
@@ -37970,7 +38294,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
       "source_location": "L983",
-      "community": 6,
+      "community": 354,
       "norm_label": "open/create the checkpoint folder for ``sequence_rf``.          the fingerprin",
       "id": "reception_base_rationale_983"
     },
@@ -37988,18 +38312,9 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
       "source_location": "L1070",
-      "community": 55,
+      "community": 373,
       "norm_label": "build the list of tx element-index groups for synthetic_aperture_rf.",
       "id": "reception_base_rationale_1070"
-    },
-    {
-      "label": "Synthetic-aperture RF: each TX element/group fires alone, all RX record.",
-      "file_type": "rationale",
-      "source_file": "src/esdiva/reception/base.py",
-      "source_location": "L1091",
-      "community": 55,
-      "norm_label": "synthetic-aperture rf: each tx element/group fires alone, all rx record.",
-      "id": "reception_base_rationale_1091"
     },
     {
       "label": "Set focusing delays + apodization on ``trans`` from ``focus`` (mm).",
@@ -38051,7 +38366,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L257",
-      "community": 350,
+      "community": 351,
       "norm_label": "time grid covering both tx and rx propagation paths.          returns the comb",
       "id": "reception_reception_rationale_257"
     },
@@ -38105,7 +38420,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L670",
-      "community": 85,
+      "community": 367,
       "norm_label": "number of output channels the spectral core produces (1 if focused_sum).",
       "id": "reception_reception_rationale_670"
     },
@@ -38177,7 +38492,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/reception.py",
       "source_location": "L1052",
-      "community": 230,
+      "community": 365,
       "norm_label": "receive-beamformed line via in-kernel focused sum.          backend hook for `",
       "id": "reception_reception_rationale_1052"
     },
@@ -38303,7 +38618,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L398",
-      "community": 351,
+      "community": 229,
       "norm_label": "return element centre positions, shape ``(n_elements, 3)`` in metres.",
       "id": "transducers_base_rationale_398"
     },
@@ -38339,7 +38654,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L580",
-      "community": 229,
+      "community": 362,
       "norm_label": "set per-element apodization weights directly.          parameters         ---",
       "id": "transducers_base_rationale_580"
     },
@@ -38357,7 +38672,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/transducers/base.py",
       "source_location": "L601",
-      "community": 229,
+      "community": 362,
       "norm_label": "set the transducers impulse response.          parameters         ----------",
       "id": "transducers_base_rationale_601"
     },
@@ -38627,7 +38942,7 @@
       "file_type": "rationale",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L458",
-      "community": 249,
+      "community": 250,
       "norm_label": "sequence_rf(out_path=...) \u2014 checkpointed, resumable acquisition.",
       "id": "test_psimulation_test_reception_rationale_458"
     },
@@ -38708,7 +39023,7 @@
       "file_type": "rationale",
       "source_file": "tests/unit/test_transducers/test_lens_conventions.py",
       "source_location": "L59",
-      "community": 86,
+      "community": 17,
       "norm_label": "field ii lens datum: face (curved-axis rim) at z = 0, centre at -sag.",
       "id": "test_transducers_test_lens_conventions_rationale_59"
     },
@@ -38933,7 +39248,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
       "source_location": "L972",
-      "community": 6,
+      "community": 354,
       "norm_label": "open/create the checkpoint folder for ``sequence_rf``.          the fingerprin",
       "id": "reception_base_rationale_972"
     },
@@ -38951,7 +39266,7 @@
       "file_type": "rationale",
       "source_file": "src/esdiva/reception/base.py",
       "source_location": "L1059",
-      "community": 55,
+      "community": 373,
       "norm_label": "build the list of tx element-index groups for synthetic_aperture_rf.",
       "id": "reception_base_rationale_1059"
     },
@@ -39561,9 +39876,9 @@
       "source_file": ".claude/settings.json",
       "source_location": "L2",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "claude_settings",
-      "target": "claude_settings_permissions",
-      "confidence_score": 1.0
+      "target": "claude_settings_permissions"
     },
     {
       "relation": "contains",
@@ -39571,9 +39886,9 @@
       "source_file": ".claude/settings.json",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "claude_settings_permissions",
-      "target": "claude_settings_permissions_ask",
-      "confidence_score": 1.0
+      "target": "claude_settings_permissions_ask"
     },
     {
       "relation": "contains",
@@ -59471,6 +59786,16 @@
       "target": "reception_base_warn_if_rx_delays_apods_not_default"
     },
     {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L63",
+      "weight": 1.0,
+      "source": "reception_base_rationale_63",
+      "target": "reception_base_warn_if_rx_delays_apods_not_default",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -59557,6 +59882,16 @@
       "target": "reception_base_anti_alias_decimate"
     },
     {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L82",
+      "weight": 1.0,
+      "source": "reception_base_rationale_82",
+      "target": "reception_base_anti_alias_decimate",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -59588,6 +59923,16 @@
       "target": "reception_base_countdown"
     },
     {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L90",
+      "weight": 1.0,
+      "source": "reception_base_rationale_90",
+      "target": "reception_base_countdown",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -59607,6 +59952,16 @@
       "confidence_score": 1.0,
       "source": "src_esdiva_reception_base_py",
       "target": "reception_base_countdown"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L104",
+      "weight": 1.0,
+      "source": "reception_base_rationale_104",
+      "target": "reception_base_receptionbase",
+      "confidence_score": 1.0
     },
     {
       "relation": "rationale_for",
@@ -59747,6 +60102,16 @@
       "confidence_score": 1.0,
       "source": "reception_base_receptionbase",
       "target": "reception_base_receptionbase_per_event_cloud"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1186",
+      "weight": 1.0,
+      "source": "reception_base_receptionbase",
+      "target": "reception_base_receptionbase_probe_fingerprint",
+      "confidence_score": 1.0
     },
     {
       "relation": "method",
@@ -60110,6 +60475,16 @@
       "target": "reception_base_receptionbase_reset_time_log"
     },
     {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L142",
+      "weight": 1.0,
+      "source": "reception_base_rationale_142",
+      "target": "reception_base_receptionbase_reset_time_log",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -60129,6 +60504,16 @@
       "confidence_score": 1.0,
       "source": "reception_base_rationale_138",
       "target": "reception_base_receptionbase_timer"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L147",
+      "weight": 1.0,
+      "source": "reception_base_rationale_147",
+      "target": "reception_base_receptionbase_timer",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -60155,6 +60540,16 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L157",
+      "weight": 1.0,
+      "source": "reception_base_rationale_157",
+      "target": "reception_base_receptionbase_timed_h_sir",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
       "source_location": "L153",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -60165,11 +60560,31 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L162",
+      "weight": 1.0,
+      "source": "reception_base_rationale_162",
+      "target": "reception_base_receptionbase_fmt_time_log",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
       "source_location": "L165",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "reception_base_rationale_165",
       "target": "reception_base_receptionbase_refresh_sub_elem_attributes"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L174",
+      "weight": 1.0,
+      "source": "reception_base_rationale_174",
+      "target": "reception_base_receptionbase_refresh_sub_elem_attributes",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -60226,6 +60641,16 @@
       "target": "reception_base_receptionbase_set"
     },
     {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L206",
+      "weight": 1.0,
+      "source": "reception_base_rationale_206",
+      "target": "reception_base_receptionbase_set",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "references",
       "context": "parameter_type",
       "confidence": "EXTRACTED",
@@ -60257,6 +60682,16 @@
       "target": "reception_base_receptionbase_extract_rx_element_patches"
     },
     {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L229",
+      "weight": 1.0,
+      "source": "reception_base_rationale_229",
+      "target": "reception_base_receptionbase_extract_rx_element_patches",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -60281,11 +60716,31 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L245",
+      "weight": 1.0,
+      "source": "reception_base_rationale_245",
+      "target": "reception_base_receptionbase_rx_groups",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
       "source_location": "L258",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "reception_base_rationale_258",
       "target": "reception_base_receptionbase_oneway_time_grid"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L267",
+      "weight": 1.0,
+      "source": "reception_base_rationale_267",
+      "target": "reception_base_receptionbase_oneway_time_grid",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -60318,6 +60773,16 @@
       "confidence_score": 1.0,
       "source": "reception_base_rationale_295",
       "target": "reception_base_receptionbase_finalize"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L304",
+      "weight": 1.0,
+      "source": "reception_base_rationale_304",
+      "target": "reception_base_receptionbase_finalize",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -60359,6 +60824,16 @@
       "confidence_score": 1.0,
       "source": "reception_base_rationale_338",
       "target": "reception_base_receptionbase_pulse_center_lag_s"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L347",
+      "weight": 1.0,
+      "source": "reception_base_rationale_347",
+      "target": "reception_base_receptionbase_pulse_center_lag_s",
+      "confidence_score": 1.0
     },
     {
       "relation": "references",
@@ -60425,6 +60900,16 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L375",
+      "weight": 1.0,
+      "source": "reception_base_rationale_375",
+      "target": "reception_base_receptionbase_accumulate_depth_bins",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
       "source_location": "L386",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -60450,6 +60935,16 @@
       "confidence_score": 1.0,
       "source": "reception_base_rationale_392",
       "target": "reception_base_receptionbase_auto_depth_bins"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L397",
+      "weight": 1.0,
+      "source": "reception_base_rationale_397",
+      "target": "reception_base_receptionbase_auto_depth_bins",
+      "confidence_score": 1.0
     },
     {
       "relation": "rationale_for",
@@ -60500,6 +60995,16 @@
       "confidence_score": 1.0,
       "source": "reception_base_rationale_427",
       "target": "reception_base_receptionbase_validate_scatterer_inputs"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L432",
+      "weight": 1.0,
+      "source": "reception_base_rationale_432",
+      "target": "reception_base_receptionbase_validate_scatterer_inputs",
+      "confidence_score": 1.0
     },
     {
       "relation": "rationale_for",
@@ -60589,6 +61094,16 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L476",
+      "weight": 1.0,
+      "source": "reception_base_rationale_476",
+      "target": "reception_base_receptionbase_per_event_cloud",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
       "source_location": "L491",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -60650,6 +61165,16 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L581",
+      "weight": 1.0,
+      "source": "reception_base_rationale_581",
+      "target": "reception_base_receptionbase_show",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
       "source_location": "L596",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -60695,6 +61220,16 @@
       "confidence_score": 1.0,
       "source": "reception_base_rationale_819",
       "target": "reception_base_receptionbase_sequence_rf"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L828",
+      "weight": 1.0,
+      "source": "reception_base_rationale_828",
+      "target": "reception_base_receptionbase_sequence_rf",
+      "confidence_score": 1.0
     },
     {
       "relation": "rationale_for",
@@ -60774,6 +61309,16 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1091",
+      "weight": 1.0,
+      "source": "reception_base_rationale_1091",
+      "target": "reception_base_receptionbase_checkpointed_pulse_echo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
       "source_location": "L1106",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -60824,6 +61369,16 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1127",
+      "weight": 1.0,
+      "source": "reception_base_rationale_1127",
+      "target": "reception_base_receptionbase_open_sequence_dataset",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
       "source_location": "L1142",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -60849,6 +61404,27 @@
       "confidence_score": 1.0,
       "source": "reception_base_rationale_983",
       "target": "reception_base_receptionbase_open_sequence_dataset"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1144",
+      "weight": 1.0,
+      "source": "reception_base_receptionbase_open_sequence_dataset",
+      "target": "reception_base_receptionbase_probe_fingerprint",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1187",
+      "weight": 1.0,
+      "source": "reception_base_rationale_1187",
+      "target": "reception_base_receptionbase_probe_fingerprint",
+      "confidence_score": 1.0
     },
     {
       "relation": "rationale_for",
@@ -60904,6 +61480,16 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1206",
+      "weight": 1.0,
+      "source": "reception_base_rationale_1206",
+      "target": "reception_base_receptionbase_grid_sentinels_mm",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
       "source_location": "L1059",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -60949,6 +61535,16 @@
       "confidence_score": 1.0,
       "source": "reception_base_rationale_1229",
       "target": "reception_base_receptionbase_resolve_tx_groups"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1255",
+      "weight": 1.0,
+      "source": "reception_base_rationale_1255",
+      "target": "reception_base_receptionbase_resolve_tx_groups",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -61015,6 +61611,16 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1276",
+      "weight": 1.0,
+      "source": "reception_base_rationale_1276",
+      "target": "reception_base_receptionbase_synthetic_aperture_rf",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
       "source_location": "L1162",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -61060,6 +61666,16 @@
       "confidence_score": 1.0,
       "source": "reception_base_rationale_1340",
       "target": "reception_base_receptionbase_apply_focus_apod"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1366",
+      "weight": 1.0,
+      "source": "reception_base_rationale_1366",
+      "target": "reception_base_receptionbase_apply_focus_apod",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -61121,6 +61737,16 @@
       "confidence_score": 1.0,
       "source": "reception_base_rationale_1366",
       "target": "reception_base_receptionbase_scan_focusline"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/esdiva/reception/base.py",
+      "source_location": "L1392",
+      "weight": 1.0,
+      "source": "reception_base_rationale_1392",
+      "target": "reception_base_receptionbase_scan_focusline",
+      "confidence_score": 1.0
     },
     {
       "relation": "rationale_for",
@@ -83253,6 +83879,16 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
+      "source_location": "L826",
+      "weight": 1.0,
+      "source": "test_psimulation_test_reception_testsequencecheckpoint",
+      "target": "test_psimulation_test_reception_testsequencecheckpoint_test_probe_change_refused_and_legacy_resumes",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L622",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -83386,6 +84022,17 @@
       "confidence_score": 1.0,
       "source": "test_psimulation_test_reception_testsequencecheckpoint_test_moving_resume_and_refuse",
       "target": "test_psimulation_test_reception_testsequencecheckpoint_events"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/test_psimulation/test_reception.py",
+      "source_location": "L835",
+      "weight": 1.0,
+      "source": "test_psimulation_test_reception_testsequencecheckpoint_test_probe_change_refused_and_legacy_resumes",
+      "target": "test_psimulation_test_reception_testsequencecheckpoint_events",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -83744,6 +84391,17 @@
       "confidence_score": 1.0,
       "source": "test_psimulation_test_reception_testsequencecheckpoint_test_moving_resume_and_refuse",
       "target": "test_psimulation_test_reception_testsequencecheckpoint_cloud"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/test_psimulation/test_reception.py",
+      "source_location": "L833",
+      "weight": 1.0,
+      "source": "test_psimulation_test_reception_testsequencecheckpoint_test_probe_change_refused_and_legacy_resumes",
+      "target": "test_psimulation_test_reception_testsequencecheckpoint_cloud",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -84212,6 +84870,16 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
+      "source_location": "L829",
+      "weight": 1.0,
+      "source": "test_psimulation_test_reception_rationale_829",
+      "target": "test_psimulation_test_reception_testsequencecheckpoint_test_probe_change_refused_and_legacy_resumes",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L613",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -84297,6 +84965,16 @@
       "confidence_score": 1.0,
       "source": "test_psimulation_test_reception_rationale_835",
       "target": "test_psimulation_test_reception_testsequencecheckpoint_test_shared_tx_rx_with_events_refused"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/test_psimulation/test_reception.py",
+      "source_location": "L869",
+      "weight": 1.0,
+      "source": "test_psimulation_test_reception_rationale_869",
+      "target": "test_psimulation_test_reception_testsequencecheckpoint_test_shared_tx_rx_with_events_refused",
+      "confidence_score": 1.0
     },
     {
       "relation": "rationale_for",
@@ -84392,6 +85070,16 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
+      "source_location": "L881",
+      "weight": 1.0,
+      "source": "test_psimulation_test_reception_rationale_881",
+      "target": "test_psimulation_test_reception_testsequencecheckpoint_test_pulse_echo_checkpointed_matches_direct",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L652",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -84482,6 +85170,16 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "tests/unit/test_psimulation/test_reception.py",
+      "source_location": "L908",
+      "weight": 1.0,
+      "source": "test_psimulation_test_reception_rationale_908",
+      "target": "test_psimulation_test_reception_testsequencecheckpoint_test_synthetic_aperture_checkpointed_matches_in_ram",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/test_psimulation/test_reception.py",
       "source_location": "L672",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -84567,6 +85265,16 @@
       "confidence_score": 1.0,
       "source": "test_psimulation_test_reception_rationale_894",
       "target": "test_psimulation_test_reception_testtimereference"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/test_psimulation/test_reception.py",
+      "source_location": "L928",
+      "weight": 1.0,
+      "source": "test_psimulation_test_reception_rationale_928",
+      "target": "test_psimulation_test_reception_testtimereference",
+      "confidence_score": 1.0
     },
     {
       "relation": "method",
@@ -84689,6 +85397,16 @@
       "target": "test_psimulation_test_reception_testtimereference_burst"
     },
     {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/test_psimulation/test_reception.py",
+      "source_location": "L939",
+      "weight": 1.0,
+      "source": "test_psimulation_test_reception_rationale_939",
+      "target": "test_psimulation_test_reception_testtimereference_burst",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -84788,6 +85506,16 @@
       "confidence_score": 1.0,
       "source": "test_psimulation_test_reception_rationale_910",
       "target": "test_psimulation_test_reception_testtimereference_test_echo_peaks_at_geometric_round_trip"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/test_psimulation/test_reception.py",
+      "source_location": "L944",
+      "weight": 1.0,
+      "source": "test_psimulation_test_reception_rationale_944",
+      "target": "test_psimulation_test_reception_testtimereference_test_echo_peaks_at_geometric_round_trip",
+      "confidence_score": 1.0
     },
     {
       "relation": "rationale_for",
@@ -88654,9 +89382,9 @@
       "source_file": ".claude/rules/docs-and-skills.md",
       "source_location": "L12",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_docs_and_skills",
-      "target": "rules_docs_and_skills_docs_site_and_user_skills",
-      "confidence_score": 1.0
+      "target": "rules_docs_and_skills_docs_site_and_user_skills"
     },
     {
       "relation": "contains",
@@ -88664,9 +89392,9 @@
       "source_file": ".claude/rules/docs-and-skills.md",
       "source_location": "L18",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_docs_and_skills_docs_site_and_user_skills",
-      "target": "rules_docs_and_skills_documentation_system",
-      "confidence_score": 1.0
+      "target": "rules_docs_and_skills_documentation_system"
     },
     {
       "relation": "contains",
@@ -88674,9 +89402,9 @@
       "source_file": ".claude/rules/docs-and-skills.md",
       "source_location": "L31",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_docs_and_skills_docs_site_and_user_skills",
-      "target": "rules_docs_and_skills_user_facing_agent_skills_skills",
-      "confidence_score": 1.0
+      "target": "rules_docs_and_skills_user_facing_agent_skills_skills"
     },
     {
       "relation": "contains",
@@ -88884,9 +89612,9 @@
       "source_file": ".claude/rules/risky-implementations.md",
       "source_location": "L6",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_risky_implementations",
-      "target": "rules_risky_implementations_risky_implementations_bugs_not_to_reintroduce",
-      "confidence_score": 1.0
+      "target": "rules_risky_implementations_risky_implementations_bugs_not_to_reintroduce"
     },
     {
       "relation": "contains",
@@ -88894,9 +89622,9 @@
       "source_file": ".claude/rules/risky-implementations.md",
       "source_location": "L12",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_risky_implementations_risky_implementations_bugs_not_to_reintroduce",
-      "target": "rules_risky_implementations_0_elevation_lens_sag_signed_and_subtracted_from_t0",
-      "confidence_score": 1.0
+      "target": "rules_risky_implementations_0_elevation_lens_sag_signed_and_subtracted_from_t0"
     },
     {
       "relation": "contains",
@@ -88904,9 +89632,9 @@
       "source_file": ".claude/rules/risky-implementations.md",
       "source_location": "L40",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_risky_implementations_risky_implementations_bugs_not_to_reintroduce",
-      "target": "rules_risky_implementations_1_sdi_tail_artifact_float32_cumsum_cancellation",
-      "confidence_score": 1.0
+      "target": "rules_risky_implementations_1_sdi_tail_artifact_float32_cumsum_cancellation"
     },
     {
       "relation": "contains",
@@ -88914,9 +89642,9 @@
       "source_file": ".claude/rules/risky-implementations.md",
       "source_location": "L57",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_risky_implementations_risky_implementations_bugs_not_to_reintroduce",
-      "target": "rules_risky_implementations_2_all_patches_sir_\u03c3_per_element_sir_float32_non_associativity",
-      "confidence_score": 1.0
+      "target": "rules_risky_implementations_2_all_patches_sir_\u03c3_per_element_sir_float32_non_associativity"
     },
     {
       "relation": "contains",
@@ -88924,9 +89652,9 @@
       "source_file": ".claude/rules/risky-implementations.md",
       "source_location": "L63",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_risky_implementations_risky_implementations_bugs_not_to_reintroduce",
-      "target": "rules_risky_implementations_3_pe_sdi_on_axis_lag_must_be_0",
-      "confidence_score": 1.0
+      "target": "rules_risky_implementations_3_pe_sdi_on_axis_lag_must_be_0"
     },
     {
       "relation": "contains",
@@ -88934,9 +89662,9 @@
       "source_file": ".claude/rules/risky-implementations.md",
       "source_location": "L81",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_risky_implementations_risky_implementations_bugs_not_to_reintroduce",
-      "target": "rules_risky_implementations_4_attenuation_dispersion_referenced_at_f0_fixed_2026_09_13",
-      "confidence_score": 1.0
+      "target": "rules_risky_implementations_4_attenuation_dispersion_referenced_at_f0_fixed_2026_09_13"
     },
     {
       "relation": "contains",
@@ -88944,9 +89672,9 @@
       "source_file": ".claude/rules/risky-implementations.md",
       "source_location": "L91",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_risky_implementations_risky_implementations_bugs_not_to_reintroduce",
-      "target": "rules_risky_implementations_5_global_vs_per_element_excitation_consistency",
-      "confidence_score": 1.0
+      "target": "rules_risky_implementations_5_global_vs_per_element_excitation_consistency"
     },
     {
       "relation": "contains",
@@ -88954,9 +89682,9 @@
       "source_file": ".claude/rules/risky-implementations.md",
       "source_location": "L103",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_risky_implementations_risky_implementations_bugs_not_to_reintroduce",
-      "target": "rules_risky_implementations_6_numba_cache_staleness",
-      "confidence_score": 1.0
+      "target": "rules_risky_implementations_6_numba_cache_staleness"
     },
     {
       "relation": "contains",
@@ -88964,9 +89692,9 @@
       "source_file": ".claude/rules/risky-implementations.md",
       "source_location": "L110",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_risky_implementations_risky_implementations_bugs_not_to_reintroduce",
-      "target": "rules_risky_implementations_7_emission_scale_continuous_h_no_hidden_fs_fixed_2026_09_13",
-      "confidence_score": 1.0
+      "target": "rules_risky_implementations_7_emission_scale_continuous_h_no_hidden_fs_fixed_2026_09_13"
     },
     {
       "relation": "contains",
@@ -88974,9 +89702,9 @@
       "source_file": ".claude/rules/risky-implementations.md",
       "source_location": "L120",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_risky_implementations_risky_implementations_bugs_not_to_reintroduce",
-      "target": "rules_risky_implementations_8_emission_method_none_picks_by_measurement_not_by_feature",
-      "confidence_score": 1.0
+      "target": "rules_risky_implementations_8_emission_method_none_picks_by_measurement_not_by_feature"
     },
     {
       "relation": "contains",
@@ -88984,9 +89712,9 @@
       "source_file": ".claude/rules/simulation-pipeline.md",
       "source_location": "L11",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_simulation_pipeline",
-      "target": "rules_simulation_pipeline_simulation_pipeline_emission_reception_beamforming_rf_storage",
-      "confidence_score": 1.0
+      "target": "rules_simulation_pipeline_simulation_pipeline_emission_reception_beamforming_rf_storage"
     },
     {
       "relation": "contains",
@@ -88994,9 +89722,9 @@
       "source_file": ".claude/rules/simulation-pipeline.md",
       "source_location": "L126",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_simulation_pipeline_simulation_pipeline_emission_reception_beamforming_rf_storage",
-      "target": "rules_simulation_pipeline_beamforming_field_rf_storage",
-      "confidence_score": 1.0
+      "target": "rules_simulation_pipeline_beamforming_field_rf_storage"
     },
     {
       "relation": "contains",
@@ -89004,9 +89732,9 @@
       "source_file": ".claude/rules/simulation-pipeline.md",
       "source_location": "L20",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_simulation_pipeline_simulation_pipeline_emission_reception_beamforming_rf_storage",
-      "target": "rules_simulation_pipeline_emission_quickstart",
-      "confidence_score": 1.0
+      "target": "rules_simulation_pipeline_emission_quickstart"
     },
     {
       "relation": "contains",
@@ -89014,9 +89742,9 @@
       "source_file": ".claude/rules/simulation-pipeline.md",
       "source_location": "L132",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_simulation_pipeline_simulation_pipeline_emission_reception_beamforming_rf_storage",
-      "target": "rules_simulation_pipeline_imaging_study_checklist",
-      "confidence_score": 1.0
+      "target": "rules_simulation_pipeline_imaging_study_checklist"
     },
     {
       "relation": "contains",
@@ -89024,9 +89752,9 @@
       "source_file": ".claude/rules/simulation-pipeline.md",
       "source_location": "L48",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_simulation_pipeline_simulation_pipeline_emission_reception_beamforming_rf_storage",
-      "target": "rules_simulation_pipeline_reception",
-      "confidence_score": 1.0
+      "target": "rules_simulation_pipeline_reception"
     },
     {
       "relation": "contains",
@@ -89034,9 +89762,9 @@
       "source_file": ".claude/rules/simulation-pipeline.md",
       "source_location": "L16",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_simulation_pipeline_simulation_pipeline_emission_reception_beamforming_rf_storage",
-      "target": "rules_simulation_pipeline_sir_method_selection",
-      "confidence_score": 1.0
+      "target": "rules_simulation_pipeline_sir_method_selection"
     },
     {
       "relation": "contains",
@@ -89104,9 +89832,9 @@
       "source_file": ".claude/rules/transducers.md",
       "source_location": "L175",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_transducers_transducer_design_rules",
-      "target": "rules_transducers_lenses_rca_pose",
-      "confidence_score": 1.0
+      "target": "rules_transducers_lenses_rca_pose"
     },
     {
       "relation": "contains",
@@ -89194,9 +89922,9 @@
       "source_file": ".claude/rules/transducers.md",
       "source_location": "L179",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rules_transducers_lenses_rca_pose",
-      "target": "rules_transducers_transducer_state",
-      "confidence_score": 1.0
+      "target": "rules_transducers_transducer_state"
     },
     {
       "relation": "contains",
@@ -89974,9 +90702,9 @@
       "source_file": "CLAUDE.md",
       "source_location": "L13",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "claude_claude_md",
-      "target": "claude_change_rules_read_first",
-      "confidence_score": 1.0
+      "target": "claude_change_rules_read_first"
     },
     {
       "relation": "contains",
@@ -89984,9 +90712,9 @@
       "source_file": "CLAUDE.md",
       "source_location": "L61",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "claude_claude_md",
-      "target": "claude_commands",
-      "confidence_score": 1.0
+      "target": "claude_commands"
     },
     {
       "relation": "contains",
@@ -89994,9 +90722,9 @@
       "source_file": "CLAUDE.md",
       "source_location": "L91",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "claude_claude_md",
-      "target": "claude_conventions",
-      "confidence_score": 1.0
+      "target": "claude_conventions"
     },
     {
       "relation": "contains",
@@ -90024,9 +90752,9 @@
       "source_file": "CLAUDE.md",
       "source_location": "L109",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "claude_claude_md",
-      "target": "claude_key_gotchas_one_line_each_history_in_claude_rules_risky_implementations_md",
-      "confidence_score": 1.0
+      "target": "claude_key_gotchas_one_line_each_history_in_claude_rules_risky_implementations_md"
     },
     {
       "relation": "contains",
@@ -90054,9 +90782,9 @@
       "source_file": "CLAUDE.md",
       "source_location": "L76",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "claude_claude_md",
-      "target": "claude_module_map",
-      "confidence_score": 1.0
+      "target": "claude_module_map"
     },
     {
       "relation": "contains",
@@ -90094,9 +90822,9 @@
       "source_file": "CLAUDE.md",
       "source_location": "L44",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "claude_claude_md",
-      "target": "claude_where_to_look_by_task",
-      "confidence_score": 1.0
+      "target": "claude_where_to_look_by_task"
     },
     {
       "relation": "contains",
@@ -101845,5 +102573,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "005bc8facf483a3a8d89e6b3803765d0920bea4a"
+  "built_at_commit": "2cc43e18209e50c9cd023ae685bf3db9201f9acd"
 }

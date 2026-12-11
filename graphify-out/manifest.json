@@ -180,8 +180,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\reception\\base.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "73441b58050083c03238f713226d581b",
+    "mtime": 1796983347.281314,
+    "ast_hash": "89f765506f50944ef67c8396ee6e8018",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\reception\\conventional.py": {
@@ -440,8 +440,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_psimulation\\test_reception.py": {
-    "mtime": 1796115731.6132195,
-    "ast_hash": "98a3cd074899f78610eb0f1ee761db24",
+    "mtime": 1796983266.06604,
+    "ast_hash": "e50d5a7a2f3a2db3474d37a5eaf380ad",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_transducers\\__init__.py": {
@@ -870,8 +870,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva-simulate\\references\\api-map.md": {
-    "mtime": 1796432868.699882,
-    "ast_hash": "7ff3860c7edb5357874c1c9a38204e22",
+    "mtime": 1796998831.0701692,
+    "ast_hash": "e984b41829bac3c56f7271b47a9233de",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva-simulate\\references\\emission.md": {
@@ -1930,8 +1930,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\rules\\simulation-pipeline.md": {
-    "mtime": 1796915091.7623408,
-    "ast_hash": "93c63f775907b4cca15427a8d2e972f2",
+    "mtime": 1796983394.80711,
+    "ast_hash": "a2e955ef7c2bc8525e6d3f7403516a70",
     "semantic_hash": ""
   }
 }
