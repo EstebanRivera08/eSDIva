@@ -70,13 +70,13 @@ Pulse-echo RF by direct two-way SIR convolution (Jensen's model). `src/esdiva/re
 
 ### `ReceptionBase`
 
-Shared state + public API for `Reception` and `ReceptionConventional`. `src/esdiva/reception/base.py:97`
+Shared state + public API for `Reception` and `ReceptionConventional`. `src/esdiva/reception/base.py:103`
 
-  - `.set(name: str, value)` — Update a simulation parameter at runtime. `src/esdiva/reception/base.py:196`
-  - `.show(scatterer_positions_mm=None, amplitudes=None, *, TX_color='Delays', RX_color='Delays', TX_show_edges=False, RX_show_edges=False, TX_kwargs=None, RX_kwargs=None, window_size=(900, 700), notebook=False, jupyter_backend=None, legend=True, scale=1.0, save_path=None, off_screen=None, return_plotter=False, db_scale=True, **kwargs)` — Interactive 3-D preview of the pulse-echo setup (TX, RX, scatterers). `src/esdiva/reception/base.py:550`
-  - `.sequence_rf(scatterer_positions_mm, amplitudes, tx_events, *, downsampling=None, out_path=None, checkpoint_chunks=1)` — Pulse-echo RF for a sequence of TX events (emission basis: PW/DW/...). `src/esdiva/reception/base.py:809`
-  - `.synthetic_aperture_rf(scatterer_positions_mm, amplitudes=None, *, tx_groups='element', decimation=10, out_path=None, countdown=True, checkpoint_chunks=1)` — Synthetic-aperture RF: each TX element/group fires alone, all RX record. `src/esdiva/reception/base.py:1215`
-  - `.scan_focusline(focus_mm, scatterer_positions_mm, amplitudes=None, *, FoverD=None, apodization_type=None, rx_FoverD=None, rx_apodization_type=None, output='envelope', downsampling=None)` — One conventional focused scan line (Field II ``calc_scat`` match). `src/esdiva/reception/base.py:1329`
+  - `.set(name: str, value)` — Update a simulation parameter at runtime. `src/esdiva/reception/base.py:205`
+  - `.show(scatterer_positions_mm=None, amplitudes=None, *, TX_color='Delays', RX_color='Delays', TX_show_edges=False, RX_show_edges=False, TX_kwargs=None, RX_kwargs=None, window_size=(900, 700), notebook=False, jupyter_backend=None, legend=True, scale=1.0, save_path=None, off_screen=None, return_plotter=False, db_scale=True, **kwargs)` — Interactive 3-D preview of the pulse-echo setup (TX, RX, scatterers). `src/esdiva/reception/base.py:559`
+  - `.sequence_rf(scatterer_positions_mm, amplitudes, tx_events, *, downsampling=None, out_path=None, checkpoint_chunks=1)` — Pulse-echo RF for a sequence of TX events (emission basis: PW/DW/...). `src/esdiva/reception/base.py:818`
+  - `.synthetic_aperture_rf(scatterer_positions_mm, amplitudes=None, *, tx_groups='element', decimation=10, out_path=None, countdown=True, checkpoint_chunks=1)` — Synthetic-aperture RF: each TX element/group fires alone, all RX record. `src/esdiva/reception/base.py:1265`
+  - `.scan_focusline(focus_mm, scatterer_positions_mm, amplitudes=None, *, FoverD=None, apodization_type=None, rx_FoverD=None, rx_apodization_type=None, output='envelope', downsampling=None)` — One conventional focused scan line (Field II ``calc_scat`` match). `src/esdiva/reception/base.py:1379`
 
 
 ## Transducers

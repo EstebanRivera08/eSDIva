@@ -136,9 +136,9 @@ Full recipe and measured evidence: `skills/esdiva-simulate/references/reception.
 
 1. Set `tx.impulse_response` AND `rx.impulse_response` (2-cycle burst at fc), bare
    drive — skipping IRs widens the PSF ~60 % and raises sidelobe clutter (aperture
-   diffraction tails dominate the spectrum). RF-checkpoint fingerprint hashes each probe by its `repr()`
-   (name, element count, type, fc) — it does NOT cover IRs, pitch, lens or
-   subdivision: delete the RF folder after changing any of them.
+   diffraction tails dominate the spectrum). The RF-checkpoint fingerprint covers patch geometry, IRs,
+   lens sag and medium, so a changed probe refuses the resume; folders written
+   before that resume with a warning and leave those unchecked.
 2. Derive PW/DW virtual sources per probe from the coverage rule (every volume
    corner inside every event's cone) — never copy a VS layout between probes.
 3. Phantom: ≥5–10 scatterers per resolution cell (cell ~λ³), anechoic targets
