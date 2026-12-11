@@ -171,3 +171,20 @@ Computation deferred until first access.
 
 User-facing APIs: millimeters (`_mm` suffix).
 Internal computation: SI units (meters, seconds).
+
+## Lenses, RCA, pose
+
+**`src/esdiva/transducers/`** — Transducer geometry. Under active development; prioritize generalization, keep backward compatibility. Elevation lenses on linear/convex/RCA arrays are any profile `z(y)` (`elevation_profile_mm`, one tiler `geometry_utils.elevation_profile_quads`; `elevation_focus_mm` = circular case; single element = `ElevationProfileTransducer`). `RowColumnAddressedTransducer` = container of two crossed `LinearArrayTransducer`s (`.columns`, `.rows`).
+
+### Transducer State
+Each transducer stores geometry (element centers, patch subdivisions, normals),
+beamforming (delays in s, apodization dimensionless), and configuration (frequency,
+element dims). Delays/apodization recompute for new focal points without recreating
+the transducer. `transform(T_matrix)` (4×4 homogeneous, translation in mm)
+rigidly moves ALL computed geometry — quads, patch frames, element centers — so
+simulation and visualization both follow; simulators snapshot geometry at
+construction, so call `sim.set("transducer"/"tx"/"rx", t)` after transforming
+(`clean()` reverts to the canonical pose). `aim(position_mm, target_mm, roll_deg)`
+is the friendly `transform`: place the aperture and point its +z axis at a target.
+See `.claude/rules/transducers.md`
+for mono vs multi-element, `focus_mm`, z-convention, subdivision methods.

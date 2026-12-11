@@ -823,6 +823,42 @@ class TestSequenceCheckpoint:
         with pytest.raises(ValueError, match="DIFFERENT"):
             sim.sequence_rf(pos_mov * 1.01, amp, events, out_path=out)
 
+    def test_probe_change_refused_and_legacy_resumes(
+        self, simple_tx, simple_rx, tmp_path
+    ):
+        """A changed receive impulse response refuses the resume; a folder
+        written before geometry/IR/medium were fingerprinted still resumes."""
+        import json
+
+        pos, amp = self._cloud()
+        sim = Reception(simple_tx, simple_rx, verbose=False)
+        events = self._events(simple_tx)
+        out = tmp_path / "ds"
+        rf_full, _ = sim.sequence_rf(pos, amp, events, out_path=out)
+
+        ir_old = simple_rx.impulse_response
+        simple_rx.impulse_response = np.array([1.0, -1.0])
+        sim.set("rx", simple_rx)
+        with pytest.raises(ValueError, match="rx_geometry.impulse_response"):
+            sim.sequence_rf(pos, amp, events, out_path=out)
+        simple_rx.impulse_response = ir_old
+        sim.set("rx", simple_rx)
+
+        # Strip the new keys, as an old contents.json would lack them.
+        contents = out / "contents.json"
+        data = json.loads(contents.read_text())
+        data["fingerprint"] = {
+            k: v
+            for k, v in data["fingerprint"].items()
+            if not k.startswith(("tx_geometry", "rx_geometry"))
+            and k not in ("rho", "alpha0", "freq_power")
+        }
+        contents.write_text(json.dumps(data))
+        (out / "rf_event_0001.npz").unlink()
+        with pytest.warns(UserWarning, match="predates"):
+            rf_resumed, _ = sim.sequence_rf(pos, amp, events, out_path=out)
+        np.testing.assert_array_equal(rf_resumed, rf_full)
+
     def test_chunks_require_out_path(self, simple_tx, simple_rx):
         pos, amp = self._cloud()
         sim = Reception(simple_tx, simple_rx, verbose=False)

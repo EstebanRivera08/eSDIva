@@ -13,10 +13,12 @@ Output axis convention is ``[emission, reception, Nt]`` (channels before time):
 ``(Nev, Erx, Nt)``; ``synthetic_aperture_rf`` → ``(Ntx_grp, Erx, Nt)``.
 """
 
+import json
 import sys
 import time
 import warnings
 from contextlib import contextmanager
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -40,6 +42,10 @@ from esdiva.utilities.helper_functions import (
 # "sir_s" (the SIR / closed-form SIR-spectrum kernels — the physics core), and "fft_s"
 # (the FFT-domain two-way convolution + excitation/IR/attenuation filtering).
 _TIME_LOG_KEYS = ("time_grid_s", "sir_s", "fft_s")
+
+# RF-checkpoint fingerprint keys added after the first datasets were written; a
+# folder whose stored fingerprint lacks them is resumed without comparing them.
+_FINGERPRINT_ADDED_KEYS = ("tx_geometry", "rx_geometry", "rho", "alpha0", "freq_power")
 
 # Output-size threshold above which the heavy methods warn / auto-decimate.
 _SIZE_WARN_BYTES = 2 * 1024**3  # 2 GiB
@@ -110,6 +116,9 @@ class ReceptionBase(SimulationBase):
         rx: Any
         c: float
         fs: float
+        rho: float
+        alpha0: float | None
+        freq_power: float
         verbose: bool
         excitation: Any
         _SETTABLE: dict
@@ -1117,9 +1126,11 @@ class ReceptionBase(SimulationBase):
     ):
         """Open/create the checkpoint folder for ``sequence_rf``.
 
-        The fingerprint covers everything that determines the RF: probe
-        geometries (via their ``repr``), medium, sampling, excitation,
-        scatterer cloud and the per-event delays/apodization. Any bit-level
+        The fingerprint covers everything that determines the RF: each probe's
+        patch geometry (centres, sizes, orientations — so pitch, subdivision,
+        lens curvature and pose), impulse response and elevation-lens sag; the
+        medium (c, rho, attenuation); sampling, excitation, scatterer cloud and
+        the per-event delays/apodization. Any bit-level
         change in these makes the resume refuse, so a checkpoint can never be
         silently continued with different physics. The chunk count is part of
         the fingerprint too (chunk files are indexed by it), but only when
@@ -1130,8 +1141,13 @@ class ReceptionBase(SimulationBase):
         config = {
             "tx": repr(self.tx),
             "rx": repr(self.rx),
+            "tx_geometry": self._probe_fingerprint("tx"),
+            "rx_geometry": self._probe_fingerprint("rx"),
             "fs": float(self.fs),
             "c": float(self.c),
+            "rho": float(self.rho),
+            "alpha0": None if self.alpha0 is None else float(self.alpha0),
+            "freq_power": float(self.freq_power),
             "downsampling": downsampling,
             "excitation": None
             if self.excitation is None
@@ -1150,7 +1166,41 @@ class ReceptionBase(SimulationBase):
         if checkpoint_chunks > 1:
             config["checkpoint_chunks"] = checkpoint_chunks
             meta["checkpoint_chunks"] = checkpoint_chunks
+        # Folders written before geometry/IR/medium were fingerprinted stay
+        # resumable: compare only the keys they stored, and say what is unchecked.
+        contents = Path(out_path) / "contents.json"
+        if contents.exists():
+            stored = json.loads(contents.read_text()).get("fingerprint", {})
+            if "tx_geometry.centers" not in stored:
+                for key in _FINGERPRINT_ADDED_KEYS:
+                    config.pop(key)
+                warnings.warn(
+                    f"{out_path} predates the probe-geometry fingerprint: resuming "
+                    "without checking patch geometry, impulse responses, lens sag, "
+                    "rho or attenuation. Make sure they match the original run.",
+                    UserWarning,
+                    stacklevel=3,
+                )
         return RFDataset(out_path, config, meta=meta)
+
+    def _probe_fingerprint(self, side):
+        """Arrays of one aperture (``"tx"``/``"rx"``) that shape its SIR and pulse.
+
+        Uses the simulator's patch snapshot (what the kernels actually read), not
+        the transducer object, plus the impulse response and the lens sag that
+        shifts ``t0``. Delays and apodization are left out: the TX events carry them.
+        """
+        probe = getattr(self, side)
+        ir = probe.impulse_response
+        return {
+            "centers": np.asarray(getattr(self, f"_{side}_centers")),
+            "wx": np.asarray(getattr(self, f"_{side}_wx")),
+            "wy": np.asarray(getattr(self, f"_{side}_wy")),
+            "eu": getattr(self, f"_{side}_eu"),
+            "ev": getattr(self, f"_{side}_ev"),
+            "impulse_response": None if ir is None else np.asarray(ir),
+            "elevation_lens_sag": float(probe.elevation_lens_sag),
+        }
 
     def _grid_sentinels_mm(self, pos_mm):
         """Four zero-amplitude points that pin the pulse-echo time grid.

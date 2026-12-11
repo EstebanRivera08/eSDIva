@@ -1,4 +1,23 @@
 {
+  "permissions": {
+    "ask": [
+      "Edit(src/esdiva/hsir/**)",
+      "Write(src/esdiva/hsir/**)",
+      "Bash(just regen-golden*)",
+      "Bash(just api-map*)",
+      "Bash(git commit*)",
+      "Bash(git push*)",
+      "Bash(rm *)",
+      "Bash(git rm *)",
+      "PowerShell(just regen-golden*)",
+      "PowerShell(just api-map*)",
+      "PowerShell(git commit*)",
+      "PowerShell(git push*)",
+      "PowerShell(git rm *)",
+      "PowerShell(Remove-Item *)",
+      "PowerShell(rm *)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {

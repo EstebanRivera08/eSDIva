@@ -12,8 +12,7 @@ principle of the package, not a style preference.
 Rules that follow from this:
 
 1. **Self-sufficient — never cite markdown files.** A docstring or comment must stand
-   entirely on its own. **Do NOT reference markdown documents** (`ARCHITECTURE.md`,
-   `PE_SDI_kernel_analysis.md`, `CLAUDE.md`, READMEs, "the module docstring", papers)
+   entirely on its own. **Do NOT reference markdown documents** (`PE_SDI_kernel_analysis.md`, `CLAUDE.md`, READMEs, "the module docstring", papers)
    from any docstring or comment — those files drift, get renamed, and the reader may
    not have them open. State the idea inline in one or two sentences so the reader
    understands *what* the method computes and *why* without opening anything else.
