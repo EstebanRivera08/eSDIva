@@ -14,9 +14,9 @@ Build any ultrasound probe in a few lines, then see the sound it sends and hear 
 
 ## What is eSDIva?
 
-eSDIva is an open-source ultrasound simulator written in Python, for researchers and
-students. You describe a transducer (a linear array, a matrix probe, a curved lens, or
-a shape of your own), and eSDIva computes the pressure field it emits and the
+eSDIva is an open-source ultrasound simulator written in Python for research 
+and academy. You describe a transducer (a linear array, a matrix probe, a curved lens, or
+a shape of your own), and eSDIva computes the pressure field it emits or the
 radio-frequency (RF) echoes it receives from a phantom. No MATLAB licence or compiled
 toolbox is needed: `pip install` and you are ready.
 
