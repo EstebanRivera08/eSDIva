@@ -7,31 +7,52 @@ icon: lucide/book-open-check
 Three tiers, from first contact to full research studies. Every script is short,
 runs on its own, and explains its physics in its first lines.
 
-```bash
-uv run examples/learn/01_transducers.py
-```
-
-Each file is split into `# %%` cells, so you can also run it cell by cell in VS Code,
-Spyder or Jupyter.
+Every Learn lesson comes two ways: a Python **script** and a Jupyter **notebook**.
+No install at all? Click **Open in Colab** and run it in your browser.
+New to notebooks? Read [Scripts or notebooks?](#notebooks) first.
 
 ## Learn — start here
 
 One physical idea per script, 40–80 lines, in this order:
 
-| # | Example | You learn |
-|---|---------|-----------|
-| 01 | [Transducers](learn/01_transducers.md) | an aperture is a set of small patches; delays and apodization |
-| 02 | [Piston & bowl (CW)](learn/02_piston_and_bowl_cw.md) | near field, far field, geometric focusing |
-| 03 | [Array focusing (CW)](learn/03_array_focusing_cw.md) | focal width ≈ λ·F/D |
-| 04 | [Plane vs diverging wave](learn/04_plane_vs_diverging_wave.md) | the delay law shapes the transient wavefront |
-| 05 | [Attenuation](learn/05_attenuation.md) | α·f^y loss with depth, and why a pulse loses less |
-| 06 | [Pulse-echo RF](learn/06_pulse_echo_rf.md) | channel data: one hyperbola per scatterer |
-| 07 | [Point spread function](learn/07_psf.md) | PSF = transmit beam × receive beam |
-| 08 | [B-mode, line by line](learn/08_bmode_line_by_line.md) | depth of field of a fixed focus |
-| 09 | [Full matrix capture](learn/09_full_matrix_capture.md) | N × N signals, reciprocity |
-| 10 | [Speckle phantom](learn/10_speckle_phantom.md) | speckle, cyst contrast |
-| 11 | [Grating lobes & sparse arrays](learn/11_sparse_spiral_array.md) | sin θ = λ/d, and how a spiral removes them |
-| 12 | [Why SDI](learn/12_why_sdi.md) | the trick inside eSDIva's SIR engine |
+| # | Example | You learn | Notebook | Online |
+|---|---------|-----------|----------|--------|
+| 01 | [Transducers](learn/01_transducers.md) | an aperture is a set of small patches; delays and apodization | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/01_transducers.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/01_transducers.ipynb) |
+| 02 | [Piston & bowl (monochromatic)](learn/02_piston_and_bowl_cw.md) | near field, far field, geometric focusing | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/02_piston_and_bowl_cw.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/02_piston_and_bowl_cw.ipynb) |
+| 03 | [Array focusing (monochromatic)](learn/03_array_focusing_cw.md) | focal width ≈ λ·F/D | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/03_array_focusing_cw.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/03_array_focusing_cw.ipynb) |
+| 04 | [Plane vs diverging wave](learn/04_plane_vs_diverging_wave.md) | the delay law shapes the transient wavefront | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/04_plane_vs_diverging_wave.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/04_plane_vs_diverging_wave.ipynb) |
+| 05 | [Attenuation](learn/05_attenuation.md) | α·f^y loss with depth, and why a pulse loses less | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/05_attenuation.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/05_attenuation.ipynb) |
+| 06 | [Pulse-echo RF](learn/06_pulse_echo_rf.md) | channel data: one hyperbola per scatterer | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/06_pulse_echo_rf.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/06_pulse_echo_rf.ipynb) |
+| 07 | [Point spread function](learn/07_psf.md) | PSF = transmit beam × receive beam | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/07_psf.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/07_psf.ipynb) |
+| 08 | [B-mode, line by line](learn/08_bmode_line_by_line.md) | depth of field of a fixed focus | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/08_bmode_line_by_line.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/08_bmode_line_by_line.ipynb) |
+| 09 | [Full matrix capture](learn/09_full_matrix_capture.md) | N × N signals, reciprocity | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/09_full_matrix_capture.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/09_full_matrix_capture.ipynb) |
+| 10 | [Speckle phantom](learn/10_speckle_phantom.md) | speckle, cyst contrast | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/10_speckle_phantom.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/10_speckle_phantom.ipynb) |
+| 11 | [Grating lobes & sparse arrays](learn/11_sparse_spiral_array.md) | sin θ = λ/d, and how a spiral removes them | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/11_sparse_spiral_array.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/11_sparse_spiral_array.ipynb) |
+| 12 | [Why SDI](learn/12_why_sdi.md) | the trick inside eSDIva's SIR engine | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/12_why_sdi.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/12_why_sdi.ipynb) |
+
+## Scripts or notebooks? { #notebooks }
+
+Same code, two ways to run it. Pick the one you like.
+
+- **Script** (`.py`): runs top to bottom in one go; plots open in their own windows.
+  ```bash
+  uv run examples/learn/01_transducers.py
+  ```
+- **Notebook** (`.ipynb`): runs one cell at a time (++shift+enter++); plots appear
+  right under the cell. Good for trying things: change a number, rerun the cell.
+    - **VS Code**: open the `.ipynb`, click *Select Kernel* (top right) →
+      *Python Environments* → your project's `.venv`. If asked to install
+      `ipykernel`, say yes.
+    - **JupyterLab**: `uv run --with jupyterlab jupyter lab`, then open the file.
+    - **Colab** (nothing to install): click *Open in Colab*, then
+      *Runtime → Run all*. The first cell installs eSDIva (about a minute).
+- Odd results in a notebook? *Restart* the kernel and *Run all*: cells remember
+  variables from earlier runs, even ones you deleted.
+- Each script's `# %%` lines split it into the same cells, so VS Code and Spyder can
+  also run a script cell by cell.
+
+For the details behind each call, follow the *Docs* link at the top of every
+lesson, or browse the [API reference](../api/index.md).
 
 ## Applications
 

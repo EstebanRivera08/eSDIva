@@ -11,6 +11,7 @@ Build any ultrasound probe in a few lines, then see the sound it sends and hear 
 [![Docs](https://img.shields.io/badge/docs-online-blue)](https://estebanrivera08.github.io/eSDIva/)
 
 📖 **Documentation:** <https://estebanrivera08.github.io/eSDIva/>
+🎓 **New here?** Jump to the [Learn by example](#learn-by-example) lessons — run them in your browser, no install.
 
 ## What is eSDIva?
 
@@ -207,14 +208,6 @@ p, coords = sim(field_points)
 diva.plot2D_pressure_slices(p, coords=coords, db_scale=True, vmin=-40)
 ```
 
-From the project folder you can also run the bundled examples directly:
-
-```bash
-uv run examples/learn/03_array_focusing_cw.py
-uv run examples/learn/04_plane_vs_diverging_wave.py
-uv run examples/learn/01_transducers.py
-```
-
 ### Two SIR kernels: temporal and spectral
 
 You can skip this section: by default eSDIva picks the fastest kernel for you. If you want to pin one, both simulators take `method=`. The physics is the same (the trapezoidal SIR of each patch) and the two agree to about 1 %; only the route differs:
@@ -234,6 +227,32 @@ p_t, _ = diva.Emission(tx, excitation=pulse, method="temporal")(field_points)   
 
 ---
 
+## Learn by example
+
+The fastest way in: 12 short lessons, one physical idea each, in order. Each is a
+plain Python script **and** a Jupyter notebook. Nothing installed yet? Click
+**Open in Colab** to run it in your browser.
+
+| # | Lesson | You learn | Notebook | Online |
+|---|--------|-----------|----------|--------|
+| 01 | [Transducers](examples/learn/01_transducers.py) | an aperture is a set of small patches; delays and apodization | [notebook](examples/learn/notebooks/01_transducers.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/01_transducers.ipynb) |
+| 02 | [Piston & bowl](examples/learn/02_piston_and_bowl_cw.py) | near field, far field, geometric focusing | [notebook](examples/learn/notebooks/02_piston_and_bowl_cw.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/02_piston_and_bowl_cw.ipynb) |
+| 03 | [Array focusing](examples/learn/03_array_focusing_cw.py) | focal width ≈ λ·F/D | [notebook](examples/learn/notebooks/03_array_focusing_cw.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/03_array_focusing_cw.ipynb) |
+| 04 | [Plane vs diverging wave](examples/learn/04_plane_vs_diverging_wave.py) | the delay law shapes the wavefront | [notebook](examples/learn/notebooks/04_plane_vs_diverging_wave.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/04_plane_vs_diverging_wave.ipynb) |
+| 05 | [Attenuation](examples/learn/05_attenuation.py) | α·f^y loss with depth | [notebook](examples/learn/notebooks/05_attenuation.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/05_attenuation.ipynb) |
+| 06 | [Pulse-echo RF](examples/learn/06_pulse_echo_rf.py) | channel data: one hyperbola per scatterer | [notebook](examples/learn/notebooks/06_pulse_echo_rf.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/06_pulse_echo_rf.ipynb) |
+| 07 | [Point spread function](examples/learn/07_psf.py) | PSF = transmit beam × receive beam | [notebook](examples/learn/notebooks/07_psf.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/07_psf.ipynb) |
+| 08 | [B-mode, line by line](examples/learn/08_bmode_line_by_line.py) | depth of field of a fixed focus | [notebook](examples/learn/notebooks/08_bmode_line_by_line.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/08_bmode_line_by_line.ipynb) |
+| 09 | [Full matrix capture](examples/learn/09_full_matrix_capture.py) | N × N signals, reciprocity | [notebook](examples/learn/notebooks/09_full_matrix_capture.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/09_full_matrix_capture.ipynb) |
+| 10 | [Speckle phantom](examples/learn/10_speckle_phantom.py) | speckle, cyst contrast | [notebook](examples/learn/notebooks/10_speckle_phantom.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/10_speckle_phantom.ipynb) |
+| 11 | [Grating lobes & sparse arrays](examples/learn/11_sparse_spiral_array.py) | sin θ = λ/d, and how a spiral removes them | [notebook](examples/learn/notebooks/11_sparse_spiral_array.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/11_sparse_spiral_array.ipynb) |
+| 12 | [Why SDI](examples/learn/12_why_sdi.py) | the trick inside eSDIva's SIR engine | [notebook](examples/learn/notebooks/12_why_sdi.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/12_why_sdi.ipynb) |
+
+Run a script from a clone of this repo: `uv run examples/learn/01_transducers.py`.
+New to notebooks (kernels, cells, Colab)? See
+[Scripts or notebooks?](https://estebanrivera08.github.io/eSDIva/examples/#notebooks).
+
+---
 
 ## Citing eSDIva
 

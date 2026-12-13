@@ -7,6 +7,8 @@ at z < 0) give a diverging, circular wavefront that insonifies a wide sector.
 
 You will see: two animations of the pressure magnitude in dB on the XZ plane, a steered plane
 wave and a diverging wave, both from the same array and the same pulse.
+
+Docs: https://estebanrivera08.github.io/eSDIva/user-guide/transient-excitation/
 """
 
 # %% Imports

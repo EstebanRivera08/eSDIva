@@ -29,7 +29,7 @@ def add_regions_mesh(
     *,
     plotter=None,
     window_size=[800, 800],
-    notebook=False,
+    notebook=None,
     off_screen=False,
     kwargs_dict=None,
     **kwargs,
@@ -45,7 +45,8 @@ def add_regions_mesh(
     window_size : list of int, optional
         Render window size in pixels. Default ``[800, 800]``.
     notebook : bool, optional
-        Enable Jupyter notebook rendering. Default False.
+        Render inside a Jupyter notebook. Default None: auto-detect (inline in
+        Jupyter, a desktop window elsewhere).
     off_screen : bool, optional
         Render off-screen. Default False.
     kwargs_dict : dict, optional
@@ -102,7 +103,7 @@ def add_3D_vol(
     vol_3D,
     *,
     plotter=None,
-    notebook=False,
+    notebook=None,
     window_size=[700, 700],
     off_screen=False,
     scale=1,
@@ -118,7 +119,8 @@ def add_3D_vol(
     plotter : pyvista.Plotter, optional
         Existing plotter. If *None*, a new one is created.
     notebook : bool, optional
-        Enable Jupyter notebook rendering. Default False.
+        Render inside a Jupyter notebook. Default None: auto-detect (inline in
+        Jupyter, a desktop window elsewhere).
     window_size : list of int, optional
         Render window size. Default ``[700, 700]``.
     off_screen : bool, optional
@@ -176,7 +178,7 @@ def add_2D_image(
     image_grid,
     *,
     plotter=None,
-    notebook=False,
+    notebook=None,
     window_size=[700, 700],
     off_screen=False,
     scale=1,
@@ -194,7 +196,8 @@ def add_2D_image(
         An existing PyVista plotter to which the image will be added. If None, a new
         plotter will be created. Default is None.
     notebook : bool, optional
-        Whether to use notebook mode for the plotter. Default is False.
+        Render inside a Jupyter notebook. Default None: auto-detect (inline in
+        Jupyter, a desktop window elsewhere).
     window_size : list, optional
         Size of the plot window. Default is [700, 700].
     off_screen : bool, optional
@@ -250,7 +253,7 @@ def add_pressure_vol(
     *,
     plotter=None,
     window_size=[800, 800],
-    notebook=False,
+    notebook=None,
     plot_focal_spot=False,
     off_screen=False,
     colorbar_title=None,
@@ -273,7 +276,8 @@ def add_pressure_vol(
     window_size : list, optional
         Size of the plot window. Default is [800, 800].
     notebook : bool, optional
-        Whether to use notebook mode for the plotter. Default is False.
+        Render inside a Jupyter notebook. Default None: auto-detect (inline in
+        Jupyter, a desktop window elsewhere).
     plot_focal_spot : bool, optional
         Whether to plot the focal spot as an isosurface. Default is False.
     off_screen : bool, optional
@@ -387,7 +391,7 @@ def add_transducer_mesh(
     *,
     plotter=None,
     window_size=[800, 800],
-    notebook=False,
+    notebook=None,
     off_screen=False,
     scale=1,
     scalars="Apodization",
@@ -408,7 +412,8 @@ def add_transducer_mesh(
     window_size : list, optional
         Base size of the plot window before ``scale``. Default is [800, 800].
     notebook : bool, optional
-        Whether to use notebook mode for the plotter. Default is False.
+        Render inside a Jupyter notebook. Default None: auto-detect (inline in
+        Jupyter, a desktop window elsewhere).
     off_screen : bool, optional
         Whether to render the plot off-screen. Default is False.
     scale : float, optional
@@ -492,7 +497,7 @@ def add_markers(
     points,
     *,
     plotter=None,
-    notebook=False,
+    notebook=None,
     window_size=(700, 700),
     off_screen=False,
     point_size=1,
@@ -510,7 +515,8 @@ def add_markers(
     plotter : pyvista.Plotter, optional
         Existing plotter. If *None*, a new one is created.
     notebook : bool, optional
-        Enable Jupyter notebook rendering. Default False.
+        Render inside a Jupyter notebook. Default None: auto-detect (inline in
+        Jupyter, a desktop window elsewhere).
     window_size : tuple of int, optional
         Render window size. Default ``(700, 700)``.
     off_screen : bool, optional
@@ -601,7 +607,7 @@ def add_stl_mesh(
     *,
     plotter=None,
     window_size=(800, 800),
-    notebook=False,
+    notebook=None,
     off_screen=False,
     color="lightblue",
     opacity=1.0,
@@ -623,7 +629,8 @@ def add_stl_mesh(
     window_size : tuple of int, optional
         Render window size ``(width, height)``. Default ``(800, 800)``.
     notebook : bool, optional
-        Enable Jupyter notebook rendering. Default False.
+        Render inside a Jupyter notebook. Default None: auto-detect (inline in
+        Jupyter, a desktop window elsewhere).
     off_screen : bool, optional
         Render off-screen. Default False.
     color : str or tuple, optional

@@ -6,10 +6,14 @@ VS Code, Spyder or Jupyter).
 
 ## `learn/` — start here, in order
 
+Each lesson also exists as a Jupyter notebook in `learn/notebooks/` (with an
+*Open in Colab* badge). They are generated from the scripts: edit the `.py`, then
+run `just notebooks`.
+
 | # | Script | Physics you learn |
 |---|--------|-------------------|
 | 01 | `01_transducers.py` | apertures are flat patches; delays and apodization |
-| 02 | `02_piston_and_bowl_cw.py` | near field, far field, geometric focus |
+| 02 | `02_piston_and_bowl_cw.py` | monochromatic field: near field, far field, geometric focus |
 | 03 | `03_array_focusing_cw.py` | focal width ≈ λ·F/D |
 | 04 | `04_plane_vs_diverging_wave.py` | the delay law shapes the wavefront |
 | 05 | `05_attenuation.py` | α·f^y loss with depth |

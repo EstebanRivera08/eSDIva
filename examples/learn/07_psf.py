@@ -7,6 +7,8 @@ in front of a focused bowl and recording the echo strength at each position.
 
 You will see: the lateral PSF in dB at the focal depth and twice as deep, where
 the beam has spread again, with their -6 dB widths printed.
+
+Docs: https://estebanrivera08.github.io/eSDIva/user-guide/psf-simulation/
 """
 
 # %% Imports

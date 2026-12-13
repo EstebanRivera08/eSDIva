@@ -9,6 +9,8 @@ and their ratio in dB next to the straight line -α0·fc^y·z expected at fc. De
 down the pulse loses a little less than the line: its high frequencies were absorbed
 first, so the surviving pulse is centred below fc. (Run with `monochromatic=True`
 and the two curves coincide.)
+
+Docs: https://estebanrivera08.github.io/eSDIva/user-guide/attenuation/
 """
 
 # %% Imports

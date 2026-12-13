@@ -6,6 +6,8 @@ closest to the scatterer first, so across the channels each scatterer draws a
 hyperbola: its apex points at the scatterer's lateral position, its time at its depth.
 
 You will see: a 3-D preview of the setup, then the RF of all channels as an image.
+
+Docs: https://estebanrivera08.github.io/eSDIva/user-guide/reception/
 """
 
 # %% Imports

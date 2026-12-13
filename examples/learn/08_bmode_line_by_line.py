@@ -7,6 +7,8 @@ and the point targets blur above and below it (limited depth of field).
 
 You will see: the B-mode image (60 dB range) of a column of point targets, with
 the focal depth marked.
+
+Docs: https://estebanrivera08.github.io/eSDIva/user-guide/reception/
 """
 
 # %% Imports
@@ -38,7 +40,7 @@ sim = Reception(tx, rx, c=C, fs=FS, excitation=tone_burst(FC_HZ, n_cycles=2, fs=
 
 # Point targets on the axis, every 10 mm from 20 to 100 mm deep.
 z_targets = np.arange(20, 101, 10.0)
-targets_mm = np.column_stack([0 * z_targets, 0 * z_targets, z_targets])
+targets_mm = np.column_stack([np.zeros_like(z_targets), np.zeros_like(z_targets), z_targets])
 
 # %% Scan: one focused line every 0.5 mm
 x_lines_mm = np.arange(-8, 8.01, 0.5)
@@ -50,11 +52,12 @@ for x in x_lines_mm:
         [x, 0, FOCUS_DEPTH_MM], targets_mm, FoverD=2.0, apodization_type="hanning"
     )
     t = coords["t0"] + np.arange(envelope.size) * coords["dt"]
-    image.append(np.interp(depth_mm, t * C / 2 * 1e3, envelope))  # Time -> depth.
+    image.append(np.interp(depth_mm, t * C / 2 * 1e3, envelope))  # Round trip: depth = c·t/2, in mm.
 image = np.array(image).T  # Shape (depth, lines).
 
 # %% Display in dB
-bmode_db = 20 * np.log10(np.maximum(image / image.max(), 1e-3))  # 60 dB floor.
+floor = 1e-3  # -60 dB: darker pixels are clipped to black.
+bmode_db = 20 * np.log10(np.maximum(image / image.max(), floor))
 plt.figure(figsize=(4, 8))
 plt.imshow(
     bmode_db,

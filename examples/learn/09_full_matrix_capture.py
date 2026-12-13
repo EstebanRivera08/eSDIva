@@ -8,6 +8,8 @@ same signal as firing j and listening on i, so the matrix is symmetric.
 
 You will see: the channel RF when element 0 fires, and the echo peak of every
 (transmit, receive) pair as a symmetric N × N image.
+
+Docs: https://estebanrivera08.github.io/eSDIva/user-guide/reception/
 """
 
 # %% Imports

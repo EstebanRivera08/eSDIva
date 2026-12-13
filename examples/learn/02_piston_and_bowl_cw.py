@@ -1,11 +1,13 @@
-"""Learn 02 — Continuous-wave field of a flat piston and a focused bowl.
+"""Learn 02 — Monochromatic field of a flat piston and a focused bowl.
 
-A monochromatic (continuous-wave, CW) simulation gives the steady pressure amplitude
-|P(r)| at one frequency: a map with no time axis. A flat piston shows interference
+A monochromatic simulation (one single frequency, steady state) gives the pressure
+amplitude |P(r)|: a map with no time axis. A flat piston shows interference
 fringes in its near field up to the Fresnel distance N = D²/(4λ), then a single
 spreading lobe. A spherical bowl concentrates the energy near its centre of curvature.
 
 You will see: one XZ pressure map per transducer, normalised to its own peak.
+
+Docs: https://estebanrivera08.github.io/eSDIva/user-guide/monochromatic/
 """
 
 # %% Imports

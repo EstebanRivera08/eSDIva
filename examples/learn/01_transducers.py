@@ -7,6 +7,8 @@ aperture and lower the side lobes).
 
 You will see: a linear array (with its delay and apodization curves), a convex
 array, a matrix array, a flat piston and a focused bowl, all colored by apodization.
+
+Docs: https://estebanrivera08.github.io/eSDIva/user-guide/transducers/
 """
 
 # %% Imports

@@ -18,6 +18,7 @@ Ultrasound pressure-field simulation for arbitrary transducer geometries — fas
 [![License](https://img.shields.io/github/license/EstebanRivera08/eSDIva?color=9575cd)](https://github.com/EstebanRivera08/eSDIva/blob/main/LICENSE)
 
 [Get Started :lucide-arrow-right:](user-guide/getting-started.md){ .md-button .md-button--primary }
+[Learn by example :lucide-graduation-cap:](examples/index.md){ .md-button }
 [GitHub :lucide-github:](https://github.com/EstebanRivera08/eSDIva){ .md-button }
 
 </div>

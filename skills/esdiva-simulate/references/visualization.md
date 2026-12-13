@@ -36,21 +36,21 @@ Every 3-D entry point takes the same two arguments: `notebook` and
 
 | Where you are | Call it like this | Needs |
 |---|---|---|
-| Desktop script / IDE | `tx.show()` — the defaults (`notebook=False`) open a native interactive window | a display |
-| Jupyter / JupyterLab, want to rotate the scene | `tx.show(notebook=True, jupyter_backend="trame")` | `pip install "esdiva[jupyter]"` (trame + ipywidgets) |
-| Jupyter, just want a picture in the output cell | `tx.show(notebook=True, jupyter_backend="static")` | nothing extra; safest in a notebook shared as HTML |
+| Desktop script / IDE | `tx.show()` — the default `notebook=None` auto-detects and opens a native interactive window | a display |
+| Jupyter / JupyterLab, want to rotate the scene | `tx.show()` — auto-detects the notebook and renders inline (PyVista's default backend, `"trame"`) | `pip install "esdiva[jupyter]"` (trame + ipywidgets) |
+| Jupyter, just want a picture in the output cell | `tx.show(jupyter_backend="static")` | nothing extra; safest in a notebook shared as HTML |
 | Headless server, CI, batch figure generation | `plot3D_pressure_vol(..., off_screen=True, save_path="fig.png")` | an offscreen GL context (`pyvista.start_xvfb()` on bare Linux) |
 
 Rules of thumb:
 
-- `notebook=True` without `jupyter_backend` leaves the choice to PyVista's global
-  setting, which is why the same notebook behaves differently on two machines. Be
-  explicit.
+- Without `jupyter_backend` the choice is PyVista's global setting, which is why
+  the same notebook behaves differently on two machines. Be explicit when sharing.
 - `"trame"` is interactive but heavier and needs a live kernel — a notebook exported
   to HTML shows an empty cell. `"static"` renders a PNG into the cell and survives
   export. Prefer `"static"` for anything you will share, `"trame"` while exploring.
-- Never pass `notebook=True` from a plain script: the figure goes to a widget that
-  has nowhere to display.
+- Leave `notebook` at its default `None` (auto-detect). `notebook=True` from a plain
+  script sends the figure to a widget with nowhere to display; `notebook=False` in
+  Jupyter pops a desktop window instead of rendering inline.
 - `Reception.show(...)` additionally takes `save_path`, `off_screen` and
   `return_plotter` — `return_plotter=True` hands back the `pyvista.Plotter` so you
   can add your own meshes (an STL vessel, a target marker) before showing it.

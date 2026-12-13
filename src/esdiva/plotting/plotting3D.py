@@ -32,7 +32,7 @@ def plot3D_pressure_vol(
     plotter=None,
     off_screen=False,
     window_size=[520, 720],
-    notebook=False,
+    notebook=None,
     plot_focal_spot=False,
     scale=1.0,
     anti_aliasing="ssaa",
@@ -82,7 +82,8 @@ def plot3D_pressure_vol(
         Window size ``[width, height]`` in pixels before ``scale``.
         Default ``[520, 720]``.
     notebook : bool, optional
-        Use notebook-mode rendering. Default False.
+        Render inside a Jupyter notebook. Default None: auto-detect (inline in
+        Jupyter, a desktop window elsewhere).
     plot_focal_spot : bool, optional
         Draw the focal spot as an isosurface. Default False.
     scale : float, optional
@@ -176,7 +177,7 @@ def plot3D_pressure_slices(
     plotter=None,
     off_screen=False,
     window_size=[520, 720],
-    notebook=False,
+    notebook=None,
     center_to_max=False,
     scale=1.0,
     anti_aliasing="ssaa",
@@ -218,7 +219,8 @@ def plot3D_pressure_slices(
         Window size ``[width, height]`` in pixels before ``scale``.
         Default ``[520, 720]``.
     notebook : bool, optional
-        Use notebook-mode rendering. Default False.
+        Render inside a Jupyter notebook. Default None: auto-detect (inline in
+        Jupyter, a desktop window elsewhere).
     center_to_max : bool, optional
         If True, centre slices on the pressure maximum; otherwise on the
         geometric centre. Default False.
@@ -359,7 +361,7 @@ def plot3D_transient_slices(
     plotter=None,
     off_screen=False,
     window_size=[520, 720],
-    notebook=False,
+    notebook=None,
     scale=1.0,
     anti_aliasing="ssaa",
     colorbar_title=None,
@@ -420,7 +422,8 @@ def plot3D_transient_slices(
     window_size : list of int, optional
         ``[width, height]`` before *scale*. Default ``[520, 720]``.
     notebook : bool, optional
-        Notebook rendering mode. Default False.
+        Render inside a Jupyter notebook. Default None: auto-detect (inline in
+        Jupyter, a desktop window elsewhere).
     scale : float, optional
         Resolution scale factor. Default 1.0.
     anti_aliasing : str, optional

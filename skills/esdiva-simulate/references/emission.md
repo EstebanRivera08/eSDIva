@@ -172,4 +172,4 @@ plot2D_transient_slices(p, coords=coords)                 # transient planes
 
 3-D: `plot3D_pressure_vol`, `plot3D_pressure_slices`, `plot3D_transient_slices`
 (PyVista). Movies: `save_pyvista_movie`, `save_matplotlib_animation` (needs the
-`video` extra). In a notebook pass `notebook=True` / install the `jupyter` extra.
+`video` extra). In a notebook it renders inline automatically (install the `jupyter` extra).

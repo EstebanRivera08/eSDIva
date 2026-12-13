@@ -8,6 +8,8 @@ energy spreads into a low, diffuse side-lobe floor.
 
 You will see: the focal-plane (XY) pressure in dB of a 64-element grid and of a
 64-element spiral of similar size, both focused at 60 mm.
+
+Docs: https://estebanrivera08.github.io/eSDIva/user-guide/multi-elements/
 """
 
 # %% Imports

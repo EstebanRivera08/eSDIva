@@ -10,6 +10,8 @@ longer depends on the trapezoid width, which pays off for wide patches.
 
 You will see: the 4 corner spikes, and the trapezoid rebuilt from them landing on
 exactly the same samples as direct sampling. No eSDIva call here, only the idea.
+
+Docs: https://estebanrivera08.github.io/eSDIva/api/hsir/
 """
 
 # %% Imports
