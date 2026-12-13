@@ -27,6 +27,9 @@ named after the script; `scripts/sync_example_figures.py` (run by `just docs`/
 `serve-docs` and CI) copies them to the gitignored `docs/examples/expected/`, which
 docs pages link to. Running an example never writes `expected/` — only
 `ESDIVA_UPDATE_EXPECTED=1` / `just figures`. User-guide-only images: `docs/user-guide/assets/`.
+Learn notebooks (`examples/learn/notebooks/*.ipynb`, with Colab badges) are GENERATED from
+the learn scripts (`just notebooks` → `scripts/gen_learn_notebooks.py`); never edit them by
+hand — `tests/integration/test_learn_notebooks.py` fails when they are stale.
 
 ## User-Facing Agent Skills (`skills/`)
 

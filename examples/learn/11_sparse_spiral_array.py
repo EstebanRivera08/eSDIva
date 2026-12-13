@@ -8,6 +8,8 @@ energy spreads into a low, diffuse side-lobe floor.
 
 You will see: the focal-plane (XY) pressure in dB of a 64-element grid and of a
 64-element spiral of similar size, both focused at 60 mm.
+
+Docs: https://estebanrivera08.github.io/eSDIva/user-guide/multi-elements/
 """
 
 # %% Imports
@@ -32,6 +34,10 @@ k = np.arange(N)
 r = RADIUS_MM * np.sqrt((k + 0.5) / N)
 angle = k * np.pi * (3 - np.sqrt(5))
 spiral_xy = np.column_stack([r * np.cos(angle), r * np.sin(angle), np.zeros(N)])
+
+# %% [markdown]
+# `CustomTransducer` places copies of any element at the positions you give;
+# `show(scalars="Delays")` colours each element by its delay.
 
 # %% Build both arrays from the same 3 mm disc element
 disc = FlatCircularTransducer(diameter_mm=3.0, no_sub_diameter=6, frequency_Hz=FC_HZ)

@@ -112,7 +112,7 @@ class RowColumnAddressedTransducer:
         offset_mm: float = 0.1,
         window_size: Tuple[int, int] = (800, 600),
         scalars: str = "Apodization",
-        notebook: bool = False,
+        notebook: Optional[bool] = None,
         jupyter_backend: Optional[str] = None,
         kwargs_columns: Optional[dict] = None,
         kwargs_rows: Optional[dict] = None,
@@ -133,8 +133,9 @@ class RowColumnAddressedTransducer:
             Pixel dimensions of the render window.
         scalars : {'Apodization', 'Delays'}
             Which cell array to colour both arrays by.
-        notebook : bool
-            Enable Jupyter notebook rendering.
+        notebook : bool, optional
+            Render inside a Jupyter notebook. Default None: auto-detect (inline in
+            Jupyter, a desktop window elsewhere).
         jupyter_backend : str, optional
             Backend string passed to PyVista (``'static'``, ``'trame'`` …).
         kwargs_columns, kwargs_rows : dict, optional

@@ -6,6 +6,10 @@ icon: lucide/rocket
 
 This guide walks you through installing eSDIva and running your first simulation.
 
+!!! tip "Rather learn by running code?"
+    Jump to the [Learn lessons](../examples/index.md): 12 short notebooks, one idea
+    each. Click **Open in Colab** to run them in your browser — nothing to install.
+
 ## Installation
 
 ### Prerequisites
@@ -113,6 +117,7 @@ plot2D_pressure_slices(p, coords=coords, db_scale=True, vmin=-40)
 
 ## Next steps
 
+- [Learn lessons](../examples/index.md) -- 12 runnable scripts and notebooks, in order
 - [Transducer types](transducers.md) -- learn about all available geometries
 - [Emission](emission.md) -- monochromatic, transient, and attenuated fields
 - [Reception (RF)](reception.md) -- pulse-echo RF for PSF and phantom studies

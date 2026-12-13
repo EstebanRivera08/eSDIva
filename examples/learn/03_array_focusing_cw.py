@@ -4,9 +4,11 @@ A linear array focuses by delaying each element so all wavelets arrive at the fo
 in phase. Diffraction limits the spot: its lateral width (-6 dB) is about λ·F/D, where
 λ is the wavelength and F/D is the focal depth divided by the aperture width.
 
-You will see: the CW pressure map of a focused array in dB, and the measured focal
+You will see: the monochromatic pressure map of a focused array in dB, and the measured focal
 width printed next to the λ·F/D estimate (the tapered apodization widens it a
 little). Try changing F_OVER_D.
+
+Docs: https://estebanrivera08.github.io/eSDIva/user-guide/emission/
 """
 
 # %% Imports
@@ -35,7 +37,10 @@ tx = LinearArrayTransducer(
 tx.compute_delays(focus_mm=FOCUS_MM)
 tx.compute_apodization(focus_mm=FOCUS_MM, FoverD=F_OVER_D)
 
-# %% Simulate the CW field on the XZ plane
+# %% [markdown]
+# Same recipe as Learn 02: field points → `Emission(...)` → `p, coords`.
+
+# %% Simulate the monochromatic field on the XZ plane
 xz_plane = {
     "x_extent": [-6, 6],
     "y_extent": [0, 0],
@@ -46,6 +51,10 @@ xz_plane = {
 }
 sim = Emission(tx, c=C, monochromatic=True)
 p, coords = sim(xz_plane)  # |P| in Pa, shape (Nx, 1, Nz).
+
+# %% [markdown]
+# `coords["z"]` holds the depth of each grid row; `fwhm_mm` measures the -6 dB width
+# of a profile.
 
 # %% Measure the focal width
 iz = np.argmin(np.abs(coords["z"] - FOCUS_MM[2]))  # Row closest to the focal depth.

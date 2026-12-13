@@ -568,7 +568,7 @@ class ReceptionBase(SimulationBase):
         TX_kwargs=None,
         RX_kwargs=None,
         window_size=(900, 700),
-        notebook=False,
+        notebook=None,
         jupyter_backend=None,
         legend=True,
         scale=1.0,
@@ -618,8 +618,9 @@ class ReceptionBase(SimulationBase):
             Same as ``TX_kwargs``, for the receive aperture.
         window_size : (int, int)
             Pixel dimensions of the render window.
-        notebook : bool
-            Enable Jupyter notebook rendering.
+        notebook : bool, optional
+            Render inside a Jupyter notebook. Default None: auto-detect (inline in
+            Jupyter, a desktop window elsewhere).
         jupyter_backend : str, optional
             Backend string passed to PyVista (``'static'``, ``'trame'`` …).
         legend : bool, default True

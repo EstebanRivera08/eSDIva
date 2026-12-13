@@ -10,11 +10,16 @@ longer depends on the trapezoid width, which pays off for wide patches.
 
 You will see: the 4 corner spikes, and the trapezoid rebuilt from them landing on
 exactly the same samples as direct sampling. No eSDIva call here, only the idea.
+
+Docs: https://estebanrivera08.github.io/eSDIva/api/hsir/
 """
 
 # %% Imports
 import matplotlib.pyplot as plt
 import numpy as np
+
+# %% [markdown]
+# Plain NumPy only: this lesson shows the idea, not the eSDIva API.
 
 # %% One trapezoid (times in samples)
 t1, dt_rise, dt_long = 2.3, 2.2, 5.1  # Start, ramp duration, plateau end - start.

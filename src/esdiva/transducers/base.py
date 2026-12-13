@@ -710,7 +710,7 @@ class TransducerBase(ABC):
         *,
         window_size: Tuple[int, int] = (800, 600),
         scalars: str = "Apodization",
-        notebook: bool = False,
+        notebook: Optional[bool] = None,
         jupyter_backend: Optional[str] = None,
         colorbar_title: Optional[str] = None,
         **kwargs,
@@ -724,8 +724,9 @@ class TransducerBase(ABC):
             Pixel dimensions of the render window.
         scalars : {'Apodization', 'Delays'}
             Which cell array to colour by.
-        notebook : bool
-            Enable Jupyter notebook rendering.
+        notebook : bool, optional
+            Render inside a Jupyter notebook. Default None: auto-detect (inline in
+            Jupyter, a desktop window elsewhere).
         jupyter_backend : str, optional
             Backend string passed to PyVista (``'static'``, ``'trame'`` …).
         colorbar_title : str, optional

@@ -16,6 +16,21 @@ from .plane_utils import (
 from .validators import check_coords, check_planes_shape
 
 
+def _show_animation(ani, fig):
+    # Jupyter's inline backend draws one frozen frame of an animation, so in a
+    # notebook embed it as an HTML player instead; elsewhere open the window.
+    # JPEG frames at 72 dpi keep the notebook a few MB instead of tens.
+    if "inline" in plt.get_backend().lower():
+        from IPython.display import HTML, display
+
+        fig.set_dpi(72)
+        with plt.rc_context({"animation.frame_format": "jpeg"}):
+            display(HTML(ani.to_jshtml()))
+    else:
+        plt.show()
+    plt.close(fig)
+
+
 def plot2D_pressure_plane(
     pressure_plane,
     x=None,
@@ -693,8 +708,7 @@ def plot2D_pressure_slices(
             vname = str(pathlib.Path(vname).with_suffix(".mp4"))
         save_matplotlib_animation(ani, save_path, vname, fps=fps)
 
-    plt.show()
-    plt.close(fig)
+    _show_animation(ani, fig)
     print(
         f"Done — {n_display}/{nt} frames displayed at {fps} fps ({video_duration_s:.1f} s)."
     )
@@ -941,6 +955,5 @@ def plot2D_transient_slices(
     if save_path:
         save_matplotlib_animation(ani, save_path, file_name, fps=fps)
 
-    plt.show()
-    plt.close(fig)
+    _show_animation(ani, fig)
     print(f"Done — {n_display}/{nt} frames at {fps} fps ({video_duration_s:.1f} s).")

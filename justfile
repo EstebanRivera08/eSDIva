@@ -43,6 +43,10 @@ regen-golden:
 api-map:
     uv run python scripts/gen_api_map.py
 
+# Regenerate the learn notebooks (examples/learn/notebooks/) after editing a learn script.
+notebooks:
+    uv run python scripts/gen_learn_notebooks.py
+
 # Run all pre-commit hooks.
 pre-commit:
     $env:PYTHONUTF8 = "1"; uv run prek run --all-files

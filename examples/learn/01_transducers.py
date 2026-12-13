@@ -7,7 +7,16 @@ aperture and lower the side lobes).
 
 You will see: a linear array (with its delay and apodization curves), a convex
 array, a matrix array, a flat piston and a focused bowl, all colored by apodization.
+
+Docs: https://estebanrivera08.github.io/eSDIva/user-guide/transducers/
 """
+
+# %% [markdown]
+# Every transducer lives in `esdiva.transducers`: import the ones you need.
+# `available_transducers()` lists them all.
+#
+# Tip: in a notebook, type a name followed by `?` (e.g. `LinearArrayTransducer?`)
+# to read its help.
 
 # %% Imports
 from esdiva.transducers import (
@@ -16,10 +25,18 @@ from esdiva.transducers import (
     FlatCircularTransducer,
     LinearArrayTransducer,
     MatrixArrayTransducer,
+    available_transducers,
 )
+
+print(available_transducers())
 
 FC_HZ = 1.5e6  # Centre frequency.
 FOCUS_MM = [0, 0, 50]  # Where the arrays focus (x, y, z) in mm; z is depth.
+
+# %% [markdown]
+# Build a probe by calling its class: sizes in mm (names end in `_mm`), frequency in Hz.
+# Then `compute_delays` and `compute_apodization` set where it focuses, and `show()`
+# draws it in 3-D (drag to rotate).
 
 # %% Linear array: 64 elements in a row
 # no_sub_x / no_sub_y = number of patches per element along x and y.
@@ -70,6 +87,9 @@ matrix = MatrixArrayTransducer(
 matrix.compute_delays(focus_mm=FOCUS_MM)
 matrix.compute_apodization(focus_mm=FOCUS_MM, FoverD=2.0)
 matrix.show()
+
+# %% [markdown]
+# Single-element transducers have no delays: their shape does the focusing.
 
 # %% Single elements: a flat disc and a spherical bowl (geometric focus)
 piston = FlatCircularTransducer(

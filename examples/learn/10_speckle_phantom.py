@@ -9,6 +9,8 @@ into it, so cyst contrast is a direct measure of PSF quality.
 
 You will see: a 3-D preview of the scatterer cloud, then the map next to the
 B-mode image (33 focused lines, as in Learn 08).
+
+Docs: https://estebanrivera08.github.io/eSDIva/user-guide/phantom-simulation/
 """
 
 # %% Imports
@@ -30,6 +32,10 @@ x, z = np.meshgrid(np.linspace(-12, 12, 256), np.linspace(12, 38, 256), indexing
 echo_map = np.ones_like(x)
 echo_map[(x + 4) ** 2 + (z - 25) ** 2 < 3**2] = 0.0  # Cyst: radius 3 mm at x = -4.
 echo_map[(x - 4) ** 2 + (z - 25) ** 2 < 2**2] = 4.0  # Lesion: radius 2 mm at x = +4.
+
+# %% [markdown]
+# `make_phantom` scatters random points in a box; the echogenicity map scales their
+# strength.
 
 # %% Random scatterers: uniform positions, Gaussian amplitudes scaled by the map
 # 25 000 scatterers give ~5 per resolution cell, enough for fully developed speckle.
@@ -62,11 +68,12 @@ for x_line in x_lines_mm:
         apodization_type="hanning",
     )
     t = coords["t0"] + np.arange(envelope.size) * coords["dt"]
-    image.append(np.interp(depth_mm, t * C / 2 * 1e3, envelope))
+    image.append(np.interp(depth_mm, t * C / 2 * 1e3, envelope))  # depth = c·t/2.
 image = np.array(image).T
 
 # %% Display the map and the B-mode image side by side
-bmode_db = 20 * np.log10(np.maximum(image / image.max(), 10 ** (-50 / 20)))
+floor = 10 ** (-50 / 20)  # -50 dB: darker pixels are clipped to black.
+bmode_db = 20 * np.log10(np.maximum(image / image.max(), floor))
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 5), sharey=True)
 ax1.imshow(echo_map.T, cmap="gray", extent=[-12, 12, 38, 12])
 ax1.set(title="Echogenicity map", xlabel="x (mm)", ylabel="Depth (mm)")
