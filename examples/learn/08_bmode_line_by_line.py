@@ -42,6 +42,10 @@ sim = Reception(tx, rx, c=C, fs=FS, excitation=tone_burst(FC_HZ, n_cycles=2, fs=
 z_targets = np.arange(20, 101, 10.0)
 targets_mm = np.column_stack([np.zeros_like(z_targets), np.zeros_like(z_targets), z_targets])
 
+# %% [markdown]
+# `scan_focusline` makes one full B-mode line: focus, sum the channels, take the
+# envelope. Looping over x builds the image.
+
 # %% Scan: one focused line every 0.5 mm
 x_lines_mm = np.arange(-8, 8.01, 0.5)
 depth_mm = np.arange(10, 110, 0.05)  # Common depth axis for all lines.

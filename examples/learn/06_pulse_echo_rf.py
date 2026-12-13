@@ -27,6 +27,11 @@ tx.compute_delays(focus_mm=FOCUS_MM)
 tx.compute_apodization(focus_mm=FOCUS_MM, FoverD=2.0)
 rx = LinearArrayExample()  # Same probe, no receive delays: raw channel data.
 
+# %% [markdown]
+# Pulse-echo uses `esdiva.reception.Reception`: a transmit probe, a receive probe and
+# the scatterers (an `(N, 3)` array in mm, plus one amplitude each).
+# `sim.show(...)` previews the setup in 3-D before the slower simulation.
+
 # %% Three point scatterers (x, y, z in mm) and their reflectivities
 scatterers_mm = np.array([[0.0, 0.0, 20.0], [-3.0, 0.0, 15.0], [3.0, 0.0, 25.0]])
 amplitudes = np.array([1.0, 0.7, 0.7])
@@ -36,6 +41,10 @@ sim.show(scatterers_mm, amplitudes)  # Check the geometry before simulating.
 
 rf, coords = sim.pulse_echo_rf(scatterers_mm, amplitudes)  # Shape (128 channels, Nt).
 t_us = (coords["t0"] + np.arange(rf.shape[1]) * coords["dt"]) * 1e6
+
+# %% [markdown]
+# `rf` has one row per receive element; `coords["t0"]` and `coords["dt"]` turn sample
+# numbers into time.
 
 # %% Plot the channel data
 plt.imshow(

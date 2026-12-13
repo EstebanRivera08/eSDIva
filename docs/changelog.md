@@ -18,6 +18,9 @@ All notable changes to eSDIva are documented here.
 
 ### Changed
 
+- **Python 3.13 supported** — `requires-python` is now `>=3.11` (no upper cap;
+  numba itself refuses versions it cannot run). Google Colab runs 3.13, so the
+  notebooks' *Open in Colab* install works from the next release on.
 - **3-D plots render inline in Jupyter** — `notebook` now defaults to `None`
   (auto-detect) on every PyVista entry point (`show()`, `plot3D_*`, `add_*`);
   `False` used to pop a desktop window from a notebook.

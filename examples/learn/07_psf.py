@@ -25,6 +25,10 @@ FS = 100e6
 FOCUS_MM = 40.0  # Radius of curvature of the bowl = its geometric focus.
 DEPTHS_MM = [FOCUS_MM, 2 * FOCUS_MM]
 
+# %% [markdown]
+# `impulse_response` models the ringing of the piezo; `tx.copy()` gives an identical
+# receive aperture.
+
 # %% Focused bowl, used to transmit and to receive
 tx = ConcaveCircularTransducer(
     diameter_mm=16.0, focus_mm=FOCUS_MM, no_sub_diameter=16, frequency_Hz=FC_HZ
@@ -33,6 +37,9 @@ tx = ConcaveCircularTransducer(
 tx.impulse_response = tone_burst(FC_HZ, n_cycles=2, fs=FS)
 rx = tx.copy()
 sim = Reception(tx, rx, fs=FS, excitation=tone_burst(FC_HZ, n_cycles=1, fs=FS))
+
+# %% [markdown]
+# `per_scatterer=True` returns one RF trace per scatterer instead of their sum.
 
 # %% Move one scatterer sideways at each depth
 x_mm = np.arange(-8, 8.01, 0.1)

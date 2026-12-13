@@ -1,7 +1,8 @@
 """Turn every ``examples/learn/*.py`` lesson into a Jupyter notebook.
 
 The scripts are the single source: their ``# %% Title`` cells become a markdown
-heading plus a code cell, the docstring becomes the intro. Output goes to
+heading plus a code cell, a `# %% [markdown]` cell becomes the short note under
+the next heading, and the docstring becomes the intro. Output goes to
 ``examples/learn/notebooks/`` with no outputs, so diffs stay readable. Run with
 ``just notebooks`` after editing a lesson; ``tests/integration/test_learn_notebooks.py``
 fails when the committed notebooks are stale.
@@ -66,8 +67,14 @@ def render() -> dict[str, str]:
             f"*New to notebooks? [How to run these lessons]({HOW_TO}).*"
         )
         nb_cells = [_cell("markdown", header), _cell("code", SETUP)]
+        note = ""  # Text of a `# %% [markdown]` cell, shown under the next heading.
         for head, code in cells:
-            nb_cells += [_cell("markdown", f"## {head}"), _cell("code", code)]
+            if head.startswith("[markdown]"):
+                note = "\n".join(line.removeprefix("#").removeprefix(" ") for line in code.strip().splitlines())
+                continue
+            text = f"## {head}\n\n{note}" if note else f"## {head}"
+            nb_cells += [_cell("markdown", text), _cell("code", code)]
+            note = ""
         if i + 1 < len(lessons):
             next_name, next_title = lessons[i + 1][:2]
             nb_cells.append(_cell("markdown", f"**Next:** [{next_title}]({next_name})"))

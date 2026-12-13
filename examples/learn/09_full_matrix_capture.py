@@ -36,6 +36,10 @@ tx = LinearArrayTransducer(
 rx = tx.copy()
 scatterers_mm = np.array([[0.0, 0.0, 10.0], [-1.5, 0.0, 14.0], [1.5, 0.0, 18.0]])
 
+# %% [markdown]
+# `synthetic_aperture_rf` fires each element alone and records on all of them:
+# the data shape is (transmit, receive, time).
+
 # %% Acquire: one transmit event per element
 sim = Reception(tx, rx, fs=FS, excitation=tone_burst(FC_HZ, n_cycles=2, fs=FS))
 # decimation=1 keeps the full sampling rate; countdown=False skips the 10 s

@@ -18,6 +18,9 @@ Docs: https://estebanrivera08.github.io/eSDIva/api/hsir/
 import matplotlib.pyplot as plt
 import numpy as np
 
+# %% [markdown]
+# Plain NumPy only: this lesson shows the idea, not the eSDIva API.
+
 # %% One trapezoid (times in samples)
 t1, dt_rise, dt_long = 2.3, 2.2, 5.1  # Start, ramp duration, plateau end - start.
 t2, t3, t4 = t1 + dt_rise, t1 + dt_long, t1 + dt_rise + dt_long

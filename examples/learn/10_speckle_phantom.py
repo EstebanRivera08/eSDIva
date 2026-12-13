@@ -33,6 +33,10 @@ echo_map = np.ones_like(x)
 echo_map[(x + 4) ** 2 + (z - 25) ** 2 < 3**2] = 0.0  # Cyst: radius 3 mm at x = -4.
 echo_map[(x - 4) ** 2 + (z - 25) ** 2 < 2**2] = 4.0  # Lesion: radius 2 mm at x = +4.
 
+# %% [markdown]
+# `make_phantom` scatters random points in a box; the echogenicity map scales their
+# strength.
+
 # %% Random scatterers: uniform positions, Gaussian amplitudes scaled by the map
 # 25 000 scatterers give ~5 per resolution cell, enough for fully developed speckle.
 positions_mm, amplitudes = make_phantom(box, 25000, echogenicity_map=echo_map, seed=1)

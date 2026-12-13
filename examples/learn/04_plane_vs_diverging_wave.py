@@ -32,9 +32,18 @@ XZ_PLANE = {
     "dz": 0.05,
 }
 
+# %% [markdown]
+# `LinearArrayExample()` is a ready-made probe and `tone_burst` makes the drive pulse.
+# Giving `excitation=` (instead of `monochromatic=True`) adds a time axis:
+# `p` has shape `(Nt, Nx, Ny, Nz)`.
+
 # %% Array and pulse
 tx = LinearArrayExample()  # Ready-made probe: 128 elements, 0.11 mm pitch, 12.5 MHz.
 pulse = tone_burst(tx.fc, n_cycles=2, fs=FS)  # 2-cycle Hann-windowed sine at fc.
+
+# %% [markdown]
+# `compute_delays` takes a focus point (`focus_mm`) or a steering angle
+# (`angle_steering_deg`). The animations take a minute to build.
 
 # %% Two delay laws, same array
 delay_laws = {

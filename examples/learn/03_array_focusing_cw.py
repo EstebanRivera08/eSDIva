@@ -37,6 +37,9 @@ tx = LinearArrayTransducer(
 tx.compute_delays(focus_mm=FOCUS_MM)
 tx.compute_apodization(focus_mm=FOCUS_MM, FoverD=F_OVER_D)
 
+# %% [markdown]
+# Same recipe as Learn 02: field points → `Emission(...)` → `p, coords`.
+
 # %% Simulate the monochromatic field on the XZ plane
 xz_plane = {
     "x_extent": [-6, 6],
@@ -48,6 +51,10 @@ xz_plane = {
 }
 sim = Emission(tx, c=C, monochromatic=True)
 p, coords = sim(xz_plane)  # |P| in Pa, shape (Nx, 1, Nz).
+
+# %% [markdown]
+# `coords["z"]` holds the depth of each grid row; `fwhm_mm` measures the -6 dB width
+# of a profile.
 
 # %% Measure the focal width
 iz = np.argmin(np.abs(coords["z"] - FOCUS_MM[2]))  # Row closest to the focal depth.

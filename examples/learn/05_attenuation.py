@@ -51,6 +51,10 @@ axis_line = {
     "dz": 0.5,
 }
 
+# %% [markdown]
+# Attenuation is two arguments: `alpha0` in dB/(cm·MHz^y) and `freq_power` (y).
+# `alpha0=None` means water: no loss.
+
 # %% Same simulation, without and with attenuation
 peaks = {}
 for medium, alpha0 in [("water", None), ("tissue", ALPHA0)]:
