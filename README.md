@@ -52,28 +52,30 @@ you can check a result, learn from it, or adapt it to your own study.
 
 ## What you can do
 
-- 🔧 **Build a probe.** Linear, convex, matrix and row-column arrays, flat or focused
-  discs, curved lenses, any custom layout, or a transducer imported from Field II.
-  Focusing delays and apodization take one call each.
-- 🔊 **See the sound it sends.** The beam pattern at the centre frequency, or the full
-  pulse travelling through the medium, in pascals. One drive for all elements or
-  one per element.
-- 📡 **Hear the echoes.** Pulse-echo RF from point targets or speckle phantoms: point
-  spread functions, focused lines, plane and diverging waves, synthetic aperture, and
-  moving scatterers for Doppler and flow. Long runs are saved as they go and resume
-  after a crash.
-- 🖼️ **Form images.** Delay-and-sum beamformers for 2-D and 3-D, or export the RF to
-  HDF5 (UFF field names) for MATLAB, USTB or your own beamformer.
-- 🌫️ **Add realism.** Frequency-dependent attenuation with its dispersion, soft or rigid
-  baffle, and transducer impulse responses. See the
-  [attenuation guide](https://estebanrivera08.github.io/eSDIva/user-guide/attenuation/).
-- 🧠 **Aim at the brain.** Place the field on a BrainGlobe atlas for neuro-ultrasound
-  targeting.
-- 🎬 **Look at the results.** Matplotlib slices, and PyVista 3-D scenes and movies of
-  probes, fields and phantoms.
-- 🤖 **Ask an AI assistant.** Ready-made skills (`skills/`) teach Claude Code, OpenAI
-  Codex or OpenCode how to build probes, run simulations and beamform. See the
-  [AI assistant guide](https://estebanrivera08.github.io/eSDIva/user-guide/ai-assistant/).
+eSDIva follows the chain of an ultrasound experiment: define the probe, transmit,
+record the echoes, form an image. Every result is a NumPy array with its coordinates.
+
+- **Model the transducer.** Linear, convex, matrix and row-column arrays, pistons,
+  curved lenses, custom layouts, or a Field II import. Each element is a set of small
+  rectangular patches; focusing delays and apodization take one call each.
+- **Compute the transmitted field** (`Emission`). *Monochromatic*: the beam pattern at
+  the centre frequency (focus, side and grating lobes). *Transient*: the signed
+  pressure in pascals as the pulse travels. One shared drive or one per element.
+- **Simulate the echoes** (`Reception`). Pulse-echo RF channel data from point
+  scatterers (linear Born model): PSFs, speckle phantoms, moving scatterers for
+  Doppler. Focused lines, plane and diverging waves, full matrix capture. Long runs
+  checkpoint to disk and resume.
+- **Form images.** 2-D and 3-D delay-and-sum beamformers with envelope detection, or
+  HDF5 export (UFF field names) for MATLAB, USTB or your own code.
+- **Describe the medium and hardware.** Power-law attenuation with causal dispersion,
+  rigid or soft baffle, transducer impulse responses
+  ([attenuation guide](https://estebanrivera08.github.io/eSDIva/user-guide/attenuation/)).
+  The medium is linear and homogeneous.
+- **Visualise.** Matplotlib slices, PyVista 3-D scenes and movies, STL overlays, and
+  BrainGlobe atlas registration for neuro-ultrasound targeting.
+- **Work with an AI assistant.** Ready-made skills (`skills/`) for Claude Code, OpenAI
+  Codex or OpenCode
+  ([AI assistant guide](https://estebanrivera08.github.io/eSDIva/user-guide/ai-assistant/)).
 
 ## Gallery
 
