@@ -53,7 +53,7 @@ DEPTHS_MM = [30.0, 45.0, 60.0]  # paper's three scatterer depths
 MACHINE = os.environ.get("ESDIVA_MACHINE", "laptop")
 # Patches per cap diameter: 10 under-resolves the cap beam (-6 dB at 28 instead of 33 deg).
 NO_SUB = 20 if MACHINE == "desktop" else 12
-VOXEL_MM = 0.5 if MACHINE == "desktop" else 1.0  # lateral voxel of the 3-D render
+VOXEL_MM = 0.5  # 3-D render voxel: a coarser one misses the ~1.5 mm main lobe (peak -6 dB)
 DB_FLOOR = -30.0  # display floor of the 2D map panels (grating lobes sit near -22 dB)
 
 # %% Tile 252 copies of the step 1 cap (the free-aspheric fit) on the paper's grid.

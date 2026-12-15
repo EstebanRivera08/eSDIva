@@ -18,9 +18,10 @@ uv run examples/advanced/04_multilens/step2_matrix_psf.py    # ~40 s laptop; ESD
 ```
 
 Step 1 saves its fitted cap to `out/aspheric_fit.npz`; delete it to fit again. Step 2
-runs by default with laptop settings (12 patches per cap, a 1 mm render voxel), which
-give the figures and the table below; `ESDIVA_MACHINE=desktop` uses 20 patches per cap
-and a 0.5 mm voxel.
+runs by default with laptop settings (12 patches per cap), which give the figures and
+the table below; `ESDIVA_MACHINE=desktop` uses 20 patches per cap. Both render the
+volume on a 0.5 mm voxel: a 1 mm voxel steps over the ~1.5 mm main lobe, halves the
+image peak and makes every lobe look 6 dB stronger (tested).
 
 **Before you start.** This study builds on curved elements and their tiling (application
 `custom_surface_element.py`), the PSF (Learn 07), delay-and-sum (Learn 09), diverging
