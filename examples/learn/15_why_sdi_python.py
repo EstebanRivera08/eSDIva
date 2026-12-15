@@ -1,4 +1,4 @@
-"""Learn 16 — Under the hood: the SDI trick, and the Python you now know.
+"""Learn 15 — Under the hood: the SDI trick, and the Python you now know.
 
 This last lesson has two parts: the idea that makes eSDIva fast, then a short recap of
 the Python used in all the lessons, for when you start your own project.

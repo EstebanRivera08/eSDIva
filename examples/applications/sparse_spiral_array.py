@@ -1,8 +1,9 @@
-"""Learn 13 — Grating lobes: periodic vs sparse spiral arrays.
+"""Application — Grating lobes: periodic vs sparse spiral arrays.
 
 When array elements sit on a regular grid with a pitch d larger than the
 wavelength λ, the wavelets also add in phase in other directions, sin(θ) = λ/d:
-these are grating lobes, false copies of the focus. Placing the same number of
+these are grating lobes, false copies of the focus. Builds on Learn 01 (custom arrays)
+and Learn 03 (focusing). Placing the same number of
 elements on a spiral breaks the periodicity: the grating lobes disappear and their
 energy spreads into a low, diffuse side-lobe floor.
 
@@ -14,10 +15,13 @@ Docs: https://estebanrivera08.github.io/eSDIva/user-guide/multi-elements/
 
 # %% Imports
 import numpy as np
+import pyvista as pv
 
 from esdiva.emission import Emission
 from esdiva.plotting import plot2D_pressure_slices
 from esdiva.transducers import CustomTransducer, FlatCircularTransducer
+
+pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every application.
 
 FC_HZ = 1e6  # λ = 1.54 mm in water.
 FOCUS_MM = [0, 0, 60]
@@ -55,9 +59,10 @@ for name, positions in [("Periodic grid", grid_xy), ("Sparse spiral", spiral_xy)
         elements=[disc] * N, positions_mm=positions, frequency_Hz=FC_HZ
     )
     tx.compute_delays(focus_mm=FOCUS_MM)
-    tx.show(scalars="Delays")
+    tx.show(scalars="Delays", window_size=(1600, 1200))
     p, coords = Emission(tx, monochromatic=True)(focal_plane)
     plot2D_pressure_slices(p, coords=coords, db_scale=True, title=f"{name}: z = 60 mm")
 
 # %% [markdown]
-# **Where next.** Learn 14 records every transmit-receive pair of an array: the full matrix.
+# **Where next.** `transform_and_refocus.py` moves this spiral and refocuses it;
+# advanced study `05_vector_flow_spiral` images flow with a sparse spiral.

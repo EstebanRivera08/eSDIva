@@ -24,6 +24,8 @@ from esdiva.transducers import LinearArrayExample, from_fieldii_rect_data
 data = scipy.io.loadmat(
     Path(__file__).parent / "fieldii" / "domino_fieldii.mat", simplify_cells=True
 )
+
+pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every application.
 # The rectangle table has no lens radius, so pass the elevation focus explicitly.
 imported = from_fieldii_rect_data(
     data["rect"], frequency_hz=float(data["f0"]), elevation_focus_mm=8.0
@@ -31,12 +33,13 @@ imported = from_fieldii_rect_data(
 native = LinearArrayExample()
 
 # %% Overlay: native (blue) and imported (orange wireframe)
-plotter = pv.Plotter()
+plotter = pv.Plotter(window_size=(1600, 1200))
 plotter.add_mesh(native.get_mesh(), color="royalblue", show_edges=True, label="eSDIva")
 plotter.add_mesh(
     imported.get_mesh(), color="orange", style="wireframe", label="Field II"
 )
-plotter.add_legend()
+plotter.add_legend(bcolor=None)
+plotter.show_grid(color="gray", xtitle="X (mm)", ytitle="Y (mm)", ztitle="Z (mm)")
 plotter.show()
 
 # %% Simulate the imported probe like any other eSDIva transducer

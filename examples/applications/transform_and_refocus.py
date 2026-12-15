@@ -3,7 +3,7 @@
 Real setups rarely have the probe at the origin pointing straight down. `aim`
 places a transducer anywhere and tilts its beam axis toward a target; delays are
 firing times, not geometry, so they must be recomputed after the move for the beam
-to focus on the target in the new pose. Here a sparse spiral array (as in Learn 13)
+to focus on the target in the new pose. Here a sparse spiral array (as in `sparse_spiral_array.py`)
 sits 15 mm off to the side and focuses 60 mm away along its tilted axis.
 
 You will see: the moved array colored by delays, then the YZ pressure plane in dB
@@ -12,10 +12,13 @@ with the focus on the tilted axis.
 
 # %% Imports
 import numpy as np
+import pyvista as pv
 
 from esdiva.emission import Emission
 from esdiva.plotting import plot2D_pressure_slices
 from esdiva.transducers import CustomTransducer, FlatCircularTransducer
+
+pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every application.
 
 FC_HZ = 1e6
 POSITION_MM = np.array([0.0, -15.0, 0.0])
@@ -36,7 +39,7 @@ axis = np.array([0, -np.sin(np.deg2rad(TILT_DEG)), np.cos(np.deg2rad(TILT_DEG))]
 target_mm = POSITION_MM + 60 * axis
 tx.aim(position_mm=POSITION_MM, target_mm=target_mm)
 tx.compute_delays(focus_mm=target_mm)  # Delays in the new pose.
-tx.show(scalars="Delays")
+tx.show(scalars="Delays", window_size=(1600, 1200))
 
 # %% Field on the YZ plane through the target (create the simulator after moving)
 yz_plane = {

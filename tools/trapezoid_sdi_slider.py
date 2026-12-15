@@ -1,6 +1,6 @@
 """Interactive trapezoid SIR: direct sampling (FST) vs SDI corner deltas, with sliders.
 
-Static, beginner version: `examples/learn/16_why_sdi_python.py`. Slider ranges keep the
+Static, beginner version: `examples/learn/15_why_sdi_python.py`. Slider ranges keep the
 trapezoid inside the 11-sample window (wider ranges index outside the arrays).
 """
 

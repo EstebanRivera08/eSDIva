@@ -35,9 +35,8 @@ Docs: https://estebanrivera08.github.io/eSDIva/user-guide/reception/
 # %% Imports
 import numpy as np
 import pyvista as pv
-from scipy.signal import hilbert
 
-from esdiva.beamforming import das_rca_volume
+from esdiva.beamforming import RF2IQ, das_rca_volume
 from esdiva.reception import Reception
 from esdiva.transducers import RowColumnAddressedTransducer
 from esdiva.utilities import tone_burst
@@ -78,7 +77,6 @@ def acquire(tx, rx):
         events.append({"delays": tx.delays.copy(), "apodization": np.ones(32)})
     sim = Reception(tx, rx, c=C, fs=FS, excitation=tone_burst(FC_HZ, 2, fs=FS))
     rf, coords = sim.sequence_rf(np.array([POINT_MM]), np.ones(1), events)
-    analytic = hilbert(rf, axis=-1)  # Learn 06: I + jQ along time.
     kw = {
         "coords": coords,
         "angles_deg": ANGLES_DEG,
@@ -89,9 +87,12 @@ def acquire(tx, rx):
         "c": C,
         "fnum": 1.5,  # Hann receive apodization (the default) with F# = 1.5.
     }
-    I_re, axes = das_rca_volume(analytic.real, **kw)  # DAS is linear: beamform I
-    Q_im, _ = das_rca_volume(analytic.imag, **kw)  # and Q apart, then recombine.
-    return I_re + 1j * Q_im, axes
+    volume, axes = das_rca_volume(rf, **kw)  # RF along depth (Learn 09).
+    z_m = axes["z_mm"] * 1e-3
+    fs_depth = C / (2 * (z_m[1] - z_m[0]))  # One depth step = a round trip of 2·dz/c.
+    # Learn 06; a short filter because the volume is only 100 samples deep.
+    iq = RF2IQ(volume, fs_depth, FC_HZ, t0=2 * z_m[0] / C, numtaps=31)
+    return iq, axes
 
 
 cols_rows, axes = acquire(rca.columns, rca.rows)  # Side lobes along x.
@@ -155,4 +156,4 @@ plotter.show()
 # compare.
 #
 # **Where next.** Advanced study `01_rca_xam_sound_sheet` uses an RCA to send thin
-# "sound sheets". Learn 13 asks what happens when the elements are too far apart.
+# "sound sheets". Learn 13 records every transmit-receive pair: full matrix capture.

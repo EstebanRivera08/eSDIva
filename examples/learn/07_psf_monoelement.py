@@ -23,8 +23,8 @@ Docs: https://estebanrivera08.github.io/eSDIva/user-guide/psf-simulation/
 # %% Imports
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy.signal import hilbert
 
+from esdiva.beamforming import RF2IQ
 from esdiva.reception import Reception
 from esdiva.transducers import ConcaveCircularTransducer
 from esdiva.utilities import fwhm_mm, tone_burst
@@ -56,7 +56,8 @@ for z in DEPTHS_MM:
     points = np.column_stack([x_mm, np.zeros_like(x_mm), np.full_like(x_mm, z)])
     # per_scatterer=True: one RF trace per scatterer, shape (P, 1 element, Nt).
     rf, coords = sim.pulse_echo_rf(points, per_scatterer=True)
-    envelope = np.abs(hilbert(rf[:, 0, :], axis=-1)).max(axis=-1)  # Echo strength.
+    iq = RF2IQ(rf[:, 0, :], FS, FC_HZ, t0=coords["t0"])  # Learn 06.
+    envelope = np.abs(iq).max(axis=-1)  # Echo strength.
     print(f"z = {z:4.0f} mm: lateral -6 dB width = {fwhm_mm(envelope, x_mm):.2f} mm")
     plt.plot(x_mm, 20 * np.log10(envelope / envelope.max()), label=f"z = {z:.0f} mm")
 

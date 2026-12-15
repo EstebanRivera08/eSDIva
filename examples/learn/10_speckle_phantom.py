@@ -35,9 +35,8 @@ Docs: https://estebanrivera08.github.io/eSDIva/user-guide/phantom-simulation/
 # %% Imports
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy.signal import hilbert
 
-from esdiva.beamforming import das_volume
+from esdiva.beamforming import RF2IQ, das_volume
 from esdiva.reception import Reception
 from esdiva.transducers import LinearArrayTransducer
 from esdiva.utilities import make_phantom, tone_burst
@@ -106,7 +105,6 @@ for angle in ANGLES_DEG:
         }
     )
 rf, coords = sim.sequence_rf(positions_mm, amplitudes, events)  # (7, 64, Nt).
-analytic = hilbert(rf, axis=-1)  # Learn 06: I + jQ along time.
 
 # %% DAS of each angle separately, keeping the complex (IQ) image
 grid = {"x_extent": [-8, 8], "y_extent": [-0.05, 0.05], "z_extent": [12, 38],
@@ -114,13 +112,13 @@ grid = {"x_extent": [-8, 8], "y_extent": [-0.05, 0.05], "z_extent": [12, 38],
 images = []
 for i, event in enumerate(events):
     one = {"t0_per_event": [coords["t0_per_event"][i]], "dt": coords["dt"]}
-    parts = [
-        das_volume(p[i : i + 1], one, [event], tx, grid, c=C)
-        for p in (analytic.real, analytic.imag)
-    ]
-    images.append(parts[0][0][:, 0, :] + 1j * parts[1][0][:, 0, :])  # (Nx, Nz).
-axes = parts[0][1]
-images = np.array(images)
+    image, axes = das_volume(rf[i : i + 1], one, [event], tx, grid, c=C)
+    images.append(image[:, 0, :])
+z_m = axes["z_mm"] * 1e-3
+fs_depth = C / (2 * (z_m[1] - z_m[0]))  # Learn 09: depth sampled as round-trip time.
+images = RF2IQ(
+    np.array(images), fs_depth, FC_HZ, t0=2 * z_m[0] / C
+)  # (angles, Nx, Nz).
 
 single = np.abs(images[len(images) // 2])  # The 0° plane wave alone.
 coherent = np.abs(images.sum(axis=0))  # Add with phase, then envelope.

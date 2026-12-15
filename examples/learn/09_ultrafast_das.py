@@ -25,9 +25,10 @@ the channel data this is reading along the hyperbola of Learn 05. eSDIva's
 `coords["t0"]` is set so an echo peaks at its geometric round-trip time, so no extra
 pulse-lag correction is needed.
 
-Sum the *analytic* signal (Learn 06) instead of the RF and the image is complex: its
-magnitude is the B-mode envelope, its phase is what Doppler needs. DAS is linear, so
-beamforming the real and imaginary parts separately is exact.
+The summed image is still an RF signal, now along depth. Demodulate it to IQ with
+`RF2IQ` (Learn 06): one depth step dz is a round trip of 2·dz/c, so the image is
+"sampled" at fs = c / (2·dz). Its magnitude is the B-mode envelope, its phase is what
+Doppler needs.
 
 `esdiva.beamforming.das_volume` does the same thing for every voxel of a 3-D grid, for
 plane, diverging or focused waves, with a depth-dependent receive aperture
@@ -42,9 +43,8 @@ Docs: https://estebanrivera08.github.io/eSDIva/user-guide/reception/
 # %% Imports
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy.signal import hilbert
 
-from esdiva.beamforming import das_volume
+from esdiva.beamforming import RF2IQ, das_volume
 from esdiva.reception import Reception
 from esdiva.transducers import LinearArrayTransducer
 from esdiva.utilities import tone_burst
@@ -76,7 +76,6 @@ sim = Reception(
     probe, probe.copy(), c=C, fs=FS, excitation=tone_burst(FC_HZ, n_cycles=1, fs=FS)
 )
 rf, coords = sim.sequence_rf(scatterers_mm, np.ones(3), [event])  # (1 event, 64, Nt).
-analytic = hilbert(rf, axis=-1)  # Learn 06: I + jQ along time.
 t0 = coords.get("t0_per_event", [coords["t0"]])[0]
 dt = coords["dt"]
 
@@ -86,12 +85,8 @@ elements = np.asarray(probe.element_centers)  # (64, 3) m, RF channel order.
 t_tx = pixel[2] / C
 t_rx = np.linalg.norm(pixel - elements, axis=1) / C
 samples = (t_tx + t_rx - t0) / dt  # Fractional sample index on each channel.
-channel = np.arange(analytic.shape[2])
-by_hand = sum(
-    np.interp(samples[e], channel, analytic[0, e].real)
-    + 1j * np.interp(samples[e], channel, analytic[0, e].imag)
-    for e in range(64)
-)
+channel = np.arange(rf.shape[2])
+by_hand = sum(np.interp(samples[e], channel, rf[0, e]) for e in range(64))
 
 # %% Same pixel with das_volume (rect apodization, whole aperture, to match the sum)
 grid = {
@@ -103,14 +98,13 @@ grid = {
     "dz": 0.1,
 }  # A tiny grid whose centre voxel is the pixel.
 kw = {"c": C, "fnum": 1e-3, "rx_apodization": "rect"}  # Tiny F#: every element.
-I_re, axes = das_volume(analytic.real, coords, [event], probe, grid, **kw)
-Q_im, _ = das_volume(analytic.imag, coords, [event], probe, grid, **kw)
+volume, axes = das_volume(rf, coords, [event], probe, grid, **kw)
 ix, iy, iz = (
     np.argmin(np.abs(axes[k] - v)) for k, v in zip(["x_mm", "y_mm", "z_mm"], [0, 0, 20])
 )
-by_das = complex(I_re[ix, iy, iz], Q_im[ix, iy, iz])
-print(f"|pixel| by hand {abs(by_hand):.4g}   das_volume {abs(by_das):.4g}")
-np.testing.assert_allclose(abs(by_das), abs(by_hand), rtol=1e-3)
+by_das = volume[ix, iy, iz]
+print(f"pixel by hand {by_hand:.4g}   das_volume {by_das:.4g}")
+np.testing.assert_allclose(by_das, by_hand, rtol=1e-3)
 
 # %% Full image with das_volume (Hann apodization, F# = 1.5)
 grid = {
@@ -122,9 +116,11 @@ grid = {
     "dz": 0.025,
 }
 kw = {"c": C, "fnum": 1.5, "rx_apodization": "hann"}
-I_re, axes = das_volume(analytic.real, coords, [event], probe, grid, **kw)
-Q_im, _ = das_volume(analytic.imag, coords, [event], probe, grid, **kw)
-envelope = np.abs(I_re[:, 0, :] + 1j * Q_im[:, 0, :])  # (Nx, Nz).
+image, axes = das_volume(rf, coords, [event], probe, grid, **kw)  # RF along depth.
+z_m = axes["z_mm"] * 1e-3
+fs_depth = C / (2 * (z_m[1] - z_m[0]))  # One depth step = a round trip of 2·dz/c.
+iq = RF2IQ(image[:, 0, :], fs_depth, FC_HZ, t0=2 * z_m[0] / C)  # (Nx, Nz), Learn 06.
+envelope = np.abs(iq)
 bmode_db = 20 * np.log10(np.maximum(envelope / envelope.max(), 1e-3))
 
 # %% Plot: the delay curve on the channel data, and the image

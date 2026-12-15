@@ -13,10 +13,13 @@ channel RF.
 # %% Imports
 import matplotlib.pyplot as plt
 import numpy as np
+import pyvista as pv
 
 from esdiva.reception import Reception
 from esdiva.transducers import FlatCircularTransducer, LinearArrayExample
 from esdiva.utilities import tone_burst
+
+pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every application.
 
 FS = 100e6
 TARGET_MM = [0.0, 0.0, 7.0]  # Where both beam axes cross.
@@ -35,7 +38,15 @@ scatterers_mm = np.array(TARGET_MM) + rng.uniform(-2, 2, (30, 3)) * [1, 0, 1]
 amplitudes = rng.uniform(1, 2, 30)
 
 sim = Reception(tx, rx, fs=FS, excitation=tone_burst(tx.fc, n_cycles=2, fs=FS))
-sim.show(scatterers_mm, amplitudes)
+sim.show(
+    scatterers_mm,
+    amplitudes,
+    TX_color="tomato",  # Solid colours: neither probe has delays here.
+    RX_color="lightsteelblue",
+    window_size=(1600, 1200),
+    cmap="gray",  # Bright scatterers on the dark background.
+    point_size=10,
+)
 
 # %% Received RF, one column per receive element
 rf, coords = sim.pulse_echo_rf(scatterers_mm, amplitudes)

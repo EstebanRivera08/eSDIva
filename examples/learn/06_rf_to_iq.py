@@ -36,18 +36,18 @@ fs = 4·fc two consecutive samples are a quarter period apart (90°), so they al
 play the roles of I and Q (up to a sign and a known rotation). Keeping 4 samples per
 period is called "200 %" sampling, keeping 2 of every 4 "100 %" sampling.
 
-eSDIva returns RF, and the lessons that follow use `scipy.signal.hilbert`, which gives
-the *analytic signal* s_a = s + j·H{s}: the RF with its negative frequencies removed.
-It is the same information without the shift to 0 Hz:
+A second route exists: `scipy.signal.hilbert` gives the *analytic signal*, the RF
+with its negative frequencies removed. It is the same information, still centred at fc:
 
     baseband IQ  =  analytic signal × e^(−j 2π fc t)   (then low-pass, decimate)
 
-Both give the same envelope, as the figure shows.
+Both give the same envelope, as the figure shows. Scanners use the mix-and-filter
+route because it works sample by sample as the data stream in (a short filter), and
+its narrow band can be decimated; `hilbert` needs the whole record at once (an FFT).
 
-**What we use in these lessons.** We use `hilbert`: it is one line, needs no choice of
-fc or filter, and keeps every sample, so the delay-and-sum of Learn 09 works on it
-directly. Use `esdiva.beamforming.RF2IQ` when you want IQ data like a scanner exports
-it, with fewer samples to store.
+**What we use in these lessons.** `esdiva.beamforming.RF2IQ`, which does the three
+steps in one call. Later lessons beamform the real RF first and demodulate the image
+along depth (Learn 09).
 
 You will see: how mixing and low-pass give I and Q, the same envelope from both routes,
 and where the echo's energy sits in frequency.
@@ -84,7 +84,7 @@ FC = tx.fc
 # The time axis must be *absolute* (`t0` included) for the mixing step: the phase of
 # e^(−j 2π fc t) then means the same thing on every channel, which DAS relies on.
 
-# %% Route 1 — analytic signal (one line)
+# %% Route 1 — analytic signal (only to compare)
 analytic = hilbert(rf)
 
 # %% Route 2 — classical IQ: mix, low-pass, decimate
@@ -151,6 +151,5 @@ plt.show()
 
 # %% [markdown]
 # **Where next.** Learn 07 uses the envelope to measure a PSF; Learn 09 delays and sums
-# the analytic signal of every channel to form an image. Advanced study
-# `03_flow_doppler` reads the *phase* of beamformed IQ from frame to frame to measure
-# blood velocity.
+# the channels into an image, then demodulates it to IQ; Learn 11 reads the *phase* of
+# that IQ from image to image to measure blood velocity.

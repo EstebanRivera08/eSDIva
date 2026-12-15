@@ -3,6 +3,7 @@
 A linear array focuses 8 mm deep; a 3-D rat brain atlas (Waxholm Space rat, from
 BrainGlobe) is placed under the probe so you can check which regions the focal spot
 reaches: here the primary motor (M1) and hind-limb somatosensory (S1-hl) cortex.
+Builds on Learn 03 (electronic focusing).
 
 Needs the optional atlas packages: `uv sync --extra atlas` (or
 `pip install "esdiva[atlas]"`). The first run downloads the atlas (a few hundred MB).
@@ -20,6 +21,8 @@ from esdiva.plotting import (
 )
 from esdiva.transducers import LinearArrayExample
 from esdiva.utilities import BG_Atlas
+
+pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every application.
 
 FOCUS_MM = [-1, 0, 8]
 
@@ -42,15 +45,15 @@ p, coords = Emission(tx, monochromatic=True)(volume)
 atlas = BG_Atlas("whs_sd_rat_39um", region_names=("root", "M1", "S1-hl"))
 atlas.place_under_probe(scale_mm=8.0, gap_mm=4.5, shift_mm=(2.0, -2.0))
 
-# %% 3-D scene: brain regions, probe (colored by delay), focal spot
-plotter = pv.Plotter()
+# %% 3-D scene: brain regions, probe (colored by delay, Learn 03), focal spot
+plotter = pv.Plotter(window_size=(1600, 1200))
 add_regions_mesh(
     atlas.pv_mesh,
     plotter=plotter,
     kwargs_dict={
-        "root": {"color": "lightgray", "opacity": 0.4},
-        "M1": {"color": "green", "opacity": 0.3},
-        "S1-hl": {"color": "yellow", "opacity": 0.3},
+        "root": {"color": "lightgray", "opacity": 0.35},
+        "M1": {"color": "limegreen", "opacity": 0.6},
+        "S1-hl": {"color": "gold", "opacity": 0.6},
     },
 )
 add_transducer_mesh(tx.get_mesh(), plotter=plotter, scalars="Delays")
@@ -61,6 +64,15 @@ add_pressure_vol(
     plotter=plotter,
     plot_focal_spot=True,
 )
-plotter.add_legend(loc="upper left")
-plotter.camera.up = (0, 0, -1)  # Depth (+z) points down the screen.
+plotter.add_legend(loc="upper left", bcolor=None, size=(0.22, 0.2))
+plotter.show_grid(color="gray", xtitle="X (mm)", ytitle="Y (mm)", ztitle="Z (mm)")
+# Seen from above and behind the probe, depth (+z) pointing down the screen.
+plotter.camera_position = [(-22, -32, -22), (1, -1, 10), (0, 0, -1)]
 plotter.show()
+
+# %% [markdown]
+# **What to look at.** The red focal spot sits in M1, next to S1-hl: the delays on the
+# probe (Learn 03) put the focus there. The model is a homogeneous medium: no skull,
+# no brain tissue attenuation (Learn 14 adds attenuation).
+#
+# **Where next.** `petri_dish_setup.py` places a beam in a lab setup loaded from CAD.

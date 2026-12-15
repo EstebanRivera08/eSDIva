@@ -27,6 +27,8 @@ from esdiva.plotting import (
 from esdiva.transducers import ConcaveCircularTransducer
 from esdiva.utilities import fwhm_mm
 
+pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every application.
+
 FC_HZ = 5e6
 INCH_MM = 25.4
 
@@ -66,7 +68,7 @@ dish = load_mesh_from_stl(
 )
 
 # %% 3-D scene
-plotter = pv.Plotter()
+plotter = pv.Plotter(window_size=(1600, 1200))
 add_transducer_mesh(tx.get_mesh(), plotter=plotter, show_scalar_bar=False)
 add_pressure_vol(
     create_3Dvol_mesh(p, coords["x"], coords["y"], coords["z"], scalars="Pressure"),
@@ -74,5 +76,7 @@ add_pressure_vol(
     contour_levels=15,
 )
 add_stl_mesh(dish, plotter=plotter, color="lightgray", opacity=0.3, label="Petri dish")
+plotter.add_legend(loc="upper left", bcolor=None, size=(0.22, 0.12))
+plotter.show_grid(color="gray", xtitle="X (mm)", ytitle="Y (mm)", ztitle="Z (mm)")
 plotter.camera.up = (0, 0, -1)  # Depth (+z) points down the screen.
 plotter.show()

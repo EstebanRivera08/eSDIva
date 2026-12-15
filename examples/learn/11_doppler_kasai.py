@@ -2,37 +2,37 @@
 
 What we have: the complex (IQ) image of Learn 09–10. Its magnitude is the B-mode, its
 phase says where the echo sits inside the wavelength (Learn 06). What we change: we
-fire the *same* plane wave K times, every T = 1/PRF seconds (the "Doppler packet"),
-while some scatterers move. What we do: watch the phase of one pixel from shot to shot.
+fire the *same* plane wave K times, every T = 1/PRF seconds, while some scatterers
+move, and beamform each shot. The K beamformed IQ images are the "Doppler packet".
+What we do: watch the phase of one pixel from image to image.
 
-**Why the phase turns.** Between two shots a scatterer moving towards the probe at
-speed v gets closer by Δz = v·T. The round trip is 2·Δz shorter, so its echo arrives
-earlier by
+**Why the phase turns.** Between two shots a scatterer moving along the beam at speed
+v_z (positive = deeper, along +z) moves by Δz = v_z·T. Its round trip changes by
+2·Δz, so its echo arrives later by
 
-    Δτ = 2·v·T / c
+    Δτ = 2·v_z·T / c
 
-and its IQ phase turns by Δφ = 2π·f0·Δτ = 4π·f0·v·T / c per shot. Along the "slow
+and its IQ phase turns by Δφ = −2π·f·Δτ = −4π·f·v_z·T / c per shot. Along the "slow
 time" (shot after shot) a pixel of moving blood is a phasor turning at a fixed rate;
 a pixel of still tissue does not turn. Turning per second, this is the classic Doppler
-frequency f_D = Δφ / (2π·T) = 2·f0·v / c.
+frequency f_D = 2·f·v_z / c.
 
 **Measuring the turn: the Kasai estimator.** Multiply each sample by the conjugate of
 the previous one: the amplitudes multiply and the phases subtract, leaving Δφ. Sum
-over the packet first (noise averages out), then take the angle (Namekawa 1982, Kasai
-1985):
+over the packet first (noise averages out), then take the angle (Kasai et al., 1985):
 
-    R1 = Σ_k  IQ_k* · IQ_(k+1)          (lag-one autocorrelation)
-    v  = c · PRF / (4π·f0) · angle(R1)   (positive = towards the probe)
+    R1  = Σ_k  IQ_k* · IQ_(k+1)            (lag-one autocorrelation)
+    v_z = −c · PRF / (4π·f) · angle(R1)     (negative = towards the probe)
 
-f0 must be the centre frequency of the *beamformed echo*, which is lower than the
-probe's nominal frequency; the lesson measures it, and shows the error otherwise.
+f must be the centre frequency of the *beamformed echo*, lower than the probe's
+nominal frequency: the lesson measures it, and shows the error otherwise.
 
 **The speed limit.** angle() lives in (−π, π]: a turn larger than half a circle per
 shot reads as a turn the other way. The largest speed measured correctly is
 
-    v_max = c · PRF / (4·f0)
+    v_max = c · PRF / (4·f)
 
-Faster blood "aliases" to the wrong sign. A higher PRF or a lower f0 raises the limit.
+Faster blood "aliases" to the wrong sign. A higher PRF or a lower f raises the limit.
 
 **Power Doppler.** The mean of |IQ|² over the packet shows *where* there is signal,
 without its direction: the incoherent sum of Learn 10, now along slow time.
@@ -46,9 +46,8 @@ Docs: https://estebanrivera08.github.io/eSDIva/user-guide/reception/
 # %% Imports
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy.signal import hilbert
 
-from esdiva.beamforming import das_volume
+from esdiva.beamforming import RF2IQ, das_volume, echo_center_frequency, kasai_velocity
 from esdiva.reception import Reception
 from esdiva.transducers import LinearArrayTransducer
 from esdiva.utilities import tone_burst
@@ -58,7 +57,7 @@ FS = 50e6
 C = 1540.0
 PRF = 5e3  # Shots per second; T = 0.2 ms between shots.
 K = 12  # Shots in the Doppler packet.
-V_TRUE = 0.2  # m/s towards the probe.
+V_Z_TRUE = -0.2  # m/s; negative = towards the probe (the block rises).
 
 # %% Probe and one 0° plane wave, fired K times
 probe = LinearArrayTransducer(
@@ -85,7 +84,7 @@ moving = np.column_stack(
     [rng.uniform(-3, -0.5, n), np.zeros(n), rng.uniform(18, 22, n)]
 )
 still = np.column_stack([rng.uniform(0.5, 3, n), np.zeros(n), rng.uniform(18, 22, n)])
-dz_mm = V_TRUE / PRF * 1e3  # Displacement per shot: 0.04 mm.
+dz_mm = abs(V_Z_TRUE) / PRF * 1e3  # Displacement per shot: 0.04 mm.
 # One scatterer cloud per shot: the moving block rises (z decreases) by dz each time.
 positions = np.stack(
     [np.vstack([moving - [0, 0, k * dz_mm], still]) for k in range(K)]
@@ -107,49 +106,43 @@ sim = Reception(
 )
 rf, coords = sim.sequence_rf(positions, np.ones(2 * n, np.float32), [event] * K)
 
-# %% Beamform each shot to a complex image (Learn 09): the slow-time IQ stack
-grid = {"x_extent": [-4, 4], "y_extent": [-0.05, 0.05], "z_extent": [17, 23],
-        "dx": 0.1, "dy": 0.1, "dz": 0.05}  # fmt: skip
-analytic = hilbert(rf, axis=-1)  # Learn 06: I + jQ along time.
+# %% Beamform each shot (Learn 09), then demodulate along depth (Learn 06)
+grid = {"x_extent": [-4, 4], "y_extent": [-0.05, 0.05], "z_extent": [16, 24],
+        "dx": 0.1, "dy": 0.1, "dz": 0.025}  # fmt: skip
 t0 = coords.get("t0_per_event", [coords["t0"]] * K)
-iq = []
+images = []
 for k in range(K):  # das_volume sums its events, so one call per shot keeps them apart.
     shot = {"t0": t0[k], "dt": coords["dt"]}
-    I_re, axes = das_volume(analytic[k : k + 1].real, shot, [event], probe, grid, c=C)
-    Q_im, _ = das_volume(analytic[k : k + 1].imag, shot, [event], probe, grid, c=C)
-    iq.append((I_re + 1j * Q_im)[:, 0, :])
-iq = np.stack(iq)  # (K, Nx, Nz): slow time first.
+    image, axes = das_volume(rf[k : k + 1], shot, [event], probe, grid, c=C)
+    images.append(image[:, 0, :])
 x, z = axes["x_mm"], axes["z_mm"]
+fs_depth = C / (2 * (z[1] - z[0]) * 1e-3)  # One depth step = a round trip of 2·dz/c.
+iq = RF2IQ(np.array(images), fs_depth, FC_HZ, t0=2 * z[0] * 1e-3 / C)  # (K, Nx, Nz).
 
 # %% Which frequency? Measure it on the beamformed image, not the probe's datasheet
-# The phase turns by 4π·f·v·T/c with f the frequency the echo *really* has. Pulse-echo
-# filtering and DAS lower it below the 5 MHz of the probe. Measure it along depth with
-# the same lag-one trick (one depth step dz is a round trip of 2·dz/c in time).
-dt_depth = 2 * (z[1] - z[0]) * 1e-3 / C
-f_echo = np.angle(np.sum(np.conj(iq[:, :, :-1]) * iq[:, :, 1:])) / (
-    2 * np.pi * dt_depth
-)
+# The same lag-one trick along depth: the mean phase step between neighbouring depth
+# samples is 2π·(f − fc)/fs_depth on baseband IQ.
+f_echo = echo_center_frequency(iq, fs_depth, fc=FC_HZ)
 print(f"Echo centre frequency: {f_echo / 1e6:.2f} MHz (probe: {FC_HZ / 1e6:.0f} MHz)")
 
 # %% Kasai: lag-one autocorrelation along slow time, then its angle
 r1 = np.sum(np.conj(iq[:-1]) * iq[1:], axis=0)
-velocity = C * PRF / (4 * np.pi * f_echo) * np.angle(r1)  # m/s, + = towards the probe.
+v_z = -C * PRF / (4 * np.pi * f_echo) * np.angle(r1)  # m/s, by hand.
+np.testing.assert_allclose(
+    v_z, kasai_velocity(iq, PRF, f_echo, c=C)
+)  # Same in one call.
 power = np.mean(np.abs(iq) ** 2, axis=0)  # Power Doppler.
 power_db = 10 * np.log10(power / power.max())
 
 inside = power_db > -20
 left = inside & (x[:, None] < -0.8)
 right = inside & (x[:, None] > 0.8)
-v_left, v_right = np.median(velocity[left]), np.median(velocity[right])
+v_left, v_right = np.median(v_z[left]), np.median(v_z[right])
 v_max = C * PRF / (4 * f_echo)
 print(f"v_max = c·PRF/(4·f) = {v_max:.3f} m/s")
-print(
-    f"Moving block: {v_left:.3f} m/s (true {V_TRUE})   still block: {v_right:.3f} m/s"
-)
-print(
-    f"With f = 5 MHz instead, the moving block would read {v_left * f_echo / FC_HZ:.3f} m/s"
-)
-assert abs(v_left - V_TRUE) < 0.05 * V_TRUE and abs(v_right) < 0.01
+print(f"Moving block: {v_left:.3f} m/s (true {V_Z_TRUE})   still: {v_right:.3f} m/s")
+print(f"With f = 5 MHz instead it would read {v_left * f_echo / FC_HZ:.3f} m/s")
+assert abs(v_left - V_Z_TRUE) < 0.05 * abs(V_Z_TRUE) and abs(v_right) < 0.01
 
 # %% Plot: phasors along slow time, velocity map, estimate vs truth
 iz = np.argmin(np.abs(z - 20))
@@ -164,16 +157,16 @@ ax0.legend(fontsize=8)
 
 extent = [x[0], x[-1], z[-1], z[0]]
 ax1.imshow(power_db.T, cmap="gray", vmin=-40, extent=extent)
-shown = ax1.imshow(np.where(inside, velocity, np.nan).T, cmap="RdBu_r",
+shown = ax1.imshow(np.where(inside, v_z, np.nan).T, cmap="RdBu",
                    vmin=-v_max, vmax=v_max, extent=extent)  # fmt: skip
-fig.colorbar(shown, ax=ax1, label="velocity (m/s), red = towards the probe")
+fig.colorbar(shown, ax=ax1, label="v_z (m/s), red = towards the probe")
 ax1.set(xlabel="x (mm)", ylabel="Depth (mm)", title="Kasai velocity on power Doppler")
 
 bins = np.linspace(-v_max, v_max, 41)
-ax2.hist(velocity[left], bins=bins, color="C3", alpha=0.7, label="moving block")
-ax2.hist(velocity[right], bins=bins, color="C0", alpha=0.7, label="still block")
-ax2.axvline(V_TRUE, color="k", ls="--", label="true speed")
-ax2.set(xlabel="velocity (m/s)", ylabel="pixels", title="Estimate vs truth")
+ax2.hist(v_z[left], bins=bins, color="C3", alpha=0.7, label="moving block")
+ax2.hist(v_z[right], bins=bins, color="C0", alpha=0.7, label="still block")
+ax2.axvline(V_Z_TRUE, color="k", ls="--", label="true speed")
+ax2.set(xlabel="v_z (m/s)", ylabel="pixels", title="Estimate vs truth")
 ax2.legend(fontsize=8)
 plt.tight_layout()
 plt.show()
@@ -184,13 +177,16 @@ plt.show()
 # white on the still one, and the measured speed matches the truth once the echo's
 # real centre frequency is used (with the nominal 5 MHz it reads about 27 % low).
 #
-# **Try this.** Set `V_TRUE = 0.7` (above the printed v_max, 0.53 m/s): the block turns blue, the wrong sign:
+# **Try this.** Set `V_Z_TRUE = -0.7` (above the printed v_max, 0.53 m/s): the block turns blue, the wrong sign:
 # this is aliasing. Double `PRF` and it is right again. Set `K = 2`: a single product,
 # a noisier map.
 #
 # **What real blood adds.** Real vessels sit inside bright, almost still tissue, so a
-# *clutter filter* along slow time (a high-pass or an SVD filter) removes the tissue
-# before Kasai. And the probe only sees the axial part of the motion, v·cos θ.
+# *clutter filter* first removes the tissue from the beamformed IQ images of the packet,
+# leaving only the moving scatterers; Kasai and power Doppler then work on those. The
+# standard one is `esdiva.beamforming.svd_clutter_filter`, which drops the strongest
+# singular components of the packet (Demené et al., IEEE Trans. Med. Imaging 2015). And the
+# probe only sees the axial part of the motion, v_z = v·cos θ.
 #
 # **Where next.** Advanced study `03_flow_doppler` builds a vessel phantom, compounds
 # tilted plane waves for each Doppler image, filters the tissue and compares with

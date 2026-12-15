@@ -24,16 +24,15 @@ run `just notebooks`.
 | 10 | `10_speckle_phantom.py` | conventional vs ultrafast; coherent vs incoherent compounding |
 | 11 | `11_doppler_kasai.py` | velocity from the slow-time phase of beamformed IQ; aliasing; power Doppler |
 | 12 | `12_rca_psf.py` | 3-D PSF from 2·N wires: receive focus in y, compounding in x |
-| 13 | `13_sparse_spiral_array.py` | grating lobes, sin θ = λ/d |
-| 14 | `14_full_matrix_capture.py` | N × N signals, reciprocity |
-| 15 | `15_attenuation.py` | α·f^y loss with depth |
-| 16 | `16_why_sdi_python.py` | the SDI trick, and a recap of the Python used |
+| 13 | `13_full_matrix_capture.py` | N × N signals, reciprocity |
+| 14 | `14_attenuation.py` | α·f^y loss with depth |
+| 15 | `15_why_sdi_python.py` | the SDI trick, and a recap of the Python used |
 
 ## `applications/` — real setups
 
 `brain_atlas_targeting.py` (needs `uv sync --extra atlas`), `petri_dish_setup.py`,
 `import_fieldii_probe.py`, `matrix_steered_pw_3d.py`, `pitch_catch_two_probes.py`,
-`transform_and_refocus.py`, `custom_surface_element.py`.
+`transform_and_refocus.py`, `custom_surface_element.py`, `sparse_spiral_array.py`.
 
 ## `advanced/` — case studies (minutes to hours)
 

@@ -9,10 +9,13 @@ scene, above the array colored by its firing delays.
 """
 
 # %% Imports
+import pyvista as pv
 from esdiva.emission import Emission
 from esdiva.plotting import add_transducer_mesh, plot3D_transient_slices
 from esdiva.transducers import MatrixArrayTransducer
 from esdiva.utilities import align_to_common_time, tone_burst
+
+pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every application.
 
 FC_HZ = 3e6
 FS = 50e6
