@@ -1,4 +1,4 @@
-"""Learn 09 — Ultrafast imaging: store the channel data, then delay-and-sum (DAS).
+"""Learn 09 — Ultrafast imaging and delay-and-sum (DAS).
 
 In Learn 08 the array focused on transmit AND on receive, one line at a time: the
 focusing happened in the hardware, so the summed signal already was the image line.
