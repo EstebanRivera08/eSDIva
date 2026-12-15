@@ -1,9 +1,18 @@
-"""Learn 07 — Point spread function (PSF): the image of a single point.
+"""Learn 07 — Point spread function (PSF) of a single element.
 
-In pulse-echo, the echo from a point scatterer is shaped by the transmit beam AND
-the receive beam, so the PSF is their product: narrower than either one, and
-narrowest at the focus. We measure the lateral PSF by moving one scatterer sideways
-in front of a focused bowl and recording the echo strength at each position.
+The PSF is the image of a single point: how a tiny scatterer looks through the imaging
+system. It tells us how sharp our images can be.
+
+Here the system is one focused element (a bowl). Its focus is fixed by its shape, so
+there is nothing to steer: it sends its natural pulse and receives the echo. To image a
+point, we would keep the scatterer still and move the transducer over it. eSDIva can
+move transducers (see `examples/applications/transform_and_refocus.py`), but the medium
+is homogeneous, so moving the scatterer instead gives the same echoes and is simpler.
+The bowl is round, so the PSF is the same in every direction across the beam: moving
+the scatterer along x alone is enough.
+
+The echo is shaped by the transmit beam AND the receive beam, so the PSF is their
+product: narrower than either one, and narrowest at the focus.
 
 You will see: the lateral PSF in dB at the focal depth and twice as deep, where
 the beam has spread again, with their -6 dB widths printed.
@@ -57,3 +66,6 @@ plt.ylabel("Echo amplitude (dB)")
 plt.title("Pulse-echo lateral PSF of a focused bowl")
 plt.legend()
 plt.show()
+
+# %% [markdown]
+# **Where next.** Learn 08 does the same with an array, where the delays and amplitudes are ours to choose.

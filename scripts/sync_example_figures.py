@@ -5,8 +5,8 @@ its script, so a user opening the example sees what a correct run looks like. Th
 docs site can only serve files inside ``docs/``, so this mirrors them to
 ``docs/examples/expected/`` (gitignored), dropping the ``expected`` path component:
 
-    examples/learn/expected/07_psf_1.png
-        -> docs/examples/expected/learn/07_psf_1.png
+    examples/learn/expected/07_psf_monoelement_1.png
+        -> docs/examples/expected/learn/07_psf_monoelement_1.png
     examples/advanced/05_vector_flow_spiral/expected/slices.png
         -> docs/examples/expected/advanced/05_vector_flow_spiral/slices.png
 

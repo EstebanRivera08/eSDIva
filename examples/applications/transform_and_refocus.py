@@ -3,7 +3,7 @@
 Real setups rarely have the probe at the origin pointing straight down. `aim`
 places a transducer anywhere and tilts its beam axis toward a target; delays are
 firing times, not geometry, so they must be recomputed after the move for the beam
-to focus on the target in the new pose. Here a sparse spiral array (as in Learn 11)
+to focus on the target in the new pose. Here a sparse spiral array (as in Learn 13)
 sits 15 mm off to the side and focuses 60 mm away along its tilted axis.
 
 You will see: the moved array colored by delays, then the YZ pressure plane in dB

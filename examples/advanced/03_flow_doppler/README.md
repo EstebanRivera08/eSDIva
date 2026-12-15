@@ -20,6 +20,8 @@ Step 1 is the parameter file the other steps import. The Doppler chain (`rf2iq`,
 simulates and beamforms the RF, and turning a packet into a velocity is a few lines of
 numpy kept in the open.
 
+**Before you start.** This study builds on IQ and its phase (Learn 06), delay-and-sum (Learn 09), coherent compounding of plane waves (Learn 10) and the Kasai velocity estimator on a packet of plane-wave images (Learn 11). Here the images are compounded, the scatterers form a vessel inside tissue, and a clutter filter removes the tissue first. The `learn/` lessons explain each idea from scratch.
+
 ## Step 1: the probe, the vessel and three sequences
 
 **What does Doppler actually measure?** Not a frequency shift inside one echo, but the

@@ -125,8 +125,8 @@ scatterer cloud in 3-D — run it before a long simulation.
 
 | Figure | Study |
 |--------|-------|
-| ![Lateral PSF](../examples/expected/learn/07_psf_1.png) | [Point spread function](../examples/learn/07_psf.md) |
-| ![FMC](../examples/expected/learn/09_full_matrix_capture_1.png) | [Full Matrix Capture](../examples/learn/09_full_matrix_capture.md) |
+| ![Lateral PSF](../examples/expected/learn/07_psf_monoelement_1.png) | [Point spread function](../examples/learn/07_psf_monoelement.md) |
+| ![FMC](../examples/expected/learn/14_full_matrix_capture_1.png) | [Full Matrix Capture](../examples/learn/14_full_matrix_capture.md) |
 | ![Phantom B-mode](../examples/expected/learn/10_speckle_phantom_2.png) | [Speckle phantom](../examples/learn/10_speckle_phantom.md) |
 
 ## Beamforming note

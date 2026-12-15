@@ -1,4 +1,4 @@
-"""Learn 09 — Full matrix capture (FMC): every transmit-receive pair.
+"""Learn 14 — Full matrix capture (FMC): every transmit-receive pair.
 
 Instead of focusing, fire one element at a time and record on all elements. With N
 elements this stores N × N RF signals; any focus or steering can then be applied
@@ -63,3 +63,6 @@ ax2.set(
     title="Echo peak per pair (symmetric)",
 )
 plt.show()
+
+# %% [markdown]
+# **Where next.** Learn 15 adds what a real tissue does to all of this: attenuation.

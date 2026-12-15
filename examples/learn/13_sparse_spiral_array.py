@@ -1,4 +1,4 @@
-"""Learn 11 — Grating lobes: periodic vs sparse spiral arrays.
+"""Learn 13 — Grating lobes: periodic vs sparse spiral arrays.
 
 When array elements sit on a regular grid with a pitch d larger than the
 wavelength λ, the wavelets also add in phase in other directions, sin(θ) = λ/d:
@@ -58,3 +58,6 @@ for name, positions in [("Periodic grid", grid_xy), ("Sparse spiral", spiral_xy)
     tx.show(scalars="Delays")
     p, coords = Emission(tx, monochromatic=True)(focal_plane)
     plot2D_pressure_slices(p, coords=coords, db_scale=True, title=f"{name}: z = 60 mm")
+
+# %% [markdown]
+# **Where next.** Learn 14 records every transmit-receive pair of an array: the full matrix.

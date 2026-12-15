@@ -18,6 +18,8 @@ Step 1 is the parameter file the other steps import. Step 3 saves the RF to
 beamformed volume to `out/vermon/IQ/`, which step 5 reads. The 3-D scenes share their
 look through `helpers.py`.
 
+**Before you start.** This study builds on diverging waves (Learn 04), IQ (Learn 06), delay-and-sum (Learn 09) and coherent compounding (Learn 10). The `learn/` lessons explain each idea from scratch.
+
 ## Step 1: the probe, the phantom and the transmits
 
 **What phantom?** `make_phantom` scatters random points with random amplitudes, scaled

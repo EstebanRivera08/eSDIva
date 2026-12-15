@@ -1,4 +1,4 @@
-"""Learn 05 — Tissue attenuation: the beam loses α·f^y dB per cm.
+"""Learn 15 — Tissue attenuation: the beam loses α·f^y dB per cm.
 
 Soft tissue absorbs ultrasound: the amplitude drops by α0·f^y dB per cm of path,
 with α0 in dB/(cm·MHz^y), f in MHz and y between 1 and 1.3. The loss grows with
@@ -77,3 +77,6 @@ ax2.plot(z_mm, expected_db, "--", label="-alpha0 * fc^y * z")
 ax2.set(xlabel="Depth z (mm)", ylabel="Loss (dB)")
 ax2.legend()
 plt.show()
+
+# %% [markdown]
+# **Where next.** Learn 16 opens the engine: the SDI trick, and a recap of the Python you have used.

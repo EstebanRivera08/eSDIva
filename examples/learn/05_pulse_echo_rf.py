@@ -1,4 +1,4 @@
-"""Learn 06 — Pulse-echo RF: what each receiving element records.
+"""Learn 05 — Pulse-echo RF: what each receiving element records.
 
 The array transmits a focused pulse; three point scatterers echo it back and every
 element records its own RF signal (one "channel"). An echo reaches the elements
@@ -58,3 +58,6 @@ plt.ylabel("Time (µs)")
 plt.title("Channel RF: one hyperbola per scatterer")
 plt.colorbar(label="Normalised RF")
 plt.show()
+
+# %% [markdown]
+# **Where next.** Learn 06 separates each echo into envelope and phase (IQ).
