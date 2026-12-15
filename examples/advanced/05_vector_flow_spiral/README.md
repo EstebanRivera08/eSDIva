@@ -15,7 +15,7 @@ uv run examples/advanced/05_vector_flow_spiral/step7_video.py                # t
 ```
 
 Steps 4 to 6 reuse the RF that step 3 saves; they never simulate again. The caps are
-the fitted lens of study 4 and the Doppler chain is study 3's `doppler_tools.py`. The figure
+the fitted lens of study 4 and the Doppler chain is the package's (`RF2IQ`, `svd_clutter_filter`, `kasai_velocity`, Learn 11). The figure
 code lives in `figures.py` and the scoring against the known flow in `scoring.py`,
 so the step scripts show the eSDIva calls and the physics.
 

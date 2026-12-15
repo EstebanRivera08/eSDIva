@@ -1,28 +1,22 @@
 """
-Step 5 — where does the vessel-mean velocity deficit come from? A measured budget.
+Step 5 — where does the small under-reading of the vessel-mean velocity come from?
 
-The colour Doppler maps read the vessel mean a little below the known truth.
-That is not a calibration error to be tuned away: it is the sum of several
-effects, and this script measures each one with its own control.
+The colour-Doppler maps read the vessel mean a little below the truth. Four possible
+causes, each measured with its own control:
 
-Four candidates, and the control that isolates each:
+- N, noise: a pixel whose flow is buried in noise returns a random phase, a velocity
+  scattered around zero, which pulls a plain spatial mean down. Control: the same RF
+  with and without receiver noise.
+- P, weak pixels: the same effect without noise. Control: weight the spatial mean
+  by the flow power.
+- W, clutter filter: removing tissue also removes some of the slowest flow. Control:
+  remove 1, 2 or 3 SVD components (`n_tissue`).
+- G, velocity gradient inside the resolution cell: a pixel averages blood moving at
+  several speeds, so the parabolic profile is smoothed. Control: a plug-flow phantom,
+  identical except that all blood moves at one speed. What survives there is not the
+  gradient.
 
-  N  NOISE. Voxels whose flow signal is buried return a near-random phase, i.e.
-     a velocity scattered about zero, which drags an unweighted spatial mean
-     down. ISOLATED BY: processing the same RF with and without added noise.
-  P  LOW-POWER VOXELS. Same mechanism without noise: weak voxels contribute
-     poorly determined velocities. ISOLATED BY: power-weighting the spatial mean.
-  W  WALL FILTER. An order-0 filter removes the slow-time mean and so attenuates
-     the slowest flow hardest. ISOLATED BY: sweeping the filter order.
-  G  VELOCITY GRADIENT INSIDE THE RESOLUTION CELL. The cell spans a range of
-     true velocities, and the estimator returns their power-weighted mean, so
-     the profile is smoothed. ISOLATED BY: a PLUG-flow control - identical
-     phantom, geometry, sequence and processing, but every blood scatterer at
-     ONE velocity, so there is no gradient left to smooth. Whatever deficit
-     survives the plug control is NOT the gradient.
-
-The plug control is simulated here (checkpointed, ~6 min) because it cannot be
-derived from the existing data: it needs a different phantom.
+The plug-flow control is simulated here (saved for next time, a few minutes).
 
 Run with:
     uv run examples/advanced/03_flow_doppler/step5_error_budget.py
@@ -60,10 +54,10 @@ _, frame_events = compound_events(probe, 1)
 
 
 # %% The same beamforming and Doppler chain as step 3.
-def process(rf, coords, wall_order=0):
+def process(rf, coords, n_tissue=1):
     """Axial velocity map, flow power and the image axes of one ultrafast acquisition."""
     frames, x_mm, z_mm = beamform_compound(rf, coords, frame_events, probe, ENSEMBLE)
-    _, _, v, p, _ = doppler_chain(frames, wall_order)
+    _, _, v, p, _ = doppler_chain(frames, n_tissue)
     return v, p, x_mm, z_mm
 
 
@@ -75,7 +69,7 @@ v_true_plug = np.full_like(v_true_par, V_PEAK * np.cos(THETA))
 truth_par = v_true_par[roi].mean()
 
 # %% The plug-flow control: the same everything, every blood scatterer at one speed.
-# Same phantom, geometry, sequence and processing; only the velocity PROFILE
+# Same phantom, geometry, sequence and processing; only the velocity profile
 # differs, so any deficit that survives here cannot be the velocity gradient.
 if not PLUG_DIR.exists():
     print("Simulating the plug-flow control (a few minutes, saved for next time)")
@@ -107,11 +101,11 @@ print("Poiseuille, 6 dB receiver noise:")
 r_noise = report("plain spatial mean", v_n, p_n, truth_par)
 report("power-weighted mean", v_n, p_n, truth_par, weights=p_n)
 
-print("Clutter filter order, no noise:")
-orders = {}
-for order in (0, 1, 2):
-    v_o, p_o, _, _ = process(rf_par, coords_par, wall_order=order)
-    orders[order] = report(f"order {order}", v_o, p_o, truth_par)
+print("SVD clutter filter, no noise:")
+filters = {}
+for n_tissue in (1, 2, 3):
+    v_o, p_o, _, _ = process(rf_par, coords_par, n_tissue=n_tissue)
+    filters[n_tissue] = report(f"n_tissue = {n_tissue}", v_o, p_o, truth_par)
 
 print("Plug flow, no noise (nothing to smooth):")
 r_plug = report("plain spatial mean", v_plug, p_plug, truth_plug)
@@ -121,7 +115,7 @@ r_plug_w = report("power-weighted mean", v_plug, p_plug, truth_plug, weights=p_p
 print("Budget, in % of the true vessel mean:")
 print(f"  noise (plain mean)              {100 * (r_noise - r_plain):+5.1f} %")
 print(f"  power weighting                 {100 * (r_weighted - r_plain):+5.1f} %")
-print(f"  clutter filter, order 0 vs 2    {100 * (orders[0] - orders[2]):+5.1f} %")
+print(f"  clutter filter, n_tissue 1 vs 3 {100 * (filters[1] - filters[3]):+5.1f} %")
 print(f"  smoothing of the profile        {100 * (r_weighted - r_plug_w):+5.1f} %")
 print(f"  left in the plug control        {100 * (r_plug_w - 1.0):+5.1f} %")
 

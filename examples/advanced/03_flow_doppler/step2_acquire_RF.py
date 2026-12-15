@@ -5,11 +5,11 @@ Each arm is one `sequence_rf` call over a moving phantom, checkpointed to its ow
 folder. The three share phantom, probe, pulse and Doppler PRF; they differ only
 in how the emissions are spent (A conventional, B ultrafast, C long-ensemble).
 
-THE ONE SUBTLETY: each arm moves the blood at its OWN rate, so the phantom is
+The one subtlety: each arm moves the blood at its own rate, so the phantom is
 rebuilt per arm. The compounded arms fire all `N_ANGLES` angles back to back, so
 consecutive emissions are `1/(N_ANGLES·PRF_doppler)` apart; the conventional arm
 sends one beam per slow-time sample (`1/PRF_doppler` apart) and orders events
-LINE-MAJOR (a whole packet on one line, then the next). Get this wrong and every
+line-major (a whole packet on one line, then the next). Get this wrong and every
 velocity in one arm scales by `N_ANGLES` — a bookkeeping error dressed as physics.
 
 `sequence_rf` over a hand loop buys checkpointing (a crash costs one emission), a
@@ -43,7 +43,7 @@ from esdiva.utilities import estimate_sequence_runtime
 
 sim, tx, rx = build_simulator()
 
-# %% The three sequences, each with its own clock for the blood.
+# %% The three sequences, each with its own clock for the blood (moving scatterers, Learn 11).
 # Per arm: (events, how many emissions, the rate the blood advances at).
 # The conventional arm advances at PRF_DOPPLER because it fires one beam per
 # slow-time sample; the compounded arms advance at the faster emission PRF.
@@ -62,7 +62,7 @@ for arm, (events, n_em, prf) in plans.items():
 
     positions, amplitudes, truth = build_phantom(n_em, prf)
 
-    # Size it on THIS machine first. Cost per emission is a property of the
+    # Size it on this machine first. Cost per emission is a property of the
     # hardware, so a timing quoted from any other computer - including this
     # repo's docs - is not a prediction for yours.
     estimate_sequence_runtime(sim, positions, n_em)

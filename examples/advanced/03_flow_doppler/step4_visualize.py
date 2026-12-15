@@ -44,7 +44,7 @@ arms = ("A", "B", "C")
 truth_peak = m["truth_m_s"]
 truth_mean = m["arms"]["A"]["v_roi_true_m_s"]
 v_nyq = m["v_nyquist_m_s"]
-# Display range is set by the FLOW, not by the Nyquist limit: spanning +/-v_nyq
+# Display range is set by the flow, not by the Nyquist limit: spanning +/-v_nyq
 # would render the whole vessel one flat tint and hide the parabolic profile.
 VLIM = 1.3 * truth_peak * 100
 
@@ -54,7 +54,7 @@ TITLES = {
     "B": "Compounded ultrafast",
     "C": "Compounded ultrafast\nlong ensemble",
 }
-# "ensemble" is the number of SLOW-TIME SAMPLES the estimator sees, which is
+# "ensemble" is the number of slow-time samples the estimator sees, which is
 # the quantity that must match for the comparison to be fair. What one sample
 # costs differs: a conventional sample is one focused emission on that line, a
 # compounded sample is a whole frame of N_ANGLES emissions.
@@ -277,7 +277,7 @@ for arm in arms:
     )
 # The paper's two options, drawn as the two moves available from a conventional
 # acquisition: spend less (A -> B), or spend the same budget on ensemble length
-# (B -> C). Arrow ends and captions are positioned FROM THE DATA, so a retuned
+# (B -> C). Arrow ends and captions are positioned from the data, so a retuned
 # sequence cannot strand a caption beside the wrong point.
 XY = {a: (m["arms"][a]["n_emissions"], m["arms"][a]["v_std_m_s"] * 100) for a in arms}
 

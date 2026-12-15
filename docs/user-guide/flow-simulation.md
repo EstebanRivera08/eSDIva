@@ -58,49 +58,35 @@ N_angles = PRF_max / PRF_doppler          PRF_max = c / (2·z_max)
 You cannot fire again until the last echo is back, so every extra angle is paid
 for out of the velocity range. Compounding is never free.
 
-## What eSDIva does and does not ship
+## From beamformed images to velocity
 
-The simulator produces the RF; the beamformers turn it into frames. Turning an
-ensemble of frames into a velocity is signal processing, not acoustics, so
-**eSDIva ships no Doppler estimator and no clutter filter** — the
-[flow & Doppler example](../examples/advanced/03_flow_doppler.md) writes both in a
-few lines of numpy each, kept in the open so every assumption behind a velocity
-number is visible:
+A **Doppler packet** is K beamformed IQ images of the same region, one per shot. Four
+functions of `esdiva.beamforming` turn it into colour and power Doppler (the full
+walk-through is [Learn 11](../examples/learn/11_doppler_kasai.md)):
 
 ```
-beamformed RF  ->  rf2iq  ->  wfilt  ->  iq2doppler  ->  velocity
+beamformed RF images -> RF2IQ (along depth) -> svd_clutter_filter -> kasai_velocity
+                                            -> echo_center_frequency ↗
 ```
-
-The names and the signatures are the conventional ones, so code written against
-another ultrasound toolbox transfers with its argument order intact:
-`rf2iq(RF, Fs, Fc)` demodulates to I/Q and estimates `Fc` itself when it is
-omitted (`rf2iq(RF, Fs)`), returning it alongside the I/Q on request;
-`wfilt` removes the clutter; `iq2doppler` returns velocity and power.
 
 ```python
-iq, fc = rf2iq(beamformed, fs_depth, return_fc=True)   # Fc estimated
-v, power = iq2doppler(wfilt(iq), prf, fc)
+from esdiva.beamforming import RF2IQ, echo_center_frequency, kasai_velocity, svd_clutter_filter
+
+fs_depth = c / (2 * dz_m)                                 # one depth step = 2·dz/c
+iq = RF2IQ(images, fs_depth, fc, t0=2 * z0_m / c)         # (K, Nx, Nz) baseband IQ
+f_echo = echo_center_frequency(iq, fs_depth, fc=fc)       # the beamformed echo's frequency
+blood = svd_clutter_filter(iq, n_tissue=1)                # tissue removed from the K images
+v_z = kasai_velocity(blood, prf, f_echo, c=c)             # colour Doppler, + = deeper
+power = (abs(blood) ** 2).mean(axis=0)                    # power Doppler
 ```
 
-!!! warning "Give `Fc` explicitly for undersampled RF"
-    Under bandpass sampling the carrier is aliased and cannot be recovered from
-    the spectrum, so the estimate would be wrong. Pass the known `Fc`.
-
-!!! info "What is inside `rf2iq`"
-    Four different things get loosely called "IQ", and a Doppler chain that
-    confuses them fails in ways that look like physics:
-
-    | Object | Real/complex | Centred at | Phase |
-    |---|---|---|---|
-    | **RF** | real | `fc` | in the carrier |
-    | **Analytic signal** — `scipy.signal.hilbert(rf)` | complex | `fc` | kept |
-    | **Baseband IQ** — analytic × `exp(-j2π·fc·t)` | complex | 0 | kept |
-    | **Envelope** — `abs(analytic)` | real | 0 | **discarded** |
-
-    Doppler runs on baseband IQ (or equivalently on the analytic signal). It can
-    never run on the envelope: the phase *is* the signal. `scipy.signal.hilbert`
-    is misleadingly named — it returns the analytic signal, not the Hilbert
-    transform.
+- `svd_clutter_filter` removes the tissue from the images of the packet, leaving the
+  moving scatterers (Demené et al. 2015). With still tissue, one component is enough.
+- Use the measured `f_echo`, not the probe's nominal frequency: it is lower after
+  pulse-echo filtering and delay-and-sum, and every velocity scales as 1/f.
+- `RF2IQ` along depth needs `c/(2·dz) > 3·fc` (it warns otherwise): choose a fine
+  enough depth step.
+- Velocities alias beyond `v_max = c·prf/(4·f_echo)`.
 
 ## Worked example
 

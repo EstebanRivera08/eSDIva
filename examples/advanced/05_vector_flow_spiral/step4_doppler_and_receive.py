@@ -33,8 +33,6 @@ amplifier, not to the sequence.
 """
 
 # %% Setup.
-import sys
-from pathlib import Path
 
 import numpy as np
 from scipy.ndimage import uniform_filter
@@ -45,6 +43,7 @@ from step1_probe_and_phantom import (
     PEAK_VELOCITY,
     PRF_EMISSION,
     C,
+    FC,
     beamform,
     probe_at_virtual_sources,
     spiral_positions,
@@ -53,8 +52,13 @@ from step1_probe_and_phantom import (
 )
 from step3_acquire_rf import GRID_MM, frame_coords
 
-sys.path.append(str(Path(__file__).parents[1] / "03_flow_doppler"))
-from doppler_tools import echo_center_frequency, rf2iq  # noqa: E402
+from esdiva.beamforming import (
+    RF2IQ,
+    echo_center_frequency,
+    kasai_velocity,
+    svd_clutter_filter,
+)
+
 
 DEPTH_SAMPLING_HZ = C / (2 * GRID_MM["dz"] * 1e-3)  # a depth sample is a round trip
 BLOOD_SNR_DB = 20.0
@@ -97,17 +101,26 @@ def beamform_frames(rf, coords, events, tx_group, listening=None, grid_mm=GRID_M
 
 
 def to_iq(frames, echo_frequency=None):
-    """Complex IQ of the frames, and the echo frequency used to demodulate.
-    Measured on the beamformed frames unless given: velocity scales as 1 / f."""
+    """Baseband IQ of the frames along depth (Learn 06, 09), and the echo frequency.
+
+    The echo frequency is measured on the beamformed IQ unless given (Learn 11): the
+    echo is centred well below the 1 MHz drive, and velocity scales as 1 / f. The
+    frames are then demodulated at that frequency, so the echo band sits at 0 Hz."""
+    t0 = 2 * GRID_MM["z_extent"][0] * 1e-3 / C
     if echo_frequency is None:
-        echo_frequency = echo_center_frequency(frames, 1 / DEPTH_SAMPLING_HZ)
-    return rf2iq(frames, DEPTH_SAMPLING_HZ, echo_frequency), echo_frequency
+        first = RF2IQ(frames, DEPTH_SAMPLING_HZ, FC, t0=t0, numtaps=31)
+        echo_frequency = echo_center_frequency(first, DEPTH_SAMPLING_HZ, fc=FC)
+    iq = RF2IQ(frames, DEPTH_SAMPLING_HZ, echo_frequency, t0=t0, numtaps=31)
+    return iq, echo_frequency
 
 
 def remove_clutter(iq):
-    """Subtract each voxel's mean over every PACKET frames: still tissue goes."""
+    """SVD clutter filter on each Doppler packet of PACKET frames (Demené et al., IEEE
+    TMI 2015): the strongest component, the still tissue, is removed from the frames."""
     blocks = iq.reshape(-1, PACKET, *iq.shape[1:])
-    return (blocks - blocks.mean(axis=1, keepdims=True)).reshape(iq.shape)
+    return np.stack([svd_clutter_filter(b, n_tissue=1) for b in blocks]).reshape(
+        iq.shape
+    )
 
 
 def voxel_positions(axes):
@@ -116,9 +129,8 @@ def voxel_positions(axes):
 
 
 def kasai(iq, prf_doppler, echo_frequency):
-    """Projected velocity (m/s) from the angle of R(1), and the blood echo power R(0)."""
-    r1 = np.mean(np.conj(iq[:-1]) * iq[1:], axis=0)
-    velocity = -C * prf_doppler / (4 * np.pi * echo_frequency) * np.angle(r1)
+    """Projected velocity (m/s, Learn 11) and the blood echo power, mean |IQ|²."""
+    velocity = kasai_velocity(iq, prf_doppler, echo_frequency, c=C)
     return velocity, np.mean(np.abs(iq) ** 2, axis=0)
 
 
