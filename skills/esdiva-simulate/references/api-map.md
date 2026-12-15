@@ -264,7 +264,7 @@ A scalar volume (pressure, PSF, envelope, ...) that can be moved, drawn and comb
 
 ## Beamforming
 
-- `IQ2RF(iq: numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]], fs: float, fc: float, *, t0: float = 0.0, axis: int = -1) -> numpy.ndarray[typing.Any, numpy.dtype[numpy.floating]]` — Up-mix baseband IQ back to real RF: RF(t) = Re{IQ(t) · e^(+j 2π fc t)}. `src/esdiva/beamforming/iq.py:105`
+- `IQ2RF(iq: numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]], fs: float, fc: float, *, t0: float = 0.0, axis: int = -1) -> numpy.ndarray[typing.Any, numpy.dtype[numpy.floating]]` — Up-mix baseband IQ back to real RF: RF(t) = Re{IQ(t) · e^(+j 2π fc t)}. `src/esdiva/beamforming/iq.py:108`
 - `RF2IQ(rf: numpy.ndarray[typing.Any, numpy.dtype[numpy.floating]], fs: float, fc: float, *, t0: float = 0.0, decimation: int = 1, numtaps: int = 101, axis: int = -1) -> numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]]` — Demodulate real RF to complex baseband IQ: mix, low-pass, decimate. `src/esdiva/beamforming/iq.py:17`
 - `DAS_focused_scanline(rf: 'npt.NDArray[np.floating]', coords: 'dict', rx, focus_mm: 'list[float]', c: 'float' = 1540.0) -> 'npt.NDArray[np.float32]'` — Delay-and-sum beamformer for a single focused scanline. `src/esdiva/beamforming/das.py:12`
 - `das_rca_volume(rf: 'npt.NDArray[np.floating]', coords: 'dict', *, angles_deg, tx_centers_mm, rx_centers_mm, rx_length_mm: 'float', grid_mm: 'dict', c: 'float' = 1540.0, fnum: 'float' = 1.0, rx_apodization: 'str' = 'hann', t_offset_s: 'float' = 0.0) -> 'tuple[npt.NDArray[np.float32], dict]'` — 3-D delay-and-sum for a row-column (RCA) plane-wave sequence. `src/esdiva/beamforming/das.py:151`

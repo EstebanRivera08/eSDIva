@@ -52,3 +52,14 @@ def test_invalid_decimation(rf):
 def test_warns_when_mixing_copy_folds_into_band(rf):
     with pytest.warns(UserWarning, match="folds into the low-pass band"):
         RF2IQ(rf, fs=12e6, fc=5e6)
+
+
+def test_short_record_matches_hilbert_envelope():
+    """A record shorter than the filter's default padding (3 x 101 samples) still
+    demodulates, with the Hilbert envelope away from the edges."""
+    t = T0 + np.arange(200) / FS
+    tc = T0 + 1e-6
+    rf = np.exp(-(((t - tc) / 0.3e-6) ** 2)) * np.cos(2 * np.pi * FC * (t - tc))
+    env = np.abs(RF2IQ(rf, FS, FC, t0=T0))
+    ref = np.abs(hilbert(rf))
+    assert_allclose(env[30:-30], ref[30:-30], atol=0.02 * ref.max())

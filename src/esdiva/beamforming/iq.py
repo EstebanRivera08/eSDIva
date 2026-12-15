@@ -98,7 +98,10 @@ def RF2IQ(
     t = _time_axis(rf.shape[axis], 1.0 / fs, t0, axis, rf.ndim)
     mixed = rf * np.exp(-2j * np.pi * fc * t)
     taps = firwin(numtaps, cutoff=fc, fs=fs)
-    iq = 2.0 * filtfilt(taps, 1.0, mixed, axis=axis)
+    # filtfilt pads each end by 3·numtaps samples; a short record (an image only a few
+    # hundred depth samples long) gets a shorter pad instead of an error.
+    padlen = min(3 * numtaps, rf.shape[axis] - 1)
+    iq = 2.0 * filtfilt(taps, 1.0, mixed, axis=axis, padlen=padlen)
     return np.take(iq, np.arange(0, iq.shape[axis], int(decimation)), axis=axis)
 
 
