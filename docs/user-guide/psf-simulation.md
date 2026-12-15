@@ -99,5 +99,6 @@ direct counterpart of Field II's `calc_scat`.
 | Figure | Study |
 |--------|-------|
 | ![Lateral PSF](../examples/expected/learn/07_psf_monoelement_1.png) | [Point spread function](../examples/learn/07_psf_monoelement.md): lateral PSF of a focused bowl, at and beyond the focus |
+| ![3-D RCA PSF](../examples/expected/learn/12_rca_psf_2.png) | [3-D PSF of a row-column probe](../examples/learn/12_rca_psf.md): each half of the probe, then their orthogonal-plane-wave sum, as see-through volumes |
 
 Full signature: [API → Reception](../api/reception.md).

@@ -101,6 +101,10 @@ record the echoes, form an image. Every result is a NumPy array with its coordin
 <td width="50%"><img src="examples/advanced/01_rca_xam_sound_sheet/expected/step3_sheet_in_3d.png" width="100%" alt="RCA probe with its xAM sheets"><br><sub><b>RCA probe integration</b> — row-column probe with its simulated XZ and YZ xAM sheets</sub></td>
 </tr>
 <tr>
+<td width="50%"><img src="examples/learn/expected/12_rca_psf_2.png" width="100%" alt="3-D PSF of a row-column probe"><br><sub><b>3-D point spread</b> — row-column probe, each half and their sum (Learn 12)</sub></td>
+<td width="50%"><img src="examples/learn/expected/11_doppler_kasai_2.png" width="100%" alt="Doppler with Kasai"><br><sub><b>Doppler</b> — velocity from the phase of beamformed IQ (Learn 11)</sub></td>
+</tr>
+<tr>
 <td colspan="2" align="center"><a href="examples/advanced/05_vector_flow_spiral/expected/step7_vector_flow.mp4"><img src="examples/advanced/05_vector_flow_spiral/expected/step7_vector_flow.gif" width="80%" alt="3-D vector flow movie"></a><br><sub><b>3-D vector flow</b> — spiral multilens probe, Hadamard-coded caps, Doppler projections fitted into velocity vectors (click for the full movie)</sub></td>
 </tr>
 </table>

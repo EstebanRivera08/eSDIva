@@ -90,6 +90,12 @@ power = (abs(blood) ** 2).mean(axis=0)                    # power Doppler
 
 ## Worked example
 
+![Doppler with Kasai](../examples/expected/learn/11_doppler_kasai_2.png)
+
+The Doppler basics on two blocks of scatterers, one moving and one still
+([Learn 11](../examples/learn/11_doppler_kasai.md)): the phase of one pixel turns from
+image to image, Kasai turns it into a velocity map, and the estimate matches the truth.
+
 <video controls muted loop playsinline preload="metadata" style="width:100%;max-width:560px;display:block;margin:0 auto">
   <source src="../examples/expected/advanced/03_flow_doppler/video1_flow.mp4" type="video/mp4">
 </video>

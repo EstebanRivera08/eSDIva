@@ -25,6 +25,52 @@ Ultrasound pressure-field simulation for arbitrary transducer geometries — fas
 
 ---
 
+## Gallery
+
+Every picture below is made by an example you can run. Click one to see its code.
+
+<div class="grid cards gallery" markdown>
+
+-   [![3-D vector flow](examples/expected/advanced/05_vector_flow_spiral/step7_vector_flow.gif)](examples/advanced/05_vector_flow_spiral.md)
+
+    **3-D vector flow** — Blood velocity vectors from a sparse spiral probe
+
+-   [![3-D B-mode volume](examples/expected/advanced/02_3d_phantom_volume/vermon_volume_3d.png)](examples/advanced/02_3d_phantom_volume.md)
+
+    **3-D B-mode volume** — A matrix probe images a phantom: RF, delay-and-sum, render
+
+-   [![Nonlinear sound sheet](examples/expected/advanced/01_rca_xam_sound_sheet/step3_sheet_in_3d.png)](examples/advanced/01_rca_xam_sound_sheet.md)
+
+    **Nonlinear sound sheet** — An xAM sheet from a row-column probe, built from linear fields
+
+-   [![Brain targeting](examples/expected/applications/brain_atlas_targeting_1.png)](examples/applications/brain_atlas_targeting.md)
+
+    **Brain targeting** — Focus a linear array on a rat-brain region (BrainGlobe)
+
+-   [![Steered plane wave](user-guide/assets/matrix_pw_3d.gif)](examples/applications/matrix_steered_pw_3d.md)
+
+    **Steered plane wave** — A matrix array steers a transient plane wave in 3-D
+
+-   [![3-D point spread](examples/expected/learn/12_rca_psf_2.png)](examples/learn/12_rca_psf.md)
+
+    **3-D point spread** — Row-column probe PSF: each half, then their sum
+
+-   [![Ultrafast Doppler](examples/expected/advanced/03_flow_doppler/bercoff_arms.png)](examples/advanced/03_flow_doppler.md)
+
+    **Ultrafast Doppler** — Colour and power Doppler with 8x fewer emissions
+
+-   [![Lens design](examples/expected/advanced/04_multilens/step1_element_fit_optimization.gif)](examples/advanced/04_multilens.md)
+
+    **Lens design** — Fit a curved cap to a measured lens directivity
+
+-   [![Lab setup from CAD](examples/expected/applications/petri_dish_setup_1.png)](examples/applications/petri_dish_setup.md)
+
+    **Lab setup from CAD** — A focused beam inside a Petri dish loaded from STL
+
+</div>
+
+---
+
 ## Install
 
 === "From PyPI"

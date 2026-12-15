@@ -412,3 +412,13 @@
 .md-nav__item--nested > .md-nav__link .md-nav__icon {
   display: none !important;
 }
+
+/* ── Gallery: equal tiles, cropped to fill ───────────────────────────────── */
+
+.md-typeset .grid.cards.gallery img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #0b0f14;
+}

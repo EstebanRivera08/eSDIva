@@ -13,6 +13,22 @@ New to notebooks? Read [Scripts or notebooks?](#notebooks) first.
 
 ## Learn — start here
 
+<div class="grid cards gallery" markdown>
+
+-   [![3-D PSF of a row-column probe](expected/learn/12_rca_psf_2.png)](learn/12_rca_psf.md)
+
+    **3-D PSF of a row-column probe**
+
+-   [![Speckle and compounding](expected/learn/10_speckle_phantom_2.png)](learn/10_speckle_phantom.md)
+
+    **Speckle and compounding**
+
+-   [![Doppler with Kasai](expected/learn/11_doppler_kasai_2.png)](learn/11_doppler_kasai.md)
+
+    **Doppler with Kasai**
+
+</div>
+
 One physical idea per script, 40–80 lines, in this order:
 
 | # | Example | You learn | Notebook | Online |
@@ -22,7 +38,7 @@ One physical idea per script, 40–80 lines, in this order:
 | 03 | [Array focusing (monochromatic)](learn/03_array_focusing_cw.md) | focal width ≈ λ·F/D | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/03_array_focusing_cw.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/03_array_focusing_cw.ipynb) |
 | 04 | [Plane vs diverging wave](learn/04_plane_vs_diverging_wave.md) | the delay law shapes the transient wavefront | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/04_plane_vs_diverging_wave.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/04_plane_vs_diverging_wave.ipynb) |
 | 05 | [Pulse-echo RF](learn/05_pulse_echo_rf.md) | channel data: one hyperbola per scatterer | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/05_pulse_echo_rf.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/05_pulse_echo_rf.ipynb) |
-| 06 | [RF to IQ](learn/06_rf_to_iq.md) | IQ demodulation: envelope and phase; why Hilbert works | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/06_rf_to_iq.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/06_rf_to_iq.ipynb) |
+| 06 | [RF to IQ](learn/06_rf_to_iq.md) | IQ demodulation: envelope and phase; why IQ halves the data | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/06_rf_to_iq.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/06_rf_to_iq.ipynb) |
 | 07 | [PSF of a single element](learn/07_psf_monoelement.md) | PSF of one focused element: move the point, not the probe | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/07_psf_monoelement.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/07_psf_monoelement.ipynb) |
 | 08 | [PSF of an array: focused lines](learn/08_psf_multielement.md) | focused lines: the array focuses, no DAS needed | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/08_psf_multielement.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/08_psf_multielement.ipynb) |
 | 09 | [Ultrafast imaging: delay-and-sum](learn/09_ultrafast_das.md) | store the channel data, rebuild the image with DAS | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/09_ultrafast_das.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/09_ultrafast_das.ipynb) |
@@ -61,6 +77,22 @@ lesson, or browse the [API reference](../api/index.md).
 
 Real setups built from the same pieces.
 
+<div class="grid cards gallery" markdown>
+
+-   [![Brain targeting](expected/applications/brain_atlas_targeting_1.png)](applications/brain_atlas_targeting.md)
+
+    **Brain targeting**
+
+-   [![Lab setup from CAD](expected/applications/petri_dish_setup_1.png)](applications/petri_dish_setup.md)
+
+    **Lab setup from CAD**
+
+-   [![Any curved element](expected/applications/custom_surface_element_1.png)](applications/custom_surface_element.md)
+
+    **Any curved element**
+
+</div>
+
 - [Brain atlas targeting](applications/brain_atlas_targeting.md): focus on a rat brain region (needs the `atlas` extra).
 - [STL lab setup](applications/petri_dish_setup.md): a focused beam inside a Petri dish loaded from CAD.
 - [Import a Field II probe](applications/import_fieldii_probe.md): reuse an `xdc_get(Th, 'rect')` export.
@@ -71,6 +103,22 @@ Real setups built from the same pieces.
 - [Sparse spiral array](applications/sparse_spiral_array.md): grating lobes of a periodic matrix vs a sparse spiral.
 
 ## Advanced case studies
+
+<div class="grid cards gallery" markdown>
+
+-   [![3-D vector flow](expected/advanced/05_vector_flow_spiral/step7_vector_flow.gif)](advanced/05_vector_flow_spiral.md)
+
+    **3-D vector flow**
+
+-   [![3-D B-mode volume](expected/advanced/02_3d_phantom_volume/vermon_volume_3d.png)](advanced/02_3d_phantom_volume.md)
+
+    **3-D B-mode volume**
+
+-   [![Nonlinear sound sheet](expected/advanced/01_rca_xam_sound_sheet/step3_sheet_in_3d.png)](advanced/01_rca_xam_sound_sheet.md)
+
+    **Nonlinear sound sheet**
+
+</div>
 
 Full studies and paper reproductions. They run for minutes to hours and assume the
 Learn tier.
