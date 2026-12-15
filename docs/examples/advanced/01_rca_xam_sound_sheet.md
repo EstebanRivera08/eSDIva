@@ -41,7 +41,7 @@ The movie shows the three pulses, the linear combination that cancels and the
 nonlinear one that survives, then each panel's RMS map:
 
 <video controls muted loop playsinline preload="metadata" style="width:100%;display:block;margin:0 auto">
-  <source src="../expected/advanced/01_rca_xam_sound_sheet/step1_xam_sequence.mp4" type="video/mp4">
+  <source src="../../expected/advanced/01_rca_xam_sound_sheet/step1_xam_sequence.mp4" type="video/mp4">
 </video>
 
 ## Step 2: how thin is the sheet, and how is it swept?

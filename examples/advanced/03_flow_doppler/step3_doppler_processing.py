@@ -1,25 +1,20 @@
 """
-Step 3 — beamform all three arms and estimate velocity with ONE estimator.
+Step 3 — beamform the three sequences and estimate velocity with one chain.
 
-The comparison is only meaningful if nothing downstream of the transmit differs,
-so every arm runs the identical chain: beamform -> `rf2iq` (analytic signal, then
-down-mix to baseband IQ) -> `wfilt` (clutter) -> `iq2doppler` (lag-one
-autocorrelation). Only the transmit differs. Results are stored for step 4.
+Only the transmit differs between the sequences, so everything after it is the same:
+beamform (Learn 09) -> RF2IQ along depth (Learn 06) -> SVD clutter filter -> echo
+centre frequency and Kasai (Learn 11). The results are stored for step 4.
 
-HOW EACH ARM IS BEAMFORMED. Conventional (A): each focused transmit lights ONE
-line, so its echoes beamform onto that line's voxel column only; its 8-emission
-packet is that column's slow time. Ultrafast (B, C): every emission lights the
-whole box, so the `N_ANGLES` angles of a frame are summed COHERENTLY by
-`das_volume` (that synthesises transmit focus everywhere) and each frame is one
-slow-time sample — compounding never crosses frames (that would average away the
-flow phase).
+How each sequence becomes a Doppler packet (K beamformed IQ images):
 
-THE CENTRE FREQUENCY MUST BE MEASURED, on the signal the ESTIMATOR processes:
-`v = c·PRF/(4π·f)·Δφ`, and `f` is the centre of the RECEIVED, beamformed echo,
-not the probe's nominal rating. The two-way chain reshapes the spectrum to ~2.45
-MHz on a 3 MHz probe, and delay-and-sum low-passes it further; measuring on the
-channel RF biased a plug-flow control to 0.955 of truth where the beamformed
-lines give 0.998. (Loupas's correction over Kasai.)
+- A, conventional: a focused transmit lights one line, so its echoes are beamformed
+  onto that line only; the 8 emissions on a line are its packet.
+- B and C, ultrafast: every emission lights the whole box. The N_ANGLES plane waves of
+  one image are summed coherently (Learn 10), and each image is one sample of slow
+  time. Images are never summed together: that would average away the flow phase.
+
+The echo centre frequency is measured on the beamformed IQ, not taken from the probe
+(Learn 11): every velocity scales as 1/f.
 
 Run with:
     uv run examples/advanced/03_flow_doppler/step3_doppler_processing.py
@@ -29,7 +24,6 @@ Run with:
 import json
 
 import numpy as np
-from doppler_tools import doppler_spectrum, max_velocity_envelope
 from step1_define_flow_phantom import (
     ARMS,
     C,
@@ -68,6 +62,26 @@ _, frame_events = compound_events(probe, 1)
 line_events = focused_events(probe, 1)  # one per line
 
 
+# %% Spectral Doppler at one gate: the velocity spectrum of one pixel's packet.
+def doppler_spectrum(iq_gate, f_echo, nfft=256):
+    """Velocity axis (m/s, ascending, + = deeper) and power spectrum (peak 1) of one
+    pixel's packet. Each scatterer in the pixel turns the phase at its own rate, so the
+    spectrum is the distribution of their velocities; zero-padding to `nfft` only
+    interpolates it onto a readable axis."""
+    spectrum = np.abs(np.fft.fft(iq_gate * np.hanning(len(iq_gate)), nfft)) ** 2
+    # Phase turn -4π·f·v_z·T/c (Learn 11): slow-time frequency -2·f·v_z/c.
+    v_axis = -np.fft.fftfreq(nfft, 1 / PRF_DOPPLER) * C / (2 * f_echo)
+    order = np.argsort(v_axis)
+    return v_axis[order], spectrum[order] / spectrum.max()
+
+
+def top_velocity(v_axis, spectrum, threshold=0.5):
+    """Fastest velocity whose power is above `threshold` x peak: the clinical peak read
+    (the mean of a laminar profile sits well below its peak). NaN if none."""
+    fast = v_axis[(v_axis > 0) & (spectrum >= threshold)]
+    return float(fast.max()) if fast.size else float("nan")
+
+
 # %% One arm: beamform, Doppler chain, then score against the known flow.
 def nearest(axis, value):
     return int(np.argmin(np.abs(axis - value)))
@@ -89,17 +103,14 @@ def gate_spectrum(iq_flow, x_mm, z_mm, ensemble, f_echo):
     of an 8-sample ensemble is mostly estimator variance), and its -6 dB top velocity."""
     gx, gz = nearest(x_mm, GATE_MM[0]), nearest(z_mm, GATE_MM[1])
     block = iq_flow[:, gx - 1 : gx + 2, gz - 3 : gz + 4].reshape(ensemble, -1)
-    spectra = [
-        doppler_spectrum(block[:, j], PRF_DOPPLER, f_echo, c=C)
-        for j in range(block.shape[1])
-    ]
+    spectra = [doppler_spectrum(block[:, j], f_echo) for j in range(block.shape[1])]
     v_axis = spectra[0][0]
     spectrum = np.mean([sp for _, sp in spectra], axis=0)
     spectrum /= spectrum.max()
     return (
         v_axis,
         spectrum,
-        max_velocity_envelope(v_axis, spectrum, threshold=0.5),
+        top_velocity(v_axis, spectrum, threshold=0.5),
         (gx, gz),
     )
 
@@ -129,7 +140,7 @@ def process_arm(arm, rf, coords):
         iq_flow, x_mm, z_mm, ensemble, f_echo
     )
 
-    # Every arm is scored over the SAME geometric lumen (not its own power mask, which
+    # Every arm is scored over the same geometric lumen (not its own power mask, which
     # would judge a less sensitive arm on its brightest voxels only). The image plane
     # cuts the vessel along a diameter, so the true mean is (2/3) of the axial peak.
     lumen, radial_mm, v_true = vessel_truth(x_mm, z_mm)
@@ -214,9 +225,9 @@ print(
 )
 
 # The resolution cell is a sizeable fraction of the lumen, so every voxel
-# averages its neighbourhood: the measured profile comes out FLATTER than the
+# averages its neighbourhood: the measured profile comes out flatter than the
 # true parabola - too slow on the axis, too fast at the wall - which pulls the
-# vessel MEAN below the truth. Measured, not assumed: a uniform scale error
+# vessel mean below the truth. Measured, not assumed: a uniform scale error
 # would give the same ratio at both radii, and it does not.
 core_r, wall_r = metrics["C"]["psf_core_ratio"], metrics["C"]["psf_wall_ratio"]
 print("The profile is flattened, not scaled:")

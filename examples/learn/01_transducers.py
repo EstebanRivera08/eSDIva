@@ -101,3 +101,6 @@ bowl = ConcaveCircularTransducer(
     diameter_mm=40.0, focus_mm=60.0, no_sub_diameter=30, frequency_Hz=FC_HZ
 )
 bowl.show()
+
+# %% [markdown]
+# **Where next.** Learn 02 shows the pressure field these apertures make.

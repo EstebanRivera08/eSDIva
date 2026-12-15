@@ -2,7 +2,7 @@
 Step 6 — two short videos built from the products steps 3 and 4 already stored.
 
 Nothing is re-simulated: `doppler_results.npz` holds the beamformed IQ for every
-slow-time sample, before AND after the wall filter, so the story is already on
+slow-time sample, before and after the wall filter, so the story is already on
 disk as a movie rather than a still.
 
     video 1  "the flow you cannot see"    B-mode -> wall filter -> colour ->
@@ -34,7 +34,6 @@ matplotlib.rcParams["animation.ffmpeg_path"] = FFMPEG
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib.animation import FFMpegWriter, FuncAnimation  # noqa: E402
-from scipy.signal import hilbert  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parents[1]))  # advanced/, for config.py.
 sys.path.insert(0, str(Path(__file__).parent))
@@ -42,6 +41,7 @@ from config import fig_folder  # noqa: E402
 from step1_define_flow_phantom import (  # noqa: E402
     ANGLES_DEG,
     C,
+    FC,
     E_SHORT,
     GRID_MM,
     IQ_FILE,
@@ -59,7 +59,7 @@ from step1_define_flow_phantom import (  # noqa: E402
     make_probe,
 )
 
-from esdiva.beamforming import das_volume  # noqa: E402
+from esdiva.beamforming import RF2IQ, das_volume  # noqa: E402
 from esdiva.io import RFDataset  # noqa: E402
 from esdiva.plotting.scene_style import ease  # noqa: E402
 
@@ -92,15 +92,13 @@ def _db(x, floor=-45.0):
 
 
 def _envelope(rf):
-    """B-mode envelope of a REAL beamformed signal, depth along the last axis.
-
-    Taking ``abs()`` of the beamformed RF is not a B-mode: the RF crosses zero
-    twice per cycle, so its magnitude comes back striped at half the wavelength
-    and reads as grain rather than speckle. The envelope is the magnitude of the
-    ANALYTIC signal, which is what the rest of the example forms (`rf2iq` runs
-    the same Hilbert transform before demodulating).
-    """
-    return np.abs(hilbert(np.asarray(rf, dtype=np.float64), axis=-1))
+    """B-mode envelope of beamformed RF images, depth along the last axis: |RF2IQ|
+    along depth (Learn 06, 09), with the same settings as the Doppler chain."""
+    z0_m = GRID_MM["z_extent"][0] * 1e-3
+    fs_depth = C / (2.0 * GRID_MM["dz"] * 1e-3)
+    return np.abs(
+        RF2IQ(np.asarray(rf, np.float64), fs_depth, FC, t0=2 * z0_m / C, numtaps=31)
+    )
 
 
 def _frame_axes(fig, extent, rect=(0.115, 0.40, 0.84, None)):
@@ -134,13 +132,13 @@ def _save(fig, update, n_frames, name):
 
 
 def _beamformed_for_video2():
-    """Beamform what each transmit ACTUALLY produced, cached to disk.
+    """Beamform what each transmit actually produced, cached to disk.
 
     Nothing here is mocked up: the conventional panel shows the real beamformed
     line that each focused transmit returned, and the ultrafast panel shows the
     real single-angle image of each plane wave and their coherent sum. Showing a
     single plane wave next to the compound is the honest way to make the point -
-    one angle alone is a poor image, and it is the SUM that synthesises a
+    one angle alone is a poor image, and it is the sum that synthesises a
     transmit focus everywhere.
     """
     cache = OUT / "video2_beamformed.npz"
@@ -416,7 +414,7 @@ def video_two():
 
     # dB on a shared reference, so the panels are comparable frame to frame:
     # a single plane wave really is dimmer and coarser than the compound.
-    # Envelope-detect FIRST, then log — and keep one shared reference so the
+    # Envelope-detect first, then log — and keep one shared reference so the
     # single-angle image is honestly dimmer than the compound rather than each
     # being auto-normalised to look equally bright.
     conv_env = _envelope(conv)
@@ -481,7 +479,7 @@ def video_two():
             im.set_data(blank)
             beam.set_alpha(0.0)
             wave.set_alpha(0.0)
-        elif f < acts[1]:  # conventional, line by line, REAL lines
+        elif f < acts[1]:  # conventional, line by line, real lines
             t = (f - acts[0]) / (acts[1] - acts[0])
             i = min(int(t * N_LINES), N_LINES - 1)
             img = blank.copy()
@@ -525,7 +523,7 @@ def video_two():
             # Sweep the wavefront through the box during each angle's dwell, so
             # it reads as a travelling emission rather than a depth marker.
             frac = (t * N_ANGLES) % 1.0
-            # A wavefront is PERPENDICULAR to the propagation direction
+            # A wavefront is perpendicular to the propagation direction
             # (sin0, cos0), so along it dz/dx = -tan(theta). With +theta the
             # far-x elements fire later, so the wavefront leans the other way.
             s_ = -np.tan(np.deg2rad(angles[i]))
@@ -579,3 +577,8 @@ if __name__ == "__main__":
     video_one()
     video_two()
     print(f"Videos written to {VIDEO_FOLDER}")
+
+# %% [markdown]
+# **Where next.** Doppler only sees the axial part of the flow, v·cos θ. Advanced study
+# `05_vector_flow_spiral` combines several beam directions to measure the full velocity
+# vector, with a sparse matrix array.

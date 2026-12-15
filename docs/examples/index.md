@@ -11,6 +11,18 @@ Every Learn lesson comes two ways: a Python **script** and a Jupyter **notebook*
 No install at all? Click **Open in Colab** and run it in your browser.
 New to notebooks? Read [Scripts or notebooks?](#notebooks) first.
 
+<div class="grid cards gallery" markdown>
+
+-   [![3-D vector flow](expected/advanced/05_vector_flow_spiral/step7_vector_flow.gif)](advanced/05_vector_flow_spiral.md)
+
+    **3-D vector flow** — blood velocity vectors from a sparse spiral probe
+
+-   [![3-D B-mode volume](expected/advanced/02_3d_phantom_volume/vermon_volume_3d.png)](advanced/02_3d_phantom_volume.md)
+
+    **3-D B-mode volume** — a 32 x 32 matrix probe images a phantom
+
+</div>
+
 ## Learn — start here
 
 One physical idea per script, 40–80 lines, in this order:
@@ -21,14 +33,17 @@ One physical idea per script, 40–80 lines, in this order:
 | 02 | [Piston & bowl (monochromatic)](learn/02_piston_and_bowl_cw.md) | near field, far field, geometric focusing | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/02_piston_and_bowl_cw.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/02_piston_and_bowl_cw.ipynb) |
 | 03 | [Array focusing (monochromatic)](learn/03_array_focusing_cw.md) | focal width ≈ λ·F/D | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/03_array_focusing_cw.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/03_array_focusing_cw.ipynb) |
 | 04 | [Plane vs diverging wave](learn/04_plane_vs_diverging_wave.md) | the delay law shapes the transient wavefront | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/04_plane_vs_diverging_wave.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/04_plane_vs_diverging_wave.ipynb) |
-| 05 | [Attenuation](learn/05_attenuation.md) | α·f^y loss with depth, and why a pulse loses less | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/05_attenuation.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/05_attenuation.ipynb) |
-| 06 | [Pulse-echo RF](learn/06_pulse_echo_rf.md) | channel data: one hyperbola per scatterer | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/06_pulse_echo_rf.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/06_pulse_echo_rf.ipynb) |
-| 07 | [Point spread function](learn/07_psf.md) | PSF = transmit beam × receive beam | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/07_psf.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/07_psf.ipynb) |
-| 08 | [B-mode, line by line](learn/08_bmode_line_by_line.md) | depth of field of a fixed focus | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/08_bmode_line_by_line.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/08_bmode_line_by_line.ipynb) |
-| 09 | [Full matrix capture](learn/09_full_matrix_capture.md) | N × N signals, reciprocity | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/09_full_matrix_capture.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/09_full_matrix_capture.ipynb) |
-| 10 | [Speckle phantom](learn/10_speckle_phantom.md) | speckle, cyst contrast | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/10_speckle_phantom.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/10_speckle_phantom.ipynb) |
-| 11 | [Grating lobes & sparse arrays](learn/11_sparse_spiral_array.md) | sin θ = λ/d, and how a spiral removes them | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/11_sparse_spiral_array.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/11_sparse_spiral_array.ipynb) |
-| 12 | [Why SDI](learn/12_why_sdi.md) | the trick inside eSDIva's SIR engine | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/12_why_sdi.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/12_why_sdi.ipynb) |
+| 05 | [Pulse-echo RF](learn/05_pulse_echo_rf.md) | channel data: one hyperbola per scatterer | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/05_pulse_echo_rf.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/05_pulse_echo_rf.ipynb) |
+| 06 | [RF to IQ](learn/06_rf_to_iq.md) | IQ demodulation: envelope and phase; why IQ halves the data | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/06_rf_to_iq.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/06_rf_to_iq.ipynb) |
+| 07 | [PSF of a single element](learn/07_psf_monoelement.md) | PSF of one focused element: move the point, not the probe | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/07_psf_monoelement.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/07_psf_monoelement.ipynb) |
+| 08 | [PSF of an array: focused lines](learn/08_psf_multielement.md) | focused lines: the array focuses, no DAS needed | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/08_psf_multielement.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/08_psf_multielement.ipynb) |
+| 09 | [Ultrafast imaging and delay-and-sum](learn/09_ultrafast_das.md) | store the channel data, rebuild the image with DAS | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/09_ultrafast_das.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/09_ultrafast_das.ipynb) |
+| 10 | [Speckle phantom](learn/10_speckle_phantom.md) | conventional vs ultrafast; coherent vs incoherent compounding | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/10_speckle_phantom.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/10_speckle_phantom.ipynb) |
+| 11 | [Doppler (Kasai)](learn/11_doppler_kasai.md) | velocity from the slow-time phase of beamformed IQ; aliasing; power Doppler | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/11_doppler_kasai.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/11_doppler_kasai.ipynb) |
+| 12 | [RCA probe PSF](learn/12_rca_psf.md) | 3-D PSF from 2·N wires: receive focus in y, compounding in x | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/12_rca_psf.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/12_rca_psf.ipynb) |
+| 13 | [Full matrix capture](learn/13_full_matrix_capture.md) | N × N signals, reciprocity | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/13_full_matrix_capture.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/13_full_matrix_capture.ipynb) |
+| 14 | [Attenuation](learn/14_attenuation.md) | α·f^y loss with depth, and why a pulse loses less | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/14_attenuation.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/14_attenuation.ipynb) |
+| 15 | [Why SDI, and Python for your project](learn/15_why_sdi_python.md) | the SDI trick, and a recap of the Python used | [download](https://github.com/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/15_why_sdi_python.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EstebanRivera08/eSDIva/blob/main/examples/learn/notebooks/15_why_sdi_python.ipynb) |
 
 ## Scripts or notebooks? { #notebooks }
 
@@ -54,17 +69,19 @@ Same code, two ways to run it. Pick the one you like.
 For the details behind each call, follow the *Docs* link at the top of every
 lesson, or browse the [API reference](../api/index.md).
 
-## Applications
+## Features
 
-Real setups built from the same pieces.
+One capability per script, built from the same pieces as the lessons.
 
-- [Brain atlas targeting](applications/brain_atlas_targeting.md): focus on a rat brain region (needs the `atlas` extra).
-- [STL lab setup](applications/petri_dish_setup.md): a focused beam inside a Petri dish loaded from CAD.
-- [Import a Field II probe](applications/import_fieldii_probe.md): reuse an `xdc_get(Th, 'rect')` export.
-- [Matrix steered plane wave (3-D)](applications/matrix_steered_pw_3d.md): 2-D steering, 3-D animation.
-- [Pitch-catch, two probes](applications/pitch_catch_two_probes.md): place probes anywhere with `aim`.
-- [Move & refocus a probe](applications/transform_and_refocus.md): delays follow the new pose.
-- [Custom curved element](applications/custom_surface_element.md): any `z(r)` surface, and how fine to tile it.
+- [Brain atlas targeting](features/brain_atlas_targeting.md): focus on a rat brain region (needs the `atlas` extra).
+- [STL lab setup](features/petri_dish_setup.md): a focused beam inside a Petri dish loaded from CAD.
+- [Import a Field II probe](features/import_fieldii_probe.md): reuse an `xdc_get(Th, 'rect')` export.
+- [Matrix steered plane wave (3-D)](features/matrix_steered_pw_3d.md): 2-D steering, 3-D animation.
+- [Pitch-catch, two probes](features/pitch_catch_two_probes.md): place probes anywhere with `aim`.
+- [Move & refocus a probe](features/transform_and_refocus.md): delays follow the new pose.
+- [Custom curved element](features/custom_surface_element.md): an aspheric cap; radial vs cartesian tiling.
+- [Any elevation lens](features/elevation_lens_profile.md): a cubic lens z(y) on a linear array widens and tilts the beam, as lenses do in the multilens probe.
+- [Sparse spiral array](features/sparse_spiral_array.md): grating lobes of a periodic matrix vs a sparse spiral.
 
 ## Advanced case studies
 

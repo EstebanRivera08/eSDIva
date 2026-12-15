@@ -19,10 +19,14 @@ uv run examples/advanced/02_3d_phantom_volume/step4_beamforming.py           # s
 uv run examples/advanced/02_3d_phantom_volume/step5_visualize_volume.py      # seconds
 ```
 
-Step 1 is the parameter file the other steps import. Step 3 saves the RF to
+Step 1 is the parameter file the other steps import. Its default scenario, `vermon`, is
+the laptop run (about 3 minutes in all, the figures below); `zeus5` and `zeus10`
+(`SCENARIO=zeus5`) are the desktop runs, a larger probe and hours of simulation. Step 3 saves the RF to
 `out/vermon/RF/` (a stopped run resumes, a changed setup is refused); step 4 saves the
 beamformed volume to `out/vermon/IQ/`, which step 5 reads. The 3-D scenes share their
 look through `helpers.py`.
+
+**Before you start.** This study builds on diverging waves (Learn 04), IQ (Learn 06), delay-and-sum (Learn 09) and coherent compounding (Learn 10). The `learn/` lessons explain each idea from scratch.
 
 ## Step 1: the probe, the phantom and the transmits
 
@@ -60,11 +64,11 @@ a time and saves each to disk. Every element records every transmit: 25 × 1024 
 
 ## Step 4: beamform, add up, measure
 
-**How is the volume formed?** `das_volume` beamforms each transmit on its own: for every
-voxel it adds each element's echo at the round-trip time, transmit source → voxel →
-element. Each transmit is described by its virtual source (`virtual_source_mm`; a plane
-wave would use `angles_deg` instead). The 25 beamformed volumes are summed *with their
-phase* (as complex IQ), which builds a sharp focus everywhere. A gain that depends only
+**How is the volume formed?** `das_volume` beamforms each transmit on its own (Learn 09,
+in 3-D). Each transmit is described by its virtual source (`virtual_source_mm`; a plane
+wave would use `angles_deg` instead). The 25 beamformed volumes are summed coherently
+(Learn 10), which builds a sharp focus everywhere, and `RF2IQ` along depth gives the
+envelope (Learn 06). A gain that depends only
 on depth, taken from the speckle, evens out the brightness, and 30 dB of grey shows it.
 
 **Is it right?** Step 4 measures each target against the speckle around it:
@@ -74,7 +78,7 @@ on depth, taken from the speckle, evens out the brightness, and 30 dB of grey sh
 | Empty cyst | −16.3 dB | no echo at all |
 | x4 tube / x4 tube below the cyst | +14.0 / +10.4 dB | +12 dB |
 | x4 sphere, off the central plane | +10.8 dB | +12 dB |
-| Speckle mean / SD | 1.74 | 1.91 (fully developed speckle) |
+| Speckle mean / SD | 1.75 | 1.91 (fully developed speckle) |
 | Wire width across the beam (z = 11 / 15 / 19 mm) | 0.80 / 1.10 / 1.40 mm | |
 
 ![step 4: B-mode in three planes](../expected/advanced/02_3d_phantom_volume/vermon_bmode.png)
@@ -100,7 +104,7 @@ of the bright targets in gold.
   width grows with depth (0.8 → 1.4 mm) because the fixed probe sees deeper points under
   a smaller angle.
 - The speckle is grainy everywhere but its statistics are close to the textbook value
-  (1.74 against 1.91): enough scatterers per cell to trust the contrast numbers.
+  (1.75 against 1.91): enough scatterers per cell to trust the contrast numbers.
 - In the 3-D volume, the bright targets glow and the cyst is simply missing: you are
   looking at the same data as the slices, from the outside.
 - Try it: in step 1, remove the outer ring of virtual sources (keep the first 9) and run

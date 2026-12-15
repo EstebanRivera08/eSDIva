@@ -14,6 +14,8 @@ uv run examples/advanced/01_rca_xam_sound_sheet/step3_sheet_in_3d.py     # secon
 Step 1 holds the probe, the X-wave and the three pulses; steps 2 and 3 import them.
 The movie code lives in `helpers.py`.
 
+**Before you start.** This study builds on the RCA probe of Learn 12 (`12_rca_psf.py`) and the plane waves of Learn 04. The `learn/` lessons explain each idea from scratch.
+
 ## Step 1: the probe and the three pulses
 
 **What is a row-column probe?** N column bars crossed with N row bars on one face:

@@ -15,7 +15,7 @@ A sketch in about 20 s, not a timed replay:
    place, next to the true flow in white; then a short turn around the vessel.
 
 Nothing is simulated here: the positions come from the phantom of step 1 and the
-vectors from out/<MACHINE>/ladder.pkl, written by step 5. The waves are drawn, not
+vectors from out/<machine>/ladder.pkl, written by step 5. The waves are drawn, not
 computed: each is a spherical cap of the cap beam (+-33 degrees) growing at c.
 
     uv run examples/advanced/05_vector_flow_spiral/step7_video.py
@@ -335,3 +335,7 @@ if __name__ == "__main__":
     scene_turn(movie)
     movie.scene.close()
     print(f"saved {path}")
+
+# %% [markdown]
+# **Where next.** Change `MACHINE` in `settings.py`, or one design of step 5, and rerun
+# steps 3 to 6 to see what it changes.

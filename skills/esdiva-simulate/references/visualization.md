@@ -97,6 +97,13 @@ it returns is then spent and anything you add to it afterwards never appears. To
 (a second field, the transducer, a marker), leave `show_fig=False` (the default), add
 with the `add_*` helpers above, and call `show()` yourself at the end.
 
+**Volume rendering (`plotter.add_volume`): always pass `mapper="smart"`.** The default
+mapper on thin or finely sampled volumes (a PSF a few hundred µm thick) draws false
+curved "layers" — slicing artefacts, not data. `mapper="smart"` renders them smoothly.
+For a PSF: clamp the data to a dB floor (e.g. `np.maximum(db, -25)`), `clim=(-25, 0)`,
+`cmap="jet"`, `opacity="linear"` (the floor is fully transparent), and an explicit
+`camera_position` (see `examples/learn/12_rca_psf.py`).
+
 ## Dark scene style (renders and movies)
 
 A dark look for 3-D figures and movies: dark blue-grey gradient, light text, smoothed

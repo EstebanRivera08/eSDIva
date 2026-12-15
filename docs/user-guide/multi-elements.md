@@ -110,6 +110,14 @@ takes both (and now a signed, convex `elevation_focus_mm` too). One such element
 its own is an `ElevationProfileTransducer`. A free profile has no single focus, so
 `elevation_focus_depth_mm` returns `nan`.
 
+A lens can also *diverge*: a convex face, e.g. `lambda y: -y**2 / 10`, spreads the
+elevation beam so one transmit covers a thick volume instead of a slice, the idea of
+the multilens probe. Any polynomial works; a cubic one widens and tilts the beam at
+once. Worked example:
+[Any elevation lens](../examples/features/elevation_lens_profile.md).
+
+![Elevation beams: flat, converging, cubic](../examples/expected/features/elevation_lens_profile_2.png)
+
 ## Row-column addressed (RCA) probe
 
 An RCA crosses N long "column" bars with N "row" bars on one face: 2N channels for

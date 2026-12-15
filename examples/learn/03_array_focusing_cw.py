@@ -36,6 +36,11 @@ tx = LinearArrayTransducer(
 )
 tx.compute_delays(focus_mm=FOCUS_MM)
 tx.compute_apodization(focus_mm=FOCUS_MM, FoverD=F_OVER_D)
+# Each element's delay and weight, drawn on the probe (rotate the 3-D view).
+tx.show(
+    scalars="Delays"
+)  # Outer elements fire first: their path to the focus is longer.
+tx.show(scalars="Apodization")  # F/D = 2: only the central 15 mm is active.
 
 # %% [markdown]
 # Same recipe as Learn 02: field points → `Emission(...)` → `p, coords`.
@@ -65,3 +70,6 @@ print(f"Prediction lambda*F/D:             {wavelength_mm * F_OVER_D:.2f} mm")
 plot2D_pressure_slices(
     p, coords=coords, db_scale=True, title="Focused linear array (dB)"
 )
+
+# %% [markdown]
+# **Where next.** Learn 04 uses delays to shape whole wavefronts: plane and diverging waves.

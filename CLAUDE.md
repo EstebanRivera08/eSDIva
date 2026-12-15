@@ -66,7 +66,7 @@ for `hsir/` edits, `just regen-golden`, `just api-map`, file deletion, commit an
 uv sync                # install + sync venv
 uv run <script.py>     # run a script
 just test              # tests with coverage (alias: just t)
-just test-examples     # every examples/learn + applications script, headless
+just test-examples     # every examples/learn + features script, headless
 just pre-commit        # ruff, ruff-format, ty, codespell, numpydoc (alias: just pc)
 just docs              # build docs → site/   (just serve-docs: hot reload)
 just regen-golden      # ASK FIRST — only after an approved numerical change

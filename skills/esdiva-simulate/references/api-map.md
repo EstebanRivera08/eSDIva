@@ -70,13 +70,13 @@ Pulse-echo RF by direct two-way SIR convolution (Jensen's model). `src/esdiva/re
 
 ### `ReceptionBase`
 
-Shared state + public API for `Reception` and `ReceptionConventional`. `src/esdiva/reception/base.py:103`
+Shared state + public API for `Reception` and `ReceptionConventional`. `src/esdiva/reception/base.py:106`
 
-  - `.set(name: str, value)` — Update a simulation parameter at runtime. `src/esdiva/reception/base.py:205`
-  - `.show(scatterer_positions_mm=None, amplitudes=None, *, TX_color='Delays', RX_color='Delays', TX_show_edges=False, RX_show_edges=False, TX_kwargs=None, RX_kwargs=None, window_size=(900, 700), notebook=None, jupyter_backend=None, legend=True, scale=1.0, save_path=None, off_screen=None, return_plotter=False, db_scale=True, **kwargs)` — Interactive 3-D preview of the pulse-echo setup (TX, RX, scatterers). `src/esdiva/reception/base.py:559`
-  - `.sequence_rf(scatterer_positions_mm, amplitudes, tx_events, *, downsampling=None, out_path=None, checkpoint_chunks=1)` — Pulse-echo RF for a sequence of TX events (emission basis: PW/DW/...). `src/esdiva/reception/base.py:819`
-  - `.synthetic_aperture_rf(scatterer_positions_mm, amplitudes=None, *, tx_groups='element', decimation=10, out_path=None, countdown=True, checkpoint_chunks=1)` — Synthetic-aperture RF: each TX element/group fires alone, all RX record. `src/esdiva/reception/base.py:1266`
-  - `.scan_focusline(focus_mm, scatterer_positions_mm, amplitudes=None, *, FoverD=None, apodization_type=None, rx_FoverD=None, rx_apodization_type=None, output='envelope', downsampling=None)` — One conventional focused scan line (Field II ``calc_scat`` match). `src/esdiva/reception/base.py:1380`
+  - `.set(name: str, value)` — Update a simulation parameter at runtime. `src/esdiva/reception/base.py:208`
+  - `.show(scatterer_positions_mm=None, amplitudes=None, *, TX_color='Delays', RX_color='Delays', TX_show_edges=False, RX_show_edges=False, TX_kwargs=None, RX_kwargs=None, window_size=(900, 700), notebook=None, jupyter_backend=None, legend=True, scale=1.0, save_path=None, off_screen=None, return_plotter=False, db_scale=True, **kwargs)` — Interactive 3-D preview of the pulse-echo setup (TX, RX, scatterers). `src/esdiva/reception/base.py:562`
+  - `.sequence_rf(scatterer_positions_mm, amplitudes, tx_events, *, downsampling=None, out_path=None, checkpoint_chunks=1)` — Pulse-echo RF for a sequence of TX events (emission basis: PW/DW/...). `src/esdiva/reception/base.py:822`
+  - `.synthetic_aperture_rf(scatterer_positions_mm, amplitudes=None, *, tx_groups='element', decimation=10, out_path=None, countdown=True, checkpoint_chunks=1)` — Synthetic-aperture RF: each TX element/group fires alone, all RX record. `src/esdiva/reception/base.py:1269`
+  - `.scan_focusline(focus_mm, scatterer_positions_mm, amplitudes=None, *, FoverD=None, apodization_type=None, rx_FoverD=None, rx_apodization_type=None, output='envelope', downsampling=None)` — One conventional focused scan line (Field II ``calc_scat`` match). `src/esdiva/reception/base.py:1383`
 
 
 ## Transducers
@@ -100,23 +100,23 @@ Abstract base class for all transducer types. `src/esdiva/transducers/base.py:41
   - `.baffle` (property) — Baffle around the aperture: ``"rigid"`` (default) or ``"soft"``.
   - `.excitation` (property) — Excitation pulse for this transducer.
   - `.compute_delays(focus_mm=None, *, angle_steering_deg=None, c: Optional[float] = None, inplace: bool = True, plot: bool = False) -> numpy.ndarray` — Compute per-element time delays for electronic focusing or plane-wave steering. `src/esdiva/transducers/base.py:487`
-  - `.compute_apodization(focus_mm=None, *, FoverD: Optional[float] = None, apodization_type: Optional[str] = None, plot: bool = False, inplace: bool = True) -> numpy.ndarray` — Return uniform full-aperture apodization (all ones). `src/esdiva/transducers/base.py:594`
-  - `.set_apodization(weights: numpy.ndarray) -> None` — Set per-element apodization weights directly. `src/esdiva/transducers/base.py:648`
-  - `.set_delays(delays: numpy.ndarray) -> None` — Set per-element delays directly (normalised so minimum = 0). `src/esdiva/transducers/base.py:658`
-  - `.set_impulse_response(ir: Optional[numpy.ndarray]) -> None` — Set the transducers impulse response. `src/esdiva/transducers/base.py:669`
-  - `.set_excitation(exc: Optional[numpy.ndarray]) -> None` — Set the transducers excitation pulse. `src/esdiva/transducers/base.py:680`
-  - `.get_mesh() -> pyvista.core.pointset.PolyData` — Build a PyVista surface mesh of the transducer. `src/esdiva/transducers/base.py:691`
-  - `.show(*, window_size: Tuple[int, int] = (800, 600), scalars: str = 'Apodization', notebook: Optional[bool] = None, jupyter_backend: Optional[str] = None, colorbar_title: Optional[str] = None, **kwargs) -> None` — Interactive 3-D visualisation of the transducer surface. `src/esdiva/transducers/base.py:708`
-  - `.add_to_plotter(plotter: pyvista.plotting.plotter.Plotter, *, scalars: str = 'Apodization', colorbar_title: Optional[str] = None, shift_mm: Optional[numpy.ndarray] = None, **kwargs) -> None` — Add the transducer surface, coloured by apodization or delays, to a scene. `src/esdiva/transducers/base.py:743`
-  - `.plot_apodization(apodization: Optional[numpy.ndarray] = None, *, figsize: Tuple[int, int] = (6, 5), ax=None)` — Plot apodization weights as a line/stem chart. `src/esdiva/transducers/base.py:822`
-  - `.plot_delays(delays: Optional[numpy.ndarray] = None, *, figsize: Tuple[int, int] = (6, 5), ax=None)` — Plot per-element delays in microseconds. `src/esdiva/transducers/base.py:873`
-  - `.plot_delays_apodization(figsize: Tuple[int, int] = (10, 4)) -> None` — Side-by-side delay and apodization plot. `src/esdiva/transducers/base.py:922`
-  - `.transform(T_matrix) -> None` — Rigidly move the aperture in space (rotation then translation). `src/esdiva/transducers/base.py:937`
-  - `.aim(position_mm, target_mm, roll_deg: float = 0.0) -> None` — Place the aperture at `position_mm` with its beam axis pointing at `target_mm`. `src/esdiva/transducers/base.py:1002`
-  - `.clean() -> None` — Release cached geometry arrays to free memory. `src/esdiva/transducers/base.py:1036`
-  - `.copy() -> 'TransducerBase'` — Return a deep copy of this transducer, including all state and cached geometry. `src/esdiva/transducers/base.py:1045`
-  - `.get_state_dict() -> Dict[str, Any]` — Return a snapshot of the current apodization / delay state. `src/esdiva/transducers/base.py:1056`
-  - `.set_state_dict(state: Dict[str, Any]) -> None` — Restore apodization / delay state from a dictionary. `src/esdiva/transducers/base.py:1071`
+  - `.compute_apodization(focus_mm=None, *, FoverD: Optional[float] = None, apodization_type: Optional[str] = None, plot: bool = False, inplace: bool = True) -> numpy.ndarray` — Return uniform full-aperture apodization (all ones). `src/esdiva/transducers/base.py:599`
+  - `.set_apodization(weights: numpy.ndarray) -> None` — Set per-element apodization weights directly. `src/esdiva/transducers/base.py:653`
+  - `.set_delays(delays: numpy.ndarray) -> None` — Set per-element delays directly (normalised so minimum = 0). `src/esdiva/transducers/base.py:663`
+  - `.set_impulse_response(ir: Optional[numpy.ndarray]) -> None` — Set the transducers impulse response. `src/esdiva/transducers/base.py:674`
+  - `.set_excitation(exc: Optional[numpy.ndarray]) -> None` — Set the transducers excitation pulse. `src/esdiva/transducers/base.py:685`
+  - `.get_mesh() -> pyvista.core.pointset.PolyData` — Build a PyVista surface mesh of the transducer. `src/esdiva/transducers/base.py:696`
+  - `.show(*, window_size: Tuple[int, int] = (800, 600), scalars: str = 'Apodization', notebook: Optional[bool] = None, jupyter_backend: Optional[str] = None, colorbar_title: Optional[str] = None, **kwargs) -> None` — Interactive 3-D visualisation of the transducer surface. `src/esdiva/transducers/base.py:713`
+  - `.add_to_plotter(plotter: pyvista.plotting.plotter.Plotter, *, scalars: str = 'Apodization', colorbar_title: Optional[str] = None, shift_mm: Optional[numpy.ndarray] = None, **kwargs) -> None` — Add the transducer surface, coloured by apodization or delays, to a scene. `src/esdiva/transducers/base.py:748`
+  - `.plot_apodization(apodization: Optional[numpy.ndarray] = None, *, figsize: Tuple[int, int] = (6, 5), ax=None)` — Plot apodization weights as a line/stem chart. `src/esdiva/transducers/base.py:827`
+  - `.plot_delays(delays: Optional[numpy.ndarray] = None, *, figsize: Tuple[int, int] = (6, 5), ax=None)` — Plot per-element delays in microseconds. `src/esdiva/transducers/base.py:878`
+  - `.plot_delays_apodization(figsize: Tuple[int, int] = (10, 4)) -> None` — Side-by-side delay and apodization plot. `src/esdiva/transducers/base.py:927`
+  - `.transform(T_matrix) -> None` — Rigidly move the aperture in space (rotation then translation). `src/esdiva/transducers/base.py:942`
+  - `.aim(position_mm, target_mm, roll_deg: float = 0.0) -> None` — Place the aperture at `position_mm` with its beam axis pointing at `target_mm`. `src/esdiva/transducers/base.py:1009`
+  - `.clean() -> None` — Release cached geometry arrays to free memory. `src/esdiva/transducers/base.py:1043`
+  - `.copy() -> 'TransducerBase'` — Return a deep copy of this transducer, including all state and cached geometry. `src/esdiva/transducers/base.py:1053`
+  - `.get_state_dict() -> Dict[str, Any]` — Return a snapshot of the current apodization / delay state. `src/esdiva/transducers/base.py:1064`
+  - `.set_state_dict(state: Dict[str, Any]) -> None` — Restore apodization / delay state from a dictionary. `src/esdiva/transducers/base.py:1079`
 
 ### `LinearArrayTransducer`
 
@@ -264,10 +264,15 @@ A scalar volume (pressure, PSF, envelope, ...) that can be moved, drawn and comb
 
 ## Beamforming
 
+- `IQ2RF(iq: numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]], fs: float, fc: float, *, t0: float = 0.0, axis: int = -1) -> numpy.ndarray[typing.Any, numpy.dtype[numpy.floating]]` — Up-mix baseband IQ back to real RF: RF(t) = Re{IQ(t) · e^(+j 2π fc t)}. `src/esdiva/beamforming/iq.py:108`
+- `RF2IQ(rf: numpy.ndarray[typing.Any, numpy.dtype[numpy.floating]], fs: float, fc: float, *, t0: float = 0.0, decimation: int = 1, numtaps: int = 101, axis: int = -1) -> numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]]` — Demodulate real RF to complex baseband IQ: mix, low-pass, decimate. `src/esdiva/beamforming/iq.py:17`
 - `DAS_focused_scanline(rf: 'npt.NDArray[np.floating]', coords: 'dict', rx, focus_mm: 'list[float]', c: 'float' = 1540.0) -> 'npt.NDArray[np.float32]'` — Delay-and-sum beamformer for a single focused scanline. `src/esdiva/beamforming/das.py:12`
 - `das_rca_volume(rf: 'npt.NDArray[np.floating]', coords: 'dict', *, angles_deg, tx_centers_mm, rx_centers_mm, rx_length_mm: 'float', grid_mm: 'dict', c: 'float' = 1540.0, fnum: 'float' = 1.0, rx_apodization: 'str' = 'hann', t_offset_s: 'float' = 0.0) -> 'tuple[npt.NDArray[np.float32], dict]'` — 3-D delay-and-sum for a row-column (RCA) plane-wave sequence. `src/esdiva/beamforming/das.py:151`
-- `das_volume(rf: 'npt.NDArray[np.floating]', coords: 'dict', tx_events: 'list[dict]', transducer, grid_mm: 'dict', *, c: 'float' = 1540.0, fnum: 'float' = 1.0, rx_apodization: 'str' = 'hann', t_offset_s: 'float' = 0.0, coherence_weight: 'bool' = False) -> 'tuple[npt.NDArray[np.float32], dict]'` — 3-D delay-and-sum for any transmission basis (TX aperture = RX aperture). `src/esdiva/beamforming/das.py:391`
-- `envelope_db(rf: 'npt.NDArray[np.floating]', vmin: 'float | None' = None) -> 'npt.NDArray[np.float64]'` — Compute log-compressed Hilbert envelope. `src/esdiva/beamforming/das.py:585`
+- `das_volume(rf: 'npt.NDArray[np.floating]', coords: 'dict', tx_events: 'list[dict]', transducer, grid_mm: 'dict', *, c: 'float' = 1540.0, fnum: 'float' = 1.0, rx_apodization: 'str' = 'hann', t_offset_s: 'float' = 0.0, coherence_weight: 'bool' = False) -> 'tuple[npt.NDArray[np.float32], dict]'` — 3-D delay-and-sum for any transmission basis (TX aperture = RX aperture). `src/esdiva/beamforming/das.py:393`
+- `echo_center_frequency(iq: numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]], fs: float, *, fc: float = 0.0, axis: int = -1) -> float` — Mean frequency of an echo, from the phase step between neighbouring samples. `src/esdiva/beamforming/doppler.py:65`
+- `envelope_db(rf: 'npt.NDArray[np.floating]', vmin: 'float | None' = None) -> 'npt.NDArray[np.float64]'` — Compute log-compressed Hilbert envelope. `src/esdiva/beamforming/das.py:587`
+- `kasai_velocity(iq: numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]], prf: float, f_echo: float, *, c: float = 1540.0, axis: int = 0) -> numpy.ndarray[typing.Any, numpy.dtype[numpy.floating]]` — Colour Doppler: axial velocity per pixel from the phase turn between images (Kasai et al., 1985). `src/esdiva/beamforming/doppler.py:107`
+- `svd_clutter_filter(iq: numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]], n_tissue: int, *, axis: int = 0) -> numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]]` — Remove the tissue from the beamformed IQ images of a Doppler packet (SVD filter). `src/esdiva/beamforming/doppler.py:13`
 
 ## RF storage and export
 

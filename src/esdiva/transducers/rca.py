@@ -154,6 +154,7 @@ class RowColumnAddressedTransducer:
         # Distinct colormaps tell the two bar sets apart at a glance.
         cmaps = {"Apodization": ("cool", "winter"), "Delays": ("gnuplot", "rainbow")}
         cmap_cols, cmap_rows = cmaps[scalars]
+        needs_legend = False
         for array, shift, user_kwargs, x_bar, cmap in (
             (self.columns, None, kwargs_columns, 0.8, cmap_cols),
             (self.rows, shift_mm, kwargs_rows, 0.1, cmap_rows),
@@ -169,12 +170,19 @@ class RowColumnAddressedTransducer:
                 },
                 **(user_kwargs or {}),
             }
+            # Uniform values (e.g. the idle array's all-zero delays) carry no
+            # information: paint them flat instead of a meaningless 0-1 bar.
+            values = array.delays if scalars == "Delays" else array.apodization
+            if np.ptp(values) == 0 and "color" not in kwargs:
+                kwargs["color"] = "lightgray"
+                kwargs["label"] = f"{array.name} (uniform {title.lower()})"
             # A solid colour has no scalar bar, so name it in a legend instead.
             if "color" in kwargs:
                 kwargs.setdefault("label", array.name)
+                needs_legend = True
             array.add_to_plotter(plotter, scalars=scalars, shift_mm=shift, **kwargs)
 
-        if any("color" in (kw or {}) for kw in (kwargs_columns, kwargs_rows)):
+        if needs_legend:  # Some array was drawn in a solid colour.
             plotter.add_legend(
                 bcolor="white", face="rectangle", size=(0.25, 0.1), loc="upper center"
             )

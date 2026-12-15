@@ -55,3 +55,6 @@ for name, tx in [("Flat piston", piston), ("Spherical bowl (R = 60 mm)", bowl)]:
     sim = Emission(tx, c=C, monochromatic=True)
     p, coords = sim(XZ_PLANE)  # p = |P| in Pa, shape (Nx, Ny, Nz).
     plot2D_pressure_slices(p / p.max(), coords=coords, db_scale=False, title=name)
+
+# %% [markdown]
+# **Where next.** Learn 03 focuses an array electronically, with delays instead of a curved shape.

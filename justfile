@@ -27,13 +27,13 @@ clean-graphify:
 test:
     uv run pytest tests/
 
-# Run every learn/ and applications/ example headless (slow; checks they still run end to end).
+# Run every learn/ and features/ example headless (slow; checks they still run end to end).
 test-examples:
     uv run pytest tests/regression/test_examples.py -m examples
 
-# Regenerate the learn/ and applications/ expected figures headless (writes each tier's expected/).
+# Regenerate the learn/ and features/ expected figures headless (writes each tier's expected/).
 figures:
-    $env:ESDIVA_UPDATE_EXPECTED = "1"; Get-ChildItem examples/learn, examples/applications -Filter "*.py" | ForEach-Object { uv run python tests/regression/headless.py $_.FullName }
+    $env:ESDIVA_UPDATE_EXPECTED = "1"; Get-ChildItem examples/learn, examples/features -Filter "*.py" | ForEach-Object { uv run python tests/regression/headless.py $_.FullName }
 
 # Regenerate the golden reference values — only after an intentional numerical change.
 regen-golden:

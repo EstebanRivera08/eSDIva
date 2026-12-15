@@ -22,10 +22,15 @@ Framework: **Zensical** (MkDocs-based). Config: `zensical.toml` (root). Pages un
 by creating `docs/<section>/newpage.md` and adding it to `nav` in `zensical.toml`.
 Page frontmatter sets the nav icon (`icon: lucide/<name>`). Theme/palette configured
 under `[project.theme]`. Example figures live next to their script in `expected/`
-(`examples/learn/expected/07_psf_1.png`, `examples/advanced/<study>/expected/`),
+(`examples/learn/expected/07_psf_monoelement_1.png`, `examples/advanced/<study>/expected/`),
 named after the script; `scripts/sync_example_figures.py` (run by `just docs`/
 `serve-docs` and CI) copies them to the gitignored `docs/examples/expected/`, which
-docs pages link to. Running an example never writes `expected/` — only
+docs pages link to.
+Every page is built into its own folder (`page.md` -> `page/index.html`): Markdown
+image links are rewritten for that, **raw HTML is not**. A `<video><source src=...>` or
+`<img src=...>` in a docs page needs one extra `../` (from
+`docs/examples/advanced/x.md`: `src="../../expected/advanced/x/movie.mp4"`), or the
+video silently shows nothing. Running an example never writes `expected/` — only
 `ESDIVA_UPDATE_EXPECTED=1` / `just figures`. User-guide-only images: `docs/user-guide/assets/`.
 Learn notebooks (`examples/learn/notebooks/*.ipynb`, with Colab badges) are GENERATED from
 the learn scripts (`just notebooks` → `scripts/gen_learn_notebooks.py`); never edit them by

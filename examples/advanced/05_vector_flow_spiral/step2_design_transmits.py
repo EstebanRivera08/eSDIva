@@ -19,7 +19,7 @@ Four questions decide the transmit sequence of a vector-flow study.
 3. Fired how? Coherently compounded into one image (the caps' signals add: more SNR, one angle), one
    by one (one angle per cap, each at single-cap SNR), or Hadamard-coded (Tiran et al.,
    Phys. Med. Biol. 2015): every cap fires at every emission with a +1 or -1 sign, and
-   the single-cap images are decoded afterwards. That gives one angle per cap AND
+   the single-cap images are decoded afterwards. That gives one angle per cap and
    sqrt(n) more SNR, as long as the blood barely moves during the n emissions.
 4. Could caps fire together, as one bigger source? The group is delayed so its waves
    seem to leave from one point behind it. Each cap still sends its own spherical
@@ -37,7 +37,6 @@ from typing import NamedTuple
 
 import numpy as np
 from scipy.linalg import hadamard
-from scipy.signal import hilbert
 
 from settings import PACKET
 from step1_probe_and_phantom import (
@@ -50,6 +49,7 @@ from step1_probe_and_phantom import (
     VIRTUAL_SOURCE_DEPTH_MM,
     C,
     beamform,
+    envelope,
     central_caps,
     diverging_transmits,
     make_simulator,
@@ -158,7 +158,7 @@ def point_image(events):
     grid |= {"dx": 0.2, "dy": 0.5, "dz": 0.05}
     probe = probe_at_virtual_sources(positions)
     volume, axes = beamform(rf, coords, events, probe, grid)
-    return axes["x_mm"], axes["z_mm"], np.abs(hilbert(volume, axis=-1)).max(axis=1)
+    return axes["x_mm"], axes["z_mm"], envelope(volume, axes).max(axis=1)
 
 
 def fired_together(group):

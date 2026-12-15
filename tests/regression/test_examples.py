@@ -1,4 +1,4 @@
-"""Every `learn/` and `applications/` example must still run end to end.
+"""Every `learn/` and `features/` example must still run end to end.
 
 Opt-in: ``just test-examples``. Examples are documentation that executes; an API change
 must break them here, not in a user's hands. Each runs through `headless.py` (every
@@ -22,7 +22,7 @@ ENV = {**os.environ, "ESDIVA_UPDATE_EXPECTED": "0"}
 @pytest.mark.examples
 @pytest.mark.parametrize(
     "script",
-    sorted([*EXAMPLES.glob("learn/*.py"), *EXAMPLES.glob("applications/*.py")]),
+    sorted([*EXAMPLES.glob("learn/*.py"), *EXAMPLES.glob("features/*.py")]),
     ids=lambda p: f"{p.parent.name}/{p.stem}",
 )
 def test_example_runs(script):

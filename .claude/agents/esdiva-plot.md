@@ -80,6 +80,13 @@ power.add_to(pl)
 - Transient `(Nt,…)`: pick a frame with `to_mesh(time_index=…)`; a whole series is not
   one thing in space.
 
+## Volume rendering — always `mapper="smart"`
+Every `plotter.add_volume(...)` call passes `mapper="smart"`. The default mapper draws
+false curved "layers" on thin or finely sampled volumes (a PSF a few hundred µm thick):
+slicing artefacts, not data. For a PSF: clamp to a dB floor (`np.maximum(db, -25)`),
+`clim=(-25, 0)`, `cmap="jet"`, `opacity="linear"`, explicit `camera_position`
+(`examples/learn/12_rca_psf.py`).
+
 ## Style
 Match the figure to the target; say which backend and why. Hand physics "why does it
 look like this" questions to the physics expert and script-building to the simulation

@@ -1,25 +1,21 @@
 """
-Step 4 — beamform each transmit event to IQ, compound coherently, measure.
+Step 4 — beamform each transmit, compound coherently, measure.
 
-The standard volumetric pipeline:
+The pipeline of Learn 09-10, in 3-D:
 
-1. Delay-and-sum per event with `das_volume`. The transmit wavefront (here a diverging
-   wave) is recovered from the event's own delays and virtual source; every voxel reads
-   its aligned sample from every channel. Receive aperture: full width, rect. The ~1
-   lambda elements already taper the aperture through their directivity (an edge element
-   sees a mid-depth voxel at ~30 deg and weighs x0.6), so a Hann window on top tapers
-   twice and doubles the PSF (measured: 0.98 mm vs 0.52 mm on the ZeUS).
-2. IQ per event: the analytic signal along depth (Hilbert transform); its magnitude is
-   the envelope.
-3. Coherent compounding: the per-event IQ volumes are added as complex numbers. True
-   echoes add in phase; the tilt-dependent transmit fringes average down as 1 / N.
-4. Time-gain compensation (`depth_gain` of step 1), then a 30 dB log display.
+1. Delay-and-sum per diverging wave with `das_volume` (Learn 09). Receive aperture: full
+   width, rect. The ~1 wavelength elements already taper the aperture through their
+   directivity, so a Hann window on top tapers twice and widens the PSF (measured on the
+   ZeUS: 0.98 mm with Hann, 0.52 mm with rect).
+2. Coherent compounding: the per-transmit RF volumes are added (Learn 10).
+3. IQ along depth with `RF2IQ` (Learn 06); its magnitude is the envelope.
+4. Depth gain (`depth_gain` of step 1), then a 30 dB log display.
 
 Outputs: the compounded IQ volume and its axes in ``out/<scenario>/IQ/`` (step 5 reads
-it, nothing is beamformed twice), contrast / speckle / wire-width metrics (printed and
-in ``out/<scenario>/metrics.json``), and two figures.
+it), contrast, speckle and wire-width metrics (printed and in
+``out/<scenario>/metrics.json``), and two figures.
 
-Run with (pick the scenario in step 1 or via the SCENARIO env var):
+Run with (pick the scenario in step 1 or with the scenario environment variable):
     uv run examples/advanced/02_3d_phantom_volume/step4_beamforming.py
 """
 
@@ -31,7 +27,6 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy.signal import hilbert
 
 sys.path.insert(0, str(Path(__file__).parents[1]))  # advanced/, for config.py.
 sys.path.insert(0, str(Path(__file__).parent))
@@ -50,7 +45,7 @@ from step1_define_phantom_TX_RX import (
     phantom_map,
 )
 
-from esdiva.beamforming import das_volume
+from esdiva.beamforming import RF2IQ, das_volume
 from esdiva.io import RFDataset
 from esdiva.utilities import to_dB
 
@@ -63,11 +58,11 @@ GRID = SC["grid"]
 MARGIN = max(0.5, 1.5 * lateral_psf_mm(SC))
 
 
-# %% Beamform: one event at a time, to IQ, summed coherently.
+# %% Beamform one transmit at a time (Learn 09), sum coherently (Learn 10), then IQ.
 def beamform_compound(rf, coords, events, probe):
-    """Coherent compound of the events: sum over events of the IQ volume (Nx, Ny, Nz).
-    `t0_per_event` is already the beamforming reference, so no `t_offset_s` is needed."""
-    iq = 0
+    """Compounded IQ volume (Nx, Ny, Nz) and its axes. `t0_per_event` is already the
+    beamforming reference (Learn 09), so no `t_offset_s` is needed."""
+    compound = 0
     for e, event in enumerate(events):
         one_event = {
             "dt": coords["dt"],
@@ -83,14 +78,17 @@ def beamform_compound(rf, coords, events, probe):
             fnum=FNUM,
             rx_apodization=RX_APOD,
         )
-        iq = iq + hilbert(volume, axis=2)  # analytic signal along depth
+        compound = compound + volume  # DAS is linear: summing RF = summing IQ.
+    z_m = axes["z_mm"] * 1e-3
+    fs_depth = C / (2 * (z_m[1] - z_m[0]))  # One depth step = a round trip of 2·dz/c.
+    iq = RF2IQ(compound, fs_depth, SC["fc"], t0=2 * z_m[0] / C, axis=2)  # Learn 06.
     return iq, axes
 
 
 # %% Measure: contrast of each target against clean speckle, and wire widths.
 def target_masks(X, Y, Z):
     """Core of each target (70 % of its radius: no partial-volume rim) and the clean
-    speckle around them (every voxel at least MARGIN away from every target)."""
+    speckle around them (every voxel at least margin away from every target)."""
     cores, speckle = [], np.ones(X.shape, bool)
     for (cx, cz), r, _ in SC["tubes"]:
         d2 = (X - cx) ** 2 + (Z - cz) ** 2

@@ -57,3 +57,6 @@ for title, law in delay_laws.items():
     t = coords["t0"] + np.arange(p.shape[0]) * coords["dt"]  # Time of each frame (s).
     # dB re the peak |p|: a linear scale hides the weak edge waves and the tail.
     plot2D_pressure_slices(p, coords=coords, time_array=t, db_scale=True, title=title)
+
+# %% [markdown]
+# **Where next.** Learn 05 turns from transmitting to listening: the echoes each element records.

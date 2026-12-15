@@ -16,7 +16,6 @@ does not), and one voxel's echo followed all the way to a velocity.
 
 # %% Setup: the beamformed volume.
 import numpy as np
-from scipy.signal import hilbert
 
 from esdiva.utilities import estimate_sequence_runtime
 from settings import MACHINE, VOXEL_MM
@@ -25,6 +24,7 @@ from step1_probe_and_phantom import (
     PRF_EMISSION,
     TISSUE_BOX_MM,
     beamform,
+    envelope,
     build_phantom,
     diverging_transmits,
     make_simulator,
@@ -43,7 +43,7 @@ GRID_MM = {  # the beamformed volume: the simulated phantom box, nothing more
 }
 
 
-# %% Simulate (or read back) every emission of a design.
+# %% Simulate (or read back) every emission of a design (Learn 05, 11).
 def acquire(design, print_runtime=False):
     """RF (emissions, caps, samples) of one design, its time axis, and its events
     (one per firing cap, uncoded: what the beamformer needs after decoding)."""
@@ -73,8 +73,8 @@ def one_frame_bmode(rf, coords, events):
     slab = {**GRID_MM, "y_extent": [-0.5, 0.5]}
     probe = probe_at_virtual_sources(positions)
     volume, axes = beamform(rf[:n], frame_coords(coords, range(n)), events, probe, slab)
-    envelope = np.abs(hilbert(volume, axis=-1))[:, 0]
-    return 20 * np.log10(envelope / envelope.max() + 1e-6), axes["x_mm"], axes["z_mm"]
+    bmode = envelope(volume, axes)[:, 0]
+    return 20 * np.log10(bmode / bmode.max() + 1e-6), axes["x_mm"], axes["z_mm"]
 
 
 def one_cap_over_frames(rf, coords, events):
