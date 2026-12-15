@@ -54,7 +54,7 @@ sim = Reception(
     verbose=True,
 )
 
-# %% Simulate every diverging wave, saving each one as it is done.
+# %% Simulate every diverging wave, saving each one as it is done (Learn 05).
 # The events carry their virtual source for the beamformer (step 4); the
 # simulator — and the checkpoint fingerprint — only consume delays/apodization.
 events = [

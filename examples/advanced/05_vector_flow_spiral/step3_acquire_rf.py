@@ -43,7 +43,7 @@ GRID_MM = {  # the beamformed volume: the simulated phantom box, nothing more
 }
 
 
-# %% Simulate (or read back) every emission of a design.
+# %% Simulate (or read back) every emission of a design (Learn 05, 11).
 def acquire(design, print_runtime=False):
     """RF (emissions, caps, samples) of one design, its time axis, and its events
     (one per firing cap, uncoded: what the beamformer needs after decoding)."""

@@ -55,7 +55,7 @@ IQ_DIR = OUT_DIR / "IQ"
 FIG_DIR = fig_folder(__file__)  # figures named <scenario>_*.png
 
 
-# %% Probes and pulse.
+# %% Probes and pulse (impulse responses, Learn 07).
 def excitation(fc: float):
     """Hann-windowed 2-cycle drive burst at ``fc`` (float32, sampled at FS)."""
     t = np.arange(0, PULSE_CYCLES / fc, 1.0 / FS)
@@ -91,7 +91,7 @@ def make_vermon(fc: float = 3e6):
     return matrix_probe(32, 0.275, 0.025, fc)
 
 
-# %% Phantom: the contrast ladder.
+# %% Phantom: the contrast ladder (make_phantom, Learn 10).
 def resolution_cell_mm3(z_mm: float, fc: float, aperture_mm: float) -> float:
     """Resolution-cell volume at depth ``z_mm``: (lambda z / D)^2 laterally, half the
     pulse length axially. Fully developed speckle needs ~5-10 scatterers per cell."""
@@ -158,7 +158,7 @@ def depth_gain(iq, x_mm, sc: dict):
     return profile.max() / profile.clip(min=profile.max() * 1e-3)
 
 
-# %% Transmit sequence: diverging waves.
+# %% Transmit sequence: diverging waves (Learn 04).
 def dw_events(transducer, virtual_sources_mm):
     """One diverging-wave event per virtual source.
 
@@ -248,7 +248,10 @@ SCENARIOS = {
     "zeus10": {
         **_PHANTOM,
         "fc": 10e6,
-        "grid": {**_PHANTOM["grid"], "dz": 0.02},  # RF2IQ along depth needs c/(2·dz) > 3·fc.
+        "grid": {
+            **_PHANTOM["grid"],
+            "dz": 0.02,
+        },  # RF2IQ along depth needs c/(2·dz) > 3·fc.
         "make_probe": make_zeus,
         "per_cell": 5,
         "checkpoint_chunks": 4,

@@ -6,10 +6,10 @@ and gas vesicles in a thin "sound sheet" swept through a volume by a row-column
 addressed (RCA) probe. Its transmit sequence is built only from linear pressure
 fields and arithmetic on them, which is exactly what `Field` does:
 
-1. An RCA keeps 2N channels instead of N² by crossing N long "column" bars with N
-   "row" bars on one face (`RowColumnAddressedTransducer`). Here the columns fire.
-2. A sub-aperture is split in two halves that emit plane waves tilted toward each
-   other at +alpha and -alpha (an "X-wave"). They cross along the bisector plane.
+1. The RCA probe of Learn 12 (`RowColumnAddressedTransducer`): N column bars crossed
+   with N row bars, 2N channels instead of N². Here the columns fire.
+2. A sub-aperture is split in two halves that emit plane waves (Learn 04) tilted toward
+   each other at +alpha and -alpha (an "X-wave"). They cross along the bisector plane.
 3. xAM fires three pulses: TX1 both halves, TX2 the left half only, TX3 the right
    half only. Tissue scatters linearly, so its echoes obey TX1 - TX2 - TX3 = 0 and
    cancel. A bubble's echo also grows with the square of the local pressure, so
@@ -28,7 +28,7 @@ Run with:
     uv run examples/advanced/01_rca_xam_sound_sheet/step1_xam_sequence.py
 """
 
-# %% The row-column probe and the field plane.
+# %% The row-column probe (Learn 12) and the field plane.
 import subprocess
 import sys
 from pathlib import Path
@@ -73,7 +73,7 @@ grid = {
 }
 
 
-# %% The X-wave: two half-apertures tilted toward each other.
+# %% The X-wave: two half-apertures tilted toward each other (plane waves, Learn 04).
 def xwave(first):
     """Delays and half-aperture masks of an X-wave from elements first..first+2N-1.
 

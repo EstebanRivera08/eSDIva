@@ -95,3 +95,7 @@ plotter.camera_position = [  # (position, focal point, view-up): depth points do
 if SAVE_FIG:
     FIG_FOLDER.mkdir(parents=True, exist_ok=True)
 plotter.show(screenshot=FIG_FOLDER / "step3_sheet_in_3d.png" if SAVE_FIG else False)
+
+# %% [markdown]
+# **Where next.** Study 02 images a full 3-D volume with a matrix probe; Learn 12 shows
+# how an RCA probe focuses on receive.

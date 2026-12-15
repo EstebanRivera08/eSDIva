@@ -152,7 +152,7 @@ RX_APOD, FNUM = "rect", 0.2
 scat_mm = np.array([[0.0, 0.0, z] for z in DEPTHS_MM], dtype=np.float32)
 scat_amp = np.ones(len(DEPTHS_MM), dtype=np.float32)
 
-# %% Simulate the 16 diverging transmits once.
+# %% Simulate the 16 diverging transmits once (Learn 05, synthetic aperture as Learn 13).
 # The RF does not depend on the beamforming datum, so it is re-beamformed for each one.
 sim = Reception(tx, rx, fs=FS, c=C0, verbose=False)
 rf, coords = sim.sequence_rf(scat_mm, scat_amp, make_events(Z_VS_MM))
@@ -217,7 +217,7 @@ for z in DEPTHS_MM:
         widths.append(fwhm_6db(xf, fdb[:, jz]))
     print(f"  {z:>5.0f} | {widths[0]:>7.2f} | {widths[1]:>7.2f} | {widths[2]:>8.2f}")
 
-# %% The point spread with the virtual-source reference.
+# %% The point spread with the virtual-source reference (PSF, Learn 07).
 lat_lines, axi_lines, metrics = {}, {}, {}
 for z in DEPTHS_MM:
     xf, zf, fdb = fine_plane(z, Z_VS_MM)
@@ -235,7 +235,7 @@ for z in DEPTHS_MM:
     )
 print("  (paper: 1.06 mm lateral, grating lobes -22.4 dB)")
 
-# %% Beamform the whole volume and draw it.
+# %% Beamform the whole volume (Learn 09) and draw it (mapper="smart", Learn 12).
 # The paper's 104 x 70 mm box; 0.5 mm puts 2-3 samples across the ~1 mm main lobe.
 grid_mm = {
     "x_extent": [-52, 52],
@@ -371,3 +371,7 @@ else:
     render_psf(True).show()
     render_psf(False).show()
     plt.show()
+
+# %% [markdown]
+# **Where next.** Study 05 puts the same caps on a sparse spiral and measures the full
+# 3-D velocity vector of the blood.

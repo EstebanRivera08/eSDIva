@@ -78,7 +78,7 @@ def petals(sectors=4, width_deg=90):
     return masks
 
 
-# %% Doppler: beamform each frame, demodulate, remove the tissue, Kasai.
+# %% Doppler: beamform each frame (Learn 09), IQ (Learn 06), SVD filter and Kasai (Learn 11).
 def beamform_frames(rf, coords, events, tx_group, listening=None, grid_mm=GRID_MM):
     """One volume per frame (frames, x, y, z): the caps of `tx_group` coherently
     compounded, heard by the `listening` caps; also the grid axes."""

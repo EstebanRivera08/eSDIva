@@ -90,3 +90,7 @@ scene.add_mesh(
 )
 frame(scene, focus, 60, azimuth_deg=-60)
 finish(scene, FIG_DIR / f"{SCENARIO}_mpr_3d.png")
+
+# %% [markdown]
+# **Where next.** Study 03 repeats ultrafast images in time to measure blood flow
+# (Doppler, Learn 11).

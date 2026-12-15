@@ -335,3 +335,7 @@ if __name__ == "__main__":
     scene_turn(movie)
     movie.scene.close()
     print(f"saved {path}")
+
+# %% [markdown]
+# **Where next.** Change `MACHINE` in `settings.py`, or one design of step 5, and rerun
+# steps 3 to 6 to see what it changes.

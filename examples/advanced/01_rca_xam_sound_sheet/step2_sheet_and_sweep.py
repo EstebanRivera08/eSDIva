@@ -69,7 +69,7 @@ print(
 )
 
 
-# %% Sweep the sheet by moving it, and check one move against a new simulation.
+# %% Sweep the sheet by moving it (`Field.transform`), and check one move against a new simulation.
 def shift_x(mm):
     T = np.eye(4)
     T[0, 3] = mm

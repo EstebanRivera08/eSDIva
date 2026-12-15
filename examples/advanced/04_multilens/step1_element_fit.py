@@ -49,7 +49,7 @@ N_CONTRAST = C0 / 1015.0 - C0 / 2570.0
 D_PHYS_MM = 4.5  # the paper's piezo element size
 
 
-# %% A cap shape, its directivity, and the fit.
+# %% A cap shape, its directivity, and the fit (curved caps: application custom_surface_element).
 def physical_sag(r_mm):
     """Lens Snell sag ``z(r) = −(n₂−n₁)·(R−√(R²−r²))`` (mm)."""
     rr = np.asarray(r_mm, float)

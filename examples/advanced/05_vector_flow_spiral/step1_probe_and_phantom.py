@@ -65,7 +65,7 @@ def unit(vectors):
     return vectors / np.linalg.norm(vectors, axis=-1, keepdims=True)
 
 
-# %% The probe: 252 caps on a grid or on a spiral.
+# %% The probe: 252 caps on a grid or on a spiral (application sparse_spiral_array).
 def spiral_positions():
     """Golden-angle (Vogel) spiral: the same area per cap, no repeated spacing."""
     k = np.arange(N_CAPS)
@@ -155,7 +155,7 @@ def beamform(rf, coords, events, probe, grid_mm, listening=None):
     )
 
 
-# %% The phantom: a tilted vessel with Poiseuille flow.
+# %% The phantom: a tilted vessel with Poiseuille flow (moving scatterers, Learn 11).
 def vessel_frame():
     """Unit vectors along the vessel (u), across it horizontally (side), and across it
     toward depth (w)."""
