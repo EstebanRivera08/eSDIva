@@ -80,7 +80,7 @@ def make_element(diameter_mm, coeffs, no_sub_diameter=40):
 
 
 def directivity_db(element):
-    """Emitted ``|P|`` (dB, peak-normalised) on a 35 mm arc vs ``ANGLE``."""
+    """Emitted ``|P|`` (dB, peak-normalised) on a 35 mm arc vs ``angle``."""
     th = np.deg2rad(ANGLE)
     pts = np.stack([35.0 * np.sin(th), np.zeros_like(th), 35.0 * np.cos(th)], 1)
     p = np.abs(

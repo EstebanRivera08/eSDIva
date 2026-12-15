@@ -25,6 +25,8 @@ the fitted lens of study 4 and the Doppler chain is the package's (`RF2IQ`, `svd
 code lives in `figures.py` and the scoring against the known flow in `scoring.py`,
 so the step scripts show the eSDIva calls and the physics.
 
+**Before you start.** This study builds on diverging waves (Learn 04), IQ (Learn 06), delay-and-sum (Learn 09), coherent compounding (Learn 10), Doppler with the Kasai estimator (Learn 11) and sparse arrays (application `sparse_spiral_array.py`). The `learn/` lessons explain each idea from scratch.
+
 ## Step 1: the probe and the phantom
 
 **What does a point look like through the probe?** The multilens probe of Haidour et al.
@@ -149,13 +151,13 @@ vessel that shows an arrow.
 
 | Design | Change | Random | Systematic | Precision | Recall |
 |---|---|---|---|---|---|
-| 1 | 4 central caps coherently compounded, centre + 4 petals | 53 % | 18 % | 92 % | 53 % |
-| 2 | 8 caps on two rings, kept apart: 40 projections | 13 % | 29 % | 33 % | 95 % |
-| 3 | the 8 caps coherently compounded before the petals | 26 % | 26 % | 86 % | 87 % |
-| 4 | k-shift directions instead of mean-path ones | 28 % | 18 % | 87 % | 84 % |
-| 5 | 16 caps per frame, all coherently compounded | 22 % | 17 % | 82 % | 96 % |
+| 1 | 4 central caps coherently compounded, centre + 4 petals | 54 % | 14 % | 93 % | 52 % |
+| 2 | 8 caps on two rings, kept apart: 40 projections | 14 % | 29 % | 33 % | 95 % |
+| 3 | the 8 caps coherently compounded before the petals | 27 % | 26 % | 87 % | 86 % |
+| 4 | k-shift directions instead of mean-path ones | 28 % | 17 % | 87 % | 84 % |
+| 5 | 16 caps per frame, all coherently compounded | 22 % | 17 % | 83 % | 94 % |
 | 6 | 8 overlapping 90° receive petals | 18 % | 17 % | 81 % | 97 % |
-| 7 | 16 frames, the 8-frame clutter cutoff kept | 13 % | 14 % | 79 % | 99 % |
+| 7 | 16 frames, the 8-frame clutter cutoff kept | 13 % | 14 % | 80 % | 99 % |
 
 What each design fires, how it combines the caps and how it listens, at a glance:
 
@@ -181,12 +183,12 @@ direction error, the systematic error per third of the tube, and detection:
   random error doubles.
 - **3 → 4, k-shift directions.** The mean path overestimates the lateral part of each
   direction, which reads as a flattened profile. Measuring `k` in each image cuts the
-  systematic error from 26 to 18 %.
+  systematic error from 26 to 17 %.
 - **4 → 6, more caps, more receive angles.** Both bring the random error back down.
 - **6 → 7, more frames.** New looks in time, as the blood moves on between frames: the
   random error falls by about √2. The systematic error also falls, 17 → 14 %. Step 5
   checks why: the same 16 frames processed as two 8-frame velocity maps, then averaged,
-  give 16.5 %, no gain. So the gain comes from pooling R(1) over more frames before
+  give 16.4 %, no gain. So the gain comes from pooling R(1) over more frames before
   taking its angle.
 - The cost of design 7: a 25.6 ms packet, half the volume rate of design 6.
 
@@ -221,7 +223,7 @@ computed: each is the ±33° cap of a sphere around its cap's virtual source.
   least-squares fit.
 - Step 5, the ladder figure: follow the profile across the vessel from design 1 to 7. It
   fills in, gets less noisy, and the arrows outside the vessel thin out from design 3 on.
-- Step 5, numbers figure, panel C: in every design the error is largest in the shallow
+- Step 5, numbers figure, panel C: in most designs the error is largest in the shallow
   third of the tube (design 7: 21 % shallow, 9 % middle, 12 % deep).
 - Try it: in `settings.py`, switch `MACHINE` to `"desktop"` (more scatterers, finer caps
   and voxels) and compare the step 5 numbers with the laptop ones.

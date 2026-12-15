@@ -58,7 +58,7 @@ def animate_xam(
     Every frame is in dB, 20·log10 of the magnitude: a linear scale hides the
     weak edges of the beams that matter here. a-d are referenced to the TX1
     peak, so d reads at its true (vanishing) level; e, in Pa², to its own peak
-    (20·log10 because the bubble echo AMPLITUDE is ∝ p²). After the transient
+    (20·log10 because the bubble echo amplitude is ∝ p²). After the transient
     each panel blends into its time-RMS map √⟨·²⟩, in dB on the same references.
     Both stages share one colour map and one dB scale, so the blend shows the
     energy each wave leaves behind rather than a change of colour code.

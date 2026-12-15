@@ -12,11 +12,11 @@ fields and arithmetic on them, which is exactly what `Field` does:
    other at +alpha and -alpha (an "X-wave"). They cross along the bisector plane.
 3. xAM fires three pulses: TX1 both halves, TX2 the left half only, TX3 the right
    half only. Tissue scatters linearly, so its echoes obey TX1 - TX2 - TX3 = 0 and
-   cancel. A bubble's echo also grows with the SQUARE of the local pressure, so
-   (p_L + p_R)² - p_L² - p_R² = 2·p_L·p_R survives — and only where BOTH plane-wave
+   cancel. A bubble's echo also grows with the square of the local pressure, so
+   (p_L + p_R)² - p_L² - p_R² = 2·p_L·p_R survives — and only where both plane-wave
    pulses are present at the same instant: a thin sheet around the bisector.
 
-eSDIva simulates the three LINEAR pressure fields. The quadratic step is a MODEL of
+eSDIva simulates the three linear pressure fields. The quadratic step is a model of
 the bubble response (the leading nonlinear term), applied point by point with
 `Field` arithmetic — no nonlinear propagation is simulated.
 

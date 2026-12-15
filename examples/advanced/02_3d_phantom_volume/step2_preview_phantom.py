@@ -1,4 +1,4 @@
-"""Step 2 — look at the phantom and the acquisition BEFORE spending simulation time.
+"""Step 2 — look at the phantom and the acquisition before spending simulation time.
 
 1. Truth slices: the echogenicity map at y = 0 (tubes and wires), at the sphere's
    elevation, and a C-plane at the cyst depth.

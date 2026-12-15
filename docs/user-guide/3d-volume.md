@@ -20,15 +20,15 @@ Transient volumes animate the propagating wavefront:
 ![Matrix-array steered plane-wave transient (3-D)](assets/matrix_pw_3d.gif)
 
 For imaging studies, the same scene shows a 3-D scatterer phantom together with the
-matrix probe — here a Zeus matrix array above a speckle phantom with anechoic targets
+matrix probe — here a 32 × 32 matrix array above a speckle phantom with anechoic targets
 and wires:
 
-![3-D phantom with Zeus matrix transducer](../examples/expected/advanced/02_3d_phantom_volume/zeus5_phantom_setup.png)
+![3-D phantom with a 32 × 32 matrix transducer](../examples/expected/advanced/02_3d_phantom_volume/vermon_phantom_setup.png)
 
 Beamforming the received echoes reconstructs the full 3-D B-mode volume — here the
-Zeus matrix array resolving anechoic targets and wires inside the speckle:
+same matrix array resolving anechoic targets and wires inside the speckle:
 
-![Reconstructed 3-D B-mode volume — Zeus matrix array](../examples/expected/advanced/02_3d_phantom_volume/zeus10_volume_3d.png)
+![Reconstructed 3-D B-mode volume — 32 × 32 matrix array](../examples/expected/advanced/02_3d_phantom_volume/vermon_volume_3d.png)
 
 ### Composing scenes
 

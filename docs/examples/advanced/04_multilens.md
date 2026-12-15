@@ -14,10 +14,18 @@ cap of step 1, and study 5 reuses both.
 
 ```bash
 uv run examples/advanced/04_multilens/step1_element_fit.py   # minutes the first time, then cached
-uv run examples/advanced/04_multilens/step2_matrix_psf.py    # the long one (252 caps × 16 transmits)
+uv run examples/advanced/04_multilens/step2_matrix_psf.py    # ~40 s laptop; ESDIVA_MACHINE=desktop: >10 min
 ```
 
-Step 1 saves its fitted cap to `out/aspheric_fit.npz`; delete it to fit again.
+Step 1 saves its fitted cap to `out/aspheric_fit.npz`; delete it to fit again. Step 2
+runs by default with laptop settings (12 patches per cap, a 1 mm render voxel), which
+give the figures and the table below; `ESDIVA_MACHINE=desktop` uses 20 patches per cap
+and a 0.5 mm voxel.
+
+**Before you start.** This study builds on curved elements and their tiling (application
+`custom_surface_element.py`), the PSF (Learn 07), delay-and-sum (Learn 09), diverging
+waves (Learn 04) and grating lobes (application `sparse_spiral_array.py`). The `learn/`
+lessons explain each idea from scratch.
 
 ## Step 1: which rigid cap behaves like the lens?
 
@@ -64,9 +72,9 @@ The test, lateral −6 dB width for three choices of reference:
 
 | Depth | Aperture plane | Rim | **Virtual source** |
 |---:|---:|---:|---:|
-| 30 mm | 3.25 mm | 2.52 mm | **1.40 mm** |
-| 45 mm | 2.84 mm | 2.38 mm | **1.86 mm** |
-| 60 mm | 2.51 mm | 2.31 mm | **2.12 mm** |
+| 30 mm | 3.27 mm | 2.81 mm | **1.42 mm** |
+| 45 mm | 2.90 mm | 2.53 mm | **1.89 mm** |
+| 60 mm | 2.55 mm | 2.38 mm | **2.14 mm** |
 
 The volume, rendered like the paper's Fig. 2 (grey, −30 dB window) under the
 probe; then the xz slice, the lateral profiles and the xy grating-lobe star:
@@ -86,7 +94,7 @@ probe; then the xz slice, the lateral profiles and the xy grating-lobe star:
 - Step 2 prints the table above: at every depth the point is widest when the beamformer
   assumes the cap sits at the aperture plane, and narrowest at the virtual source. The
   curvature of each little lens is part of the delay, so the beamformer has to know it.
-- The point widens with depth (1.40 → 2.12 mm): the fixed array sees deep points under a
+- The point widens with depth (1.42 → 2.14 mm): the fixed array sees deep points under a
   smaller angle.
 - In the xy slice you will see an eight-armed star around each point. The pitch is 5.48 mm,
   3.6 wavelengths, so these are grating lobes of the array, as in the paper (step 2

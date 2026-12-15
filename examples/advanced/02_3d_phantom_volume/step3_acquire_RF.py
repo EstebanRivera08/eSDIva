@@ -1,28 +1,16 @@
 """
-Step 3 — acquire the per-event RF with the Reception class (checkpointed).
+Step 3 — acquire the RF of every diverging wave, saved as it goes.
 
-Uses whatever step 1 selected (probe with its piezo impulse response,
-phantom, diverging-wave sequence, drive burst) and runs the pulse-echo
-simulation event by event:
+- The probes carry their `impulse_response` and the bare drive is the `excitation`,
+  as in Learn 07: without the impulse responses the PSF widens by about 60 % and the
+  side lobes rise.
+- `Reception(method="spectral")`: with a thousand receive channels it builds every
+  channel's spectrum in one call, about 3x faster per transmit than the other path.
+- `sequence_rf(out_path=...)` saves every transmit to ``out/<scenario>/RF/`` as soon as
+  it is done: a stopped run resumes, and a changed setup (probe, impulse responses,
+  phantom, drive, sequence) is refused with the list of differences.
 
-- The probes carry their ``impulse_response`` (set in step 1's builders) and
-  the bare drive is passed as ``excitation``: the Reception class folds
-  ``exc ⊛ ir_tx ⊛ ir_rx`` in the frequency domain — the two-way band-limited
-  pulse of a physical probe. Essential: without the impulse responses the
-  elements are ideally broadband and the aperture impulse-response tails
-  dominate the received spectrum (PSF +60 %, sidelobe skirt −22 → −10 dB).
-- ``Reception(method="spectral")``: at matrix channel counts the spectral
-  pulse-echo kernel builds every receive channel's spectrum in one batched
-  call — measured ~3x faster per event than the conventional path at 3025
-  channels (and ~20x faster than Field II on the same machine).
-- Every event (or scatterer chunk) is checkpointed to ``out/<scenario>/RF/``
-  the moment it finishes (RF is linear in the scatterers, so chunk RFs sum
-  sample-exactly). A crash costs one chunk; re-running resumes; a changed
-  config (probe geometry, phantom, drive, sequence) refuses with a diff.
-  CAVEAT: the fingerprint does NOT cover the impulse responses — if you
-  change the pulse model, delete ``out/<scenario>/RF`` yourself.
-
-Run with (pick the scenario in step 1 or via the SCENARIO env var):
+Run with (pick the scenario in step 1 or with the SCENARIO environment variable):
     uv run examples/advanced/02_3d_phantom_volume/step3_acquire_RF.py
 """
 

@@ -29,7 +29,7 @@ Control for design 7: is the gain from more frames, or from pooling R(1) before 
 angle? Kasai on each 8-frame half, the two velocity maps averaged, uses the same
 frames but takes the angle twice.
 
-Results go to out/<MACHINE>/ladder.pkl for step 6: the fitted maps of every design, and
+Results go to out/<machine>/ladder.pkl for step 6: the fitted maps of every design, and
 their scores. `--figures` redraws the figures and rescores from those maps, with no
 beamforming (seconds instead of minutes).
 

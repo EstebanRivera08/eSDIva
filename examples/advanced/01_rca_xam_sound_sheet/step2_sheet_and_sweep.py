@@ -9,7 +9,7 @@ Then the sheet is swept the way the paper does it, by sliding the sub-aperture.
 The medium is homogeneous and the bars identical, so a slid aperture radiates the
 same field translated: `Field.transform` moves the simulated sheet instead of
 re-simulating it. One slide is re-simulated to check. Sheets fired at different
-times add as POWER.
+times add as power.
 
 Run with:
     uv run examples/advanced/01_rca_xam_sound_sheet/step2_sheet_and_sweep.py
@@ -84,7 +84,7 @@ inside = np.abs(x - x_mid - slide * rca.pitch_mm) < 1.0  # away from the grid ed
 gap = np.abs(moved - resimulated)[inside].max() / resimulated.max()
 print(f"moved sheet vs re-simulated: largest difference {gap:.1e} of the peak")
 
-# Sliding sweep, 4 bars per step. Sheets are fired apart, so they add as POWER.
+# Sliding sweep, 4 bars per step. Sheets are fired apart, so they add as power.
 sweep = sum(
     (xam_map**2).transform(shift_x(k * 4 * rca.pitch_mm)).resample(xam_map)
     for k in range(-3, 4)

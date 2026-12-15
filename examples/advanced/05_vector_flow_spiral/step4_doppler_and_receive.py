@@ -2,15 +2,13 @@
 Step 4: from Doppler projections to one 3-D velocity vector.
 
 Question 1: what do the full aperture and Kasai measure?
-Each frame is beamformed into a volume and demodulated to IQ. The clutter filter
-subtracts each voxel's mean over the packet: still tissue returns the same echo in
-every frame and goes, moving blood stays. Kasai's estimator (Kasai et al., IEEE Trans.
-Sonics Ultrason. 1985) then reads the phase the echo turns between frames: a scatterer
-moving at v along the projection direction d = (a_tx + a_rx) / 2 shortens the round
-trip by 2 v / PRF, turning the phase by 4 pi f v / (c PRF). R(1), the sum over the
-packet of frame n+1 times conj(frame n), averages that turn; its angle gives v. With
-every cap listening, a_rx points up toward the probe centre, so d is nearly the depth
-axis: the full aperture measures one component, roughly the axial one.
+Each frame is beamformed into a volume and demodulated to IQ along depth (Learn 06, 09).
+The SVD clutter filter removes the still tissue from the images of each packet, and
+Kasai reads the phase the blood echo turns between frames (Learn 11). For a pair of
+transmit and receive directions a_tx, a_rx, that phase measures the velocity along
+d = (a_tx + a_rx) / 2. With every cap listening, a_rx points up toward the probe centre,
+so d is nearly the depth axis: the full aperture measures one component, roughly the
+axial one.
 
 Question 2: how do we get the other components?
 Listen with groups of caps that look from different angles: the centre and four outer

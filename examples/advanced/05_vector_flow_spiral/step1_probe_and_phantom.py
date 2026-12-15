@@ -10,7 +10,7 @@ target gets ghost copies: grating lobes. Here the same 252 caps also go on a
 golden-angle spiral over the same area. No spacing repeats, so the ghosts never add up
 in phase; their energy spreads into a low, diffuse floor instead.
 
-Each cap is a diverging lens: it radiates as if from a point a few millimetres BEHIND
+Each cap is a diverging lens: it radiates as if from a point a few millimetres behind
 the surface (its virtual source), so the beamformer listens from that point too.
 
 The phantom: a straight vessel, 8 mm wide and 50 mm long, centred at 50 mm depth,
@@ -28,12 +28,11 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from scipy.signal import hilbert
 
 sys.path.append(str(Path(__file__).parents[1] / "04_multilens"))
 from step1_element_fit import TARGET_HALF_DEG, optimized_aspheric  # noqa: E402
 
-from esdiva.beamforming import das_volume  # noqa: E402
+from esdiva.beamforming import RF2IQ, das_volume  # noqa: E402
 from esdiva.reception import Reception  # noqa: E402
 from esdiva.transducers import CustomTransducer  # noqa: E402
 from settings import CAP_SUBDIVISION, N_BLOOD, N_TISSUE, OUT, PHANTOM_SEEDS  # noqa: E402
@@ -127,6 +126,15 @@ def probe_at_virtual_sources(positions):
     probe = make_probe(positions)
     probe.transform(shift)
     return probe
+
+
+def envelope(volume, axes):
+    """Envelope of a beamformed RF volume, depth on the last axis: |RF2IQ| along depth
+    (Learn 06, 09). One depth step dz is a round trip, so fs = c / (2·dz)."""
+    z_m = axes["z_mm"] * 1e-3
+    fs_depth = C / (2 * (z_m[1] - z_m[0]))
+    numtaps = min(31, (len(z_m) - 1) // 3) // 2 * 2 - 1  # Short volumes: short filter.
+    return np.abs(RF2IQ(volume, fs_depth, FC, t0=2 * z_m[0] / C, numtaps=numtaps))
 
 
 def beamform(rf, coords, events, probe, grid_mm, listening=None):
@@ -233,8 +241,8 @@ def point_seen_from_above(positions):
     rf, coords = make_simulator(positions).sequence_rf(point, [1.0], events)
     probe = probe_at_virtual_sources(positions)
     volume, axes = beamform(rf, coords, events, probe, plane)
-    envelope = np.abs(hilbert(volume, axis=-1)).max(axis=2)
-    return 20 * np.log10(envelope / envelope.max() + 1e-6), axes
+    top = envelope(volume, axes).max(axis=2)
+    return 20 * np.log10(top / top.max() + 1e-6), axes
 
 
 if __name__ == "__main__":

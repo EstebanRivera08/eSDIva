@@ -3,12 +3,12 @@ Step 2: depth-resolved 3-D point PSF of the diverging-multilens matrix (Fig. 2).
 
 The paper of Haidour et al. (Nat. Commun. 2025, s41467-025-64911-z) tiles 252 of
 the diverging caps of step1_element_fit.py on an 18x14 grid at 5.48 mm pitch, 1 MHz, and characterises
-its PSF versus depth (their Fig. 2). The sequence is SYNTHETIC-APERTURE: the 16 elements of
-the central 4x4 block each fire one diverging wave, EVERY element receives with uniform unit
+its PSF versus depth (their Fig. 2). The sequence is synthetic-aperture: the 16 elements of
+the central 4x4 block each fire one diverging wave, every element receives with uniform unit
 apodization (fixed full aperture, no F-number), and the 16 echoes are compounded on receive.
 
 The decisive detail is where each cap sits for the beamformer. A rigid diverging cap
-radiates from its centre of curvature — the VIRTUAL SOURCE, here ~-1.8 mm BEHIND the aperture
+radiates from its centre of curvature — the virtual source, here ~-1.8 mm behind the aperture
 — not the z = 0 plane. `virtual_source_m` returns it from the cap geometry alone (no field
 simulated). Beamforming from z = 0 instead mis-times every echo by the cap's curvature and
 defocuses the compound. Both TX source and RX element are referenced to that depth, and the
@@ -31,14 +31,15 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+import os
+
 import pyvista as pv
-from scipy.signal import hilbert
 
 sys.path.insert(0, str(Path(__file__).parents[1]))  # advanced/, for config.py.
 from config import SAVE_FIG, fig_folder
 from step1_element_fit import optimized_aspheric
 
-from esdiva.beamforming import das_volume
+from esdiva.beamforming import RF2IQ, das_volume
 from esdiva.reception import Reception
 from esdiva.transducers import CustomTransducer
 
@@ -48,8 +49,11 @@ C0, FC, FS = 1540.0, 1e6, 50e6
 N_X, N_Y, PITCH_MM = 18, 14, 5.48  # paper's 18x14 matrix on a 5.48 mm grid
 N_SOURCES = 16  # the central 4x4 block, one diverging transmit each
 DEPTHS_MM = [30.0, 45.0, 60.0]  # paper's three scatterer depths
+# Laptop (default) or desktop: ESDIVA_MACHINE=desktop for the full-resolution run.
+MACHINE = os.environ.get("ESDIVA_MACHINE", "laptop")
 # Patches per cap diameter: 10 under-resolves the cap beam (-6 dB at 28 instead of 33 deg).
-NO_SUB = 20
+NO_SUB = 20 if MACHINE == "desktop" else 12
+VOXEL_MM = 0.5 if MACHINE == "desktop" else 1.0  # lateral voxel of the 3-D render
 DB_FLOOR = -30.0  # display floor of the 2D map panels (grating lobes sit near -22 dB)
 
 # %% Tile 252 copies of the step 1 cap (the free-aspheric fit) on the paper's grid.
@@ -73,7 +77,7 @@ rim_mm = float(
 print(f"Lens virtual source z = {Z_VS_MM:.2f} mm (rim at {rim_mm:.2f} mm)")
 
 # %% Transmit and receive probes, with their impulse responses.
-# Separate TX and RX objects: each event drives ONE transmit element while every element
+# Separate TX and RX objects: each event drives one transmit element while every element
 # records; a shared object would apply that one-element apodization on receive too.
 tx = CustomTransducer([element] * n_el, positions_mm, frequency_Hz=FC)
 rx = CustomTransducer([element] * n_el, positions_mm, frequency_Hz=FC)
@@ -86,9 +90,16 @@ tx.impulse_response = burst
 rx.impulse_response = burst
 tx.excitation = burst
 
-# The 16 axis-nearest elements ARE the middle 4x4 block: its far corner is 2.12 pitches out,
+# The 16 axis-nearest elements are the middle 4x4 block: its far corner is 2.12 pitches out,
 # the next element 2.55, so the nearest-16 cannot leak outside the block.
 central = np.argsort(np.hypot(positions_mm[:, 0], positions_mm[:, 1]))[:N_SOURCES]
+
+
+def envelope(volume, axes):
+    """|RF2IQ| along depth (z = axis 2) of a beamformed RF volume (Learn 06, 09)."""
+    z_m = axes["z_mm"] * 1e-3
+    fs_depth = C0 / (2 * (z_m[1] - z_m[0]))  # One depth step = a round trip of 2·dz/c.
+    return np.abs(RF2IQ(volume, fs_depth, FC, t0=2 * z_m[0] / C0, axis=2))
 
 
 def make_events(datum_z_mm):
@@ -188,7 +199,7 @@ def fine_plane(depth_mm, datum_z_mm):
         rx_apodization=RX_APOD,
         t_offset_s=datum_offset_s(datum_z_mm),
     )
-    fenv = np.abs(hilbert(fvol, axis=2))
+    fenv = envelope(fvol, fax)
     # Clip at -60 dB (below the -50 dB profile axis) so the full grating ladder resolves.
     fdb = 20 * np.log10(np.clip(fenv / fenv.max(), 10 ** (-60.0 / 20), None))
     return fax["x_mm"], fax["z_mm"], fdb[:, 0, :]
@@ -230,9 +241,9 @@ grid_mm = {
     "x_extent": [-52, 52],
     "y_extent": [-35, 35],
     "z_extent": [20, 70],
-    "dx": 0.5,
-    "dy": 1.0,  # elevation kept coarse: the spots sit at y~0, so halve the voxel count
-    "dz": 0.5,
+    "dx": VOXEL_MM,
+    "dy": 2 * VOXEL_MM,  # elevation kept coarse: the spots sit at y~0
+    "dz": 0.25,  # RF2IQ along depth needs c/(2·dz) > 3·fc (Learn 06, 09)
 }
 vol, axes = das_volume(
     rf,
@@ -245,7 +256,7 @@ vol, axes = das_volume(
     rx_apodization=RX_APOD,
     t_offset_s=datum_offset_s(Z_VS_MM),
 )
-env = np.abs(hilbert(vol, axis=2))  # envelope along depth (z = axis 2)
+env = envelope(vol, axes)
 db = 20 * np.log10(np.clip(env / env.max(), 10 ** (DB_FLOOR / 20), None))
 x_mm, y_mm, z_mm = axes["x_mm"], axes["y_mm"], axes["z_mm"]
 iy0 = int(np.argmin(np.abs(y_mm - 0.0)))

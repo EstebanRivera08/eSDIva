@@ -2,36 +2,31 @@
 Step 1 — define the scenario: probe (TX = RX), phantom, transmit sequence.
 
 Everything steps 2-5 need is declared here once. Pick a scenario below (or set the
-``SCENARIO`` environment variable):
+SCENARIO environment variable):
 
-    "vermon"  Vermon-type 32x32, 1024 channels, 3 MHz: the 4-D ultrafast research
-              probe, ~0.8 mm PSF, minutes to run (start here).
-    "zeus5"   ZeUS 55x55, 3025 channels, 5 MHz: pitch 0.97 lambda, ~0.3 mm PSF.
-    "zeus10"  The same probe at 10 MHz: pitch 2 lambda, a coarse-pitch case (~8 h).
+    "vermon"  32 x 32 matrix, 1024 channels, 3 MHz, ~0.8 mm PSF: the laptop run, a
+              few minutes (the default, and the figures of the README).
+    "zeus5"   55 x 55, 3025 channels, 5 MHz, pitch 0.97 wavelength, ~0.3 mm PSF.
+    "zeus10"  The same probe at 10 MHz, pitch 2 wavelengths: the coarse-pitch case
+              (about 8 hours).
 
-All three image the same seeded phantom, a "contrast ladder": an anechoic cyst at
-mid-depth with a x4 tube below it, a second x4 tube, a x4 sphere offset to y = +2 mm
-(absent at y = 0: proof the volume is 3-D), and three thin wires along y at three
-depths, whose image width is the point spread function (PSF). Only two numbers change
-with the probe: the scatterer count (set by the resolution cell) and the layout of the
-virtual sources (set by the coverage rule below).
+All three image the same phantom (`make_phantom`, Learn 10): an empty cyst, two tubes
+and a sphere four times brighter, the sphere 2 mm off the central plane so it only
+shows in 3-D, and three thin wires whose image width is the PSF (Learn 07). The
+scatterer count follows the resolution cell (about 10 per cell for speckle).
 
-Transmit: diverging waves. Each one is delayed as if it came from a point BEHIND the
-array (its virtual source), so one shot lights the whole volume; adding the images of
-tilted sources synthesises a transmit focus everywhere. A diverging wave only lights the
-cone through the aperture edges, so every source must see every corner of the volume.
+Transmit: diverging waves from virtual sources behind the array (Learn 04), compounded
+coherently (Learn 10). A diverging wave only lights the cone through the aperture
+edges, so every source must see every corner of the volume.
 
-Each probe sets an ``impulse_response`` (2-cycle burst at ``fc``): a real probe filters
-the drive twice, ``e * h_tx * h_rx``. Without it the elements are ideally broadband, the
-PSF grows by ~60 % and the sidelobes rise. The RF checkpoint of step 3 does NOT track the
-impulse responses: if you change the pulse, delete the RF folder yourself.
+Each probe carries a 2-cycle `impulse_response` at fc (Learn 07).
 
 Run with:
     uv run examples/advanced/02_3d_phantom_volume/step1_define_phantom_TX_RX.py
 (prints the selected scenario; normally imported by steps 2 to 5).
 """
 
-# %% Setup: pick the probe (SCENARIO).
+# %% Setup: pick the probe (scenario).
 import os
 import sys
 from pathlib import Path
@@ -151,7 +146,7 @@ def lateral_psf_mm(sc: dict) -> float:
 
 
 def depth_gain(iq, x_mm, sc: dict):
-    """Time-gain compensation: one gain per depth, 1 / (smoothed lateral MEDIAN envelope).
+    """Time-gain compensation: one gain per depth, 1 / (smoothed lateral median envelope).
 
     A gain that depends on depth only cannot create lateral contrast; it levels the
     depth ramp so one display window fits the volume. The wire columns are left out
@@ -253,6 +248,7 @@ SCENARIOS = {
     "zeus10": {
         **_PHANTOM,
         "fc": 10e6,
+        "grid": {**_PHANTOM["grid"], "dz": 0.02},  # RF2IQ along depth needs c/(2·dz) > 3·fc.
         "make_probe": make_zeus,
         "per_cell": 5,
         "checkpoint_chunks": 4,

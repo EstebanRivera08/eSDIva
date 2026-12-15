@@ -18,7 +18,7 @@ What each number buys, and what it costs:
 - PHANTOM_SEEDS: one random phantom per seed. One phantom cannot tell a 20 % effect
   from speckle luck; three or more give the spread between realizations.
 
-Every machine writes to its own folder, out/<MACHINE>, so a desktop run never
+Every machine writes to its own folder, out/<machine>, so a desktop run never
 mixes with laptop results.
 """
 
