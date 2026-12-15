@@ -507,7 +507,8 @@ class TransducerBase(ABC):
             Plane-wave steering angle(s) in degrees.
             A single float steers in the xz-plane only: ``(θ_x, θ_y=0)``.
             A tuple ``(θ_x, θ_y)`` steers in both xz and yz planes (matrix or
-            3-D arrays).
+            3-D arrays). The angles are in the array's own frame: after
+            `transform` or `aim` the wave steers along the moved array's axes.
             Mutually exclusive with ``focus_mm``.
         c : float, optional
             Speed of sound in m/s. Defaults to ``speed_of_sound_mps`` (1540).
@@ -578,8 +579,12 @@ class TransducerBase(ABC):
                     f"Steering angles ({theta_x_deg:.1f}°, {theta_y_deg:.1f}°) exceed "
                     f"physical limit (sin²θ_x + sin²θ_y must be ≤ 1)."
                 )
-            # Unit steering direction
-            n_vec = np.array([sin_x, sin_y, np.sqrt(nz_sq)])
+            # Unit steering direction in the array's own frame (θ_x along its
+            # element axis, θ_y across it), rotated with the array: a probe
+            # moved by `transform`/`aim` (e.g. RCA rows, turned 90° about z)
+            # steers along its own axes, not along the global x.
+            pose = getattr(self, "_pose_R", np.eye(3))
+            n_vec = pose @ np.array([sin_x, sin_y, np.sqrt(nz_sq)])
             # Signed projection of each element centre onto steering direction
             d_proj = self.element_centers @ n_vec  # (E,)
             # Element with min projection fires first (zero delay); others compensate.
@@ -989,6 +994,8 @@ class TransducerBase(ABC):
         frames = self.sub_patch_frames
 
         assert self._element_centers is not None and self._sub_quad_verts is not None
+        # Accumulated rotation: plane-wave steering angles live in this frame.
+        self._pose_R = R @ getattr(self, "_pose_R", np.eye(3))
         self._element_centers = self._element_centers @ R.T + t_m
         self._sub_quad_verts = [q @ R.T + t_m for q in self._sub_quad_verts]
         frames["centers"] = np.asarray(frames["centers"], dtype=np.float64) @ R.T + t_m
@@ -1040,6 +1047,7 @@ class TransducerBase(ABC):
         self._sub_area = None
         self._sub_el_idx = None
         self._sub_patch_frames = None
+        self._pose_R = np.eye(3)  # The rebuilt geometry is back in its canonical pose.
         print(f"{self.name} cleaned up.")
 
     def copy(self) -> "TransducerBase":

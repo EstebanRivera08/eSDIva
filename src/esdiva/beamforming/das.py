@@ -269,10 +269,12 @@ def das_rca_volume(
     # TX bulk delay), per event.
     xi_max = (tx_c[:, u_ax][:, None] * sin_a + tx_c[:, 2][:, None] * cos_a).max(axis=0)
 
-    t0_ev = np.asarray(
-        coords.get("t0_per_event", np.full(angles.size, coords["t0"])),
-        dtype=np.float64,
-    )
+    # Read "t0" only when no per-event origin is given (a dict.get default is
+    # evaluated eagerly, which raised KeyError for coords without "t0").
+    if "t0_per_event" in coords:
+        t0_ev = np.asarray(coords["t0_per_event"], dtype=np.float64)
+    else:
+        t0_ev = np.full(angles.size, coords["t0"], dtype=np.float64)
 
     vol_uvz = _das_rca_kernel(
         rf,

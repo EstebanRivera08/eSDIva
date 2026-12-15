@@ -82,7 +82,7 @@ def test_point_localized_synthetic(tx_axis):
     }
     vol, axes = das_rca_volume(
         rf,
-        {"t0_per_event": t0_ev, "t0": t0_ev[0], "dt": dt},
+        {"t0_per_event": t0_ev, "dt": dt},  # No "t0": once raised KeyError.
         angles_deg=angles,
         tx_centers_mm=tx_mm,
         rx_centers_mm=rx_mm,

@@ -490,6 +490,9 @@ vol, axes = das_volume(rf[e:e+1],
 - `das_rca_volume` — row–column probes, whose bar elements need their own geometry.
 - `DAS_focused_scanline` — one line from per-channel RF.
 - `envelope_db` / `esdiva.utilities.to_dB` — Hilbert envelope and log compression.
+- `RF2IQ(rf, fs, fc, t0=coords["t0"], decimation=4)` / `IQ2RF` — baseband IQ (mix with
+  absolute time, zero-phase low-pass, decimate) and back. DAS on decimated IQ must rotate
+  each delayed sample by e^(+j2π fc τ).
 
 `t_offset_s` defaults to `0.0` and **stays there** for eSDIva RF: `coords["t0"]` is
 already the beamforming reference. Use it only for foreign data (raw Field II

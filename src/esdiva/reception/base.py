@@ -72,7 +72,10 @@ def _warn_if_rx_delays_apods_not_default(rx):
     """
     if np.any(np.asarray(rx.delays) != 0.0) or not np.allclose(rx.apodization, 1.0):
         warnings.warn(
-            "RX delays/apodization applied per receive element (no receive sum).",
+            "RX delays/apodization applied per receive element (no receive sum). "
+            "For raw channel data, reset them on the receive array first "
+            "(rx.delays[:] = 0; rx.apodization[:] = 1), e.g. when it was used "
+            "to transmit before.",
             UserWarning,
             stacklevel=3,
         )

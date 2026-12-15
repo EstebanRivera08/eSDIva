@@ -34,3 +34,15 @@ Single focused B-mode scan line.
 Envelope detection and log compression to dB.
 
 ::: esdiva.beamforming.envelope_db
+
+## RF2IQ
+
+Baseband IQ demodulation of RF (mix, low-pass, decimate).
+
+::: esdiva.beamforming.RF2IQ
+
+## IQ2RF
+
+Up-mix baseband IQ back to real RF.
+
+::: esdiva.beamforming.IQ2RF
