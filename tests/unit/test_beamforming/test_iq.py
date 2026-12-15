@@ -47,3 +47,8 @@ def test_invalid_fc(rf, fc):
 def test_invalid_decimation(rf):
     with pytest.raises(ValueError, match="decimation"):
         RF2IQ(rf, FS, FC, decimation=0)
+
+
+def test_warns_when_mixing_copy_folds_into_band(rf):
+    with pytest.warns(UserWarning, match="folds into the low-pass band"):
+        RF2IQ(rf, fs=12e6, fc=5e6)

@@ -1,5 +1,7 @@
 """Baseband IQ demodulation of RF data and the inverse up-mixing."""
 
+import warnings
+
 import numpy as np
 import numpy.typing as npt
 from scipy.signal import filtfilt, firwin
@@ -72,11 +74,26 @@ def RF2IQ(
     ------
     ValueError
         If `fc` is not in `(0, fs/2)` or `decimation` is not a positive integer.
+
+    Warns
+    -----
+    UserWarning
+        If `fs < 3·fc`: the copy that mixing puts at -2·fc then folds back to
+        fs - 2·fc, inside the low-pass band (|f| < fc), and corrupts the IQ. Sample
+        finer; for an image demodulated along depth, `fs = c/(2·dz)`, so use a
+        smaller depth step dz.
     """
     if not 0 < fc < fs / 2:
         raise ValueError(f"fc must satisfy 0 < fc < fs/2, got fc={fc}, fs={fs}.")
     if int(decimation) != decimation or decimation < 1:
         raise ValueError(f"decimation must be an integer >= 1, got {decimation}.")
+    if fs < 3 * fc:
+        warnings.warn(
+            f"RF2IQ: fs = {fs / 1e6:.3g} MHz < 3·fc = {3 * fc / 1e6:.3g} MHz, so the "
+            "mixing copy at -2·fc folds into the low-pass band. Sample finer "
+            "(along depth: fs = c/(2·dz), use a smaller dz).",
+            stacklevel=2,
+        )
     rf = np.asarray(rf)
     t = _time_axis(rf.shape[axis], 1.0 / fs, t0, axis, rf.ndim)
     mixed = rf * np.exp(-2j * np.pi * fc * t)
