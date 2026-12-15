@@ -46,3 +46,21 @@ Baseband IQ demodulation of RF (mix, low-pass, decimate).
 Up-mix baseband IQ back to real RF.
 
 ::: esdiva.beamforming.IQ2RF
+
+## svd_clutter_filter
+
+Remove tissue from a Doppler packet (SVD, Demené et al. 2015).
+
+::: esdiva.beamforming.svd_clutter_filter
+
+## echo_center_frequency
+
+Mean frequency of a complex echo, from the lag-one phase step.
+
+::: esdiva.beamforming.echo_center_frequency
+
+## kasai_velocity
+
+Axial velocity from the slow-time lag-one autocorrelation (Kasai 1985).
+
+::: esdiva.beamforming.kasai_velocity

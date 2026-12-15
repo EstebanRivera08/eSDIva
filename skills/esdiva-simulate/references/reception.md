@@ -492,7 +492,15 @@ vol, axes = das_volume(rf[e:e+1],
 - `envelope_db` / `esdiva.utilities.to_dB` — Hilbert envelope and log compression.
 - `RF2IQ(rf, fs, fc, t0=coords["t0"], decimation=4)` / `IQ2RF` — baseband IQ (mix with
   absolute time, zero-phase low-pass, decimate) and back. DAS on decimated IQ must rotate
-  each delayed sample by e^(+j2π fc τ).
+  each delayed sample by e^(+j2π fc τ). **Standard route (all examples):** DAS the real
+  RF with `das_volume`, then `RF2IQ` along depth with `fs = c/(2·dz)`,
+  `t0 = 2·z[0]/c` (measured equal to DAS of the analytic signal: 0.2 % envelope, <1°).
+- Doppler. **Doppler packet** = K beamformed IQ images of one region, one per shot
+  (slow time on axis 0). `svd_clutter_filter(iq, n_tissue)` (Demené 2015) removes the
+  tissue from those images, leaving the moving scatterers → `echo_center_frequency(iq, fs_depth,
+  fc=fc)` (mean frequency of the beamformed echo; lower than nominal) →
+  `kasai_velocity(iq, prf, f_echo)`, **positive v_z = along +z, away from the probe**;
+  aliases beyond `c·prf/(4·f_echo)`. Power Doppler = `np.mean(np.abs(iq)**2, axis=0)`.
 
 `t_offset_s` defaults to `0.0` and **stays there** for eSDIva RF: `coords["t0"]` is
 already the beamforming reference. Use it only for foreign data (raw Field II
