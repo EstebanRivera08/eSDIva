@@ -1,4 +1,4 @@
-"""Application — Aim a focused beam at a rat brain region.
+"""Feature — Aim a focused beam at a rat brain region.
 
 A linear array focuses 8 mm deep; a 3-D rat brain atlas (Waxholm Space rat, from
 BrainGlobe) is placed under the probe so you can check which regions the focal spot
@@ -22,7 +22,7 @@ from esdiva.plotting import (
 from esdiva.transducers import LinearArrayExample
 from esdiva.utilities import BG_Atlas
 
-pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every application.
+pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every feature example.
 
 FOCUS_MM = [-1, 0, 8]
 

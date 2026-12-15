@@ -78,7 +78,7 @@ See [Brain Atlas](brain-atlas.md) for adding anatomical overlays to these scenes
 
 | | |
 |---|---|
-| ![3-D B-mode volume](../examples/expected/advanced/02_3d_phantom_volume/vermon_volume_3d.png) | ![Brain targeting](../examples/expected/applications/brain_atlas_targeting_1.png) |
+| ![3-D B-mode volume](../examples/expected/advanced/02_3d_phantom_volume/vermon_volume_3d.png) | ![Brain targeting](../examples/expected/features/brain_atlas_targeting_1.png) |
 
 A dark look for 3-D figures and movies: dark blue-grey gradient, light text, smoothed
 edges, and depth pointing down so the probe sits on top of its field. Five small pieces

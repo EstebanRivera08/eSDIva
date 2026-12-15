@@ -1,4 +1,4 @@
-"""Application — Reuse a Field II probe in eSDIva.
+"""Feature — Reuse a Field II probe in eSDIva.
 
 Field II describes an aperture as a list of small rectangles. In MATLAB,
 `xdc_get(Th, 'rect')` exports them; `from_fieldii_rect_data` turns that table into an
@@ -25,7 +25,7 @@ data = scipy.io.loadmat(
     Path(__file__).parent / "fieldii" / "domino_fieldii.mat", simplify_cells=True
 )
 
-pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every application.
+pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every feature example.
 # The rectangle table has no lens radius, so pass the elevation focus explicitly.
 imported = from_fieldii_rect_data(
     data["rect"], frequency_hz=float(data["f0"]), elevation_focus_mm=8.0

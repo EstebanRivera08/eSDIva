@@ -1,4 +1,4 @@
-"""Application — Pitch-catch: one probe transmits, another one receives.
+"""Feature — Pitch-catch: one probe transmits, another one receives.
 
 A small piston on the left transmits; a linear array on the right, turned so its
 elements run along y, receives. Both are tilted toward a common target 7 mm deep.
@@ -19,7 +19,7 @@ from esdiva.reception import Reception
 from esdiva.transducers import FlatCircularTransducer, LinearArrayExample
 from esdiva.utilities import tone_burst
 
-pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every application.
+pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every feature example.
 
 FS = 100e6
 TARGET_MM = [0.0, 0.0, 7.0]  # Where both beam axes cross.

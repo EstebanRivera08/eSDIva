@@ -34,4 +34,4 @@ field maps. If `tx.impulse_response` is set, the velocity is the full `excitatio
 - Comparing pulse shapes and their effect on the focal pattern.
 
 See [Example 4 — Diverging Wave](../examples/learn/04_plane_vs_diverging_wave.md)
-and [Example 5 — Steered Plane Wave](../examples/applications/matrix_steered_pw_3d.md).
+and [Example 5 — Steered Plane Wave](../examples/features/matrix_steered_pw_3d.md).

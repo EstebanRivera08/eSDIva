@@ -11,23 +11,19 @@ Every Learn lesson comes two ways: a Python **script** and a Jupyter **notebook*
 No install at all? Click **Open in Colab** and run it in your browser.
 New to notebooks? Read [Scripts or notebooks?](#notebooks) first.
 
-## Learn — start here
-
 <div class="grid cards gallery" markdown>
 
--   [![3-D PSF of a row-column probe](expected/learn/12_rca_psf_2.png)](learn/12_rca_psf.md)
+-   [![3-D vector flow](expected/advanced/05_vector_flow_spiral/step7_vector_flow.gif)](advanced/05_vector_flow_spiral.md)
 
-    **3-D PSF of a row-column probe**
+    **3-D vector flow** — blood velocity vectors from a sparse spiral probe
 
--   [![Speckle and compounding](expected/learn/10_speckle_phantom_2.png)](learn/10_speckle_phantom.md)
+-   [![3-D B-mode volume](expected/advanced/02_3d_phantom_volume/vermon_volume_3d.png)](advanced/02_3d_phantom_volume.md)
 
-    **Speckle and compounding**
-
--   [![Doppler with Kasai](expected/learn/11_doppler_kasai_2.png)](learn/11_doppler_kasai.md)
-
-    **Doppler with Kasai**
+    **3-D B-mode volume** — a 32 x 32 matrix probe images a phantom
 
 </div>
+
+## Learn — start here
 
 One physical idea per script, 40–80 lines, in this order:
 
@@ -73,52 +69,21 @@ Same code, two ways to run it. Pick the one you like.
 For the details behind each call, follow the *Docs* link at the top of every
 lesson, or browse the [API reference](../api/index.md).
 
-## Applications
+## Features
 
-Real setups built from the same pieces.
+One capability per script, built from the same pieces as the lessons.
 
-<div class="grid cards gallery" markdown>
-
--   [![Brain targeting](expected/applications/brain_atlas_targeting_1.png)](applications/brain_atlas_targeting.md)
-
-    **Brain targeting**
-
--   [![Lab setup from CAD](expected/applications/petri_dish_setup_1.png)](applications/petri_dish_setup.md)
-
-    **Lab setup from CAD**
-
--   [![Any curved element](expected/applications/custom_surface_element_1.png)](applications/custom_surface_element.md)
-
-    **Any curved element**
-
-</div>
-
-- [Brain atlas targeting](applications/brain_atlas_targeting.md): focus on a rat brain region (needs the `atlas` extra).
-- [STL lab setup](applications/petri_dish_setup.md): a focused beam inside a Petri dish loaded from CAD.
-- [Import a Field II probe](applications/import_fieldii_probe.md): reuse an `xdc_get(Th, 'rect')` export.
-- [Matrix steered plane wave (3-D)](applications/matrix_steered_pw_3d.md): 2-D steering, 3-D animation.
-- [Pitch-catch, two probes](applications/pitch_catch_two_probes.md): place probes anywhere with `aim`.
-- [Move & refocus a probe](applications/transform_and_refocus.md): delays follow the new pose.
-- [Custom curved element](applications/custom_surface_element.md): an aspheric cap; radial vs cartesian tiling.
-- [Sparse spiral array](applications/sparse_spiral_array.md): grating lobes of a periodic matrix vs a sparse spiral.
+- [Brain atlas targeting](features/brain_atlas_targeting.md): focus on a rat brain region (needs the `atlas` extra).
+- [STL lab setup](features/petri_dish_setup.md): a focused beam inside a Petri dish loaded from CAD.
+- [Import a Field II probe](features/import_fieldii_probe.md): reuse an `xdc_get(Th, 'rect')` export.
+- [Matrix steered plane wave (3-D)](features/matrix_steered_pw_3d.md): 2-D steering, 3-D animation.
+- [Pitch-catch, two probes](features/pitch_catch_two_probes.md): place probes anywhere with `aim`.
+- [Move & refocus a probe](features/transform_and_refocus.md): delays follow the new pose.
+- [Custom curved element](features/custom_surface_element.md): an aspheric cap; radial vs cartesian tiling.
+- [Any elevation lens](features/elevation_lens_profile.md): a cubic lens z(y) on a linear array widens and tilts the beam, as lenses do in the multilens probe.
+- [Sparse spiral array](features/sparse_spiral_array.md): grating lobes of a periodic matrix vs a sparse spiral.
 
 ## Advanced case studies
-
-<div class="grid cards gallery" markdown>
-
--   [![3-D vector flow](expected/advanced/05_vector_flow_spiral/step7_vector_flow.gif)](advanced/05_vector_flow_spiral.md)
-
-    **3-D vector flow**
-
--   [![3-D B-mode volume](expected/advanced/02_3d_phantom_volume/vermon_volume_3d.png)](advanced/02_3d_phantom_volume.md)
-
-    **3-D B-mode volume**
-
--   [![Nonlinear sound sheet](expected/advanced/01_rca_xam_sound_sheet/step3_sheet_in_3d.png)](advanced/01_rca_xam_sound_sheet.md)
-
-    **Nonlinear sound sheet**
-
-</div>
 
 Full studies and paper reproductions. They run for minutes to hours and assume the
 Learn tier.

@@ -1,4 +1,4 @@
-"""Application — Any curved element: an aspheric cap, and how to tile it.
+"""Feature — Any curved element: an aspheric cap, and how to tile it.
 
 `RadialProfileTransducer` builds an element from any axisymmetric surface height
 z(r). Here a diverging cap like one lens of a multilens array (advanced study
@@ -26,7 +26,7 @@ import pyvista as pv
 from esdiva.emission import Emission
 from esdiva.transducers import RadialProfileTransducer
 
-pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every application.
+pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every feature example.
 
 FC_HZ = 3e6
 DIAMETER_MM = 10.0

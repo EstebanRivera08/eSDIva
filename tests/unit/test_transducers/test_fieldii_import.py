@@ -10,7 +10,7 @@ from esdiva.transducers import LinearArrayExample, from_fieldii_rect_data
 MAT = (
     Path(__file__).parents[3]
     / "examples"
-    / "applications"
+    / "features"
     / "fieldii"
     / "domino_fieldii.mat"
 )

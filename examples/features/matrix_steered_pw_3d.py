@@ -1,4 +1,4 @@
-"""Application — A steered plane wave from a matrix array, animated in 3-D.
+"""Feature — A steered plane wave from a matrix array, animated in 3-D.
 
 A 32 x 32 matrix array can steer in two directions, (θx, θy). Here it tilts a plane
 wave 10° laterally. Pitch 0.3 mm vs λ = 0.51 mm at 3 MHz: grating lobes stay away
@@ -15,7 +15,7 @@ from esdiva.plotting import add_transducer_mesh, plot3D_transient_slices
 from esdiva.transducers import MatrixArrayTransducer
 from esdiva.utilities import align_to_common_time, tone_burst
 
-pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every application.
+pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every feature example.
 
 FC_HZ = 3e6
 FS = 50e6

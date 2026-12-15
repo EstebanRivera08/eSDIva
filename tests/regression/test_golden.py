@@ -70,7 +70,7 @@ def emission_transient_diverging():  # learn/04
     return out
 
 
-def emission_matrix_steered_pw():  # applications/matrix_steered_pw_3d
+def emission_matrix_steered_pw():  # features/matrix_steered_pw_3d
     tx = MatrixArrayTransducer(
         n_elements_x=8, n_elements_y=8, element_width_mm=0.275, element_height_mm=0.275,
         kerf_x_mm=0.025, kerf_y_mm=0.025, no_sub_x=1, no_sub_y=1, frequency_Hz=3e6,
@@ -94,7 +94,7 @@ def emission_attenuated_soft_baffle():  # learn/05 + soft baffle
     }  # fmt: skip
 
 
-def emission_concave_bowl():  # learn/02 + applications/brain_atlas_targeting
+def emission_concave_bowl():  # learn/02 + features/brain_atlas_targeting
     tx = ConcaveCircularTransducer(
         diameter_mm=20.0, focus_mm=30.0, no_sub_diameter=12, frequency_Hz=1e6
     )

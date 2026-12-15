@@ -97,7 +97,7 @@ The Doppler basics on two blocks of scatterers, one moving and one still
 image to image, Kasai turns it into a velocity map, and the estimate matches the truth.
 
 <video controls muted loop playsinline preload="metadata" style="width:100%;max-width:560px;display:block;margin:0 auto">
-  <source src="../examples/expected/advanced/03_flow_doppler/video1_flow.mp4" type="video/mp4">
+  <source src="../../examples/expected/advanced/03_flow_doppler/video1_flow.mp4" type="video/mp4">
 </video>
 
 One acquisition, three readings of it: the B-mode where the blood is all but

@@ -1,4 +1,4 @@
-"""Application — Place a focused transducer's beam inside a lab setup (STL mesh).
+"""Feature — Place a focused transducer's beam inside a lab setup (STL mesh).
 
 A 0.5-inch, 1-inch-focus bowl (F-number = focal length / diameter = 2) at 5 MHz.
 Its focal spot is long and thin: about 1.41·λ·F# wide (-6 dB width of the Airy
@@ -27,7 +27,7 @@ from esdiva.plotting import (
 from esdiva.transducers import ConcaveCircularTransducer
 from esdiva.utilities import fwhm_mm
 
-pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every application.
+pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every feature example.
 
 FC_HZ = 5e6
 INCH_MM = 25.4

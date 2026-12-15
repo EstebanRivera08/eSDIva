@@ -6,7 +6,7 @@ system. It tells us how sharp our images can be.
 Here the system is one focused element (a bowl). Its focus is fixed by its shape, so
 there is nothing to steer: it sends its natural pulse and receives the echo. To image a
 point, we would keep the scatterer still and move the transducer over it. eSDIva can
-move transducers (see `examples/applications/transform_and_refocus.py`), but the medium
+move transducers (see `examples/features/transform_and_refocus.py`), but the medium
 is homogeneous, so moving the scatterer instead gives the same echoes and is simpler.
 The bowl is round, so the PSF is the same in every direction across the beam: moving
 the scatterer along x alone is enough.

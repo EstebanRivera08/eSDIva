@@ -39,15 +39,11 @@ Every picture below is made by an example you can run. Click one to see its code
 
     **3-D B-mode volume** — A matrix probe images a phantom: RF, delay-and-sum, render
 
--   [![Nonlinear sound sheet](examples/expected/advanced/01_rca_xam_sound_sheet/step3_sheet_in_3d.png)](examples/advanced/01_rca_xam_sound_sheet.md)
-
-    **Nonlinear sound sheet** — An xAM sheet from a row-column probe, built from linear fields
-
--   [![Brain targeting](examples/expected/applications/brain_atlas_targeting_1.png)](examples/applications/brain_atlas_targeting.md)
+-   [![Brain targeting](examples/expected/features/brain_atlas_targeting_1.png)](examples/features/brain_atlas_targeting.md)
 
     **Brain targeting** — Focus a linear array on a rat-brain region (BrainGlobe)
 
--   [![Steered plane wave](user-guide/assets/matrix_pw_3d.gif)](examples/applications/matrix_steered_pw_3d.md)
+-   [![Steered plane wave](user-guide/assets/matrix_pw_3d.gif)](examples/features/matrix_steered_pw_3d.md)
 
     **Steered plane wave** — A matrix array steers a transient plane wave in 3-D
 
@@ -63,7 +59,7 @@ Every picture below is made by an example you can run. Click one to see its code
 
     **Lens design** — Fit a curved cap to a measured lens directivity
 
--   [![Lab setup from CAD](examples/expected/applications/petri_dish_setup_1.png)](examples/applications/petri_dish_setup.md)
+-   [![Lab setup from CAD](examples/expected/features/petri_dish_setup_1.png)](examples/features/petri_dish_setup.md)
 
     **Lab setup from CAD** — A focused beam inside a Petri dish loaded from STL
 

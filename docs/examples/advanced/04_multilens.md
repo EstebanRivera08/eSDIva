@@ -24,7 +24,7 @@ and a 0.5 mm voxel.
 
 **Before you start.** This study builds on curved elements and their tiling (application
 `custom_surface_element.py`), the PSF (Learn 07), delay-and-sum (Learn 09), diverging
-waves (Learn 04) and grating lobes (application `sparse_spiral_array.py`). The `learn/`
+waves (Learn 04) and grating lobes (feature example `sparse_spiral_array.py`). The `learn/`
 lessons explain each idea from scratch.
 
 ## Step 1: which rigid cap behaves like the lens?

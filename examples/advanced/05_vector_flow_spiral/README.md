@@ -19,7 +19,7 @@ the fitted lens of study 4 and the Doppler chain is the package's (`RF2IQ`, `svd
 code lives in `figures.py` and the scoring against the known flow in `scoring.py`,
 so the step scripts show the eSDIva calls and the physics.
 
-**Before you start.** This study builds on diverging waves (Learn 04), IQ (Learn 06), delay-and-sum (Learn 09), coherent compounding (Learn 10), Doppler with the Kasai estimator (Learn 11) and sparse arrays (application `sparse_spiral_array.py`). The `learn/` lessons explain each idea from scratch.
+**Before you start.** This study builds on diverging waves (Learn 04), IQ (Learn 06), delay-and-sum (Learn 09), coherent compounding (Learn 10), Doppler with the Kasai estimator (Learn 11) and sparse arrays (feature example `sparse_spiral_array.py`). The `learn/` lessons explain each idea from scratch.
 
 ## Step 1: the probe and the phantom
 

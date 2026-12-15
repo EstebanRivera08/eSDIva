@@ -48,9 +48,9 @@ pl = add_pressure_vol(pressure_vol, plotter=pl, contour_levels=8)
 pl.show()
 ```
 
-Full working simulations: [Mouse Brain Atlas](../examples/applications/brain_atlas_targeting.md)
+Full working simulations: [Mouse Brain Atlas](../examples/features/brain_atlas_targeting.md)
 (a concave transducer focused into a mouse brain) and
-[Rat Brain Targeting](../examples/applications/brain_atlas_targeting.md)
+[Rat Brain Targeting](../examples/features/brain_atlas_targeting.md)
 (a linear array steered onto named rat-brain zones).
 
 | | |

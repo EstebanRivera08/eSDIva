@@ -146,11 +146,11 @@ Built from what steps 3 and 4 stored, nothing simulated again: the flow you cann
 B-mode becoming colour, and the two ways to spend the emission budget.
 
 <video controls muted loop playsinline preload="metadata" style="width:100%;max-width:560px;display:block;margin:0 auto">
-  <source src="../expected/advanced/03_flow_doppler/video1_flow.mp4" type="video/mp4">
+  <source src="../../expected/advanced/03_flow_doppler/video1_flow.mp4" type="video/mp4">
 </video>
 
 <video controls muted loop playsinline preload="metadata" style="width:100%;max-width:560px;display:block;margin:0 auto">
-  <source src="../expected/advanced/03_flow_doppler/video2_sequences.mp4" type="video/mp4">
+  <source src="../../expected/advanced/03_flow_doppler/video2_sequences.mp4" type="video/mp4">
 </video>
 
 ## What you can observe in this example

@@ -1,4 +1,4 @@
-"""Application — Grating lobes: periodic vs sparse spiral arrays.
+"""Feature — Grating lobes: periodic vs sparse spiral arrays.
 
 When array elements sit on a regular grid with a pitch d larger than the
 wavelength λ, the wavelets also add in phase in other directions, sin(θ) = λ/d:
@@ -21,7 +21,7 @@ from esdiva.emission import Emission
 from esdiva.plotting import plot2D_pressure_slices
 from esdiva.transducers import CustomTransducer, FlatCircularTransducer
 
-pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every application.
+pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every feature example.
 
 FC_HZ = 1e6  # λ = 1.54 mm in water.
 FOCUS_MM = [0, 0, 60]

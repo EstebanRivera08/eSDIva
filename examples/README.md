@@ -28,11 +28,11 @@ run `just notebooks`.
 | 14 | `14_attenuation.py` | α·f^y loss with depth |
 | 15 | `15_why_sdi_python.py` | the SDI trick, and a recap of the Python used |
 
-## `applications/` — real setups
+## `features/` — one capability per script
 
 `brain_atlas_targeting.py` (needs `uv sync --extra atlas`), `petri_dish_setup.py`,
 `import_fieldii_probe.py`, `matrix_steered_pw_3d.py`, `pitch_catch_two_probes.py`,
-`transform_and_refocus.py`, `custom_surface_element.py`, `sparse_spiral_array.py`.
+`transform_and_refocus.py`, `custom_surface_element.py`, `elevation_lens_profile.py`, `sparse_spiral_array.py`.
 
 ## `advanced/` — case studies (minutes to hours)
 
@@ -50,7 +50,7 @@ makes them: `learn/expected/07_psf_monoelement_1.png` is the first figure of `07
 the example and compare.
 
 Running an example never overwrites `expected/`. Maintainers regenerate it on
-purpose: `just figures` for `learn/` and `applications/` (headless), or
+purpose: `just figures` for `learn/` and `features/` (headless), or
 `ESDIVA_UPDATE_EXPECTED=1` for an `advanced/` study. The docs build copies every
 `expected/` folder into the site. `just test-examples` checks every example still runs.
 Developer scripts (interactive SDI slider, Doppler bias budget, video maker) live in

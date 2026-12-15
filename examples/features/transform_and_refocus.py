@@ -1,4 +1,4 @@
-"""Application — Move a probe in space, then refocus it.
+"""Feature — Move a probe in space, then refocus it.
 
 Real setups rarely have the probe at the origin pointing straight down. `aim`
 places a transducer anywhere and tilts its beam axis toward a target; delays are
@@ -18,7 +18,7 @@ from esdiva.emission import Emission
 from esdiva.plotting import plot2D_pressure_slices
 from esdiva.transducers import CustomTransducer, FlatCircularTransducer
 
-pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every application.
+pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every feature example.
 
 FC_HZ = 1e6
 POSITION_MM = np.array([0.0, -15.0, 0.0])
