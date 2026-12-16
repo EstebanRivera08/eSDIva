@@ -69,10 +69,28 @@ class TestEmissionMonochromatic:
         p, coords = sim(pts)
         assert p.shape == (2,)
 
+    # ---------------------------------------------------------------------------
+    # Emission.__call__ — pulsed path (exc=None)
+    # ---------------------------------------------------------------------------
 
-# ---------------------------------------------------------------------------
-# Emission.__call__ — pulsed path (exc=None)
-# ---------------------------------------------------------------------------
+    def test_complex_output_keeps_magnitude_and_travel_phase(
+        self, small_linear_transducer
+    ):
+        """|P| equals the magnitude mode; between two far on-axis points the phase
+        turns by -k*(distance step), the travel time at fc."""
+        tx = small_linear_transducer
+        pts = np.array([[0.0, 0.0, 40.0], [0.0, 0.0, 40.1]])
+        mag, _ = _make_emission(tx, monochromatic=True, verbose=False)(pts)
+        cplx, _ = _make_emission(
+            tx, monochromatic=True, complex_output=True, verbose=False
+        )(pts)
+        assert np.iscomplexobj(cplx)
+        np.testing.assert_allclose(np.abs(cplx), mag, rtol=1e-5)
+        turn = np.angle(cplx[1] / cplx[0])
+        expected = np.angle(np.exp(-1j * 2 * np.pi * tx.fc / 1540.0 * 0.1e-3))
+        assert abs(turn - expected) < np.radians(2.0)
+        with pytest.raises(ValueError, match="needs monochromatic"):
+            _make_emission(tx, complex_output=True, verbose=False)(pts)
 
 
 class TestEmissionPulsed:
