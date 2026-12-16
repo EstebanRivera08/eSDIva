@@ -232,3 +232,37 @@ def test_focus_read_in_the_array_frame(kind):
     np.testing.assert_allclose(
         moved.to_local(focus_world * 1e-3), focus_local * 1e-3, atol=1e-12
     )
+
+
+def test_patch_apodization_weights_each_patch():
+    """Each patch radiates with apodization[element] x patch_apodization[patch]; the
+    three ways to set it (flat, per element, function of position) agree."""
+    from esdiva import Emission
+
+    arr = LinearArrayTransducer(
+        n_elements=4, element_width_mm=0.3, element_height_mm=4.0, kerf_mm=0.05,
+        no_sub_x=1, no_sub_y=4, frequency_Hz=3e6,
+    )  # fmt: skip
+    pts = np.array([[0.0, 1.0, 20.0], [0.0, -1.0, 20.0], [1.0, 0.0, 15.0]])
+
+    def field():
+        return Emission(arr, monochromatic=True, verbose=False)(pts)[0]
+
+    ref = field()
+    arr.patch_apodization = np.full(arr.n_sub_patches, 0.5)
+    np.testing.assert_allclose(field(), 0.5 * ref, rtol=1e-5)
+    arr.patch_apodization = lambda x_mm, y_mm: np.cos(np.pi * y_mm / 4.0)
+    tapered = field()
+    flat = arr.patch_apodization
+    idx = np.asarray(arr.sub_el_idx)
+    arr.patch_apodization = np.stack([flat[idx == e] for e in range(arr.n_elements)])
+    np.testing.assert_allclose(field(), tapered, rtol=1e-5)
+    assert not np.allclose(tapered, ref * tapered[2] / ref[2])  # the taper matters
+    # Only the +y half of each face drives: the field leans to +y.
+    arr.patch_apodization = lambda x_mm, y_mm: (y_mm > 0).astype(float)
+    upper, lower, _ = field()
+    assert upper > 1.05 * lower
+    arr.patch_apodization = None
+    np.testing.assert_allclose(field(), ref, rtol=1e-6)
+    with pytest.raises(ValueError, match="patch_apodization"):
+        arr.patch_apodization = np.ones((4, 3))

@@ -1191,12 +1191,13 @@ class ReceptionBase(SimulationBase):
         """Arrays of one aperture (``"tx"``/``"rx"``) that shape its SIR and pulse.
 
         Uses the simulator's patch snapshot (what the kernels actually read), not
-        the transducer object, plus the impulse response and the lens sag that
-        shifts ``t0``. Delays and apodization are left out: the TX events carry them.
+        the transducer object, plus the impulse response, the lens sag that shifts
+        ``t0`` and any patch weighting. Delays and apodization are left out: the TX
+        events carry them.
         """
         probe = getattr(self, side)
         ir = probe.impulse_response
-        return {
+        fingerprint = {
             "centers": np.asarray(getattr(self, f"_{side}_centers")),
             "wx": np.asarray(getattr(self, f"_{side}_wx")),
             "wy": np.asarray(getattr(self, f"_{side}_wy")),
@@ -1205,6 +1206,12 @@ class ReceptionBase(SimulationBase):
             "impulse_response": None if ir is None else np.asarray(ir),
             "elevation_lens_sag": float(probe.elevation_lens_sag),
         }
+        # Only a non-uniform patch weighting is recorded, so folders written before
+        # `patch_apodization` existed keep the same fingerprint and still resume.
+        patch_w = np.asarray(getattr(probe, "patch_apodization", 1.0))
+        if np.any(patch_w != 1.0):
+            fingerprint["patch_apodization"] = patch_w
+        return fingerprint
 
     def _grid_sentinels_mm(self, pos_mm):
         """Four zero-amplitude points that pin the pulse-echo time grid.
