@@ -118,9 +118,15 @@ Gauss-Newton) and on-axis group delay (fc ± 1 %); ~0.1 s, cached per fc, kept b
 the multilens cap is dimpled (sag −0.30 at centre, ~0 at r 0.8, −1.03 at rim) → circle
 −1.82 mm vs field −2.34 mm; step 2 widths 1.53/1.99/2.13 → 1.28/1.72/2.07 mm, depth error
 −0.3..−0.4 → 0. Rejected alternative: a (ρ, z) phase lookup table in DAS (1–2 dB worse
-PSLR/ISLR on sphere/parabolic caps, noisy group delay; fresh-context review). Converging
-bowls: the delay must come from the field, not "R = z_c" (error ≈ one sag). Sphere: the
+PSLR/ISLR on sphere/parabolic caps, noisy group delay; fresh-context review). Sphere: the
 far-field fit narrows slightly but shifts depth −0.2..−0.3 mm (known residual).
+**CONVERGING caps (fit lands in front, z_c > 0) → deepest face point, delay 0** (user
+decision 2026-12-16: nothing starts at a focus; same as an elevation-focused linear
+array, whose sag shifts t0). Measured on bowls R20/R10 D8 3 MHz (scratchpad
+review/bowl_apex.py): focus model (virtual source at focus, τ − d before it) was 9–11 mm
+wrong beside the bowl at focal depth (outside the focusing cone) and 0.2–0.4 mm late on
+axis (field-fit delay bias); deepest point exact on axis, ≤ 0.37/0.77 mm off axis. So no
+lens delay is ever positive and DAS has no "before the focus" branch.
 
 ## focus_mm Definition (Concave / Convex / Focused)
 

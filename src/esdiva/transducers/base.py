@@ -145,13 +145,12 @@ class TransducerBase(ABC):
         """Point each element's wave appears to start from, ``(n_elements, 3)`` in m.
 
         Together with `element_lens_delays` it describes each element's wave for a
-        beamformer: the wave behaves as if it left this point at that time. A flat
-        element's wave starts from its centre at t = 0. A shaped element (a lens cap,
-        `RadialProfileTransducer`) has a *phase centre* instead: behind the face for
-        a diverging cap, in front (its focus) for a converging one. eSDIva finds it
-        from the element's own field, not from its shape (see
-        `RadialProfileTransducer`). Every wave reaches a point r at
-        ``τ + |r − r_c|/c``, or ``τ − |r − r_c|/c`` while still converging to a focus.
+        beamformer: the wave reaches a point r at ``τ + |r − r_c|/c``. A flat element's
+        wave starts from its centre at t = 0. A diverging lens cap
+        (`RadialProfileTransducer`) seems to send it from a *phase centre* behind its
+        face, found from its own field, not from its shape. A converging cap is a
+        point at its deepest face point: nothing starts at its focus, and timing from
+        there would fail outside the focusing cone.
 
         Returns
         -------
@@ -165,10 +164,9 @@ class TransducerBase(ABC):
     def element_lens_delays(self) -> np.ndarray:
         """Time each element's wave passes its `element_lens_centers`, ``(n_elements,)`` in s.
 
-        Zero for a flat element (the wave starts at its centre when it fires).
-        Negative for a diverging cap: the wave seems to have left the point behind
-        the face before t = 0. Positive for a converging cap: the wave reaches its
-        focus after t = 0.
+        Zero for a flat element (the wave starts at its centre when it fires) and for
+        a converging cap (timed from its deepest face point). Negative for a diverging
+        cap: the wave seems to have left the point behind the face before t = 0.
 
         Returns
         -------

@@ -27,7 +27,9 @@ All notable changes to eSDIva are documented here.
 - **`element_lens_centers`, `element_lens_delays`** — where each element's wave
   appears to start (its phase centre) and when it passes there: the centre at t = 0
   for flat elements; for a `RadialProfileTransducer` lens cap, fitted once from the
-  cap's own far field (about 0.1 s, kept with the transducer and its copies). `DAS`
+  cap's own far field (about 0.1 s, kept with the transducer and its copies); a
+  converging cap (a bowl) is a point at its deepest face point, as nothing starts at
+  its focus (a focus model was 9–11 mm off beside two bowls, measured). `DAS`
   measures element paths from there. On the dimpled multilens cap the field puts it
   2.34 mm behind the face where a circle fit of the shape said 1.82 mm: the multilens
   point spread narrows from 1.53/1.99/2.13 to 1.28/1.72/2.07 mm (30/45/60 mm) and its

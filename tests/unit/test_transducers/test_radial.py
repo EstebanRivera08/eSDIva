@@ -159,6 +159,21 @@ def test_lens_center_explains_the_far_field():
     np.testing.assert_allclose(moved.beam_axis, [0.0, 0.0, -1.0], atol=1e-12)
 
 
+def test_converging_cap_is_timed_from_its_deepest_point():
+    """A bowl's field seems to come from its focus, but no wave starts there: it is
+    a point at its deepest face point, with no lens delay (as a linear array with an
+    elevation focus is timed)."""
+    bowl = RadialProfileTransducer(
+        diameter_mm=8.0,
+        surface_sag_mm=lambda r: 20.0 - np.sqrt(400.0 - np.asarray(r) ** 2),
+        no_sub_diameter=40,
+        frequency_Hz=3e6,
+    )
+    sag_m = (20.0 - np.sqrt(400.0 - 16.0)) * 1e-3
+    np.testing.assert_allclose(bowl.element_lens_centers[0], [0, 0, -sag_m], atol=1e-9)
+    np.testing.assert_array_equal(bowl.element_lens_delays, [0.0])
+
+
 def test_method_radial_rename():
     # "radial" is the new ring method; "spherical" was removed (no deprecation shim).
     ConvexCircularTransducer(

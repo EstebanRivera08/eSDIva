@@ -124,21 +124,26 @@ class RadialProfileTransducer(TransducerBase):
 
     @property
     def element_lens_centers(self) -> np.ndarray:
-        """Phase centre of the cap: where its wave appears to start, ``(1, 3)`` in m.
+        """Where the cap's wave starts for a beamformer, ``(1, 3)`` in m.
 
-        A curved cap's wave is not a simple spherical wave from one point. Far away it
-        is, almost: its phase across the main lobe looks like a wave from one point on
-        the axis, the *phase centre* (an antenna-theory notion). eSDIva finds it from
-        the cap's own field, not its shape: `Emission` gives the complex pressure at
-        `fc` on an arc 30 Fresnel lengths ``D²/λ`` away (the far field, where the
-        apparent centre stops moving with range), and a fit of that phase across the
-        main lobe (down to −20 dB, weighted by power) gives the point. It needs no
-        initial guess: far away the phase is ``φ₀ + k·z_c·cos θ``, a straight-line fit
-        in ``cos θ``, then refined with exact distances. For a sphere it sits close to
-        the centre of curvature; for an aspheric or dimpled cap it can be far from it
-        (a circle fitted to the shape alone missed by 0.5 mm on the multilens cap),
-        and the field is what a beamformer needs. Computed
-        once (about 0.1 s, c = 1540 m/s) and kept with the transducer and its copies.
+        **Diverging cap** (a convex dome, a lens spreading the beam): its wave looks
+        as if it came from a point behind the face, its *phase centre* (an
+        antenna-theory notion). eSDIva finds it from the cap's own field, not its
+        shape: `Emission` gives the complex pressure at `fc` on an arc 30 Fresnel
+        lengths ``D²/λ`` away (the far field, where the apparent centre stops moving
+        with range), and a fit of that phase across the main lobe (down to −20 dB,
+        weighted by power) gives the point. It needs no initial guess: far away the
+        phase is ``φ₀ + k·z_c·cos θ``, a straight-line fit in ``cos θ``, then refined
+        with exact distances. For a sphere it sits close to the centre of curvature;
+        for an aspheric or dimpled cap it can be far from it (a circle fitted to the
+        shape alone missed by 0.5 mm on the multilens cap).
+
+        **Converging cap** (a bowl): the same fit lands in front, near the focus, but
+        no wave starts there, and a focus model fails outside the focusing cone (9-11
+        mm off beside two bowls, measured). The cap is then a point at its deepest face
+        point, as an elevation-focused linear array is timed: exact on the axis.
+        **Flat**: its centre. Computed once (about 0.1 s, c = 1540 m/s) and kept with
+        the transducer and its copies.
 
         Returns
         -------
@@ -152,11 +157,11 @@ class RadialProfileTransducer(TransducerBase):
     def element_lens_delays(self) -> np.ndarray:
         """Time the cap's wave passes its phase centre, ``(1,)`` in s.
 
-        The on-axis arrival (group delay, the time the pulse's envelope arrives,
-        measured as the slope of the phase with frequency around `fc`) minus the
-        travel time from `element_lens_centers`. Negative for a diverging cap (the
-        wave seems to have left the point behind the face before t = 0), positive for
-        a converging one (it reaches its focus after t = 0), zero for a flat piston.
+        For a diverging cap: the on-axis arrival (group delay, the time the pulse's
+        envelope arrives, measured as the slope of the phase with frequency around
+        `fc`) minus the travel time from `element_lens_centers`. It is negative: the
+        wave seems to have left the point behind the face before t = 0. Zero for a
+        converging cap (timed from its deepest face point) and a flat piston.
 
         Returns
         -------
@@ -217,6 +222,13 @@ class RadialProfileTransducer(TransducerBase):
         d_phase = np.angle(np.exp(1j * (unwound[1] - unwound[0])))
         t_group = r_arc / c - d_phase / (2 * np.pi * self.fc * 2 * step)
         delay = t_group - (r_arc - z_c) / c
+        if z_c > 0.0:
+            # Converging: the far field seems to come from the focus, but nothing
+            # starts there. Time the echo from the deepest face point instead, as an
+            # elevation-focused linear array is (its lens sag shifts t0): exact on the
+            # axis and never far off elsewhere, where a focus model fails badly
+            # outside the focusing cone (measured: 9-11 mm on two bowls).
+            z_c, delay = float(self._sag(np.array([0.0]))[0]), 0.0
         self._lens_fit_cache = (self.fc, z_c, delay)
         return z_c, delay
 

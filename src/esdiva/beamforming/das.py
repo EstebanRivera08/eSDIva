@@ -105,14 +105,11 @@ def _element_path(dx, dy, dz, bx, by, bz, half, nx, ny, nz, off, rc):
     The echo peaks at the face point whose normal looks at the point (stationary
     phase). A flat element: its centre, or for a long one (a bar) its nearest
     point. A lensed element: its wave passes its lens center, `off` along the
-    normal n, at time rc/c (rc = c × lens delay, signed): path = d + rc, or rc − d
-    while still converging to a focus (d: distance to the lens center).
+    normal n, at time rc/c (rc = c × lens delay, ≤ 0 for a diverging cap): path =
+    d + rc (d: distance to the lens center).
     """
     dx, dy, dz = dx - off * nx, dy - off * ny, dz - off * nz
-    d = np.sqrt(_seg2(dx, dy, dz, bx, by, bz, half))
-    if rc > 0.0 and dx * nx + dy * ny + dz * nz < 0.0:
-        return rc - d
-    return d + rc
+    return np.sqrt(_seg2(dx, dy, dz, bx, by, bz, half)) + rc
 
 
 @njit(parallel=True, fastmath=True, cache=True)
@@ -439,9 +436,10 @@ def DAS(
     least twice as long as wide (the elevation of a linear array, a column of a
     row-column array) hears from its point nearest the pixel; in the imaging plane
     of a linear or convex array (y = 0) both give the same path. A lensed element
-    (a lens cap) sends its wave from its phase centre `element_lens_centers`
-    (r_c), which it passes at `element_lens_delays` (τ_c): the wave reaches r at
-    τ_c + |r − r_c|/c, or τ_c − |r − r_c|/c while still converging to a focus. The
+    (a diverging lens cap) sends its wave from its phase centre
+    `element_lens_centers` (r_c), which it passes at `element_lens_delays` (τ_c):
+    the wave reaches r at τ_c + |r − r_c|/c. A converging cap is a point at its
+    deepest face point (τ_c = 0). The
     phase centre comes from the element's own field, so the carrier phases of all
     channels line up even for a non-spherical cap (on a 252-cap matrix with a
     dimpled lens: 5–14 % narrower lateral spot and the 0.3–0.4 mm depth error removed,
