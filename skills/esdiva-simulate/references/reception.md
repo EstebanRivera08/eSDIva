@@ -511,8 +511,9 @@ img, axes = DAS(iq, coords_iq, tx, rx, grid_mm, events,
   from the probe for every array: an element at least twice as long as wide hears a
   point from its nearest point (the Field II RCA line-element model; treating bars as
   points put a shallow off-centre point 0.3 mm off, measured), a compact one from its
-  centre, a lensed one (`element_virtual_sources`, e.g. `RadialProfileTransducer` caps
-  on a matrix or RCA) from its virtual source with path |r − r_vs| + R; in the y = 0
+  centre, a lensed one (`RadialProfileTransducer` caps on a matrix or RCA) from its
+  phase centre `element_lens_centers`, passed at `element_lens_delays` (path
+  c·τ_c + |r − r_c|, both fitted once from the cap's own far field); in the y = 0
   plane of a linear/convex array these agree. Focused RCA sheets converge on a line.
 - `must_param(probe, coords, event)` → `(fields, z_shift)` — MUST `param` fields
   (`fs, fc, c, pitch, width, kerf, Nelements, radius, t0, TXdelay`) for eSDIva data;

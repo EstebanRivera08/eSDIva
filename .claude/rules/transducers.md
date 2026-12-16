@@ -109,9 +109,18 @@ length, no cross-term: unphysical). `no_sub_x/no_sub_y` are now per crossing.
 `MatrixArrayTransducer(element=...)`: any single-element transducer copied onto every
 cell (patch CENTRES must fit within the pitch — corners of a curved face poke ~1 %
 past the rim); the matrix carries the element's patch frames, `elevation_lens_sag` and
-lens. `element_virtual_sources` / `element_virtual_radii` (base, default = centres / 0;
-`RadialProfileTransducer` gives its centre of curvature) are what DAS measures element
-paths from.
+lens. `element_lens_centers` / `element_lens_delays` (base, default = centres / 0) are
+what DAS measures element paths from. `RadialProfileTransducer` fits them from its own
+field (2026-12-16): far-field phase centre (complex monochromatic `Emission` on an arc
+30·D²/λ away, main lobe to −20 dB, |P|²-weighted line fit in cos θ then exact
+Gauss-Newton) and on-axis group delay (fc ± 1 %); ~0.1 s, cached per fc, kept by copies.
+`virtual_source_m` (circle fit of the sag) stays as geometry only. Why not the circle:
+the multilens cap is dimpled (sag −0.30 at centre, ~0 at r 0.8, −1.03 at rim) → circle
+−1.82 mm vs field −2.34 mm; step 2 widths 1.53/1.99/2.13 → 1.28/1.72/2.07 mm, depth error
+−0.3..−0.4 → 0. Rejected alternative: a (ρ, z) phase lookup table in DAS (1–2 dB worse
+PSLR/ISLR on sphere/parabolic caps, noisy group delay; fresh-context review). Converging
+bowls: the delay must come from the field, not "R = z_c" (error ≈ one sag). Sphere: the
+far-field fit narrows slightly but shifts depth −0.2..−0.3 mm (known residual).
 
 ## focus_mm Definition (Concave / Convex / Focused)
 
@@ -131,7 +140,7 @@ Field II `xdc_concave` `Rfocus`). `R = focus_mm` directly.
 For mono-element (all circular types):
 - `compute_delays()` → ignored with warning (entire surface acts simultaneously)
 - `compute_apodization()` → uniform weights with warning
-- **Patch-wise apodization** still meaningful (edge apodization) via `set_apodization()`
+- **Patch-wise apodization**: `patch_apodization` on every transducer — `(n_sub_patches,)`, `(n_elements, M)` or `w(x_mm, y_mm)` of patch offset in the array frame; multiplied with `apodization[element]` in `compute_sub_elem_attributes` (no hsir change). Fingerprinted in RF checkpoints only when non-uniform (old folders keep resuming).
 - Geometric focusing = physical curvature, not electronic delays
 
 ## Surface Subdivision Methods

@@ -7,14 +7,15 @@ its PSF versus depth (their Fig. 2). The sequence is synthetic-aperture: the 16 
 the central 4x4 block each fire one diverging wave, every element receives with uniform unit
 apodization (fixed full aperture, no F-number), and the 16 echoes are compounded on receive.
 
-The decisive detail is where each cap sits for the beamformer. A rigid diverging cap
-radiates from its centre of curvature — the virtual source, here ~-1.8 mm behind the aperture
-— not the z = 0 plane. `virtual_source_m` returns it from the cap geometry alone (no field
-simulated). Beamforming from z = 0 instead mis-times every echo by the cap's curvature and
-defocuses the compound. Both TX source and RX element are referenced to that depth, and the
-constant `2|z_vs|/c` round-trip pedestal it adds is removed with `t_offset_s`. A sweep over
-{z = 0, rim, virtual source} prints the main-lobe width — the field proof that the geometric
-datum is the right one.
+The probe is a `MatrixArrayTransducer` with the step 1 cap as its `element`: the cap is
+copied onto every cell. The decisive detail is where each cap's wave starts for the
+beamformer. A diverging cap's wave looks as if it came from a point behind the face, its
+phase centre, here ~2.3 mm behind the aperture, not from the z = 0 plane. The cap finds
+it from its own field (`element_lens_centers`, `element_lens_delays`), and `DAS` measures
+every element path from there. Beamforming the same echoes with flat elements at z = 0
+instead mis-times every echo by the cap's curvature and defocuses the compound; the
+main-lobe width of both is printed (the `lens_phase_center` feature example shows how
+the phase centre is found and why the cap's shape alone is not enough).
 
 Phantom (paper): three points at 30, 45, 60 mm depth in a 104 x 70 x 100 mm box. The 5.48 mm
 pitch is 3.6 lambda, far above lambda/2, so the grating lobes are real, not an artefact.
@@ -41,7 +42,7 @@ from step1_element_fit import optimized_aspheric
 
 from esdiva.beamforming import DAS, RF2IQ
 from esdiva.reception import Reception
-from esdiva.transducers import CustomTransducer
+from esdiva.transducers import MatrixArrayTransducer
 
 FIG_FOLDER = fig_folder(__file__)  # expected/ or out/ next to this script.
 
@@ -58,31 +59,31 @@ VOXEL_MM = (
 )
 DB_FLOOR = -30.0  # display floor of the 2D map panels (grating lobes sit near -22 dB)
 
-# %% Tile 252 copies of the step 1 cap (the free-aspheric fit) on the paper's grid.
+# %% The paper's 18 x 14 matrix: the step 1 cap (the free-aspheric fit) on every cell.
 element = optimized_aspheric(no_sub_diameter=NO_SUB)
-xs = (np.arange(N_X) - (N_X - 1) / 2) * PITCH_MM
-ys = (np.arange(N_Y) - (N_Y - 1) / 2) * PITCH_MM
-gx, gy = np.meshgrid(xs, ys)
-positions_mm = np.column_stack([gx.ravel(), gy.ravel(), np.zeros(gx.size)])
-n_el = positions_mm.shape[0]
+
+
+def matrix(cap=None):
+    """The paper's grid at 5.48 mm pitch; `cap` on every cell, or flat cells if None."""
+    return MatrixArrayTransducer(
+        n_elements_x=N_X, n_elements_y=N_Y, element_width_mm=PITCH_MM,
+        element_height_mm=PITCH_MM, kerf_x_mm=0.0, kerf_y_mm=0.0,
+        frequency_Hz=FC, element=cap,
+    )  # fmt: skip
+
+
+# Separate TX and RX objects: each event drives one transmit element while every element
+# records; a shared object would apply that one-element apodization on receive too.
+tx, rx = matrix(element), matrix(element)
+positions_mm = tx.element_centers * 1e3
+n_el = tx.n_elements
 print(
     f"Matrix: {n_el} elements ({N_X}x{N_Y}), aperture "
     f"{N_X * PITCH_MM:.0f} x {N_Y * PITCH_MM:.0f} mm, {FC / 1e6:.0f} MHz"
 )
-
-# Cap virtual source (mm, signed; <0 = behind the aperture) — the beamforming datum.
-# Keep the rim depth too, for the datum sweep below.
-Z_VS_MM = float(element.virtual_source_m[2]) * 1e3
-rim_mm = float(
-    np.array(element.sub_quad_verts).mean(axis=1)[:, 2].min() * 1e3
-)  # deepest patch centre
-print(f"Lens virtual source z = {Z_VS_MM:.2f} mm (rim at {rim_mm:.2f} mm)")
-
-# %% Transmit and receive probes, with their impulse responses.
-# Separate TX and RX objects: each event drives one transmit element while every element
-# records; a shared object would apply that one-element apodization on receive too.
-tx = CustomTransducer([element] * n_el, positions_mm, frequency_Hz=FC)
-rx = CustomTransducer([element] * n_el, positions_mm, frequency_Hz=FC)
+# Each cap's phase centre (signed; < 0 = behind the aperture), read by DAS.
+Z_C_MM = float(tx.element_lens_centers[0, 2]) * 1e3
+print(f"Lens phase centre z = {Z_C_MM:.2f} mm")
 
 # TX/RX impulse responses: a 2-cycle 1 MHz burst (bare drive — the band-limited pulse
 # carries the pulse-echo shaping). Skipping them widens the PSF and raises sidelobes.
@@ -97,46 +98,13 @@ tx.excitation = burst
 central = np.argsort(np.hypot(positions_mm[:, 0], positions_mm[:, 1]))[:N_SOURCES]
 
 
-def make_events(datum_z_mm):
-    """16 one-hot diverging transmits, each beamformed from `datum_z_mm` behind the element.
-
-    `virtual_source_mm` sets the transmit wave origin (read only by DAS); `delays`/
-    `apodization` drive the simulation, one element at a time."""
-    events = []
-    for e in central:
-        apod = np.zeros(n_el, dtype=np.float32)
-        apod[e] = 1.0
-        events.append(
-            {
-                "delays": np.zeros(n_el, dtype=np.float32),
-                "apodization": apod,
-                "virtual_source_mm": [
-                    positions_mm[e, 0],
-                    positions_mm[e, 1],
-                    datum_z_mm,
-                ],
-            }
-        )
-    return events
-
-
-def receive_probe_at(datum_z_mm):
-    """The probe as the beamformer hears it: every cap moved to depth `datum_z_mm`
-    (e.g. its virtual source). The simulated `tx`/`rx` keep their real geometry."""
-    shift = np.eye(4)
-    shift[2, 3] = datum_z_mm
-    probe = CustomTransducer([element] * n_el, positions_mm, frequency_Hz=FC)
-    probe.transform(shift)
-    return probe
-
-
-def datum_offset_s(datum_z_mm):
-    """Remove the constant round-trip pedestal of a datum behind the surface.
-
-    A datum at `z_vs < 0` lengthens every path by |z_vs| per leg vs the z=0 RF reference —
-    a 2|z_vs|/c pedestal, equal for all elements. Subtracting it restores the true depth
-    while keeping the (correct) cap curvature in the lateral focusing."""
-    return -2.0 * abs(datum_z_mm) * 1e-3 / C0
+# 16 one-hot diverging transmits: one element fires, all listen. The delays and
+# apodization are all DAS needs; the cap's own phase centre places its wave.
+events = []
+for e in central:
+    apod = np.zeros(n_el, dtype=np.float32)
+    apod[e] = 1.0
+    events.append({"delays": np.zeros(n_el, dtype=np.float32), "apodization": apod})
 
 
 # Receive on the whole probe, uniform weights (the paper's sequence). F-number 0.2 opens
@@ -148,9 +116,9 @@ scat_mm = np.array([[0.0, 0.0, z] for z in DEPTHS_MM], dtype=np.float32)
 scat_amp = np.ones(len(DEPTHS_MM), dtype=np.float32)
 
 # %% Simulate the 16 diverging transmits once (Learn 05, synthetic aperture as Learn 13).
-# The RF does not depend on the beamforming datum, so it is re-beamformed for each one.
+# The RF does not depend on how the beamformer models the caps: simulate it once.
 sim = Reception(tx, rx, fs=FS, c=C0, verbose=False)
-rf, coords = sim.sequence_rf(scat_mm, scat_amp, make_events(Z_VS_MM))
+rf, coords = sim.sequence_rf(scat_mm, scat_amp, events)
 iq, coords_iq = RF2IQ(rf, coords, FC)  # Every channel to IQ (Learn 06).
 
 
@@ -172,7 +140,7 @@ def fwhm_6db(axis_mm, line_db):
     return float(cross(ir, ir - 1) - cross(il, il + 1))
 
 
-def fine_plane(depth_mm, datum_z_mm):
+def fine_plane(depth_mm, probe):
     """Envelope dB of a fine 0.1 mm xz plane through one target → (x_mm, z_mm, image Nx,Nz).
 
     The ~1 mm lobe is far below the render grid, so widths are read here, not off the render."""
@@ -187,14 +155,13 @@ def fine_plane(depth_mm, datum_z_mm):
     fvol, fax = DAS(
         iq,
         coords_iq,
-        receive_probe_at(datum_z_mm),
-        receive_probe_at(datum_z_mm),
+        probe,
+        probe,
         fine,
-        make_events(datum_z_mm),
+        events,
         c=C0,
         fnum=FNUM,
         rx_apodization=RX_APOD,
-        t_offset_s=datum_offset_s(datum_z_mm),
     )
     fenv = np.abs(fvol)  # Envelope of the beamformed IQ.
     # Clip at -60 dB (below the -50 dB profile axis) so the full grating ladder resolves.
@@ -202,29 +169,30 @@ def fine_plane(depth_mm, datum_z_mm):
     return fax["x_mm"], fax["z_mm"], fdb[:, 0, :]
 
 
-# %% Where does a lens cap sit for the beamformer? Three choices.
-# Lateral -6 dB width per depth with the datum at z = 0, at the rim, at the virtual source.
-print("\nLateral -6 dB width (mm) vs beamforming datum:")
-print(f"  {'depth':>6} | {'z=0':>7} | {'rim':>7} | {'virt.src':>8}")
+# %% Where does a lens cap sit for the beamformer? Same echoes, two probe models.
+# Lateral -6 dB width per depth: flat cells at z = 0 vs the real caps (phase centre).
+flat = matrix()
+print("\nLateral -6 dB width (mm) vs where the beamformer puts each cap:")
+print(f"  {'depth':>6} | {'flat z=0':>8} | {'caps':>8}")
 for z in DEPTHS_MM:
     widths = []
-    for datum in (0.0, rim_mm, Z_VS_MM):
-        xf, zf, fdb = fine_plane(z, datum)
+    for probe in (flat, rx):
+        xf, zf, fdb = fine_plane(z, probe)
         jz = int(np.argmin(np.abs(zf - z)))
         widths.append(fwhm_6db(xf, fdb[:, jz]))
-    print(f"  {z:>5.0f} | {widths[0]:>7.2f} | {widths[1]:>7.2f} | {widths[2]:>8.2f}")
+    print(f"  {z:>5.0f} | {widths[0]:>8.2f} | {widths[1]:>8.2f}")
 
-# %% The point spread with the virtual-source reference (PSF, Learn 07).
+# %% The point spread with the caps' phase centres (PSF, Learn 07).
 lat_lines, axi_lines, metrics = {}, {}, {}
 for z in DEPTHS_MM:
-    xf, zf, fdb = fine_plane(z, Z_VS_MM)
+    xf, zf, fdb = fine_plane(z, rx)
     jz = int(np.argmin(np.abs(zf - z)))
     ix = int(np.argmin(np.abs(xf - 0.0)))
     lat_db, axi_db = fdb[:, jz], fdb[ix, :]
     lat_lines[z], axi_lines[z] = (xf, lat_db), (zf, axi_db)
     gl = float(lat_db[np.abs(xf) > 3.0].max())  # peak grating/side lobe
     metrics[z] = (fwhm_6db(xf, lat_db), fwhm_6db(zf, axi_db), gl)
-print("\nVirtual-source datum, per depth:")
+print("\nCaps at their phase centre, per depth:")
 for z in DEPTHS_MM:
     lat, axi, gl = metrics[z]
     print(
@@ -245,14 +213,13 @@ grid_mm = {
 vol, axes = DAS(
     iq,
     coords_iq,
-    receive_probe_at(Z_VS_MM),
-    receive_probe_at(Z_VS_MM),
+    rx,
+    rx,
     grid_mm,
-    make_events(Z_VS_MM),
+    events,
     c=C0,
     fnum=FNUM,
     rx_apodization=RX_APOD,
-    t_offset_s=datum_offset_s(Z_VS_MM),
 )
 env = np.abs(vol)
 db = 20 * np.log10(np.clip(env / env.max(), 10 ** (DB_FLOOR / 20), None))

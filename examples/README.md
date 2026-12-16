@@ -32,7 +32,7 @@ run `just notebooks`.
 
 `brain_atlas_targeting.py` (needs `uv sync --extra atlas`), `petri_dish_setup.py`,
 `import_fieldii_probe.py`, `matrix_steered_pw_3d.py`, `pitch_catch_two_probes.py`,
-`transform_and_refocus.py`, `custom_surface_element.py`, `elevation_lens_profile.py`, `sparse_spiral_array.py`.
+`transform_and_refocus.py`, `custom_surface_element.py`, `elevation_lens_profile.py`, `lens_phase_center.py`, `sparse_spiral_array.py`.
 
 ## `advanced/` — case studies (minutes to hours)
 

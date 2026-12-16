@@ -24,9 +24,22 @@ All notable changes to eSDIva are documented here.
 - **`must_param`** — translates eSDIva's parameters into MUST's `param`.
 - **`element_normals`** — read-only property of every transducer: the unit normal
   of each element.
-- **`element_virtual_sources`, `element_virtual_radii`** — where each element's wave
-  radiates from and its signed wavefront radius (centre of curvature of a lens cap;
-  the centre for flat elements). `DAS` measures element paths from there.
+- **`element_lens_centers`, `element_lens_delays`** — where each element's wave
+  appears to start (its phase centre) and when it passes there: the centre at t = 0
+  for flat elements; for a `RadialProfileTransducer` lens cap, fitted once from the
+  cap's own far field (about 0.1 s, kept with the transducer and its copies). `DAS`
+  measures element paths from there. On the dimpled multilens cap the field puts it
+  2.34 mm behind the face where a circle fit of the shape said 1.82 mm: the multilens
+  point spread narrows from 1.53/1.99/2.13 to 1.28/1.72/2.07 mm (30/45/60 mm) and its
+  0.3–0.4 mm depth error goes away. Feature example `lens_phase_center.py`.
+- **`Emission(complex_output=True)`** — monochromatic mode returns the complex
+  pressure `P(r, fc)` (its phase is the arrival at fc), not only `|P|`.
+- **`patch_apodization`** — a weight per patch inside each element (row-column
+  roll-off, shaded elevation, an undriven ring): one weight per patch, `(n_elements,
+  M)`, or a function `w(x_mm, y_mm)` of the patch position in its element. Each patch
+  radiates with `apodization[element] × patch_apodization[patch]`.
+- **`beam_axis`** — the direction a transducer faces (its own +z after `transform`/
+  `aim`); `DAS` judges before/beyond a focus along it.
 - **`MatrixArrayTransducer(element=...)`** — copies any single-element transducer
   (lens cap, disc, ...) onto every cell; its face must fit within the pitch.
 - **Learn notebooks** — every `examples/learn` lesson also ships as a Jupyter

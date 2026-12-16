@@ -81,6 +81,7 @@ One capability per script, built from the same pieces as the lessons.
 - [Move & refocus a probe](features/transform_and_refocus.md): delays follow the new pose.
 - [Custom curved element](features/custom_surface_element.md): an aspheric cap; radial vs cartesian tiling.
 - [Any elevation lens](features/elevation_lens_profile.md): a cubic lens z(y) on a linear array widens and tilts the beam, as lenses do in the multilens probe.
+- [Lens phase centre](features/lens_phase_center.md): where a lens cap's wave appears to start, found from its own field, and why a dimpled cap's shape alone would defocus the image.
 - [Sparse spiral array](features/sparse_spiral_array.md): grating lobes of a periodic matrix vs a sparse spiral.
 
 ## Advanced case studies

@@ -65,7 +65,7 @@ tx.compute_delays(focus_mm=[0, 0, 30])
 tx.compute_apodization(focus_mm=[0, 0, 30], FoverD=2.0)
 ```
 
-For mono-element transducers, `compute_delays()` is ignored — focusing is purely geometric. Patch-wise apodization via `set_apodization()` is still physically meaningful (e.g., apodizing aperture edges).
+For mono-element transducers, `compute_delays()` is ignored — focusing is purely geometric. A weight per patch, `patch_apodization` (an array, or a function `w(x_mm, y_mm)` of the patch position in its element), shades the face of any element: apodized aperture edges, the roll-off of row-column bars. Each patch radiates with `apodization[element] × patch_apodization[patch]`.
 
 ## Transducer types at a glance
 

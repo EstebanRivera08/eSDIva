@@ -91,6 +91,7 @@ nav = [
         { "Brain Atlas Targeting" = "examples/features/brain_atlas_targeting.md" },
         { "Custom Curved Element" = "examples/features/custom_surface_element.md" },
         { "Any Elevation Lens" = "examples/features/elevation_lens_profile.md" },
+        { "Lens Phase Centre" = "examples/features/lens_phase_center.md" },
         { "Import a Field II Probe" = "examples/features/import_fieldii_probe.md" },
         { "Matrix Steered Plane Wave (3-D)" = "examples/features/matrix_steered_pw_3d.md" },
         { "STL Lab Setup (Petri Dish)" = "examples/features/petri_dish_setup.md" },

@@ -62,20 +62,23 @@ on the bell:
 
 **What sequence?** The paper's synthetic aperture: each of the 16 central caps (the
 middle 4 × 4) fires one diverging wave, every cap of the probe receives with uniform
-weight, and the 16 images are summed coherently. 252 copies of the free-aspheric cap in
-a `CustomTransducer`, three points at 30, 45 and 60 mm.
+weight, and the 16 images are summed coherently. The probe is a `MatrixArrayTransducer`
+with the free-aspheric cap as its `element` (252 copies), three points at 30, 45 and 60 mm.
 
-**Where does a lens cap sit for the beamformer?** At its virtual source: the centre of
-curvature of the wave it radiates, about 1.8 mm *behind* the aperture
-(`virtual_source_m`, a circle fit of the cap's own surface). Both transmit and receive
-are referenced there, and the constant 2|z_vs|/c round trip is removed with `t_offset_s`.
-The test, lateral −6 dB width for three choices of reference:
+**Where does a lens cap sit for the beamformer?** At its phase centre: the point its wave
+appears to come from, about 2.4 mm *behind* the aperture. The cap finds it from its own
+field (`element_lens_centers`, `element_lens_delays`; feature example
+`lens_phase_center.py` shows how). Its shape alone would mislead here: the fitted cap has
+a dimple in its centre, and a circle fitted to it lands 0.5 mm off. The matrix carries the
+phase centre for every cap, and `DAS` measures each path from there, on transmit and on
+receive. The test: the same echoes beamformed with flat cells at z = 0, then with the
+caps, lateral −6 dB width:
 
-| Depth | Aperture plane | Rim | **Virtual source** |
-|---:|---:|---:|---:|
-| 30 mm | 3.27 mm | 2.81 mm | **1.42 mm** |
-| 45 mm | 2.90 mm | 2.53 mm | **1.89 mm** |
-| 60 mm | 2.55 mm | 2.38 mm | **2.14 mm** |
+| Depth | Flat cells at z = 0 | **Caps (phase centre)** |
+|---:|---:|---:|
+| 30 mm | 3.31 mm | **1.28 mm** |
+| 45 mm | 2.94 mm | **1.72 mm** |
+| 60 mm | 2.54 mm | **2.07 mm** |
 
 The volume, rendered like the paper's Fig. 2 (grey, −30 dB window) under the
 probe; then the xz slice, the lateral profiles and the xy grating-lobe star:
@@ -92,14 +95,14 @@ probe; then the xz slice, the lateral profiles and the xy grating-lobe star:
 - The convex and the free cap fit almost the same bell with quite different shapes (one
   dimpled, one not). The animation shows the dimple growing while the directivity barely
   moves: matching only the main lobe leaves the shape loosely defined.
-- Step 2 prints the table above: at every depth the point is widest when the beamformer
-  assumes the cap sits at the aperture plane, and narrowest at the virtual source. The
+- Step 2 prints the table above: at every depth the point is wider when the beamformer
+  assumes flat cells at the aperture plane, about twice as wide at 30 mm. The
   curvature of each little lens is part of the delay, so the beamformer has to know it.
-- The point widens with depth (1.42 → 2.14 mm): the fixed array sees deep points under a
+- The point widens with depth (1.28 → 2.07 mm): the fixed array sees deep points under a
   smaller angle.
 - In the xy slice you will see an eight-armed star around each point. The pitch is 5.48 mm,
   3.6 wavelengths, so these are grating lobes of the array, as in the paper (step 2
-  prints them near −24 dB; the paper reports −22.4 dB and 1.06 mm at 30 mm).
+  prints them near −23.5 to −24 dB; the paper reports −22.4 dB and 1.06 mm at 30 mm).
 
 ## Sources
 

@@ -28,6 +28,13 @@ import esdiva.transducers as transducers
 | `CustomTransducer` | any list of the above placed at arbitrary positions/normals (helmet, dual probe) | `elements`, `positions_mm`, `normals` |
 | `FieldIITransducer` | built from `xdc_get(Th, 'all')` patch data | via `from_fieldii_xdc_data` / `from_fieldii_rect_data` / `from_fieldii_patch_arrays` |
 
+Every transducer also has `patch_apodization` (a weight per patch inside its element:
+array, `(n_elements, M)`, or `w(x_mm, y_mm)` of the patch position, e.g. a Hann roll-off
+along RCA bars: `rca.columns.patch_apodization = lambda x, y: np.cos(np.pi * y / L) ** 2`),
+`beam_axis` (its own +z after `transform`/`aim`) and `element_lens_centers` /
+`element_lens_delays` (where and when each element's wave starts; a
+`RadialProfileTransducer` cap fits them from its own field, read by `DAS`).
+
 Ready-made probes: `transducers.LinearArrayExample()` (128-element linear) and
 `transducers.MatrixArrayExample()` (55×55 matrix). Use them for demos and quick checks
 instead of retyping element dimensions.

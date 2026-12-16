@@ -91,11 +91,14 @@ profiles share one engine — the circular classes are convenience wrappers arou
 fixed spherical `z(r)`. The highest point of the profile is pinned to `z = 0`; a
 pure z-shift leaves the far-field directivity unchanged.
 
-For a non-spherical cap there is no single centre of curvature, so a beamformer
-cannot assume the aperture plane is the acoustic origin. `tx.virtual_source_m`
-returns the point the cap effectively radiates from — the paraxial centre of
-curvature, computed from geometry alone (no field simulation) — which is where
-delay-and-sum should reference the element. Fitting such a profile to a target
-directivity, and using its `virtual_source_m` for imaging, is
+A curved cap's wave does not start at the aperture plane, so a beamformer must not
+measure its paths from there. `tx.element_lens_centers` is the point the wave appears to
+come from, its *phase centre*, and `tx.element_lens_delays` the time the wave passes it.
+Both come from the cap's own field (a fit of the far-field phase of `Emission`, about
+0.1 s, done once and kept), which `DAS` reads. `tx.virtual_source_m` is the centre of
+curvature from the shape alone: close to the phase centre for a sphere, but off for an
+aspheric or dimpled cap ([Lens phase centre](../examples/features/lens_phase_center.md)
+shows a 0.5 mm miss and its cost in the image). Fitting such a profile to a target
+directivity, and imaging with it, is
 [Advanced study 4](../examples/advanced/04_multilens.md), steps 1 and
 [2](../examples/advanced/04_multilens.md#step-2-what-does-a-point-look-like-through-the-whole-matrix).
