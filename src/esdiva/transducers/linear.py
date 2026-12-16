@@ -251,7 +251,8 @@ class LinearArrayTransducer(TransducerBase):
             )
 
         focus_m = validators.validate_focus_coordinates(focus_mm)
-        x_foc, z_foc = focus_m[0], focus_m[2]
+        # Lateral offset and depth of the focus, in the array's own frame.
+        x_foc, _, z_foc = self.to_local(focus_m)
 
         if z_foc <= 0:
             print("z_foc <= 0: computing diverging-wave apodization.")
@@ -486,6 +487,12 @@ class ConvexArrayTransducer(TransducerBase):
     ) -> np.ndarray:
         """Compute per-element apodization for the convex array.
 
+        F/D keeps its flat-array meaning, focal distance over aperture width: the
+        aperture is centred on the elements that face the focus (around its own
+        angle), its width D = r/(F/D) measured along the arc, r the range from the
+        arc to the focus. The receive F-number of `DAS` is an acceptance angle per
+        element instead (as in MUST), so on this array it keeps fewer elements.
+
         Parameters
         ----------
         focus_mm : array-like, shape (2,) or (3,)
@@ -507,10 +514,10 @@ class ConvexArrayTransducer(TransducerBase):
         if focus_mm is None:
             raise ValueError("focus_mm is required for multi-element transducers.")
 
-        # The arc curvature only affects delays; lateral apodization is the same
-        # windowed sub-aperture as the flat linear array.
+        # The aperture is centred on the elements that face the focus and measured
+        # along the arc; a flat window slid along x put a 10° focus's aperture around
+        # 20° (measured).
         focus_m = validators.validate_focus_coordinates(focus_mm)
-        x_foc, z_foc = focus_m[0], focus_m[2]
 
         if apodization_type is None:
             apodization_type = "rect"
@@ -521,11 +528,11 @@ class ConvexArrayTransducer(TransducerBase):
             if self.FoverD is None:
                 self.FoverD = 1.0
 
-        apod = geometry_utils.windowed_apodization_1d(
-            self.n_elements,
-            self.pitch,
-            x_foc,
-            z_foc,
+        apod = geometry_utils.arc_apodization(
+            self.element_centers,
+            self.element_normals,
+            self.R,
+            focus_m,
             self.FoverD if self.FoverD is not None else 1.0,
             apodization_type,
         )

@@ -34,7 +34,7 @@ class RowColumnAddressedTransducer:
                                            frequency_Hz=15e6)
         p, coords = Emission(rca.columns)(grid)             # transmit on columns
         rf, coords = Reception(rca.columns, rca.rows)(...)  # receive on rows
-        das_rca_volume(rf, coords, ..., rx_length_mm=rca.bar_length_mm)
+        DAS(rf, coords, rca.columns, rca.rows, grid, events)  # Bars, not points.
 
     Rows and columns occupy the same physical face (both at ``z = 0``), so their
     patches overlap in space; that is harmless because only one set radiates or

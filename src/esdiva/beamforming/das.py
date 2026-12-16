@@ -1,6 +1,14 @@
-"""Delay-and-sum (DAS) beamforming for pulse-echo RF data."""
+"""Delay-and-sum (DAS) beamforming of pulse-echo channel data, RF or IQ.
+
+The `DAS` and `RF2IQ` functions were inspired by the work of D. Garcia and colleagues
+on the MUST toolbox (https://www.biomecardio.com/MUST/) and in the paper "So you think
+you can DAS? A viewpoint on delay-and-sum beamforming" (Perrot et al., Ultrasonics 111,
+106309, 2021).
+"""
 
 from __future__ import annotations
+
+from functools import lru_cache
 
 import numpy as np
 import numpy.typing as npt
@@ -81,530 +89,575 @@ def DAS_focused_scanline(
     return rf_das.astype(np.float32)
 
 
+@njit(inline="always", fastmath=True, cache=True)
+def _dist2_to_element(dx, dy, dz, bx, by, bz, half, near2):
+    """Squared path length between an element and a point offset (dx, dy, dz) from its centre.
+
+    A long, flat element hears a point in its near field first from the element
+    point nearest to it (stationary phase): the segment centre ± half·b along its
+    long axis b. Beyond its near-field distance (`near2` = (L²/λ)², 0 for a small
+    or lensed element) it acts as a point at its centre.
+    """
+    d2 = dx * dx + dy * dy + dz * dz
+    along = dx * bx + dy * by + dz * bz
+    beyond = max(abs(along) - half, 0.0)
+    seg2 = d2 - along * along + beyond * beyond
+    return seg2 if seg2 < near2 else d2
+
+
 @njit(parallel=True, fastmath=True, cache=True)
-def _das_rca_kernel(
-    rf,  # (Nev, Erx, Nt) float32
-    t0_ev,  # (Nev,) time of first sample of each event (s)
-    dt,  # sample period (s)
-    sin_a,  # (Nev,) sin of each event's steering angle
-    cos_a,  # (Nev,) cos of each event's steering angle
-    xi_max,  # (Nev,) max TX-element projection on the steering direction (m)
-    rx_u,  # (Erx,) row-centre coordinate along the row LONG axis (m)
-    rx_v,  # (Erx,) row-centre coordinate ACROSS rows (the RX array axis, m)
-    rx_z,  # (Erx,) row-centre axial coordinate (m)
-    rx_half_len,  # half of the row length along its long axis (m)
-    us,  # (Nu,) voxel coordinates along the TX array / row long axis (m)
-    vs,  # (Nv,) voxel coordinates along the RX array axis (m)
-    zs,  # (Nz,) voxel depths (m)
+def _transmit_times(
+    px,  # (Npix,) pixel x (m)
+    py,  # (Npix,) pixel y (m)
+    pz,  # (Npix,) pixel z (m)
+    tx_start,  # (Nev + 1,) event e fires elements tx_start[e]:tx_start[e + 1]
+    tx_x,  # (Σ active,) firing element x (m)
+    tx_y,  # (Σ active,) firing element y (m)
+    tx_z,  # (Σ active,) firing element z (m)
+    tx_bx,  # (Σ active,) bar long axis x (unit; 0 for a point element)
+    tx_by,  # (Σ active,) bar long axis y
+    tx_bz,  # (Σ active,) bar long axis z
+    tx_half,  # (Σ active,) half bar length (m; 0 for a point element)
+    tx_near2,  # (Σ active,) squared near-field distance of the bar (m², 0 for a point)
+    tx_tau,  # (Σ active,) firing time of each element in the data's time frame (s)
+    use_vs,  # (Nev,) True: virtual-source model (event gave "virtual_source_mm")
+    vs_x,  # (Nev,) virtual source x (m)
+    vs_y,  # (Nev,) virtual source y (m)
+    vs_z,  # (Nev,) virtual source z (m)
+    vs_line,  # (Nev, 5) long axis, half length, near2 of the firing elements (zeros: point)
+    ax_x,  # (Nev,) beam axis x of the transmitting array (unit, its own +z)
+    ax_y,  # (Nev,) beam axis y
+    ax_z,  # (Nev,) beam axis z
+    t_ref,  # (Nev,) time the wave passes the virtual source (s)
     c,  # speed of sound (m/s)
-    inv_two_fnum,  # 1/(2·F#) — RX aperture half-width per unit depth
-    use_hann,  # cosine-taper the RX aperture instead of a hard gate
-    t_off,  # extra time offset (s), e.g. pulse-centre lag
 ):
-    """Accumulate the RCA delay-and-sum volume; see `das_rca_volume`."""
-    n_ev, n_rx, nt = rf.shape
-    nu, nv, nz = us.size, vs.size, zs.size
-    vol = np.zeros(nu * nv * nz, dtype=np.float32)
-
-    for flat in prange(nu * nv * nz):  # ty: ignore[not-iterable]
-        iu = flat // (nv * nz)
-        iv = (flat // nz) % nv
-        iz = flat % nz
-        u, v, z = us[iu], vs[iv], zs[iz]
-
-        acc = 0.0
+    """Time (s) the transmitted wave of each event reaches each pixel, (Nev, Npix)."""
+    n_ev = use_vs.size
+    t_tx = np.empty((n_ev, px.size))
+    for p in prange(px.size):  # ty: ignore[not-iterable]
+        x, y, z = px[p], py[p], pz[p]
         for e in range(n_ev):
-            # TX: steered plane wave in the (u, z) plane. The wavefront passes
-            # the voxel at (u·sinα + z·cosα − ξ_max)/c in the data's time frame
-            # (the simulator subtracts the TX bulk delay = ξ_max projection).
-            t_tx = (u * sin_a[e] + z * cos_a[e] - xi_max[e]) / c
-            for r in range(n_rx):
-                # Dynamic RX aperture: rows farther than z/(2·F#) from the
-                # voxel (across the rows) contribute noise, not focus — gate.
-                dv = v - rx_v[r]
-                half_ap = z * inv_two_fnum
-                if np.abs(dv) > half_ap:
-                    continue
-                # RX: echo arrives at the CLOSEST point of the long row
-                # (stationary-phase arrival). Distance to the row treated as a
-                # segment: only the part of |u − u_r| beyond the half-length
-                # adds path.
-                du = np.abs(u - rx_u[r]) - rx_half_len
-                if du < 0.0:
-                    du = 0.0
-                dz = z - rx_z[r]
-                t_rx = np.sqrt(du * du + dv * dv + dz * dz) / c
-
-                s = (t_tx + t_rx + t_off - t0_ev[e]) / dt
-                i0 = int(np.floor(s))
-                if i0 < 0 or i0 >= nt - 1:
-                    continue
-                frac = s - i0
-                val = rf[e, r, i0] * (1.0 - frac) + rf[e, r, i0 + 1] * frac
-                if use_hann:
-                    val *= 0.5 + 0.5 * np.cos(np.pi * dv / half_ap)
-                acc += val
-        vol[flat] = acc
-    return vol.reshape(nu, nv, nz)
+            if use_vs[e]:
+                # Virtual source: the wave converges to it, then diverges from it.
+                # Before or after it is judged along the array's own beam axis, so
+                # a tilted or moved probe works too.
+                # Long elements (row-column bars) focus on a line along them, not
+                # on a point: the same element model measures the distance to it.
+                rx_, ry_, rz_ = x - vs_x[e], y - vs_y[e], z - vs_z[e]
+                d_vs = np.sqrt(
+                    _dist2_to_element(
+                        rx_, ry_, rz_, vs_line[e, 0], vs_line[e, 1], vs_line[e, 2],
+                        vs_line[e, 3], vs_line[e, 4],
+                    )
+                )  # fmt: skip
+                before = rx_ * ax_x[e] + ry_ * ax_y[e] + rz_ * ax_z[e] < 0.0
+                t_tx[e, p] = t_ref[e] + (-d_vs if before else d_vs) / c
+            else:
+                # Each firing element sends a spherical wavelet at its own time; the
+                # wave reaches the pixel with the earliest one.
+                best = 1e30
+                for k in range(tx_start[e], tx_start[e + 1]):
+                    d_k = _dist2_to_element(
+                        x - tx_x[k], y - tx_y[k], z - tx_z[k],
+                        tx_bx[k], tx_by[k], tx_bz[k], tx_half[k], tx_near2[k],
+                    )  # fmt: skip
+                    best = min(best, tx_tau[k] + np.sqrt(d_k) / c)
+                t_tx[e, p] = best
+    return t_tx
 
 
-def das_rca_volume(
-    rf: npt.NDArray[np.floating],
+@lru_cache(maxsize=None)
+def _das_kernel(is_iq: bool, planar: bool, use_hann: bool, use_cf: bool):
+    """The receive delay-and-sum kernel, compiled for one combination of options.
+
+    The options are fixed at compile time rather than tested in the loop: a branch
+    in the inner loop, even one never taken, made the kernel 3-5x slower (measured
+    on a 1024-element matrix), so each combination gets its own lean kernel.
+    """
+
+    def kernel(
+        data_re,  # (Nev, Erx, Nt) float32, RF or the real part of IQ
+        data_im,  # (Nev, Erx, Nt) float32, imaginary part of IQ (unused for RF)
+        rot_c,  # (Nev, Nt) cos of the carrier phase 2π·fc·t at each sample time
+        rot_s,  # (Nev, Nt) sin of the same
+        lut_c,  # (M,) cos of the carrier phase over a fraction f of one sample
+        lut_s,  # (M,) sin of the same
+        t0_ev,  # (Nev,) time of the first sample of each event (s)
+        dt,  # sample period (s)
+        t_tx,  # (Nev, Npix) transmit arrival time at each pixel (s)
+        rx_x,  # (Erx,) receive element x (m)
+        rx_y,  # (Erx,) receive element y (m)
+        rx_z,  # (Erx,) receive element z (m)
+        rx_bx,  # (Erx,) bar long axis x (unit; 0 for a point element)
+        rx_by,  # (Erx,) bar long axis y
+        rx_bz,  # (Erx,) bar long axis z
+        rx_half,  # (Erx,) half bar length (m; 0 for a point element)
+        rx_near2,  # (Erx,) squared near-field distance of the bar (m², 0 for a point)
+        rx_nx,  # (Erx,) receive element normal x (unit, into the medium)
+        rx_ny,  # (Erx,) receive element normal y
+        rx_nz,  # (Erx,) receive element normal z
+        px,  # (Npix,) pixel x (m)
+        py,  # (Npix,) pixel y (m)
+        pz,  # (Npix,) pixel z (m)
+        c,  # speed of sound (m/s)
+        inv_two_fnum,  # 1/(2·F#): aperture half-width per unit range along the normal
+        t_off,  # extra time offset (s)
+    ):
+        n_ev, n_rx, nt = data_re.shape
+        n_lut = lut_c.size - 1
+        out_re = np.zeros(px.size, dtype=np.float32)
+        out_im = np.zeros(px.size, dtype=np.float32)
+        for p in prange(px.size):  # ty: ignore[not-iterable]
+            x, y, z = px[p], py[p], pz[p]
+            acc_re = 0.0
+            acc_im = 0.0
+            sum_sq = 0.0
+            n_used = 0
+            for e in range(n_ev):
+                for r in range(n_rx):
+                    # Receive aperture: an element hears the pixel only inside its
+                    # cone tan(angle to its normal) <= 1/(2·F#); seen at a steeper
+                    # angle it adds noise, not focus. A flat array facing +z (planar)
+                    # reduces it to |x − x_e| <= z/(2·F#). A bar measures from its
+                    # nearest point, so only the offset across it counts.
+                    dx = x - rx_x[r]
+                    dy = y - rx_y[r]
+                    dz = z - rx_z[r]
+                    dist2 = _dist2_to_element(
+                        dx,
+                        dy,
+                        dz,
+                        rx_bx[r],
+                        rx_by[r],
+                        rx_bz[r],
+                        rx_half[r],
+                        rx_near2[r],
+                    )
+                    if planar:
+                        lat2 = dist2 - dz * dz
+                        half_ap = dz * inv_two_fnum
+                        if dz <= 0.0 or lat2 > half_ap * half_ap:
+                            continue
+                    else:
+                        along = dx * rx_nx[r] + dy * rx_ny[r] + dz * rx_nz[r]
+                        half_ap = along * inv_two_fnum
+                        lat2 = dist2 - along * along
+                        if along <= 0.0 or lat2 > half_ap * half_ap:
+                            continue
+                    s = (t_tx[e, p] + np.sqrt(dist2) / c + t_off - t0_ev[e]) / dt
+                    i0 = int(np.floor(s))
+                    if i0 < 0 or i0 >= nt - 1:
+                        continue
+                    f = s - i0
+                    v_re = data_re[e, r, i0] * (1.0 - f) + data_re[e, r, i0 + 1] * f
+                    v_im = 0.0
+                    if is_iq:
+                        v_im = data_im[e, r, i0] * (1.0 - f) + data_im[e, r, i0 + 1] * f
+                        # RF2IQ removed the carrier e^(j·2π·fc·t) at the absolute time
+                        # t; put back its phase at the read time t0 + (i0 + f)·dt, as
+                        # (phase at sample i0) x (phase over the fraction f).
+                        k = int(f * n_lut + 0.5)
+                        cos_p = rot_c[e, i0] * lut_c[k] - rot_s[e, i0] * lut_s[k]
+                        sin_p = rot_s[e, i0] * lut_c[k] + rot_c[e, i0] * lut_s[k]
+                        v_re, v_im = (
+                            v_re * cos_p - v_im * sin_p,
+                            v_re * sin_p + v_im * cos_p,
+                        )
+                    if use_hann:
+                        w = 0.5 + 0.5 * np.cos(
+                            np.pi * np.sqrt(max(lat2, 0.0)) / half_ap
+                        )
+                        v_re *= w
+                        v_im *= w
+                    acc_re += v_re
+                    acc_im += v_im
+                    if use_cf:
+                        sum_sq += v_re * v_re + v_im * v_im
+                        n_used += 1
+            if use_cf and n_used > 0 and sum_sq > 0.0:
+                # Coherence factor |Σs|²/(N·Σ|s|²) in [0, 1]: 1 when every channel
+                # saw the same in-phase echo (a true reflector), near 0 for clutter.
+                cf = (acc_re * acc_re + acc_im * acc_im) / (n_used * sum_sq)
+                acc_re *= cf
+                acc_im *= cf
+            out_re[p] = acc_re
+            out_im[p] = acc_im
+        return out_re, out_im
+
+    # Each variant needs its own name: Numba's disk cache is keyed by it, and variants
+    # sharing one name would load each other's compiled code.
+    kernel.__name__ = kernel.__qualname__ = (
+        f"_das_kernel_iq{int(is_iq)}_planar{int(planar)}_hann{int(use_hann)}_cf{int(use_cf)}"
+    )
+    return njit(parallel=True, fastmath=True, cache=True)(kernel)
+
+
+def _element_lines(probe, n: int, c: float) -> npt.NDArray:
+    """Each element's long axis, half length and squared near-field distance, (n, 5).
+
+    Read from the patch geometry, the same for every array: the long axis is the
+    main direction of the element's patch corners. An element is a point (zeros)
+    when its long side is curved by a lens, or when the probe has no patches.
+    """
+    lines = np.zeros((n, 5))
+    if not hasattr(probe, "sub_quad_verts") or getattr(probe, "elevation_lens_sag", 0):
+        return lines
+    wavelength = c / float(probe.fc)
+    verts = np.asarray(probe.sub_quad_verts, dtype=np.float64)  # (patches, 4, 3)
+    idx = np.asarray(probe.sub_el_idx)
+    for e, centre in enumerate(np.asarray(probe.element_centers, dtype=np.float64)):
+        corners = verts[idx == e].reshape(-1, 3) - centre
+        axis = np.linalg.svd(corners, full_matrices=False)[2][0]
+        half = np.abs(corners @ axis).max()
+        lines[e] = [*axis, half, ((2 * half) ** 2 / wavelength) ** 2]
+    return lines
+
+
+def _pixels_m(pixels_mm) -> tuple[npt.NDArray, tuple[int, ...], dict]:
+    """Pixel positions (m) as a flat (N, 3) array, the image shape, and the axes."""
+    if isinstance(pixels_mm, dict):
+        axes = {
+            f"{k}_mm": np.arange(
+                float(pixels_mm[f"{k}_extent"][0]),
+                float(pixels_mm[f"{k}_extent"][1]),
+                float(pixels_mm[f"d{k}"]),
+            )
+            for k in "xyz"
+        }
+        grid = np.meshgrid(axes["x_mm"], axes["y_mm"], axes["z_mm"], indexing="ij")
+        points = np.stack(grid, axis=-1)
+    else:
+        points = np.asarray(pixels_mm, dtype=np.float64)
+        if points.shape[-1] != 3:
+            raise ValueError("pixels_mm must be a grid dict or an (..., 3) array.")
+        axes = {f"{k}_mm": points[..., i] for i, k in enumerate("xyz")}
+    return points.reshape(-1, 3) * 1e-3, points.shape[:-1], axes
+
+
+def DAS(
+    data: npt.NDArray,
     coords: dict,
+    tx,
+    rx,
+    pixels_mm,
+    events: list[dict] | None = None,
     *,
-    angles_deg,
-    tx_centers_mm,
-    rx_centers_mm,
-    rx_length_mm: float,
-    grid_mm: dict,
     c: float = 1540.0,
     fnum: float = 1.0,
     rx_apodization: str = "hann",
+    coherence_weight: bool = False,
     t_offset_s: float = 0.0,
-) -> tuple[npt.NDArray[np.float32], dict]:
-    """3-D delay-and-sum for a row-column (RCA) plane-wave sequence.
+) -> tuple[npt.NDArray, dict]:
+    """Delay-and-sum (DAS) beamforming of RF or IQ channel data, for any transmit.
 
-    In RCA imaging one set of long parallel elements (the "columns") transmits
-    plane waves steered in the plane containing the column-array axis, and the
-    orthogonal set (the "rows") receives. Focusing is therefore one-way per
-    direction: transmit compounding sharpens the image along the TX array
-    axis, receive delay-and-sum along the RX array axis.
+    After a transmit, every element has recorded the echoes of the whole medium.
+    To know how bright a pixel r is, ask *when would an echo from r reach element
+    e?* That is the time the transmitted wave takes to reach r, plus the time the
+    echo takes to come back to e:
 
-    Per voxel r = (u, v, z) — u along the TX array (= the rows' long axis),
-    v along the RX array — and per event with steering angle α::
+        τ(r, e) = t_tx(r) + |r − r_e| / c
 
-        t_tx = (u·sinα + z·cosα − ξ_max) / c      (plane-wave arrival)
-        t_rx = |r − nearest point of row_r| / c    (echo back to row r)
+    DAS reads every channel at that time (linear interpolation between samples)
+    and adds the readings. If a scatterer sits at r, they are all the same echo,
+    in phase, and add up; elsewhere they partly cancel.
 
-    ``ξ_max = max_e(u_e·sinα + z_e·cosα)`` is the largest TX-element
-    projection on the steering direction. It is subtracted because the
-    simulator's ``t0`` is beam-axis referenced: the TX bulk delay
-    (``delays.max()``, which for plane-wave delays ``(ξ_e − ξ_min)/c`` equals
-    ``(ξ_max − ξ_min)/c``) is already removed from the time axis, leaving the
-    wavefront crossing a point r at ``(ξ(r) − ξ_max)/c``.
+    **Transmit time, from the delays.** Each firing element sends a small
+    spherical wave at its own firing time τ_k; the transmitted wave reaches the
+    pixel with the earliest of them:
 
-    The sample at ``t_tx + t_rx`` is read from each row's trace (linear
-    interpolation), weighted by a depth-dependent receive aperture
-    (``|v − v_row| ≤ z/(2·F#)``, optionally Hann-tapered) and summed
-    coherently over rows and angles.
+        t_tx(r) = min over firing elements k of ( τ_k + |r − r_k| / c )
 
-    The TX array axis is inferred from ``tx_centers_mm`` (the horizontal axis
-    of largest spread); the RX array axis is the orthogonal one. For the dual
-    orientation (rows transmit, columns receive), call again with the
-    swapped arrays and RF, and compound the two envelope volumes.
+    For plane waves, diverging waves and single-element firings it is exactly the
+    arrival of the wavefront the delays build, so the events need only the delays
+    you simulated with. The firing elements are those with a non-zero apodization (a negative
+    weight inverts the pulse, it does not silence the element).
+
+    **Focused transmits: give the focus.** Beyond a focus the wavefront is the
+    *latest* wavelet, not the earliest, so the rule above places deep points too
+    deep (measured: +0.3 mm on the axis 8 mm past a 20 mm focus). Add
+    `"virtual_source_mm": [x, y, z]` to the event: the wave then converges to that
+    point and diverges from it (the virtual-source model), t_tx = t_ref ∓ |r − r_vs|/c
+    before / beyond it along the array's beam axis, with t_ref fitted to the delays.
+    A source behind the array gives the same diverging wave as the rule above.
+    Positions (pixels, `virtual_source_mm`) are world coordinates; "in front of"
+    and "behind" are judged in the array's own frame, so a moved or aimed probe
+    (`transform`, `aim`) beamforms like one at rest.
+
+    **RF or IQ.** RF in, RF image out. Complex IQ in (from
+    [RF2IQ][esdiva.beamforming.RF2IQ]), complex IQ image out: IQ has lost the
+    carrier, so each reading is multiplied by e^(+j 2π fc τ), the carrier phase at
+    its read time, with `fc = coords["f_demod"]`, the frequency `RF2IQ` mixed with
+    (often, but not always, the probe's centre frequency). Without it the channels would
+    add with scattered phases and the focus would be lost. The magnitude of the IQ
+    image is the B-mode envelope; its phase is what Doppler uses. Because the
+    carrier phase is back, the image oscillates along depth like an analytic RF
+    signal (one depth step dz turns the phase by about 2π·f·2dz/c).
+
+    **Receive aperture (F-number).** An element hears a pixel only if the pixel
+    sits inside its acceptance cone, tan(angle to the element normal) ≤ 1/(2·F#),
+    optionally Hann-tapered across the cone. For a flat array facing +z this is the
+    usual |x − x_e| ≤ z/(2·F#); on a convex (or any curved or moved) array each
+    element uses its own normal (`rx.element_normals`).
+
+    **Element size.** A small element (about a wavelength) sends and hears from
+    its centre. A long, flat one (the elevation of a linear array, the bars of a
+    row-column array) hears a point inside its near field, closer than L²/λ, first
+    from the element point nearest to it, as in Field II-based RCA beamforming;
+    paths are measured to that point. In the imaging plane of a linear or convex
+    array (y = 0) both give the same path. An element curved by an elevation lens
+    is kept as a point. All of it is read from the probe's patch geometry, so a
+    `RowColumnAddressedTransducer`'s `.columns` and `.rows` need nothing special.
+
+    **Pixels.** A regular grid dict, or any array of points: a polar (sector) grid
+    for a convex or phased array, a line, a single point.
+
+    Time convention: element k fires at `delays_k − max(delays)` in the data's time
+    frame, and an echo peaks at its geometric round-trip time against `coords["t0"]`,
+    which is how eSDIva's reception simulators return their RF.
 
     Parameters
     ----------
-    rf : (N_events, Erx, Nt) numpy.ndarray
-        Per-event, per-receive-row RF, as returned by ``sequence_rf``.
+    data : numpy.ndarray
+        Channel data `(events, channels, time)`, RF (real) or IQ (complex), as
+        returned by `Reception.sequence_rf` or `RF2IQ`. A leading frame axis
+        `(frames, events, channels, time)` beamforms each frame separately (a
+        Doppler packet: one image per shot); `coords["t0_per_event"]` may then hold
+        one value per event of every frame, frame after frame (as `sequence_rf`
+        returns for a packet fired as one sequence).
     coords : dict
-        ``"dt"`` and ``"t0_per_event"`` (or ``"t0"``) from ``sequence_rf``.
-    angles_deg : (N_events,) array-like
-        Steering angle of each transmitted plane wave (degrees, in the
-        TX-array/z plane).
-    tx_centers_mm : (Etx, 3) numpy.ndarray
-        TX (column) element centres in mm, e.g. ``tx.element_centers * 1e3``.
-    rx_centers_mm : (Erx, 3) numpy.ndarray
-        RX (row) element centres in mm, in the same order as the RF channels.
-    rx_length_mm : float
-        Full length of each receive row along its long axis, in mm.
-    grid_mm : dict
-        Voxel grid: ``{"x_extent": [x0, xf], "y_extent": ..., "z_extent":
-        ..., "dx": ..., "dy": ..., "dz": ...}`` in mm (same convention as the
-        simulators' field grids).
-    c : float, default 1540.0
+        Timing of `data`: `"dt"` (s), `"t0"` or `"t0_per_event"` (s), and
+        `"f_demod"` (Hz, the demodulation frequency) for IQ data. The `coords`
+        returned by the simulator or by `RF2IQ`.
+    tx : TransducerBase
+        The transmitting array, as given to `Reception`: its element positions
+        place the firing elements of each event.
+    rx : TransducerBase
+        The receiving array, as given to `Reception` (the same object or a copy of
+        `tx` for a classic probe): its element positions and normals, in the order
+        of the data channels.
+    pixels_mm : dict or numpy.ndarray
+        Where to image, in mm: a grid dict `{"x_extent": [x0, x1], "y_extent": ...,
+        "z_extent": ..., "dx": ..., "dy": ..., "dz": ...}` (same convention as the
+        simulators' field grids), or any array of points of shape `(..., 3)`.
+    events : list[dict], optional
+        One dict per event, as fed to `sequence_rf`: `"delays"` `(E_tx,)` (s; zeros
+        if absent) and `"apodization"` `(E_tx,)` (all ones if absent). For a focused
+        transmit add `"virtual_source_mm"` `[x, y, z]`, the focus. Other keys are
+        ignored. Default: one event, the current `tx.delays` and `tx.apodization`
+        (as `Reception.pulse_echo_rf` fires).
+    c : float, default: 1540.0
         Speed of sound (m/s).
-    fnum : float, default 1.0
-        Receive F-number: rows within ``z/(2·fnum)`` of the voxel (across the
-        rows) are summed.
-    rx_apodization : {'hann', 'rect'}, default 'hann'
-        Taper of the dynamic receive aperture.
-    t_offset_s : float, default 0.0
-        Extra delay added to every sample lookup, in seconds. Zero is correct for
-        eSDIva RF: ``coords["t0"]`` is already referenced so that an echo peaks at
-        its geometric round-trip time. Use it for RF from elsewhere whose time
-        axis is not (e.g. raw Field II ``calc_scat`` output, where the two-way
-        pulse lag is still in the signal), or to inject a system delay.
+    fnum : float, default: 1.0
+        Receive F-number: the elements within z/(2·`fnum`) of the pixel across the
+        beam are summed. On a convex array it sets each element's acceptance angle
+        (as MUST does, so images stay interchangeable), which keeps fewer side
+        elements than the transmit F/D of `compute_apodization` (aperture width along
+        the arc): the effective receive F-number is larger.
+    rx_apodization : {'hann', 'rect'}, default: 'hann'
+        Weight of the elements inside the receive aperture.
+    coherence_weight : bool, default: False
+        Multiply each pixel by its aperture coherence factor |Σs|² / (N·Σ|s|²): 1
+        for an in-phase reflector, near 0 for incoherent clutter.
+    t_offset_s : float, default: 0.0
+        Extra delay added to every read time (s). Zero for eSDIva data; use it for
+        RF whose time axis still carries the pulse lag (raw Field II `calc_scat`)
+        or a system delay.
 
     Returns
     -------
-    volume : (Nx, Ny, Nz) numpy.ndarray
-        Beamformed RF volume (float32, coherent sum over rows and angles).
-        Envelope-detect along z (e.g. Hilbert) before display.
+    image : numpy.ndarray
+        Beamformed image, summed over the events of each frame: float32 for RF,
+        complex64 for IQ. Shape `(Nx, Ny, Nz)` for a grid dict, the shape of the
+        points for an array, with a leading frame axis if `data` has one.
     axes : dict
-        ``"x_mm"``, ``"y_mm"``, ``"z_mm"`` — voxel-centre coordinates.
+        `"x_mm"`, `"y_mm"`, `"z_mm"`: the grid axes, or the coordinates of each
+        point.
 
     Raises
     ------
     ValueError
-        If ``rx_apodization`` is unknown or the event count mismatches.
+        If `rx_apodization` is unknown, `data` does not have 3 or 4 axes, the
+        event or channel count mismatches, an event fires no element, or IQ data
+        comes without `coords["f_demod"]`.
     """
     if rx_apodization not in ("hann", "rect"):
         raise ValueError("rx_apodization must be 'hann' or 'rect'.")
-    rf = np.ascontiguousarray(rf, dtype=np.float32)
-    angles = np.deg2rad(np.asarray(angles_deg, dtype=np.float64))
-    if rf.shape[0] != angles.size:
-        raise ValueError(f"rf has {rf.shape[0]} events but {angles.size} angles.")
+    if events is None:
+        events = [{"delays": tx.delays, "apodization": tx.apodization}]
+    data = np.asarray(data)
+    if data.ndim == 4:
+        kw = {
+            "c": c,
+            "fnum": fnum,
+            "rx_apodization": rx_apodization,
+            "coherence_weight": coherence_weight,
+            "t_offset_s": t_offset_s,
+        }
+        n_f, n_ev = data.shape[0], data.shape[1]
+        t0s = coords.get("t0_per_event")
+        frames = []
+        for f in range(n_f):
+            coords_f = coords
+            if t0s is not None and len(t0s) == n_f * n_ev:  # One t0 per shot.
+                coords_f = dict(coords, t0_per_event=t0s[f * n_ev : (f + 1) * n_ev])
+            frames.append(DAS(data[f], coords_f, tx, rx, pixels_mm, events, **kw))
+        return np.stack([image for image, _ in frames]), frames[0][1]
+    if data.ndim != 3:
+        raise ValueError(f"data must be (events, channels, time), got {data.shape}.")
+    n_ev = len(events)
+    if data.shape[0] != n_ev:
+        raise ValueError(f"data has {data.shape[0]} events but {n_ev} events dicts.")
+    is_iq = np.iscomplexobj(data)
+    if is_iq and "f_demod" not in coords:
+        raise ValueError('IQ data needs coords["f_demod"], set by RF2IQ.')
+    el = np.asarray(tx.element_centers, dtype=np.float64)  # (E_tx, 3) m, firing
+    rx_el = np.asarray(rx.element_centers, dtype=np.float64)  # (E_rx, 3) m, listening
+    tx_lines = _element_lines(tx, len(el), c)
+    rx_lines = _element_lines(rx, len(rx_el), c)
+    if data.shape[1] != len(rx_el):
+        raise ValueError(f"data has {data.shape[1]} channels but rx has {len(rx_el)}.")
 
-    tx_c = np.asarray(tx_centers_mm, dtype=np.float64) * 1e-3
-    rx_c = np.asarray(rx_centers_mm, dtype=np.float64) * 1e-3
+    tx_pos, tx_bar, tx_tau, tx_start = [], [], [], [0]
+    use_vs = np.zeros(n_ev, dtype=np.bool_)
+    vs = np.zeros((n_ev, 3))
+    vs_line = np.zeros((n_ev, 5))
+    t_ref = np.zeros(n_ev)
+    # The transmitting array's beam axis (its own +z) in world coordinates.
+    axis = getattr(tx, "_pose_R", np.eye(3))[:, 2]
+    for i, ev in enumerate(events):
+        delays = np.asarray(ev.get("delays", np.zeros(len(el))), np.float64)
+        apod = np.asarray(ev.get("apodization", np.ones(len(el))), np.float64)
+        if delays.shape != (len(el),) or apod.shape != (len(el),):
+            raise ValueError(
+                f"event {i}: delays {delays.shape} and apodization {apod.shape} must "
+                f"have one value per tx element ({len(el)},)."
+            )
+        active = apod != 0
+        if not active.any():
+            raise ValueError(f"event {i}: apodization silences every element.")
+        # The simulator's time axis has the transmit bulk delay max(delays) removed.
+        tau = (delays - delays.max())[active]
+        tx_tau.append(tau)
+        tx_pos.append(el[active])
+        tx_bar.append(tx_lines[active])
+        if "virtual_source_mm" in ev:
+            use_vs[i] = True
+            vs[i] = np.asarray(ev["virtual_source_mm"], dtype=np.float64) * 1e-3
+            vs_line[i] = tx_lines[active][0]
+            b, half, near2 = (
+                tx_lines[active][:, :3],
+                tx_lines[active][:, 3],
+                tx_lines[active][:, 4],
+            )
+            off = vs[i] - el[active]
+            along = np.sum(off * b, axis=1)
+            seg2 = (
+                np.sum(off**2, axis=1)
+                - along**2
+                + np.maximum(np.abs(along) - half, 0) ** 2
+            )
+            d = np.sqrt(np.where(seg2 < near2, seg2, np.sum(off**2, axis=1))) / c
+            # Time the wave passes the source, fitted to the delays: a focused wave
+            # (source in front of the array) leaves each element d before reaching
+            # it; a diverging one (source behind) reaches each element d after.
+            in_front = (vs[i] - el[active].mean(axis=0)) @ axis > 0
+            t_ref[i] = (tau + d).mean() if in_front else (tau - d).mean()
+        tx_start.append(tx_start[-1] + int(active.sum()))
+    tx_pos = np.concatenate(tx_pos)
+    tx_bar = np.concatenate(tx_bar)
 
-    # TX array axis = horizontal axis (x or y) along which the TX centres
-    # spread; the RX array runs along the other one.
-    spread = tx_c[:, :2].max(axis=0) - tx_c[:, :2].min(axis=0)
-    u_ax = int(np.argmax(spread))  # 0 = x, 1 = y
-    v_ax = 1 - u_ax
-
-    def _axis_m(extent, step) -> np.ndarray:
-        return np.arange(float(extent[0]), float(extent[1]), float(step)) * 1e-3
-
-    xs = _axis_m(grid_mm["x_extent"], grid_mm["dx"])
-    ys = _axis_m(grid_mm["y_extent"], grid_mm["dy"])
-    zs = _axis_m(grid_mm["z_extent"], grid_mm["dz"])
-    axes_xyz = (xs, ys, zs)
-    us, vs = axes_xyz[u_ax], axes_xyz[v_ax]
-
-    sin_a, cos_a = np.sin(angles), np.cos(angles)
-    # Largest TX-element projection on each steering direction (the removed
-    # TX bulk delay), per event.
-    xi_max = (tx_c[:, u_ax][:, None] * sin_a + tx_c[:, 2][:, None] * cos_a).max(axis=0)
-
-    # Read "t0" only when no per-event origin is given (a dict.get default is
-    # evaluated eagerly, which raised KeyError for coords without "t0").
     if "t0_per_event" in coords:
         t0_ev = np.asarray(coords["t0_per_event"], dtype=np.float64)
     else:
-        t0_ev = np.full(angles.size, coords["t0"], dtype=np.float64)
-
-    vol_uvz = _das_rca_kernel(
-        rf,
-        t0_ev,
-        float(coords["dt"]),
-        sin_a,
-        cos_a,
-        xi_max,
-        np.ascontiguousarray(rx_c[:, u_ax]),
-        np.ascontiguousarray(rx_c[:, v_ax]),
-        np.ascontiguousarray(rx_c[:, 2]),
-        float(rx_length_mm) * 1e-3 / 2.0,
-        us,
-        vs,
-        zs,
-        float(c),
-        1.0 / (2.0 * float(fnum)),
-        rx_apodization == "hann",
-        float(t_offset_s),
-    )
-    # Kernel works in (u, v, z); present as (x, y, z).
-    volume = vol_uvz if u_ax == 0 else vol_uvz.transpose(1, 0, 2)
-    return volume, {"x_mm": xs * 1e3, "y_mm": ys * 1e3, "z_mm": zs * 1e3}
-
-
-@njit(parallel=True, fastmath=True, cache=True)
-def _das_general_kernel(
-    rf,  # (Nev, Erx, Nt) float32
-    t0_ev,  # (Nev,) time of first sample of each event (s)
-    dt,  # sample period (s)
-    mode,  # (Nev,) 0 = spherical wavefront, 1 = plane wavefront
-    p0,  # (Nev,) source x (m) — spherical — or direction cosine nx — plane
-    p1,  # (Nev,) source y (m) or ny
-    p2,  # (Nev,) source z (m) or nz
-    t_ref,  # (Nev,) TX time origin recovered from the event delays (s)
-    focused,  # (Nev,) True when the source is IN FRONT of the array (z_vs > 0)
-    rx_x,  # (Erx,) receive-element x (m)
-    rx_y,  # (Erx,) receive-element y (m)
-    rx_z,  # (Erx,) receive-element z (m)
-    xs,  # (Nx,) voxel x coordinates (m)
-    ys,  # (Ny,) voxel y coordinates (m)
-    zs,  # (Nz,) voxel depths (m)
-    c,  # speed of sound (m/s)
-    inv_two_fnum,  # 1/(2·F#) — RX aperture half-radius per unit depth
-    use_hann,  # cosine-taper the RX aperture instead of a hard gate
-    t_off,  # extra time offset (s), e.g. pulse-centre lag
-    use_cf,  # weight each voxel by its aperture coherence factor
-):
-    """Accumulate the general delay-and-sum volume; see `das_volume`."""
-    n_ev, n_rx, nt = rf.shape
-    nx, ny, nz = xs.size, ys.size, zs.size
-    vol = np.zeros(nx * ny * nz, dtype=np.float32)
-
-    for flat in prange(nx * ny * nz):  # ty: ignore[not-iterable]
-        ix = flat // (ny * nz)
-        iy = (flat // nz) % ny
-        iz = flat % nz
-        x, y, z = xs[ix], ys[iy], zs[iz]
-
-        acc = 0.0
-        sum_sq = 0.0
-        n_used = 0
-        for e in range(n_ev):
-            if mode[e] == 0:
-                # Spherical wavefront through/from the (virtual) source: it
-                # crosses the voxel |r − r_vs|/c after (diverging) or before
-                # (converging, i.e. focused TX above the focal depth) the
-                # time origin t_ref recovered from the event's own delays.
-                dxs = x - p0[e]
-                dys = y - p1[e]
-                dzs = z - p2[e]
-                rad_vs = np.sqrt(dxs * dxs + dys * dys + dzs * dzs)
-                if focused[e] and z < p2[e]:
-                    t_tx = t_ref[e] - rad_vs / c
-                else:
-                    t_tx = t_ref[e] + rad_vs / c
-            else:
-                # Plane wavefront along unit direction n: crosses the voxel
-                # at its projection r·n/c after the time origin.
-                t_tx = t_ref[e] + (x * p0[e] + y * p1[e] + z * p2[e]) / c
-            for r in range(n_rx):
-                # Dynamic RX aperture: elements beyond z/(2·F#) laterally from
-                # the voxel contribute noise, not focus — gate radially.
-                dx = x - rx_x[r]
-                dy = y - rx_y[r]
-                rad = np.sqrt(dx * dx + dy * dy)
-                half_ap = z * inv_two_fnum
-                if rad > half_ap:
-                    continue
-                dz = z - rx_z[r]
-                t_rx = np.sqrt(rad * rad + dz * dz) / c
-
-                s = (t_tx + t_rx + t_off - t0_ev[e]) / dt
-                i0 = int(np.floor(s))
-                if i0 < 0 or i0 >= nt - 1:
-                    continue
-                frac = s - i0
-                val = rf[e, r, i0] * (1.0 - frac) + rf[e, r, i0 + 1] * frac
-                if use_hann:
-                    val *= 0.5 + 0.5 * np.cos(np.pi * rad / half_ap)
-                acc += val
-                if use_cf:
-                    sum_sq += val * val
-                    n_used += 1
-        if use_cf and n_used > 0 and sum_sq > 0.0:
-            # Coherence factor CF = |Σs|²/(N·Σs²) ∈ [0, 1]: 1 when every
-            # channel saw the same in-phase echo (a true reflector), → 0 for
-            # incoherent clutter — multiplying the sum by CF suppresses
-            # clutter without moving true echoes.
-            vol[flat] = acc * (acc * acc / (n_used * sum_sq))
-        else:
-            vol[flat] = acc
-    return vol.reshape(nx, ny, nz)
-
-
-def das_volume(
-    rf: npt.NDArray[np.floating],
-    coords: dict,
-    tx_events: list[dict],
-    transducer,
-    grid_mm: dict,
-    *,
-    c: float = 1540.0,
-    fnum: float = 1.0,
-    rx_apodization: str = "hann",
-    t_offset_s: float = 0.0,
-    coherence_weight: bool = False,
-) -> tuple[npt.NDArray[np.float32], dict]:
-    """3-D delay-and-sum for any transmission basis (TX aperture = RX aperture).
-
-    One beamformer for the four classic unfocused/focused transmit schemes.
-    Each event dict carries the SAME ``"delays"``/``"apodization"`` arrays fed
-    to ``sequence_rf``, plus ONE geometric key describing the transmitted
-    wavefront:
-
-    - ``"virtual_source_mm"``: ``[x, y, z]`` — spherical wavefront. ``z < 0``
-      is a diverging wave (source behind the array), ``z > 0`` a focused
-      transmit (the wave converges to the focus, then diverges — the
-      virtual-source model of a focused beam), ``z ≈ 0`` a single-element /
-      synthetic-aperture firing (source on the aperture).
-    - ``"angles_deg"``: ``α`` or ``(θx, θy)`` — steered plane wave with
-      direction ``n = [sin θx, sin θy, √(1 − sin²θx − sin²θy)]``.
-
-    The transmit time origin is recovered from the event's own delays, so no
-    delay-reference convention (min- vs max-referenced) needs to be assumed.
-    The simulator's time axis starts with the TX bulk delay removed (its t0 is
-    beam-axis referenced), so element ``e`` fires at
-    ``τ_e = delays_e − max(delays)``. For a spherical event the wavefront
-    obeys ``τ_e = t_ref ± |r_e − r_vs|/c`` (− for a source behind reaching the
-    element, + for a focused wave leaving the element toward the focus), so::
-
-        diverging / on-aperture:  t_ref = mean_e(τ_e − |r_e − r_vs|/c)
-        focused (z_vs > 0):       t_ref = mean_e(τ_e + |r_e − r_vs|/c)
-
-    (the mean is over apodization-active elements; it is exact when the delays
-    were built from that source, and a least-squares fit otherwise). A plane
-    wave analogously gives ``t_ref = mean_e(τ_e − r_e·n/c)``. The voxel's
-    transmit arrival is then::
-
-        spherical:  t_tx = t_ref ± |r − r_vs|/c    (− above a transmit focus)
-        plane:      t_tx = t_ref + r·n/c
-
-    and the echo returns over the direct path ``t_rx = |r − r_e|/c``. The
-    sample at ``t_tx + t_rx`` is read from each channel (linear
-    interpolation), weighted by a depth-dependent radial receive aperture
-    (``|r_xy − r_e,xy| ≤ z/(2·F#)``, optionally Hann-tapered) and summed
-    coherently over channels and events.
-
-    Parameters
-    ----------
-    rf : (N_events, Erx, Nt) numpy.ndarray
-        Per-event, per-channel RF, as returned by ``sequence_rf``.
-    coords : dict
-        ``"dt"`` and ``"t0_per_event"`` (or ``"t0"``) from ``sequence_rf``.
-    tx_events : list[dict]
-        One dict per event: ``"delays"`` ``(E,)`` (seconds; zeros if absent),
-        optional ``"apodization"`` ``(E,)`` (selects the active elements for
-        the time-origin fit), and ``"virtual_source_mm"`` or ``"angles_deg"``.
-    transducer : TransducerBase
-        The array (transmit = receive): ``element_centers`` (metres) provides
-        both the RX channel positions (RF channel order) and the TX geometry
-        for the time-origin recovery.
-    grid_mm : dict
-        Voxel grid: ``{"x_extent": [x0, xf], "y_extent": ..., "z_extent":
-        ..., "dx": ..., "dy": ..., "dz": ...}`` in mm (same convention as the
-        simulators' field grids).
-    c : float, default 1540.0
-        Speed of sound (m/s).
-    fnum : float, default 1.0
-        Receive F-number: elements within ``z/(2·fnum)`` laterally of the
-        voxel are summed.
-    rx_apodization : {'hann', 'rect'}, default 'hann'
-        Taper of the dynamic receive aperture.
-    t_offset_s : float, default 0.0
-        Extra delay added to every sample lookup, in seconds. Zero is correct for
-        eSDIva RF: ``coords["t0"]`` is already referenced so that an echo peaks at
-        its geometric round-trip time. Use it for RF from elsewhere whose time
-        axis is not (e.g. raw Field II ``calc_scat`` output, where the two-way
-        pulse lag is still in the signal), or to inject a system delay.
-    coherence_weight : bool, default False
-        Multiply each voxel by its aperture coherence factor
-        ``CF = |Σ s|² / (N·Σ s²)``: 1 for a true in-phase reflector, near 0
-        for incoherent clutter.
-
-    Returns
-    -------
-    volume : (Nx, Ny, Nz) numpy.ndarray
-        Beamformed RF volume (float32, coherent sum over channels and events).
-        Envelope-detect along z (e.g. Hilbert) before display.
-    axes : dict
-        ``"x_mm"``, ``"y_mm"``, ``"z_mm"`` — voxel-centre coordinates.
-
-    Raises
-    ------
-    ValueError
-        If ``rx_apodization`` is unknown, the event count mismatches, or an
-        event carries neither/both geometric keys.
-    """
-    if rx_apodization not in ("hann", "rect"):
-        raise ValueError("rx_apodization must be 'hann' or 'rect'.")
-    rf = np.ascontiguousarray(rf, dtype=np.float32)
-    n_ev = len(tx_events)
-    if rf.shape[0] != n_ev:
-        raise ValueError(f"rf has {rf.shape[0]} events but {n_ev} tx_events.")
-    el = np.asarray(transducer.element_centers, dtype=np.float64)  # (E, 3) m
-
-    mode = np.zeros(n_ev, dtype=np.int64)
-    params = np.zeros((n_ev, 3), dtype=np.float64)
-    t_ref = np.zeros(n_ev, dtype=np.float64)
-    focused = np.zeros(n_ev, dtype=np.bool_)
-    for i, ev in enumerate(tx_events):
-        has_vs = "virtual_source_mm" in ev
-        has_pw = "angles_deg" in ev
-        if has_vs == has_pw:
-            raise ValueError(
-                f"event {i}: exactly one of 'virtual_source_mm' or "
-                "'angles_deg' is required."
-            )
-        delays = np.asarray(ev.get("delays", np.zeros(el.shape[0])), np.float64)
-        # Firing times in the data's frame: the simulator's t0 has the TX
-        # bulk delay max(delays) already removed.
-        tau = delays - delays.max()
-        apod = np.asarray(ev.get("apodization", np.ones(el.shape[0])), np.float64)
-        # Any non-zero weight fires; a negative one only inverts its polarity,
-        # so it shares the timing of the wave.
-        act = apod != 0
-        if not act.any():
-            raise ValueError(f"event {i}: apodization silences every element.")
-        if has_vs:
-            vs = np.asarray(ev["virtual_source_mm"], dtype=np.float64) * 1e-3
-            d = np.linalg.norm(el[act] - vs, axis=1) / c
-            focused[i] = vs[2] > 0.0
-            # Focused: the wave leaves each element and meets at the focus
-            # (t_ref = focus time). Diverging/on-aperture: the wave leaves the
-            # source and reaches each element (t_ref = source firing time).
-            t_ref[i] = (tau[act] + d).mean() if focused[i] else (tau[act] - d).mean()
-            params[i] = vs
-        else:
-            ang = np.atleast_1d(np.deg2rad(np.asarray(ev["angles_deg"], np.float64)))
-            sx = np.sin(ang[0])
-            sy = np.sin(ang[1]) if ang.size > 1 else 0.0
-            if sx * sx + sy * sy > 1.0:
-                raise ValueError(f"event {i}: sin²θx + sin²θy > 1.")
-            n = np.array([sx, sy, np.sqrt(1.0 - sx * sx - sy * sy)])
-            mode[i] = 1
-            t_ref[i] = (tau[act] - el[act] @ n / c).mean()
-            params[i] = n
-
-    def _axis_m(extent, step) -> np.ndarray:
-        return np.arange(float(extent[0]), float(extent[1]), float(step)) * 1e-3
-
-    xs = _axis_m(grid_mm["x_extent"], grid_mm["dx"])
-    ys = _axis_m(grid_mm["y_extent"], grid_mm["dy"])
-    zs = _axis_m(grid_mm["z_extent"], grid_mm["dz"])
-
-    # Per-event start times; fall back to a shared t0 only when the per-event
-    # key is absent (dict.get would evaluate coords["t0"] even when unused).
-    t0_ev = np.asarray(
-        coords["t0_per_event"]
-        if "t0_per_event" in coords
-        else np.full(n_ev, coords["t0"]),
-        dtype=np.float64,
-    )
-
-    volume = _das_general_kernel(
-        rf,
-        t0_ev,
-        float(coords["dt"]),
-        mode,
-        np.ascontiguousarray(params[:, 0]),
-        np.ascontiguousarray(params[:, 1]),
-        np.ascontiguousarray(params[:, 2]),
+        t0_ev = np.full(n_ev, float(coords["t0"]))
+    if hasattr(rx, "element_normals"):
+        normals = np.asarray(rx.element_normals, dtype=np.float64)
+    else:  # A bare positions object: a flat array facing +z.
+        normals = np.tile([0.0, 0.0, 1.0], (len(rx_el), 1))
+    planar = bool(np.allclose(normals, [0.0, 0.0, 1.0], atol=1e-6))
+    points, shape, axes = _pixels_m(pixels_mm)
+    px, py, pz = (np.ascontiguousarray(points[:, k]) for k in range(3))
+    t_tx = _transmit_times(
+        px,
+        py,
+        pz,
+        np.asarray(tx_start, dtype=np.int64),
+        *(np.ascontiguousarray(tx_pos[:, k]) for k in range(3)),
+        *(np.ascontiguousarray(tx_bar[:, k]) for k in range(5)),
+        np.concatenate(tx_tau),
+        use_vs,
+        *(np.ascontiguousarray(vs[:, k]) for k in range(3)),
+        vs_line,
+        *(np.full(n_ev, axis[k]) for k in range(3)),
         t_ref,
-        focused,
-        np.ascontiguousarray(el[:, 0]),
-        np.ascontiguousarray(el[:, 1]),
-        np.ascontiguousarray(el[:, 2]),
-        xs,
-        ys,
-        zs,
+        float(c),
+    )
+    dt = float(coords["dt"])
+    data_re = np.ascontiguousarray(data.real, dtype=np.float32)
+    data_im = np.ascontiguousarray(data.imag, dtype=np.float32) if is_iq else data_re
+    # Carrier phase tables for IQ: at every sample time, and over a fraction of a
+    # sample (2049 steps: at most 1.5 mrad of phase error for fs >= 2·fc).
+    wc = 2 * np.pi * float(coords.get("f_demod", 0.0))
+    phase = wc * (t0_ev[:, None] + np.arange(data.shape[-1])[None] * dt)
+    fraction = wc * dt * np.linspace(0.0, 1.0, 2049)
+    kernel = _das_kernel(
+        is_iq, planar, rx_apodization == "hann", bool(coherence_weight)
+    )
+    out_re, out_im = kernel(
+        data_re,
+        data_im,
+        np.cos(phase),
+        np.sin(phase),
+        np.cos(fraction),
+        np.sin(fraction),
+        t0_ev,
+        dt,
+        t_tx,
+        *(np.ascontiguousarray(rx_el[:, k]) for k in range(3)),
+        *(np.ascontiguousarray(rx_lines[:, k]) for k in range(5)),
+        *(np.ascontiguousarray(normals[:, k]) for k in range(3)),
+        px,
+        py,
+        pz,
         float(c),
         1.0 / (2.0 * float(fnum)),
-        rx_apodization == "hann",
         float(t_offset_s),
-        bool(coherence_weight),
     )
-    return volume, {"x_mm": xs * 1e3, "y_mm": ys * 1e3, "z_mm": zs * 1e3}
+    image = (out_re + 1j * out_im).astype(np.complex64) if is_iq else out_re
+    return image.reshape(shape), axes
 
 
 def envelope_db(
-    rf: npt.NDArray[np.floating],
+    data: npt.NDArray,
     vmin: float | None = None,
+    axis: int = -1,
 ) -> npt.NDArray[np.float64]:
-    """Compute log-compressed Hilbert envelope.
+    """Log-compressed envelope (dB, peak = 0 dB) of IQ or RF data.
+
+    The envelope is the slow amplitude under the echo oscillation: the magnitude of
+    complex IQ (from `RF2IQ` or `DAS` on IQ), or, for real RF, the magnitude of its
+    analytic signal (Hilbert transform along time or depth).
 
     Parameters
     ----------
-    rf : numpy.ndarray
-        RF signal, shape ``(Nt,)`` or ``(Nt, N_lines)``.
+    data : numpy.ndarray
+        Complex IQ, or real RF with time (or depth) along `axis`.
     vmin : float, optional
         Minimum linear amplitude floor before log conversion (fraction of peak).
-        ``None`` defaults to ``1e-20`` (no effective floor).  To clip at
-        −60 dB, pass ``vmin=10**(-60/20)`` ≈ ``0.001``.
+        ``None`` defaults to ``1e-20`` (no effective floor). To clip at −60 dB,
+        pass ``vmin=10**(-60/20)`` ≈ ``0.001``.
+    axis : int, default: -1
+        Time (or depth) axis of real RF, the last one in eSDIva's RF and images.
+        Ignored for IQ.
 
     Returns
     -------
     numpy.ndarray
-        Log-compressed envelope in dB (peak = 0 dB), same shape as `rf`.
+        Envelope in dB, same shape as `data`.
     """
     from scipy.signal import hilbert
 
-    env = np.abs(hilbert(np.asarray(rf, dtype=np.float64), axis=0))
-    return to_dB(env, vmin=vmin)
+    data = np.asarray(data)
+    if not np.iscomplexobj(data):
+        data = hilbert(data.astype(np.float64), axis=axis)
+    return to_dB(np.abs(data), vmin=vmin)

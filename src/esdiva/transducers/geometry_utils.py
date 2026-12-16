@@ -11,6 +11,69 @@ from typing import Callable, List, Optional, Tuple
 import pyvista as pv
 
 
+def arc_apodization(
+    centers_m: np.ndarray,
+    normals: np.ndarray,
+    radius_m: float,
+    focus_m: np.ndarray,
+    f_over_d: float,
+    apodization_type: str,
+) -> np.ndarray:
+    """Sub-aperture apodization of a convex (arc) array, F/D as on a flat array.
+
+    F/D keeps its usual meaning, focal distance over aperture width. The aperture is
+    centred on the point of the arc that faces the focus (on the line from the centre
+    of curvature through the focus); the focal distance is the range r from that
+    point to the focus, and the width is measured along the arc. Element e, at an
+    angle α_e from that line, takes part when R·α_e <= r/(2·F/D), weighted by the
+    window across it. On a flat array this is |x_e − x_f| <= z_f/(2·F/D).
+
+    Parameters
+    ----------
+    centers_m : (E, 3) numpy.ndarray
+        Element centres (m).
+    normals : (E, 3) numpy.ndarray
+        Element unit normals, into the medium (radial on the arc).
+    radius_m : float
+        Radius of curvature of the arc (m).
+    focus_m : (3,) numpy.ndarray
+        Focus (m).
+    f_over_d : float
+        F-number (focal distance / aperture width).
+    apodization_type : {"none", "rect", "hanning", "hamming"}
+        Window shape. ``"none"`` returns uniform full-aperture weights.
+
+    Returns
+    -------
+    (E,) numpy.ndarray
+        Per-element weights, zero outside the aperture.
+
+    Raises
+    ------
+    ValueError
+        If the focus is not in front of the arc or no element falls in the aperture.
+    """
+    if apodization_type == "none":
+        return np.ones(len(centers_m), dtype=float)
+    center = np.mean(centers_m - radius_m * normals, axis=0)  # Centre of curvature.
+    to_focus = np.asarray(focus_m, dtype=float) - center
+    r = np.linalg.norm(to_focus) - radius_m  # Range from the arc to the focus.
+    if r <= 0:
+        raise ValueError("The focus must lie in front of the convex array.")
+    alpha = np.arccos(np.clip(normals @ (to_focus / np.linalg.norm(to_focus)), -1, 1))
+    u = radius_m * alpha / (r / (2 * f_over_d))  # 0 facing the focus, 1 at the edge.
+    inside = u <= 1.0
+    if not inside.any():
+        raise ValueError("No element falls inside the F/D aperture.")
+    u = np.minimum(u, 1.0)
+    shape = {
+        "rect": np.ones_like(u),
+        "hanning": 0.5 + 0.5 * np.cos(np.pi * u),
+        "hamming": 0.54 + 0.46 * np.cos(np.pi * u),
+    }[apodization_type]
+    return np.where(inside, shape, 0.0)
+
+
 def windowed_apodization_1d(
     n_elements: int,
     pitch_m: float,

@@ -116,6 +116,29 @@ class TransducerBase(ABC):
         return self._element_centers
 
     @property
+    def element_normals(self) -> np.ndarray:
+        """Unit normal of each element, pointing into the medium, shape ``(n_elements, 3)``.
+
+        The area-weighted mean of the element's patch normals: ``+z`` for a flat
+        array at rest, tilted outward on a convex array, and moved with the probe by
+        `transform`. It defines which way an element "looks", e.g. for an F-number
+        acceptance cone.
+
+        Returns
+        -------
+        ndarray
+            Array of shape ``(n_elements, 3)`` with unit vectors.
+        """
+        frames = self.sub_patch_frames
+        area = np.asarray(frames["wu"], np.float64) * np.asarray(
+            frames["wv"], np.float64
+        )
+        weighted = np.asarray(frames["normals"], np.float64) * area[:, None]
+        normals = np.zeros((self.n_elements, 3))
+        np.add.at(normals, np.asarray(self.sub_el_idx), weighted)
+        return normals / np.linalg.norm(normals, axis=1, keepdims=True)
+
+    @property
     def elevation_lens_sag(self) -> float:
         """SIGNED offset (m) of a cylindrical elevation lens surface at its centre.
 
@@ -553,7 +576,7 @@ class TransducerBase(ABC):
         if focus_mm is not None:
             focus_m = validators.validate_focus_coordinates(focus_mm)
             dist = np.linalg.norm(self.element_centers - focus_m, axis=1)
-            if focus_m[2] <= 0:
+            if self.to_local(focus_m)[2] <= 0:  # Behind the face, in its own frame.
                 # Diverging wave: earliest element fires first
                 delays = dist - dist.min()
             else:
@@ -994,8 +1017,10 @@ class TransducerBase(ABC):
         frames = self.sub_patch_frames
 
         assert self._element_centers is not None and self._sub_quad_verts is not None
-        # Accumulated rotation: plane-wave steering angles live in this frame.
+        # Accumulated pose: steering angles, "in front of" and lateral focus offsets
+        # are read in this frame (`to_local`).
         self._pose_R = R @ getattr(self, "_pose_R", np.eye(3))
+        self._pose_t = R @ getattr(self, "_pose_t", np.zeros(3)) + t_m
         self._element_centers = self._element_centers @ R.T + t_m
         self._sub_quad_verts = [q @ R.T + t_m for q in self._sub_quad_verts]
         frames["centers"] = np.asarray(frames["centers"], dtype=np.float64) @ R.T + t_m
@@ -1005,6 +1030,28 @@ class TransducerBase(ABC):
         # Curved-surface frames carry the vertex list too; keep it the same object.
         if "corners" in frames:
             frames["corners"] = self._sub_quad_verts
+
+    def to_local(self, points_m) -> np.ndarray:
+        """World points (m) in the array's own frame: face at z = 0, beam along +z.
+
+        `transform` and `aim` move the array; a focus or a pixel keeps its world
+        position, but "in front of the array" and "lateral offset from its centre"
+        are questions asked in the array's own frame. For an array never moved, the
+        two frames are the same.
+
+        Parameters
+        ----------
+        points_m : (..., 3) array-like
+            Positions in world coordinates (m).
+
+        Returns
+        -------
+        numpy.ndarray
+            The same positions in the array's frame (m), same shape.
+        """
+        R = getattr(self, "_pose_R", np.eye(3))
+        t = getattr(self, "_pose_t", np.zeros(3))
+        return (np.asarray(points_m, dtype=np.float64) - t) @ R
 
     def aim(self, position_mm, target_mm, roll_deg: float = 0.0) -> None:
         """Place the aperture at `position_mm` with its beam axis pointing at `target_mm`.
@@ -1048,6 +1095,7 @@ class TransducerBase(ABC):
         self._sub_el_idx = None
         self._sub_patch_frames = None
         self._pose_R = np.eye(3)  # The rebuilt geometry is back in its canonical pose.
+        self._pose_t = np.zeros(3)
         print(f"{self.name} cleaned up.")
 
     def copy(self) -> "TransducerBase":

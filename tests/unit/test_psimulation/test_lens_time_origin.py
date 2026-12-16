@@ -18,7 +18,7 @@ the target landed.
 import numpy as np
 import pytest
 
-from esdiva.beamforming import das_volume, envelope_db
+from esdiva.beamforming import DAS, RF2IQ
 from esdiva.reception import Reception
 from esdiva.transducers import LinearArrayTransducer
 
@@ -61,7 +61,6 @@ def _measured_depth_mm(elevation_focus_mm):
         {
             "delays": np.asarray(tx.delays, np.float32).copy(),
             "apodization": np.ones(N_EL, np.float32),
-            "angles_deg": 0.0,
         }
     ]
     grid = {
@@ -72,17 +71,9 @@ def _measured_depth_mm(elevation_focus_mm):
         "dy": 0.02,
         "dz": 0.01,
     }
-    vol, gc = das_volume(
-        rf[None],
-        {"dt": coords["dt"], "t0_per_event": np.array([coords["t0"]])},
-        events,
-        rx,
-        grid,
-        c=C,
-        fnum=1.0,
-    )
-    image = envelope_db(vol[:, 0, :])
-    _, iz = np.unravel_index(np.argmax(image), image.shape)
+    iq, coords_iq = RF2IQ(rf[None], coords, FC)
+    vol, gc = DAS(iq, coords_iq, rx, rx, grid, events, c=C, fnum=1.0)
+    _, iz = np.unravel_index(np.argmax(np.abs(vol[:, 0, :])), vol[:, 0, :].shape)
     return float(gc["z_mm"][iz])
 
 

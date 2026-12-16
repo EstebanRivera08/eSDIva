@@ -47,7 +47,7 @@ to the line given here. Units: public API in mm (`_mm`), internals SI.
 | `plotting/plotting3D.py` | one-call PyVista volume/slice figures | quick 3-D figure |
 | `plotting/plotting_pyvista.py` + `pyvista_functions.py` | `add_*` scene builders (take `plotter=`, never `show()`), `create_*_mesh` | composing 3-D scenes |
 | `plotting/export_utils.py` | screenshots, PyVista/Matplotlib movies | saving figures |
-| `beamforming/das.py` | DAS scanline, general 3-D DAS (`das_volume`), RCA DAS, envelope | imaging from RF |
+| `beamforming/das.py` | general DAS of RF or IQ (`DAS`), RCA DAS, DAS scanline, envelope | imaging from RF/IQ |
 | `io/rf_dataset.py`, `io/hdf5.py` | checkpointed RF store, HDF5/USTB export | long runs, interchange |
 | `utilities/` | phantoms, noise, grids, dB, time alignment, runtime estimate, brain atlas | helpers |
 

@@ -51,7 +51,7 @@ class Field:
         with ``time_index``).
     coords : dict
         Grid axes in mm, as returned: 1-D ``"x"``, ``"y"``, ``"z"`` (simulators) or
-        ``"x_mm"``, ``"y_mm"``, ``"z_mm"`` (`das_volume`).
+        ``"x_mm"``, ``"y_mm"``, ``"z_mm"`` (`DAS`).
     scalars : str, default: "Pressure"
         Name of the quantity on the rendered mesh and its colour bar (e.g. ``"PSF"``).
 

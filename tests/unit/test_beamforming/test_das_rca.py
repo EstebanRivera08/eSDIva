@@ -1,10 +1,9 @@
-"""Tests for das_rca_volume — 3-D row-column plane-wave delay-and-sum.
+"""`DAS` on a row-column (RCA) probe: bar elements, 3-D plane-wave imaging.
 
-Two levels: (1) synthetic RF with a delta placed at the analytic two-way
-delay of a known point — verifies the delay model, axis inference, t0
-handling and interpolation localize the point exactly; (2) end-to-end
-against Reception — verifies the DAS time convention matches the
-simulator's beam-axis-referenced ``t0`` (the real regression risk).
+Two levels: (1) synthetic RF with a delta placed at the analytic two-way delay of
+a known point (plane-wave arrival, return to the nearest point of each bar) —
+verifies the bar geometry, both orientations and per-event t0; (2) end-to-end
+against Reception — verifies the time convention matches the simulator's `t0`.
 """
 
 import warnings
@@ -13,41 +12,39 @@ import numpy as np
 import pytest
 from scipy.signal import hilbert
 
-from esdiva.beamforming import das_rca_volume
+from esdiva.beamforming import DAS, RF2IQ
 from esdiva.reception import Reception
 from esdiva.transducers import RowColumnAddressedTransducer
 
 C = 1540.0
 
 
-def _crossed_centers(n, pitch_mm, tx_axis):
-    """Element centres (mm) for crossed TX/RX linear arrays at the origin."""
-    idx = (np.arange(n) - (n - 1) / 2) * pitch_mm
-    tx = np.zeros((n, 3))
-    tx[:, tx_axis] = idx
-    rx = np.zeros((n, 3))
-    rx[:, 1 - tx_axis] = idx
-    return tx, rx, n * pitch_mm  # row length = aperture extent
+def _plane_wave_events(tx, angles_deg):
+    events = []
+    for a in angles_deg:
+        tx.compute_delays(angle_steering_deg=float(a))
+        events.append(
+            {"delays": tx.delays.copy(), "apodization": np.ones(tx.n_elements)}
+        )
+    return events
 
 
-def _delta_rf(point_mm, angles_deg, tx_mm, rx_mm, row_len_mm, t0_ev, dt, nt=4000):
-    """RF with a split-sample delta at each channel's analytic two-way delay.
-
-    Uses the same physics as the beamformer's docstring: plane-wave arrival
-    ``(u·sinα + z·cosα − ξ_max)/c`` plus nearest-point-of-row return path.
-    """
+def _delta_rf(point_mm, angles_deg, tx, rx, bar_len_mm, t0_ev, dt, nt=4000):
+    """RF with a split-sample delta at each channel's analytic two-way delay:
+    plane-wave arrival (u·sinα + z·cosα − ξ_max)/c, then back to the nearest
+    point of each receiving bar."""
     p = np.asarray(point_mm, float) * 1e-3
-    tx, rx = tx_mm * 1e-3, rx_mm * 1e-3
-    u_ax = int(np.argmax(np.ptp(tx[:, :2], axis=0)))
-    half = row_len_mm * 1e-3 / 2
-    rf = np.zeros((len(angles_deg), rx.shape[0], nt), np.float32)
+    tx_c, rx_c = tx.element_centers, rx.element_centers
+    u_ax = int(np.argmax(np.ptp(tx_c[:, :2], axis=0)))
+    half = bar_len_mm * 1e-3 / 2
+    rf = np.zeros((len(angles_deg), len(rx_c), nt), np.float32)
     for e, a in enumerate(np.deg2rad(angles_deg)):
-        xi_max = (tx[:, u_ax] * np.sin(a) + tx[:, 2] * np.cos(a)).max()
+        xi_max = (tx_c[:, u_ax] * np.sin(a) + tx_c[:, 2] * np.cos(a)).max()
         t_tx = (p[u_ax] * np.sin(a) + p[2] * np.cos(a) - xi_max) / C
-        for r in range(rx.shape[0]):
-            du = max(0.0, abs(p[u_ax] - rx[r, u_ax]) - half)
-            dv = p[1 - u_ax] - rx[r, 1 - u_ax]
-            t_rx = np.hypot(np.hypot(du, dv), p[2] - rx[r, 2]) / C
+        for r in range(len(rx_c)):
+            du = max(0.0, abs(p[u_ax] - rx_c[r, u_ax]) - half)
+            dv = p[1 - u_ax] - rx_c[r, 1 - u_ax]
+            t_rx = np.hypot(np.hypot(du, dv), p[2] - rx_c[r, 2]) / C
             s = (t_tx + t_rx - t0_ev[e]) / dt
             i0 = int(np.floor(s))
             rf[e, r, i0] += 1.0 - (s - i0)
@@ -60,18 +57,50 @@ def _peak_mm(volume, axes):
     return axes["x_mm"][ix], axes["y_mm"][iy], axes["z_mm"][iz]
 
 
-@pytest.mark.parametrize("tx_axis", [0, 1])
-def test_point_localized_synthetic(tx_axis):
-    """Delta at the analytic delay must beamform to the true voxel (both
-    orientations: columns-TX along x and rows-TX along y)."""
-    point = np.array([1.2, -0.9, 12.0])
+def test_long_flat_element_hears_from_its_nearest_point():
+    """One 0.3 x 10 mm flat element, a point 3 mm off its centre along the bar, 15 mm
+    deep (inside its near field, L²/λ = 160 mm). The echo comes from the element's
+    nearest point, so DAS must place the point at 15 mm; measured from the element
+    centre it would land 0.28 mm deeper."""
+    from esdiva.transducers import LinearArrayTransducer
+    from esdiva.utilities import tone_burst
+
+    fc, fs = 5e6, 100e6
+    bar = LinearArrayTransducer(
+        n_elements=1, element_width_mm=0.3, element_height_mm=10, kerf_mm=0.0,
+        no_sub_x=3, no_sub_y=100, frequency_Hz=fc,
+    )  # fmt: skip
+    bar.impulse_response = tone_burst(fc, 2, fs=fs)
+    sim = Reception(bar, bar.copy(), c=C, fs=fs, excitation=tone_burst(fc, 1, fs=fs),
+                    verbose=False)  # fmt: skip
+    rf, coords = sim.pulse_echo_rf(np.array([[0.0, 3.0, 15.0]]), np.ones(1))
+    z = np.arange(14.5, 15.8, 0.01)
+    line = np.stack([np.zeros_like(z), np.full_like(z, 3.0), z], axis=-1)
+    image, _ = DAS(RF2IQ(rf[None], coords, fc)[0], RF2IQ(rf[None], coords, fc)[1],
+                   bar, bar, line, c=C, fnum=0.1)  # fmt: skip
+    assert z[np.argmax(np.abs(image))] == pytest.approx(15.0, abs=0.03)
+
+
+@pytest.mark.parametrize("columns_send", [True, False])
+def test_point_localized_synthetic(columns_send):
+    """Delta at the analytic delay must beamform to the true voxel, in both
+    orientations (columns send along x, or rows send along y)."""
+    rca = RowColumnAddressedTransducer(
+        n_elements=17,
+        element_width_mm=0.55,
+        kerf_mm=0.05,
+        no_sub_x=1,
+        no_sub_y=4,
+        frequency_Hz=3e6,
+    )
+    tx, rx = (rca.columns, rca.rows) if columns_send else (rca.rows, rca.columns)
+    # Off-centre and shallow: treating the bars as points misses it by 0.3 mm.
+    point = np.array([2.5, -2.0, 8.0])
     angles = [-6.0, 0.0, 6.0]
     dt = 1.0 / 50e6
-    tx_mm, rx_mm, row_len = _crossed_centers(17, 0.6, tx_axis)
-    # Distinct nonzero per-event t0 exercises the t0_per_event handling.
-    t0_ev = np.array([2e-6, 2.5e-6, 3e-6])
-
-    rf = _delta_rf(point, angles, tx_mm, rx_mm, row_len, t0_ev, dt)
+    t0_ev = np.array([2e-6, 2.5e-6, 3e-6])  # Distinct per-event t0.
+    events = _plane_wave_events(tx, angles)
+    rf = _delta_rf(point, angles, tx, rx, rca.bar_length_mm, t0_ev, dt)
     grid = {
         "x_extent": [point[0] - 1.5, point[0] + 1.5],
         "y_extent": [point[1] - 1.5, point[1] + 1.5],
@@ -80,49 +109,18 @@ def test_point_localized_synthetic(tx_axis):
         "dy": 0.1,
         "dz": 0.05,
     }
-    vol, axes = das_rca_volume(
-        rf,
-        {"t0_per_event": t0_ev, "dt": dt},  # No "t0": once raised KeyError.
-        angles_deg=angles,
-        tx_centers_mm=tx_mm,
-        rx_centers_mm=rx_mm,
-        rx_length_mm=row_len,
-        grid_mm=grid,
-        c=C,
-        fnum=0.8,
-    )
-    peak = _peak_mm(vol, axes)
-    np.testing.assert_allclose(peak, point, atol=0.11)  # within one voxel
+    vol, axes = DAS(rf, {"t0_per_event": t0_ev, "dt": dt}, tx, rx, grid, events,
+                    c=C, fnum=0.8)  # fmt: skip
+    np.testing.assert_allclose(_peak_mm(vol, axes), point, atol=0.11)  # One voxel.
 
 
-def test_invalid_apodization_raises():
-    rf = np.zeros((1, 2, 10), np.float32)
-    with pytest.raises(ValueError, match="rx_apodization"):
-        das_rca_volume(
-            rf,
-            {"t0": 0.0, "dt": 1e-8},
-            angles_deg=[0.0],
-            tx_centers_mm=np.zeros((2, 3)),
-            rx_centers_mm=np.zeros((2, 3)),
-            rx_length_mm=1.0,
-            grid_mm={
-                "x_extent": [0, 1],
-                "y_extent": [0, 1],
-                "z_extent": [1, 2],
-                "dx": 0.5,
-                "dy": 0.5,
-                "dz": 0.5,
-            },
-            rx_apodization="blackman",
-        )
-
-
-def test_point_localized_end_to_end():
-    """Full chain: Reception RCA sequence → DAS → peak at the scatterer.
+@pytest.mark.parametrize("iq", [False, True])
+def test_point_localized_end_to_end(iq):
+    """Full chain: Reception RCA sequence → (RF2IQ) → DAS → peak at the scatterer.
 
     This is the convention guard: it fails if the beamformer's time origin
-    disagrees with the simulator's beam-axis-referenced ``t0`` or if the
-    plane-wave delay sign flips.
+    disagrees with the simulator's beam-axis-referenced ``t0``, if the
+    plane-wave delay sign flips, or if the IQ carrier phase is not restored.
     """
     fc, fs = 3e6, 50e6
     n = 8
@@ -143,19 +141,12 @@ def test_point_localized_end_to_end():
 
     point = np.array([[0.8, -0.6, 12.0]], dtype=np.float32)
     angles = [-5.0, 0.0, 5.0]
-    events = []
-    for a in angles:
-        nvec = np.array([np.sin(np.deg2rad(a)), 0.0, np.cos(np.deg2rad(a))])
-        d = tx.element_centers @ nvec / C
-        events.append(
-            {
-                "delays": (d - d.min()).astype(np.float32),
-                "apodization": np.ones(n, np.float32),
-            }
-        )
+    events = _plane_wave_events(tx, angles)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", UserWarning)
         rf, coords = sim.sequence_rf(point, np.array([1.0], np.float32), events)
+    if iq:
+        rf, coords = RF2IQ(rf, coords, fc)
 
     grid = {
         "x_extent": [-1.2, 2.8],
@@ -165,18 +156,40 @@ def test_point_localized_end_to_end():
         "dy": 0.1,
         "dz": 0.05,
     }
-    vol, axes = das_rca_volume(
-        rf,
-        coords,
-        angles_deg=angles,
-        tx_centers_mm=tx.element_centers * 1e3,
-        rx_centers_mm=rx.element_centers * 1e3,
-        rx_length_mm=rca.bar_length_mm,
-        grid_mm=grid,
-        c=C,
-        fnum=0.7,
-    )
-    env = np.abs(hilbert(vol, axis=2))
+    vol, axes = DAS(rf, coords, tx, rx, grid, events, c=C, fnum=0.7)
+    env = np.abs(vol) if iq else np.abs(hilbert(vol, axis=2))
     peak = _peak_mm(env, axes)
     # Half a wavelength (λ = 0.51 mm) of tolerance on each axis.
     np.testing.assert_allclose(peak, point[0], atol=0.3)
+
+
+def test_focused_sheet_beyond_its_focus_line():
+    """Columns focused at 8 mm make a sheet that converges on a LINE along the bars;
+    a point beyond it, off-centre along the bars, must image at its true depth
+    (a point virtual source put it 0.25 mm shallow, measured)."""
+    from esdiva.utilities import tone_burst
+
+    fc, fs = 3e6, 50e6
+    rca = RowColumnAddressedTransducer(
+        n_elements=16, element_width_mm=0.45, kerf_mm=0.05, no_sub_x=1, no_sub_y=32,
+        frequency_Hz=fc,
+    )  # fmt: skip
+    tx, rx = rca.columns, rca.rows
+    for probe in (tx, rx):
+        probe.impulse_response = tone_burst(fc, 2, fs=fs)
+    point = np.array([[0.8, -2.5, 14.0]])
+    events = []
+    for x_f in (0.0, 0.8, 1.6):
+        tx.compute_delays(focus_mm=[x_f, 0, 8.0])
+        events.append({"delays": tx.delays.copy(), "apodization": np.ones(16),
+                       "virtual_source_mm": [x_f, 0, 8.0]})  # fmt: skip
+    sim = Reception(tx, rx, c=C, fs=fs, excitation=tone_burst(fc, 1, fs=fs),
+                    verbose=False)  # fmt: skip
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)
+        rf, coords = sim.sequence_rf(point, np.ones(1), events)
+    iq, coords_iq = RF2IQ(rf, coords, fc)
+    grid = {"x_extent": [-0.7, 2.3], "y_extent": [-4, -1], "z_extent": [12.5, 15.5],
+            "dx": 0.05, "dy": 0.1, "dz": 0.025}  # fmt: skip
+    vol, axes = DAS(iq, coords_iq, tx, rx, grid, events, c=C, fnum=0.8)
+    np.testing.assert_allclose(_peak_mm(vol, axes), point[0], atol=0.12)

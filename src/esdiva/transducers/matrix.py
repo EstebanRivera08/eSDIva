@@ -242,7 +242,7 @@ class MatrixArrayTransducer(TransducerBase):
         if focus_m.shape != (3,):
             raise ValueError("focus_mm must be a 3-D coordinate [x, y, z].")
 
-        x_foc, y_foc, z_foc = focus_m
+        x_foc, y_foc, z_foc = self.to_local(focus_m)  # In the array's own frame.
         N_x, N_y = self.n_elem_x, self.n_elem_y
 
         if z_foc <= 0:
