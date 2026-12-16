@@ -43,7 +43,7 @@ from step1_probe_and_phantom import (
     C,
     FC,
     beamform,
-    probe_at_virtual_sources,
+    make_probe,
     spiral_positions,
     true_velocity,
     unit,
@@ -60,7 +60,7 @@ from esdiva.beamforming import (
 DEPTH_SAMPLING_HZ = C / (2 * GRID_MM["dz"] * 1e-3)  # a depth sample is a round trip
 BLOOD_SNR_DB = 20.0
 positions = spiral_positions()
-probe = probe_at_virtual_sources(positions)
+probe = make_probe(positions)
 radius = np.hypot(positions[:, 0], positions[:, 1])
 azimuth = np.degrees(np.arctan2(positions[:, 1], positions[:, 0]))
 

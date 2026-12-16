@@ -46,14 +46,14 @@ from step1_probe_and_phantom import (
     PEAK_VELOCITY,
     PRF_EMISSION,
     VESSEL_CENTER_MM,
-    VIRTUAL_SOURCE_DEPTH_MM,
+    LENS_CENTER_Z_MM,
     C,
     beamform,
     envelope,
     central_caps,
     diverging_transmits,
     make_simulator,
-    probe_at_virtual_sources,
+    make_probe,
     spiral_positions,
     unit,
 )
@@ -140,7 +140,7 @@ def projected_speeds(caps):
     for every cap and 5 receivers: probe centre and 4 petal centres (0.7 radius out)."""
     receivers = np.array([[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]]) * 0.7
     receivers = np.column_stack([APERTURE_RADIUS_MM * receivers, np.zeros(5)])
-    sources = positions[caps] + [0, 0, VIRTUAL_SOURCE_DEPTH_MM]
+    sources = positions[caps] + [0, 0, LENS_CENTER_Z_MM]
     a_tx = unit(VESSEL_CENTER_MM - sources)
     a_rx = unit(VESSEL_CENTER_MM - receivers)
     direction = (a_tx[:, None] + a_rx[None]) / 2
@@ -156,16 +156,16 @@ def point_image(events):
     rf, coords = make_simulator(positions).sequence_rf(point, [1.0], events)
     grid = {"x_extent": [-8, 8], "y_extent": [-0.25, 0.25], "z_extent": [44, 58]}
     grid |= {"dx": 0.2, "dy": 0.5, "dz": 0.05}
-    probe = probe_at_virtual_sources(positions)
+    probe = make_probe(positions)
     volume, axes = beamform(rf, coords, events, probe, grid)
     return axes["x_mm"], axes["z_mm"], envelope(volume, axes).max(axis=1)
 
 
 def fired_together(group):
     """One emission from a group of caps, delayed to diverge from one point V behind
-    them: cap i fires |VS_i - V| / c late (VS_i its own virtual source)."""
-    sources = positions[group] + [0, 0, VIRTUAL_SOURCE_DEPTH_MM]
-    source = sources.mean(axis=0) + [0, 0, VIRTUAL_SOURCE_DEPTH_MM]
+    them: cap i fires |VS_i - V| / c late (VS_i its own phase centre)."""
+    sources = positions[group] + [0, 0, LENS_CENTER_Z_MM]
+    source = sources.mean(axis=0) + [0, 0, LENS_CENTER_Z_MM]
     delays = np.zeros(len(positions), np.float32)
     delays[group] = 1e-3 * np.linalg.norm(sources - source, axis=-1) / C  # mm -> s
     apodization = np.zeros(len(positions), np.float32)

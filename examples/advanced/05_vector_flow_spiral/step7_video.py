@@ -41,7 +41,7 @@ from step1_probe_and_phantom import (
     VESSEL_CENTER_MM,
     VESSEL_LENGTH_MM,
     VESSEL_RADIUS_MM,
-    VIRTUAL_SOURCE_DEPTH_MM,
+    LENS_CENTER_Z_MM,
     build_phantom,
     spiral_positions,
     true_velocity,
@@ -72,7 +72,7 @@ VESSEL = VESSEL_CENTER_MM.astype(float)
 
 positions = spiral_positions()
 caps = DESIGNS["16 caps on two rings"].caps
-sources = positions[caps] + [0, 0, VIRTUAL_SOURCE_DEPTH_MM]
+sources = positions[caps] + [0, 0, LENS_CENTER_Z_MM]
 
 
 # %% Small helpers: move the blood, draw a wave, draw arrows.
@@ -88,7 +88,7 @@ def advect(blood, dt):
 
 def wave(source, radius):
     """One cap's diverging wave: a spherical cap of the beam, `radius` mm from its
-    virtual source."""
+    phase centre."""
     return pv.Sphere(
         radius,
         source,
@@ -198,7 +198,7 @@ def scene_emissions(movie):
     movie.firing.GetProperty().SetOpacity(1.0)
     shells = []
     for row in hadamard(len(caps))[:4]:
-        for radius in np.linspace(abs(VIRTUAL_SOURCE_DEPTH_MM), 80, 18):
+        for radius in np.linspace(abs(LENS_CENTER_Z_MM), 80, 18):
             for actor in shells:
                 movie.scene.remove_actor(actor)
             shells = [
@@ -258,7 +258,7 @@ def scene_projections(movie, groups):
         extras.append(add(line, color=PETAL_COLORS[k], opacity=0.8, line_width=2))
         for _ in range(2):
             movie.frame(step=0)
-    a_tx = unit(point - np.array([0.0, 0.0, VIRTUAL_SOURCE_DEPTH_MM]))
+    a_tx = unit(point - np.array([0.0, 0.0, LENS_CENTER_Z_MM]))
     for k, mask in enumerate(groups):  # what Doppler measures along each d
         d = unit(a_tx + unit(point - positions[mask].mean(axis=0)))
         m = float(velocity @ d)

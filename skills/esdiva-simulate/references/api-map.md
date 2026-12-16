@@ -187,7 +187,6 @@ Cylindrically focused single-element transducer (line focus). `src/esdiva/transd
 Rigid single element whose surface is any radial sag ``z(r)``. `src/esdiva/transducers/radial.py:13`
 
 - `RadialProfileTransducer(*, diameter_mm: float, surface_sag_mm: Callable[[numpy.ndarray], numpy.ndarray], frequency_Hz: float = 1000000.0, no_sub_diameter: int = 40, method: str = 'radial', ratio_big_patches: float = 0.8, refine_factor: int = 3) -> None` `src/esdiva/transducers/radial.py:43`
-  - `.virtual_source_m` (property) — Geometric centre of curvature of the cap, from its shape alone.
   - `.element_lens_centers` (property) — Phase centre of the cap: where its wave appears to start, ``(1, 3)`` in m.
   - `.element_lens_delays` (property) — Time the cap's wave passes its phase centre, ``(1,)`` in s.
 
@@ -202,7 +201,9 @@ Rigid rectangular element whose face is curved along elevation only, ``z = f(y)`
 Multi-element array assembled from individual mono-element transducers. `src/esdiva/transducers/custom.py:42`
 
 - `CustomTransducer(elements: List[esdiva.transducers.base.TransducerBase], positions_mm, normals=None, *, frequency_Hz: Optional[float] = None) -> None` `src/esdiva/transducers/custom.py:79`
-  - `.compute_apodization(focus_mm=None, *, FoverD=None, apodization_type: Optional[str] = None, plot: bool = False, inplace: bool = True) -> numpy.ndarray` — Set per-element apodization weights. `src/esdiva/transducers/custom.py:215`
+  - `.element_lens_centers` (property) — Each element's wave origin: its own lens center, placed with it, (N, 3) m.
+  - `.element_lens_delays` (property) — Time each element's wave passes its lens center (its own), (N,) in s.
+  - `.compute_apodization(focus_mm=None, *, FoverD=None, apodization_type: Optional[str] = None, plot: bool = False, inplace: bool = True) -> numpy.ndarray` — Set per-element apodization weights. `src/esdiva/transducers/custom.py:248`
   - `.elements` (property) — The individual mono-element transducers that make up this array.
   - `.positions_mm` (property) — Element centre positions in mm, shape ``(n_elements, 3)``.
   - `.normals` (property) — Unit normal vectors for each element, shape ``(n_elements, 3)``.
@@ -279,7 +280,7 @@ A scalar volume (pressure, PSF, envelope, ...) that can be moved, drawn and comb
 - `RF2IQ(rf: numpy.ndarray[typing.Any, numpy.dtype[numpy.floating]], coords: dict, f_demod: float, *, decimation: int = 1, numtaps: int = 101) -> tuple[numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]], dict]` — Demodulate real RF to complex baseband IQ: mix, low-pass, decimate. `src/esdiva/beamforming/iq.py:35`
 - `DAS_focused_scanline(rf: 'npt.NDArray[np.floating]', coords: 'dict', rx, focus_mm: 'list[float]', c: 'float' = 1540.0) -> 'npt.NDArray[np.float32]'` — Delay-and-sum beamformer for a single focused scanline. `src/esdiva/beamforming/das.py:20`
 - `echo_center_frequency(iq: numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]], fs: float, *, fc: float = 0.0, axis: int = -1) -> float` — Mean frequency of an echo, from the phase step between neighbouring samples. `src/esdiva/beamforming/doppler.py:65`
-- `envelope_db(data: 'npt.NDArray', vmin: 'float | None' = None, axis: 'int' = -1) -> 'npt.NDArray[np.float64]'` — Log-compressed envelope (dB, peak = 0 dB) of IQ or RF data. `src/esdiva/beamforming/das.py:660`
+- `envelope_db(data: 'npt.NDArray', vmin: 'float | None' = None, axis: 'int' = -1) -> 'npt.NDArray[np.float64]'` — Log-compressed envelope (dB, peak = 0 dB) of IQ or RF data. `src/esdiva/beamforming/das.py:659`
 - `kasai_velocity(iq: numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]], prf: float, f_echo: float, *, c: float = 1540.0, axis: int = 0) -> numpy.ndarray[typing.Any, numpy.dtype[numpy.floating]]` — Colour Doppler: axial velocity per pixel from the phase turn between images (Kasai et al., 1985). `src/esdiva/beamforming/doppler.py:111`
 - `must_param(probe, coords: dict, event: dict, *, c: float = 1540.0) -> tuple[dict, float]` — MUST `param` fields describing one eSDIva transmit event, and the depth offset. `src/esdiva/beamforming/must.py:11`
 - `svd_clutter_filter(iq: numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]], n_tissue: int, *, axis: int = 0) -> numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]]` — Remove the tissue from the beamformed IQ images of a Doppler packet (SVD filter). `src/esdiva/beamforming/doppler.py:13`

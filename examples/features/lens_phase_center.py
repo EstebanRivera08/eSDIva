@@ -48,11 +48,14 @@ cap = RadialProfileTransducer(
 )
 
 # %% Two candidate points: the circle fitted to the shape, and the field's phase centre
-z_circle = cap.virtual_source_m[2] * 1e3  # Shape only (`RadialProfileTransducer`).
-z_phase = cap.element_lens_centers[0, 2] * 1e3  # From the cap's own field.
-delay_us = cap.element_lens_delays[0] * 1e6
 r = np.linspace(0, DIAMETER_MM / 2, 200)
 z_face = profile(r) - profile(r).max()  # The highest point of the face sits at z = 0.
+# Shape only: the circle through the profile, r² + (z − z_c)² = R², i.e.
+# r² + z² = 2·z_c·z + const, a straight-line fit in z.
+z_circle = np.linalg.lstsq(np.stack([z_face, np.ones_like(r)], 1), r**2 + z_face**2,
+                           rcond=None)[0][0] / 2  # fmt: skip
+z_phase = cap.element_lens_centers[0, 2] * 1e3  # From the cap's own field.
+delay_us = cap.element_lens_delays[0] * 1e6
 print(f"circle fit: z = {z_circle:+.2f} mm; phase centre: z = {z_phase:+.2f} mm, "
       f"passed at {delay_us:+.3f} µs ({delay_us * C * 1e-3:+.2f} mm of travel)")  # fmt: skip
 

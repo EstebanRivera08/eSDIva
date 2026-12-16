@@ -62,7 +62,7 @@ class RadialProfileTransducer(TransducerBase):
         self.radius = self.diameter / 2
 
         # The user profile is mm->mm (package convention); wrap it into the internal
-        # SI callable r_m->z_m the tilers and virtual_source_m expect.
+        # SI callable r_m->z_m the tilers expect.
         def _sag_m(r_m, _f=surface_sag_mm):
             return np.asarray(_f(np.asarray(r_m, float) * 1e3), float) * 1e-3
 
@@ -123,41 +123,6 @@ class RadialProfileTransducer(TransducerBase):
         return self._sub_patch_frames
 
     @property
-    def virtual_source_m(self) -> np.ndarray:
-        """Geometric centre of curvature of the cap, from its shape alone.
-
-        **No field is simulated.** A rigid cap moves as one surface, so by Huygens every
-        point emits in phase at ``t = 0`` and the initial wavefront *is* the surface; a
-        spherical surface radiates from its centre of curvature. Diverging cap → behind
-        (``z < 0``); converging bowl → in front (``z > 0``, the focus).
-
-        Found by least-squares fitting the stored ``z(r)`` to an on-axis circle: expanding
-        ``r² + (z − z_c)² = R_c²`` to ``r² + z² = 2·z_c·z + const`` is linear in ``z_c``,
-        so one line fit recovers the centre (exact for a sphere). For a cap that is not a
-        sphere (an aspheric, a dimpled lens) the circle can miss where the wave really
-        comes from: beamformers use the field-based `element_lens_centers` instead.
-        On-axis by symmetry (``x = y = 0``); a flat piston collapses to ``(0, 0, 0)``.
-
-        Returns
-        -------
-        (3,) numpy.ndarray
-            Centre of curvature ``[0, 0, z_c]`` in metres, in the cap's rest frame:
-            negative behind the aperture (diverging cap), positive in front
-            (converging bowl), zero for a flat piston.
-        """
-        r = np.linspace(0.0, self.radius, 256)
-        z = np.asarray(self._sag(r), dtype=float)
-        if float(np.ptp(z)) < 1e-12 * self.radius:  # flat piston: no curvature
-            return np.array([0.0, 0.0, 0.0])
-        # Geometric centre; that it is the acoustically right datum is confirmed by
-        # sweeping it in a pulse-echo PSF (the lobe tightens vs the aperture plane).
-        # r²+z² = 2·z_c·z + const: slope against z (col 0) is 2·z_c.
-        coeff, *_ = np.linalg.lstsq(
-            np.column_stack([z, np.ones_like(z)]), r * r + z * z, rcond=None
-        )
-        return np.array([0.0, 0.0, float(coeff[0]) / 2.0])
-
-    @property
     def element_lens_centers(self) -> np.ndarray:
         """Phase centre of the cap: where its wave appears to start, ``(1, 3)`` in m.
 
@@ -170,8 +135,9 @@ class RadialProfileTransducer(TransducerBase):
         main lobe (down to −20 dB, weighted by power) gives the point. It needs no
         initial guess: far away the phase is ``φ₀ + k·z_c·cos θ``, a straight-line fit
         in ``cos θ``, then refined with exact distances. For a sphere it sits close to
-        the centre of curvature (`virtual_source_m`); for an aspheric or dimpled cap
-        it can be far from it, and the field is what a beamformer needs. Computed
+        the centre of curvature; for an aspheric or dimpled cap it can be far from it
+        (a circle fitted to the shape alone missed by 0.5 mm on the multilens cap),
+        and the field is what a beamformer needs. Computed
         once (about 0.1 s, c = 1540 m/s) and kept with the transducer and its copies.
 
         Returns

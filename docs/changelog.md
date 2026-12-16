@@ -48,6 +48,11 @@ All notable changes to eSDIva are documented here.
 
 ### Changed
 
+- **Breaking: `RadialProfileTransducer.virtual_source_m` removed** — the circle fit of
+  the cap's shape. Beamforming uses `element_lens_centers` / `element_lens_delays`,
+  fitted from the cap's field; `CustomTransducer` now carries each element's lens
+  too, so a probe built from caps (advanced study 05) needs no hand-made shift.
+
 - **Breaking: `RowColumnAddressedTransducer` is one matrix wired two ways** — the
   N×N crossings (`rca.matrix`) are tied by column (`rca.columns`) and by row
   (`rca.rows`), so both sets share the same face, kerfs and lens, as on a real probe.
@@ -94,6 +99,10 @@ All notable changes to eSDIva are documented here.
   `False` used to pop a desktop window from a notebook.
 
 ### Fixed
+
+- **`DAS`, diverging `virtual_source_mm` from lensed elements** — the source time
+  was fitted with the elements' lens delay of the wrong sign (a point imaged 2 mm
+  off with one cap). Flat elements and focused transmits were not affected.
 
 - **Transient 2-D animations in notebooks** — `plot2D_pressure_slices` /
   `plot2D_transient_slices` embed an HTML player under the inline backend instead

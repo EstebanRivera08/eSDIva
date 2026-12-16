@@ -36,9 +36,9 @@ a point gets bright copies, the grating lobes. The same caps on a golden-angle s
 over the same area, repeat no spacing: the copies never add in phase and spread into a
 low, even floor. That floor is the price of a sparse probe, and it comes back in step 5.
 
-**Where does the wave come from?** Each cap is a diverging lens. It radiates as if from
-a point 1.8 mm behind its surface (its virtual source), and the beamformer listens from
-there too.
+**Where does the wave come from?** Each cap is a diverging lens. Its wave looks as if it came
+from a point 2.4 mm behind its surface, its phase centre (found from the cap's own field;
+feature example `lens_phase_center.py`), and the beamformer listens from there too.
 
 **What flow?** A straight vessel, 8 mm wide, 50 mm long, 50 mm deep, tilted 65° from the
 beam and turned 30° out of the x axis, so the flow has all three components. Parabolic
@@ -204,7 +204,7 @@ projection that group measures, the Doppler part of the story. Nine projections,
 unknowns: the fit turns them into one vector, and the scatterers fade into the measured
 vectors of every voxel, next to the true flow in white. Nothing is simulated again: the
 movie reads the phantom of step 1 and the vectors step 5 saved. The waves are drawn, not
-computed: each is the ±33° cap of a sphere around its cap's virtual source.
+computed: each is the ±33° cap of a sphere around its cap's phase centre.
 
 <video controls muted loop playsinline preload="metadata" style="width:100%;max-width:720px;display:block;margin:0 auto">
   <source src="../../expected/advanced/05_vector_flow_spiral/step7_vector_flow.mp4" type="video/mp4">

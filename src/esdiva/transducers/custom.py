@@ -180,6 +180,39 @@ class CustomTransducer(TransducerBase):
         """
         return self._positions_m.copy()
 
+    @property
+    def element_lens_centers(self) -> np.ndarray:
+        """Each element's wave origin: its own lens center, placed with it, (N, 3) m.
+
+        An element's lens center sits a fixed distance along its axis (zero for a
+        flat element, behind the face for a diverging cap); in the array it keeps
+        that distance along the element's normal. Follows `transform` and `aim`.
+
+        Returns
+        -------
+        numpy.ndarray
+            Array of shape ``(n_elements, 3)``.
+        """
+        offsets = [
+            float(
+                (el.element_lens_centers[0] - el.element_centers[0])
+                @ el.element_normals[0]
+            )
+            for el in self._elements
+        ]
+        return self.element_centers + np.array(offsets)[:, None] * self.element_normals
+
+    @property
+    def element_lens_delays(self) -> np.ndarray:
+        """Time each element's wave passes its lens center (its own), (N,) in s.
+
+        Returns
+        -------
+        numpy.ndarray
+            Array of shape ``(n_elements,)``.
+        """
+        return np.array([float(el.element_lens_delays[0]) for el in self._elements])
+
     def _build_subdivisions(
         self,
     ) -> Tuple[List[np.ndarray], float, List[int]]:

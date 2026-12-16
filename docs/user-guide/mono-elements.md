@@ -95,10 +95,10 @@ A curved cap's wave does not start at the aperture plane, so a beamformer must n
 measure its paths from there. `tx.element_lens_centers` is the point the wave appears to
 come from, its *phase centre*, and `tx.element_lens_delays` the time the wave passes it.
 Both come from the cap's own field (a fit of the far-field phase of `Emission`, about
-0.1 s, done once and kept), which `DAS` reads. `tx.virtual_source_m` is the centre of
-curvature from the shape alone: close to the phase centre for a sphere, but off for an
-aspheric or dimpled cap ([Lens phase centre](../examples/features/lens_phase_center.md)
-shows a 0.5 mm miss and its cost in the image). Fitting such a profile to a target
+0.1 s, done once and kept), which `DAS` reads. The centre of curvature of the shape
+alone is close to it for a sphere, but off for an aspheric or dimpled cap
+([Lens phase centre](../examples/features/lens_phase_center.md) shows a 0.5 mm miss and
+its cost in the image). Fitting such a profile to a target
 directivity, and imaging with it, is
 [Advanced study 4](../examples/advanced/04_multilens.md), steps 1 and
 [2](../examples/advanced/04_multilens.md#step-2-what-does-a-point-look-like-through-the-whole-matrix).

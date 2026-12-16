@@ -13,7 +13,7 @@ from esdiva.utilities import subdivide_radial
 R_MM = (
     3.0  # radius of curvature for the spherical test caps (mm, transducer convention)
 )
-R = R_MM * 1e-3  # same, in metres (virtual_source_m and subdivide_radial are SI)
+R = R_MM * 1e-3  # same, in metres (subdivide_radial is SI)
 
 
 # Sag callables are mm->mm (the RadialProfileTransducer user convention).
@@ -91,34 +91,6 @@ def test_flat_piston_matches_analytic_jinc():
     assert abs(measured - analytic) < 1.5
 
 
-def test_virtual_source_recovers_sphere_centre():
-    # A spherical cap radiates from its centre of curvature. CONVEX is a diverging
-    # cap (apex at z=0, centre BEHIND at z=−R); CONCAVE is a bowl pinned at its rim
-    # (apex the rim, centre IN FRONT at z=+R−sag). The circle fit must recover both.
-    sag = R - np.sqrt(R**2 - (2e-3) ** 2)  # rim sagitta of the 4 mm concave cap
-    cases = {
-        CONVEX: -R,  # diverging: virtual source behind the aperture
-        CONCAVE: R - sag,  # converging: focus in front, shifted by the rim pin
-    }
-    for profile, expect_z in cases.items():
-        el = RadialProfileTransducer(
-            diameter_mm=4.0, surface_sag_mm=profile, no_sub_diameter=20
-        )
-        vs = el.virtual_source_m
-        np.testing.assert_allclose(vs[:2], 0.0, atol=1e-12)  # on-axis
-        np.testing.assert_allclose(vs[2], expect_z, rtol=1e-3)
-
-
-def test_virtual_source_flat_is_aperture_plane():
-    # A flat piston has no curvature → the virtual source collapses to z=0.
-    el = RadialProfileTransducer(
-        diameter_mm=4.0,
-        surface_sag_mm=lambda r_mm: np.zeros_like(np.asarray(r_mm, float)),
-        no_sub_diameter=20,
-    )
-    np.testing.assert_array_equal(el.virtual_source_m, [0.0, 0.0, 0.0])
-
-
 def test_lens_center_explains_the_far_field():
     """The phase centre and its delay reproduce a cap's own far-field phase (reference:
     Emission's complex field), on a dimpled cap where the circle fit is far off (the
@@ -148,9 +120,17 @@ def test_lens_center_explains_the_far_field():
 
     # Measured: 7.9 deg rms from the phase centre, 13.8 deg from the circle fit.
     assert phase_error_deg(r_c, t_c) < 10.0
-    assert phase_error_deg(dimpled.virtual_source_m, 0.0) > 1.5 * phase_error_deg(
-        r_c, t_c
+    # A circle fitted to the shape alone: r^2 + z^2 = 2 z_c z + const, linear in z_c.
+    r = np.linspace(0.0, 1.91, 200)
+    z = sum(c * r ** (2 * k) for k, c in enumerate(coeffs))
+    z = (z - z.max()) * 1e-3
+    z_circle = (
+        np.linalg.lstsq(
+            np.stack([z, np.ones_like(z)], 1), (r * 1e-3) ** 2 + z**2, rcond=None
+        )[0][0]
+        / 2
     )
+    assert phase_error_deg([0.0, 0.0, z_circle], 0.0) > 1.5 * phase_error_deg(r_c, t_c)
     # Group delay: the on-axis envelope arrives at t_c + |r - r_c|/c (+-1 % of fc).
     f = dimpled.fc * np.array([0.99, 1.01])
     phases = []

@@ -10,8 +10,9 @@ target gets ghost copies: grating lobes. Here the same 252 caps also go on a
 golden-angle spiral over the same area. No spacing repeats, so the ghosts never add up
 in phase; their energy spreads into a low, diffuse floor instead.
 
-Each cap is a diverging lens: it radiates as if from a point a few millimetres behind
-the surface (its virtual source), so the beamformer listens from that point too.
+Each cap is a diverging lens: its wave looks as if it came from a point a few
+millimetres behind the surface, its phase centre. The probe carries it for every cap
+(`element_lens_centers`, found from the cap's own field), so `DAS` listens from there.
 
 The phantom: a straight vessel, 8 mm wide and 50 mm long, centred at 50 mm depth,
 tilted 65 degrees from the beam and turned 30 degrees out of the x axis, so the flow
@@ -45,7 +46,7 @@ N_CAPS = 252
 GRID_SHAPE, GRID_PITCH_MM = (18, 14), 5.48
 APERTURE_RADIUS_MM = np.sqrt(GRID_SHAPE[0] * GRID_SHAPE[1] / np.pi) * GRID_PITCH_MM
 cap = optimized_aspheric(no_sub_diameter=CAP_SUBDIVISION)
-VIRTUAL_SOURCE_DEPTH_MM = float(cap.virtual_source_m[2]) * 1e3  # negative: behind
+LENS_CENTER_Z_MM = float(cap.element_lens_centers[0, 2]) * 1e3  # negative: behind
 CAP_BEAM_HALF_ANGLE_DEG = TARGET_HALF_DEG  # -6 dB, measured by Haidour et al.
 
 # The phantom: a tilted tube with Poiseuille flow, in still tissue.
@@ -101,14 +102,14 @@ def central_caps(positions, count=4):
 
 def diverging_transmits(positions, firing_caps=None):
     """One emission per firing cap (default: the 4 central ones), no delays: the wave
-    diverges from that cap's virtual source."""
+    diverges from that cap's phase centre."""
     if firing_caps is None:
         firing_caps = central_caps(positions)
     events = []
     for element in firing_caps:
         apodization = np.zeros(len(positions), np.float32)
         apodization[element] = 1.0
-        source = positions[element] + [0, 0, VIRTUAL_SOURCE_DEPTH_MM]
+        source = positions[element] + [0, 0, LENS_CENTER_Z_MM]
         events.append(
             {
                 "delays": np.zeros(len(positions), np.float32),
@@ -119,15 +120,6 @@ def diverging_transmits(positions, firing_caps=None):
     return events
 
 
-def probe_at_virtual_sources(positions):
-    """The probe as the beamformer hears it: every cap moved back to its virtual source."""
-    shift = np.eye(4)
-    shift[2, 3] = VIRTUAL_SOURCE_DEPTH_MM
-    probe = make_probe(positions)
-    probe.transform(shift)
-    return probe
-
-
 def envelope(volume, axes):
     """Envelope of a beamformed IQ volume: its magnitude (Learn 06, 09)."""
     return np.abs(volume)
@@ -135,8 +127,8 @@ def envelope(volume, axes):
 
 def beamform(rf, coords, events, probe, grid_mm, listening=None):
     """IQ of every channel (Learn 06), then delay-and-sum, events coherently compounded
-    (Learn 09-10): a complex IQ volume. `listening` masks the receivers. Listening from
-    |z_vs| behind adds a constant round trip, removed by `t_offset_s`."""
+    (Learn 09-10): a complex IQ volume. `listening` masks the receivers. The probe
+    carries each cap's phase centre, so DAS times every path from there."""
     if listening is not None:
         rf = rf * listening[None, :, None]
     iq, coords_iq = RF2IQ(rf, coords, FC)
@@ -150,7 +142,6 @@ def beamform(rf, coords, events, probe, grid_mm, listening=None):
         c=C,
         fnum=0.2,  # every cap hears every voxel
         rx_apodization="rect",
-        t_offset_s=2 * VIRTUAL_SOURCE_DEPTH_MM * 1e-3 / C,
     )
 
 
@@ -238,7 +229,7 @@ def point_seen_from_above(positions):
     plane |= {"dx": 0.5, "dy": 0.5, "dz": 0.2}
     events = diverging_transmits(positions)
     rf, coords = make_simulator(positions).sequence_rf(point, [1.0], events)
-    probe = probe_at_virtual_sources(positions)
+    probe = make_probe(positions)
     volume, axes = beamform(rf, coords, events, probe, plane)
     top = envelope(volume, axes).max(axis=2)
     return 20 * np.log10(top / top.max() + 1e-6), axes
@@ -252,7 +243,7 @@ if __name__ == "__main__":
     np.fill_diagonal(spacing, np.inf)
     print(f"{N_CAPS} caps on a spiral of radius {APERTURE_RADIUS_MM:.1f} mm")
     print(f"closest caps {spacing.min():.2f} mm apart, cap {cap.diameter * 1e3:.2f} mm")
-    print(f"virtual source {-VIRTUAL_SOURCE_DEPTH_MM:.2f} mm behind each cap")
+    print(f"phase centre {-LENS_CENTER_Z_MM:.2f} mm behind each cap")
 
     images = {}
     images["grid 18 x 14"], axes = point_seen_from_above(grid_positions())

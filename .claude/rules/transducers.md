@@ -114,7 +114,7 @@ what DAS measures element paths from. `RadialProfileTransducer` fits them from i
 field (2026-12-16): far-field phase centre (complex monochromatic `Emission` on an arc
 30·D²/λ away, main lobe to −20 dB, |P|²-weighted line fit in cos θ then exact
 Gauss-Newton) and on-axis group delay (fc ± 1 %); ~0.1 s, cached per fc, kept by copies.
-`virtual_source_m` (circle fit of the sag) stays as geometry only. Why not the circle:
+`virtual_source_m` (circle fit of the sag) was REMOVED (study 05 migrated; `CustomTransducer` carries each element's lens too). DAS t_ref for a `virtual_source_mm` BEHIND lensed elements: start = tau + lens delay, minus d/c (was + lens delay twice wrong; guard test_das.py::test_virtual_source_event_of_a_lensed_element). Why not the circle:
 the multilens cap is dimpled (sag −0.30 at centre, ~0 at r 0.8, −1.03 at rim) → circle
 −1.82 mm vs field −2.34 mm; step 2 widths 1.53/1.99/2.13 → 1.28/1.72/2.07 mm, depth error
 −0.3..−0.4 → 0. Rejected alternative: a (ρ, z) phase lookup table in DAS (1–2 dB worse
