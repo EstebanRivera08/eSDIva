@@ -42,10 +42,10 @@ truth for maintainers: `.claude/rules/physics-context.md`. With a
 
 Compute emitted acoustic pressure fields (monochromatic or transient). `src/esdiva/emission/emission.py:56`
 
-- `Emission(transducer, *, c=1540.0, rho=1.0, fs=100000000.0, alpha0=None, freq_power=1.0, excitation=None, transfer_function=None, monochromatic=False, fast_attenuation=True, method=None, verbose=True)` `src/esdiva/emission/emission.py:110`
-  - `.set(name: str, value)` — Update a simulation parameter at runtime. `src/esdiva/emission/emission.py:180`
-  - `.compute_deltak(field_points_mm, *, method='auto')` — Per-patch trapezoid width Δk (in samples) for every field point. `src/esdiva/emission/emission.py:260`
-  - `.__call__(field_points_mm, *, method=None) -> tuple[numpy.ndarray, dict]` — Compute the pressure field at given field points. `src/esdiva/emission/emission.py:449`
+- `Emission(transducer, *, c=1540.0, rho=1.0, fs=100000000.0, alpha0=None, freq_power=1.0, excitation=None, transfer_function=None, monochromatic=False, complex_output=False, fast_attenuation=True, method=None, verbose=True)` `src/esdiva/emission/emission.py:117`
+  - `.set(name: str, value)` — Update a simulation parameter at runtime. `src/esdiva/emission/emission.py:189`
+  - `.compute_deltak(field_points_mm, *, method='auto')` — Per-patch trapezoid width Δk (in samples) for every field point. `src/esdiva/emission/emission.py:269`
+  - `.__call__(field_points_mm, *, method=None) -> tuple[numpy.ndarray, dict]` — Compute the pressure field at given field points. `src/esdiva/emission/emission.py:464`
 
 
 ## Reception
@@ -75,8 +75,8 @@ Shared state + public API for `Reception` and `ReceptionConventional`. `src/esdi
   - `.set(name: str, value)` — Update a simulation parameter at runtime. `src/esdiva/reception/base.py:208`
   - `.show(scatterer_positions_mm=None, amplitudes=None, *, TX_color='Delays', RX_color='Delays', TX_show_edges=False, RX_show_edges=False, TX_kwargs=None, RX_kwargs=None, window_size=(900, 700), notebook=None, jupyter_backend=None, legend=True, scale=1.0, save_path=None, off_screen=None, return_plotter=False, db_scale=True, **kwargs)` — Interactive 3-D preview of the pulse-echo setup (TX, RX, scatterers). `src/esdiva/reception/base.py:562`
   - `.sequence_rf(scatterer_positions_mm, amplitudes, tx_events, *, downsampling=None, out_path=None, checkpoint_chunks=1)` — Pulse-echo RF for a sequence of TX events (emission basis: PW/DW/...). `src/esdiva/reception/base.py:822`
-  - `.synthetic_aperture_rf(scatterer_positions_mm, amplitudes=None, *, tx_groups='element', decimation=10, out_path=None, countdown=True, checkpoint_chunks=1)` — Synthetic-aperture RF: each TX element/group fires alone, all RX record. `src/esdiva/reception/base.py:1269`
-  - `.scan_focusline(focus_mm, scatterer_positions_mm, amplitudes=None, *, FoverD=None, apodization_type=None, rx_FoverD=None, rx_apodization_type=None, output='envelope', downsampling=None)` — One conventional focused scan line (Field II ``calc_scat`` match). `src/esdiva/reception/base.py:1383`
+  - `.synthetic_aperture_rf(scatterer_positions_mm, amplitudes=None, *, tx_groups='element', decimation=10, out_path=None, countdown=True, checkpoint_chunks=1)` — Synthetic-aperture RF: each TX element/group fires alone, all RX record. `src/esdiva/reception/base.py:1276`
+  - `.scan_focusline(focus_mm, scatterer_positions_mm, amplitudes=None, *, FoverD=None, apodization_type=None, rx_FoverD=None, rx_apodization_type=None, output='envelope', downsampling=None)` — One conventional focused scan line (Field II ``calc_scat`` match). `src/esdiva/reception/base.py:1390`
 
 
 ## Transducers
@@ -88,8 +88,8 @@ Abstract base class for all transducer types. `src/esdiva/transducers/base.py:41
 - `TransducerBase() -> None` `src/esdiva/transducers/base.py:72`
   - `.element_centers` (property) — 3-D element centre positions, shape ``(n_elements, 3)`` in metres.
   - `.element_normals` (property) — Unit normal of each element, pointing into the medium, shape ``(n_elements, 3)``.
-  - `.element_virtual_sources` (property) — Point each element's wave radiates from, shape ``(n_elements, 3)`` in metres.
-  - `.element_virtual_radii` (property) — Signed wavefront radius of each element at t = 0, shape ``(n_elements,)`` in m.
+  - `.element_lens_centers` (property) — Point each element's wave appears to start from, ``(n_elements, 3)`` in m.
+  - `.element_lens_delays` (property) — Time each element's wave passes its `element_lens_centers`, ``(n_elements,)`` in s.
   - `.elevation_lens_sag` (property) — SIGNED offset (m) of a cylindrical elevation lens surface at its centre.
   - `.sub_quad_verts` (property) — List of quad-vertex arrays ``(4, 3)`` for every patch, in metres.
   - `.sub_area` (property) — Patch area in m² (same for all patches in a uniform grid).
@@ -97,30 +97,32 @@ Abstract base class for all transducer types. `src/esdiva/transducers/base.py:41
   - `.n_sub_patches` (property) — Total number of rectangular sub-patches across all elements.
   - `.sub_patch_frames` (property) — Per-patch rigid-body frames used by the SIR kernel.
   - `.apodization` (property) — Per-element apodization weights, shape ``(n_elements,)``.
+  - `.patch_apodization` (property) — Weight of every patch inside its element, shape ``(n_sub_patches,)``.
   - `.delays` (property) — Per-element delays in seconds, shape ``(n_elements,)``.
   - `.tx_N_active` (property) — Number of elements with non-zero apodization.
   - `.impulse_response` (property) — Electromechanical impulse response of the transducer element.
   - `.baffle` (property) — Baffle around the aperture: ``"rigid"`` (default) or ``"soft"``.
   - `.excitation` (property) — Excitation pulse for this transducer.
-  - `.compute_delays(focus_mm=None, *, angle_steering_deg=None, c: Optional[float] = None, inplace: bool = True, plot: bool = False) -> numpy.ndarray` — Compute per-element time delays for electronic focusing or plane-wave steering. `src/esdiva/transducers/base.py:553`
-  - `.compute_apodization(focus_mm=None, *, FoverD: Optional[float] = None, apodization_type: Optional[str] = None, plot: bool = False, inplace: bool = True) -> numpy.ndarray` — Return uniform full-aperture apodization (all ones). `src/esdiva/transducers/base.py:665`
-  - `.set_apodization(weights: numpy.ndarray) -> None` — Set per-element apodization weights directly. `src/esdiva/transducers/base.py:715`
-  - `.set_delays(delays: numpy.ndarray) -> None` — Set per-element delays directly (normalised so minimum = 0). `src/esdiva/transducers/base.py:725`
-  - `.set_impulse_response(ir: Optional[numpy.ndarray]) -> None` — Set the transducers impulse response. `src/esdiva/transducers/base.py:736`
-  - `.set_excitation(exc: Optional[numpy.ndarray]) -> None` — Set the transducers excitation pulse. `src/esdiva/transducers/base.py:747`
-  - `.get_mesh() -> pyvista.core.pointset.PolyData` — Build a PyVista surface mesh of the transducer. `src/esdiva/transducers/base.py:758`
-  - `.show(*, window_size: Tuple[int, int] = (800, 600), scalars: str = 'Apodization', notebook: Optional[bool] = None, jupyter_backend: Optional[str] = None, colorbar_title: Optional[str] = None, **kwargs) -> None` — Interactive 3-D visualisation of the transducer surface. `src/esdiva/transducers/base.py:775`
-  - `.add_to_plotter(plotter: pyvista.plotting.plotter.Plotter, *, scalars: str = 'Apodization', colorbar_title: Optional[str] = None, shift_mm: Optional[numpy.ndarray] = None, **kwargs) -> None` — Add the transducer surface, coloured by apodization or delays, to a scene. `src/esdiva/transducers/base.py:810`
-  - `.plot_apodization(apodization: Optional[numpy.ndarray] = None, *, figsize: Tuple[int, int] = (6, 5), ax=None)` — Plot apodization weights as a line/stem chart. `src/esdiva/transducers/base.py:889`
-  - `.plot_delays(delays: Optional[numpy.ndarray] = None, *, figsize: Tuple[int, int] = (6, 5), ax=None)` — Plot per-element delays in microseconds. `src/esdiva/transducers/base.py:940`
-  - `.plot_delays_apodization(figsize: Tuple[int, int] = (10, 4)) -> None` — Side-by-side delay and apodization plot. `src/esdiva/transducers/base.py:989`
-  - `.transform(T_matrix) -> None` — Rigidly move the aperture in space (rotation then translation). `src/esdiva/transducers/base.py:1004`
-  - `.to_local(points_m) -> numpy.ndarray` — World points (m) in the array's own frame: face at z = 0, beam along +z. `src/esdiva/transducers/base.py:1073`
-  - `.aim(position_mm, target_mm, roll_deg: float = 0.0) -> None` — Place the aperture at `position_mm` with its beam axis pointing at `target_mm`. `src/esdiva/transducers/base.py:1095`
-  - `.clean() -> None` — Release cached geometry arrays to free memory. `src/esdiva/transducers/base.py:1129`
-  - `.copy() -> 'TransducerBase'` — Return a deep copy of this transducer, including all state and cached geometry. `src/esdiva/transducers/base.py:1140`
-  - `.get_state_dict() -> Dict[str, Any]` — Return a snapshot of the current apodization / delay state. `src/esdiva/transducers/base.py:1151`
-  - `.set_state_dict(state: Dict[str, Any]) -> None` — Restore apodization / delay state from a dictionary. `src/esdiva/transducers/base.py:1166`
+  - `.compute_delays(focus_mm=None, *, angle_steering_deg=None, c: Optional[float] = None, inplace: bool = True, plot: bool = False) -> numpy.ndarray` — Compute per-element time delays for electronic focusing or plane-wave steering. `src/esdiva/transducers/base.py:620`
+  - `.compute_apodization(focus_mm=None, *, FoverD: Optional[float] = None, apodization_type: Optional[str] = None, plot: bool = False, inplace: bool = True) -> numpy.ndarray` — Return uniform full-aperture apodization (all ones). `src/esdiva/transducers/base.py:732`
+  - `.set_apodization(weights: numpy.ndarray) -> None` — Set per-element apodization weights directly. `src/esdiva/transducers/base.py:782`
+  - `.set_delays(delays: numpy.ndarray) -> None` — Set per-element delays directly (normalised so minimum = 0). `src/esdiva/transducers/base.py:792`
+  - `.set_impulse_response(ir: Optional[numpy.ndarray]) -> None` — Set the transducers impulse response. `src/esdiva/transducers/base.py:803`
+  - `.set_excitation(exc: Optional[numpy.ndarray]) -> None` — Set the transducers excitation pulse. `src/esdiva/transducers/base.py:814`
+  - `.get_mesh() -> pyvista.core.pointset.PolyData` — Build a PyVista surface mesh of the transducer. `src/esdiva/transducers/base.py:825`
+  - `.show(*, window_size: Tuple[int, int] = (800, 600), scalars: str = 'Apodization', notebook: Optional[bool] = None, jupyter_backend: Optional[str] = None, colorbar_title: Optional[str] = None, **kwargs) -> None` — Interactive 3-D visualisation of the transducer surface. `src/esdiva/transducers/base.py:842`
+  - `.add_to_plotter(plotter: pyvista.plotting.plotter.Plotter, *, scalars: str = 'Apodization', colorbar_title: Optional[str] = None, shift_mm: Optional[numpy.ndarray] = None, **kwargs) -> None` — Add the transducer surface, coloured by apodization or delays, to a scene. `src/esdiva/transducers/base.py:877`
+  - `.plot_apodization(apodization: Optional[numpy.ndarray] = None, *, figsize: Tuple[int, int] = (6, 5), ax=None)` — Plot apodization weights as a line/stem chart. `src/esdiva/transducers/base.py:956`
+  - `.plot_delays(delays: Optional[numpy.ndarray] = None, *, figsize: Tuple[int, int] = (6, 5), ax=None)` — Plot per-element delays in microseconds. `src/esdiva/transducers/base.py:1007`
+  - `.plot_delays_apodization(figsize: Tuple[int, int] = (10, 4)) -> None` — Side-by-side delay and apodization plot. `src/esdiva/transducers/base.py:1056`
+  - `.transform(T_matrix) -> None` — Rigidly move the aperture in space (rotation then translation). `src/esdiva/transducers/base.py:1071`
+  - `.to_local(points_m) -> numpy.ndarray` — World points (m) in the array's own frame: face at z = 0, beam along +z. `src/esdiva/transducers/base.py:1140`
+  - `.beam_axis` (property) — Direction the array faces: its own +z axis in world coordinates, ``(3,)``.
+  - `.aim(position_mm, target_mm, roll_deg: float = 0.0) -> None` — Place the aperture at `position_mm` with its beam axis pointing at `target_mm`. `src/esdiva/transducers/base.py:1179`
+  - `.clean() -> None` — Release cached geometry arrays to free memory. `src/esdiva/transducers/base.py:1213`
+  - `.copy() -> 'TransducerBase'` — Return a deep copy of this transducer, including all state and cached geometry. `src/esdiva/transducers/base.py:1224`
+  - `.get_state_dict() -> Dict[str, Any]` — Return a snapshot of the current apodization / delay state. `src/esdiva/transducers/base.py:1235`
+  - `.set_state_dict(state: Dict[str, Any]) -> None` — Restore apodization / delay state from a dictionary. `src/esdiva/transducers/base.py:1250`
 
 ### `LinearArrayTransducer`
 
@@ -141,18 +143,20 @@ Convex (curvilinear) linear array transducer. `src/esdiva/transducers/linear.py:
 
 2-D matrix (multi-row) array transducer. `src/esdiva/transducers/matrix.py:21`
 
-- `MatrixArrayTransducer(*, n_elements_x: int, n_elements_y: int, element_width_mm, element_height_mm, kerf_x_mm: float, kerf_y_mm: float, no_sub_x: int = 1, no_sub_y: int = 1, frequency_Hz: Optional[float] = None, dir_angle_deg: float = 30.0, element: Optional[esdiva.transducers.base.TransducerBase] = None) -> None` `src/esdiva/transducers/matrix.py:64`
-  - `.compute_apodization(focus_mm=None, *, FoverD: Optional[float] = None, apodization_type: Optional[str] = 'circular', plot: bool = False, inplace: bool = True) -> numpy.ndarray` — Compute per-element 2-D apodization for focusing at ``focus_mm``. `src/esdiva/transducers/matrix.py:268`
-  - `.plot_apodization(apodization: Optional[numpy.ndarray] = None, *, figsize: Tuple = (6, 5), ax=None, **kwargs)` — Display the 2-D apodization map as an image. `src/esdiva/transducers/matrix.py:391`
-  - `.plot_delays(delays: Optional[numpy.ndarray] = None, *, figsize: Tuple = (6, 5), ax=None, **kwargs)` — Display the 2-D delay map as an image. `src/esdiva/transducers/matrix.py:444`
+- `MatrixArrayTransducer(*, n_elements_x: int, n_elements_y: int, element_width_mm, element_height_mm, kerf_x_mm: float, kerf_y_mm: float, no_sub_x: int = 1, no_sub_y: int = 1, frequency_Hz: Optional[float] = None, dir_angle_deg: float = 30.0, element: Optional[esdiva.transducers.base.TransducerBase] = None) -> None` `src/esdiva/transducers/matrix.py:65`
+  - `.element_lens_centers` (property) — Each cell's wave origin: the `element` copy's phase centre, ``(n_elements, 3)`` m.
+  - `.element_lens_delays` (property) — Time each cell's wave passes its lens center: the `element`'s, ``(n_elements,)`` s.
+  - `.compute_apodization(focus_mm=None, *, FoverD: Optional[float] = None, apodization_type: Optional[str] = 'circular', plot: bool = False, inplace: bool = True) -> numpy.ndarray` — Compute per-element 2-D apodization for focusing at ``focus_mm``. `src/esdiva/transducers/matrix.py:287`
+  - `.plot_apodization(apodization: Optional[numpy.ndarray] = None, *, figsize: Tuple = (6, 5), ax=None, **kwargs)` — Display the 2-D apodization map as an image. `src/esdiva/transducers/matrix.py:410`
+  - `.plot_delays(delays: Optional[numpy.ndarray] = None, *, figsize: Tuple = (6, 5), ax=None, **kwargs)` — Display the 2-D delay map as an image. `src/esdiva/transducers/matrix.py:463`
 
 ### `RowColumnAddressedTransducer`
 
-Row-column addressed (RCA) probe: an N×N matrix wired by columns and by rows. `src/esdiva/transducers/rca.py:70`
+Row-column addressed (RCA) probe: an N×N matrix wired by columns and by rows. `src/esdiva/transducers/rca.py:94`
 
-- `RowColumnAddressedTransducer(*, n_elements: int, element_width_mm: float, kerf_mm: float, no_sub_x: int = 1, no_sub_y: int = 1, frequency_Hz: Optional[float] = None, element: Optional[esdiva.transducers.base.TransducerBase] = None) -> None` `src/esdiva/transducers/rca.py:110`
-  - `.transform(T_matrix) -> None` — Rigidly move both arrays together (4x4, translation in mm). `src/esdiva/transducers/rca.py:142`
-  - `.show(*, offset_mm: float = 0.1, window_size: Tuple[int, int] = (800, 600), scalars: str = 'Apodization', notebook: Optional[bool] = None, jupyter_backend: Optional[str] = None, kwargs_columns: Optional[dict] = None, kwargs_rows: Optional[dict] = None) -> None` — Draw both arrays, each coloured by its own apodization or delays. `src/esdiva/transducers/rca.py:154`
+- `RowColumnAddressedTransducer(*, n_elements: int, element_width_mm: float, kerf_mm: float, no_sub_x: int = 1, no_sub_y: int = 1, frequency_Hz: Optional[float] = None, element: Optional[esdiva.transducers.base.TransducerBase] = None) -> None` `src/esdiva/transducers/rca.py:134`
+  - `.transform(T_matrix) -> None` — Rigidly move both arrays together (4x4, translation in mm). `src/esdiva/transducers/rca.py:166`
+  - `.show(*, offset_mm: float = 0.1, window_size: Tuple[int, int] = (800, 600), scalars: str = 'Apodization', notebook: Optional[bool] = None, jupyter_backend: Optional[str] = None, kwargs_columns: Optional[dict] = None, kwargs_rows: Optional[dict] = None) -> None` — Draw both arrays, each coloured by its own apodization or delays. `src/esdiva/transducers/rca.py:178`
 
 ### `FlatCircularTransducer`
 
@@ -183,7 +187,9 @@ Cylindrically focused single-element transducer (line focus). `src/esdiva/transd
 Rigid single element whose surface is any radial sag ``z(r)``. `src/esdiva/transducers/radial.py:13`
 
 - `RadialProfileTransducer(*, diameter_mm: float, surface_sag_mm: Callable[[numpy.ndarray], numpy.ndarray], frequency_Hz: float = 1000000.0, no_sub_diameter: int = 40, method: str = 'radial', ratio_big_patches: float = 0.8, refine_factor: int = 3) -> None` `src/esdiva/transducers/radial.py:43`
-  - `.virtual_source_m` (property) — Acoustic centre the cap radiates from — where a beamformer references delays.
+  - `.virtual_source_m` (property) — Geometric centre of curvature of the cap, from its shape alone.
+  - `.element_lens_centers` (property) — Phase centre of the cap: where its wave appears to start, ``(1, 3)`` in m.
+  - `.element_lens_delays` (property) — Time the cap's wave passes its phase centre, ``(1,)`` in s.
 
 ### `ElevationProfileTransducer`
 
@@ -273,7 +279,7 @@ A scalar volume (pressure, PSF, envelope, ...) that can be moved, drawn and comb
 - `RF2IQ(rf: numpy.ndarray[typing.Any, numpy.dtype[numpy.floating]], coords: dict, f_demod: float, *, decimation: int = 1, numtaps: int = 101) -> tuple[numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]], dict]` — Demodulate real RF to complex baseband IQ: mix, low-pass, decimate. `src/esdiva/beamforming/iq.py:35`
 - `DAS_focused_scanline(rf: 'npt.NDArray[np.floating]', coords: 'dict', rx, focus_mm: 'list[float]', c: 'float' = 1540.0) -> 'npt.NDArray[np.float32]'` — Delay-and-sum beamformer for a single focused scanline. `src/esdiva/beamforming/das.py:20`
 - `echo_center_frequency(iq: numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]], fs: float, *, fc: float = 0.0, axis: int = -1) -> float` — Mean frequency of an echo, from the phase step between neighbouring samples. `src/esdiva/beamforming/doppler.py:65`
-- `envelope_db(data: 'npt.NDArray', vmin: 'float | None' = None, axis: 'int' = -1) -> 'npt.NDArray[np.float64]'` — Log-compressed envelope (dB, peak = 0 dB) of IQ or RF data. `src/esdiva/beamforming/das.py:659`
+- `envelope_db(data: 'npt.NDArray', vmin: 'float | None' = None, axis: 'int' = -1) -> 'npt.NDArray[np.float64]'` — Log-compressed envelope (dB, peak = 0 dB) of IQ or RF data. `src/esdiva/beamforming/das.py:660`
 - `kasai_velocity(iq: numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]], prf: float, f_echo: float, *, c: float = 1540.0, axis: int = 0) -> numpy.ndarray[typing.Any, numpy.dtype[numpy.floating]]` — Colour Doppler: axial velocity per pixel from the phase turn between images (Kasai et al., 1985). `src/esdiva/beamforming/doppler.py:111`
 - `must_param(probe, coords: dict, event: dict, *, c: float = 1540.0) -> tuple[dict, float]` — MUST `param` fields describing one eSDIva transmit event, and the depth offset. `src/esdiva/beamforming/must.py:11`
 - `svd_clutter_filter(iq: numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]], n_tissue: int, *, axis: int = 0) -> numpy.ndarray[typing.Any, numpy.dtype[numpy.complexfloating]]` — Remove the tissue from the beamformed IQ images of a Doppler packet (SVD filter). `src/esdiva/beamforming/doppler.py:13`
@@ -298,19 +304,19 @@ Resumable folder of per-event RF files with a JSON contents file. `src/esdiva/io
 
 ## Utilities
 
-- `align_to_common_time(fields_and_coords, *, align_to_shorter=False)` — Interpolate multiple transient fields to a common time grid. `src/esdiva/utilities/helper_functions.py:671`
+- `align_to_common_time(fields_and_coords, *, align_to_shorter=False)` — Interpolate multiple transient fields to a common time grid. `src/esdiva/utilities/helper_functions.py:679`
 - `estimate_sequence_runtime(sim, points_mm, n_emissions, *, probe_fractions=(0.05, 0.15), amplitudes=None, verbose=True)` — Project the wall time of a planned run, measured on this machine. `src/esdiva/utilities/benchmark.py:38`
 - `add_noise(rf, snr_db, *, reference=None, rng=None)` — Add white Gaussian receiver noise at a given channel SNR. `src/esdiva/utilities/noise.py:15`
 - `rf_rms(rf)` — RMS amplitude of an RF array — the reference `add_noise` quotes SNR against. `src/esdiva/utilities/noise.py:75`
-- `to_dB(matrix, *, vmin=None, vmax=None)` — Convert a matrix to decibel (dB) scale. `src/esdiva/utilities/helper_functions.py:632`
+- `to_dB(matrix, *, vmin=None, vmax=None)` — Convert a matrix to decibel (dB) scale. `src/esdiva/utilities/helper_functions.py:640`
 - `compute_sub_elem_attributes(transducer)` — Flatten transducer patch geometry into arrays required by the SIR kernel. `src/esdiva/utilities/helper_functions.py:244`
-- `create_spatial_grid_from_dict(simulation_struct)` — Create a simulation mesh for the ultrasound field. `src/esdiva/utilities/helper_functions.py:312`
+- `create_spatial_grid_from_dict(simulation_struct)` — Create a simulation mesh for the ultrasound field. `src/esdiva/utilities/helper_functions.py:320`
 - `make_phantom(extents_mm, n_scatterers, echogenicity_map=None, seed=None)` — Random scatterer cloud for a speckle phantom. `src/esdiva/utilities/phantom.py:7`
 - `tone_burst(fc_Hz: float, n_cycles: float, fs: float) -> numpy.ndarray[typing.Any, numpy.dtype[numpy.float32]]` — Hann-windowed sine burst: the standard short ultrasound pulse. `src/esdiva/utilities/signals.py:7`
 - `fwhm_mm(profile: numpy.ndarray, axis_mm: numpy.ndarray) -> float` — Full width at half maximum (−6 dB in amplitude) of a beam profile. `src/esdiva/utilities/signals.py:33`
 - `subdivide_cartesian(surface_fn: 'Callable[[float, float], np.ndarray]', u_range: 'Tuple[float, float]', v_range: 'Tuple[float, float]', n_u: 'int', n_v: 'int', *, inside_fn: 'Optional[Callable[[float, float], bool]]' = None, accept_fn: 'Optional[Callable[[float, float], bool]]' = None, border_refine: 'int' = 3, normal_sign: 'float' = 1.0, normalize_patch_size: 'bool' = False, max_shear_deg: 'float' = 5.0) -> 'dict'` — Tile a C1 surface on a cartesian (u, v) grid with flat rectangular patches. `src/esdiva/utilities/surface_subdivision.py:216`
 - `subdivide_radial(sag: 'Callable[[np.ndarray], np.ndarray]', radius: 'float', n_rings: 'int', *, normal_sign: 'float' = 1.0, ratio_big_patches: 'float' = 0.8, refine_factor: 'int' = 3, max_ring_turn_deg: 'float' = 15.0) -> 'dict'` — Tile an axisymmetric surface ``z(r)`` with flat rectangular patches. `src/esdiva/utilities/surface_subdivision.py:74`
-- `reshape_to_mapped_points(x, y, z, flattened_volume)` — Reshape the flat SIR output to ``(Nt_or_1, Nx, Ny, Nz)`` layout. `src/esdiva/utilities/helper_functions.py:507`
+- `reshape_to_mapped_points(x, y, z, flattened_volume)` — Reshape the flat SIR output to ``(Nt_or_1, Nx, Ny, Nz)`` layout. `src/esdiva/utilities/helper_functions.py:515`
 - `explore_mat(obj, name='root', depth=0, max_depth=3)` — Print the hierarchical structure of a MATLAB .mat object. `src/esdiva/utilities/matlab.py:56`
 - `mat_struct_fields(ms)` — Return field names from a MATLAB struct-like object. `src/esdiva/utilities/matlab.py:6`
 - `mat_struct_to_dict(ms)` — Convert a MATLAB struct recursively to a Python dict. `src/esdiva/utilities/matlab.py:26`

@@ -56,8 +56,9 @@ class MatrixArrayTransducer(TransducerBase):
         along a row or a column assume the default flat cells and do not apply to
         a custom element. Its face must fit within one pitch
         (cell size plus kerf), so neighbours never overlap. It brings its own patches
-        (`no_sub_x`/`no_sub_y` are then unused) and its lens: each element radiates
-        from the copy's virtual source (`element_virtual_sources`). ``None`` gives
+        (`no_sub_x`/`no_sub_y` are then unused) and its lens: each element's wave
+        starts from the copy's phase centre (`element_lens_centers`,
+        `element_lens_delays`). ``None`` gives
         flat rectangular elements.
     """
 
@@ -123,7 +124,25 @@ class MatrixArrayTransducer(TransducerBase):
         self.dir_angle_deg = dir_angle_deg
 
         self.fc = float(frequency_Hz) if frequency_Hz is not None else 1e6
-        self.element = None if element is None else self._fit_element(element)
+        if element is not None:
+            if element.n_elements != 1:
+                raise ValueError(
+                    f"element must be a single-element transducer, got {element.n_elements}."
+                )
+            # Patch centres lie on the true face; the flat patches of a curved face
+            # poke slightly past its rim, so their corners would overstate it.
+            centres = element.to_local(np.asarray(element.sub_patch_frames["centers"]))
+            half_w, half_h = np.abs(centres[:, :2]).max(axis=0)
+            pitch_x = (self._widths_m.min() + self.kerf_x) / 2
+            pitch_y = (self._heights_m.min() + self.kerf_y) / 2
+            if half_w > pitch_x or half_h > pitch_y:
+                raise ValueError(
+                    f"element face {2e3 * half_w:.3f} x {2e3 * half_h:.3f} mm is wider "
+                    f"than the {2e3 * pitch_x:.3f} x {2e3 * pitch_y:.3f} mm pitch: "
+                    "neighbours would overlap."
+                )
+            element = element.copy()
+        self.element = element
 
         n_patches = self.n_elements * (
             no_sub_x * no_sub_y if element is None else element.n_sub_patches
@@ -158,44 +177,19 @@ class MatrixArrayTransducer(TransducerBase):
                 centers.append([x, y, 0.0])
         return np.array(centers)
 
-    def _fit_element(self, element: TransducerBase) -> TransducerBase:
-        """Check the element is one element that fits a cell; keep it at rest."""
-        if element.n_elements != 1:
-            raise ValueError(
-                f"element must be a single-element transducer, got {element.n_elements}."
-            )
-        # Patch centres lie on the true face; the flat patches of a curved face
-        # poke slightly past its rim, so their corners would overstate it.
-        centres = element.to_local(np.asarray(element.sub_patch_frames["centers"]))
-        half_w, half_h = np.abs(centres[:, :2]).max(axis=0)
-        pitch_x = (self._widths_m.min() + self.kerf_x) / 2
-        pitch_y = (self._heights_m.min() + self.kerf_y) / 2
-        if half_w > pitch_x or half_h > pitch_y:
-            raise ValueError(
-                f"element face {2e3 * half_w:.3f} x {2e3 * half_h:.3f} mm is wider "
-                f"than the {2e3 * pitch_x:.3f} x {2e3 * pitch_y:.3f} mm pitch: "
-                "neighbours would overlap."
-            )
-        return element.copy()
-
-    def _element_frames(self) -> dict:
-        """The element's patch frames in its own rest frame (face at z = 0)."""
-        el = self.element
-        assert el is not None
-        R = getattr(el, "_pose_R", np.eye(3))
-        f = el.sub_patch_frames
-        out = {
-            k: np.asarray(f[k], np.float64) @ R
-            for k in ("normals", "tangents_u", "tangents_v")
-        }
-        out["centers"] = el.to_local(f["centers"])
-        out["wu"], out["wv"] = np.asarray(f["wu"]), np.asarray(f["wv"])
-        return out
-
     def _build_patch_frames(self):
         if self.element is None:
             return super()._build_patch_frames()
-        one = self._element_frames()
+        # The element's patch frames in its own rest frame (face at z = 0), tiled.
+        el = self.element
+        R = getattr(el, "_pose_R", np.eye(3))
+        f = el.sub_patch_frames
+        one = {
+            k: np.asarray(f[k], np.float64) @ R
+            for k in ("normals", "tangents_u", "tangents_v")
+        }
+        one["centers"] = el.to_local(f["centers"])
+        one["wu"], one["wv"] = np.asarray(f["wu"]), np.asarray(f["wv"])
         n = self.n_elements
         frames = {
             k: np.tile(v, (n, 1)) if v.ndim == 2 else np.tile(v, n)
@@ -206,11 +200,36 @@ class MatrixArrayTransducer(TransducerBase):
         )
         return frames
 
-    def _element_lens(self):
+    @property
+    def element_lens_centers(self) -> np.ndarray:
+        """Each cell's wave origin: the `element` copy's phase centre, ``(n_elements, 3)`` m.
+
+        The element's lens center sits a fixed distance along its axis; every cell
+        keeps that distance along its own normal. Flat cells: `element_centers`.
+
+        Returns
+        -------
+        numpy.ndarray
+            Array of shape ``(n_elements, 3)``; follows `transform` and `aim`.
+        """
         if self.element is None:
-            return super()._element_lens()
-        offset, radius = self.element._element_lens()
-        return np.full(self.n_elements, offset[0]), np.full(self.n_elements, radius[0])
+            return self.element_centers
+        el = self.element
+        offset = (el.element_lens_centers - el.element_centers) @ el.element_normals[0]
+        return self.element_centers + offset[0] * self.element_normals
+
+    @property
+    def element_lens_delays(self) -> np.ndarray:
+        """Time each cell's wave passes its lens center: the `element`'s, ``(n_elements,)`` s.
+
+        Returns
+        -------
+        numpy.ndarray
+            Array of shape ``(n_elements,)``; zeros for flat cells.
+        """
+        if self.element is None:
+            return np.zeros(self.n_elements)
+        return np.full(self.n_elements, self.element.element_lens_delays[0])
 
     def _default_elevation_lens_sag(self) -> float:
         return 0.0 if self.element is None else float(self.element.elevation_lens_sag)

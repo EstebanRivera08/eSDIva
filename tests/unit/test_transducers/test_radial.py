@@ -119,6 +119,66 @@ def test_virtual_source_flat_is_aperture_plane():
     np.testing.assert_array_equal(el.virtual_source_m, [0.0, 0.0, 0.0])
 
 
+def test_lens_center_explains_the_far_field():
+    """The phase centre and its delay reproduce a cap's own far-field phase (reference:
+    Emission's complex field), on a dimpled cap where the circle fit is far off (the
+    multilens study's lens: centre 0.3 mm below a ring at r = 0.8 mm, 1 MHz)."""
+    coeffs = [-0.29845, 0.52051, -0.22924, -0.00112, 0.00268]  # z = sum c_k r^2k (mm)
+    dimpled = RadialProfileTransducer(
+        diameter_mm=3.82,
+        surface_sag_mm=lambda r: sum(
+            c * np.asarray(r) ** (2 * k) for k, c in enumerate(coeffs)
+        ),
+        no_sub_diameter=40,
+    )
+    r_c, t_c = dimpled.element_lens_centers[0], dimpled.element_lens_delays[0]
+    c, w = 1540.0, 2 * np.pi * dimpled.fc
+    theta = np.radians(np.arange(0.0, 40.0, 2.0))
+    arc = 0.3 * np.stack([np.sin(theta), 0 * theta, np.cos(theta)], axis=1)  # m
+    p = Emission(dimpled, monochromatic=True, complex_output=True, verbose=False)(
+        arc * 1e3
+    )[0]
+    weight = np.abs(p) ** 2
+
+    def phase_error_deg(centre, delay):
+        model = -w * (delay + np.linalg.norm(arc - centre, axis=1) / c)
+        err = np.angle(p * np.exp(-1j * model))
+        err = np.angle(np.exp(1j * (err - np.angle(np.sum(weight * np.exp(1j * err))))))
+        return np.degrees(np.sqrt(np.average(err**2, weights=weight)))
+
+    # Measured: 7.9 deg rms from the phase centre, 13.8 deg from the circle fit.
+    assert phase_error_deg(r_c, t_c) < 10.0
+    assert phase_error_deg(dimpled.virtual_source_m, 0.0) > 1.5 * phase_error_deg(
+        r_c, t_c
+    )
+    # Group delay: the on-axis envelope arrives at t_c + |r - r_c|/c (+-1 % of fc).
+    f = dimpled.fc * np.array([0.99, 1.01])
+    phases = []
+    for fi in f:
+        dimpled_f = dimpled.copy()
+        dimpled_f.fc = fi
+        p_ax = Emission(
+            dimpled_f, monochromatic=True, complex_output=True, verbose=False
+        )(arc[:1] * 1e3)[0][0]
+        phases.append(np.angle(p_ax * np.exp(2j * np.pi * fi * arc[0, 2] / c)))
+    t_group = arc[0, 2] / c - np.angle(np.exp(1j * np.diff(phases)[0])) / (
+        2 * np.pi * np.diff(f)[0]
+    )
+    np.testing.assert_allclose(t_group, t_c + (arc[0, 2] - r_c[2]) / c, atol=0.02e-6)
+    # A flat piston: its centre at t = 0, exactly; a moved cap carries its centre along.
+    flat = RadialProfileTransducer(
+        diameter_mm=3.8, surface_sag_mm=lambda r: 0.0 * np.asarray(r), no_sub_diameter=8
+    )
+    np.testing.assert_array_equal(flat.element_lens_centers, flat.element_centers)
+    np.testing.assert_array_equal(flat.element_lens_delays, [0.0])
+    moved = dimpled.copy()
+    moved.aim([5.0, 0.0, 0.0], [5.0, 0.0, -10.0])  # turned to face -z
+    np.testing.assert_allclose(
+        moved.element_lens_centers[0], [5e-3, 0.0, -r_c[2]], atol=1e-9
+    )
+    np.testing.assert_allclose(moved.beam_axis, [0.0, 0.0, -1.0], atol=1e-12)
+
+
 def test_method_radial_rename():
     # "radial" is the new ring method; "spherical" was removed (no deprecation shim).
     ConvexCircularTransducer(

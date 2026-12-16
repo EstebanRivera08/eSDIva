@@ -11,7 +11,7 @@ management.
 import copy
 import warnings
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -83,6 +83,8 @@ class TransducerBase(ABC):
 
         # State
         self._apodization: Optional[np.ndarray] = None
+        # None (all ones), one weight per patch, or w(x_mm, y_mm) of patch position.
+        self._patch_apodization: Optional[Union[np.ndarray, Callable[..., Any]]] = None
         self._delays: Optional[np.ndarray] = None
         self._elevation_lens_sag: Optional[float] = None  # user override (m)
         self.apodization_type: Optional[str] = None
@@ -139,15 +141,17 @@ class TransducerBase(ABC):
         return normals / np.linalg.norm(normals, axis=1, keepdims=True)
 
     @property
-    def element_virtual_sources(self) -> np.ndarray:
-        """Point each element's wave radiates from, shape ``(n_elements, 3)`` in metres.
+    def element_lens_centers(self) -> np.ndarray:
+        """Point each element's wave appears to start from, ``(n_elements, 3)`` in m.
 
-        A rigid element moves as one surface, so its first wavefront is the surface
-        itself. A flat element radiates from its centre. A lens-shaped element of
-        curvature radius ``R`` radiates from its centre of curvature, ``R`` along
-        the normal from the face: behind it for a diverging (convex) lens, in front
-        for a converging one (the focus). A beamformer measures element paths from
-        here (`element_virtual_radii` gives the matching radius).
+        Together with `element_lens_delays` it describes each element's wave for a
+        beamformer: the wave behaves as if it left this point at that time. A flat
+        element's wave starts from its centre at t = 0. A shaped element (a lens cap,
+        `RadialProfileTransducer`) has a *phase centre* instead: behind the face for
+        a diverging cap, in front (its focus) for a converging one. eSDIva finds it
+        from the element's own field, not from its shape (see
+        `RadialProfileTransducer`). Every wave reaches a point r at
+        ``τ + |r − r_c|/c``, or ``τ − |r − r_c|/c`` while still converging to a focus.
 
         Returns
         -------
@@ -155,31 +159,23 @@ class TransducerBase(ABC):
             Array of shape ``(n_elements, 3)``; equals `element_centers` for flat
             elements. Follows `transform` and `aim`.
         """
-        offset, _ = self._element_lens()
-        return self.element_centers + offset[:, None] * self.element_normals
+        return self.element_centers
 
     @property
-    def element_virtual_radii(self) -> np.ndarray:
-        """Signed wavefront radius of each element at t = 0, shape ``(n_elements,)`` in m.
+    def element_lens_delays(self) -> np.ndarray:
+        """Time each element's wave passes its `element_lens_centers`, ``(n_elements,)`` in s.
 
-        The distance from the face to `element_virtual_sources`: positive for a
-        converging (concave) lens, the wave reaching the focus ``R/c`` after it
-        leaves; negative for a diverging (convex) lens, the wave starting ``|R|``
-        from its source; zero for a flat element. The wave reaches a point ``r`` at
-        ``(|r − r_vs| + R)/c``, or ``(R − |r − r_vs|)/c`` before a focus.
+        Zero for a flat element (the wave starts at its centre when it fires).
+        Negative for a diverging cap: the wave seems to have left the point behind
+        the face before t = 0. Positive for a converging cap: the wave reaches its
+        focus after t = 0.
 
         Returns
         -------
         numpy.ndarray
             Array of shape ``(n_elements,)``.
         """
-        return self._element_lens()[1]
-
-    def _element_lens(self) -> Tuple[np.ndarray, np.ndarray]:
-        """Per element: virtual-source offset along the normal from the element
-        centre, and signed wavefront radius (both m). Flat elements: zeros."""
-        zeros = np.zeros(self.n_elements)
-        return zeros, zeros
+        return np.zeros(self.n_elements)
 
     @property
     def elevation_lens_sag(self) -> float:
@@ -383,6 +379,77 @@ class TransducerBase(ABC):
         if self._apodization is None:
             self._apodization = np.ones(self.n_elements, dtype=float)
         return self._apodization
+
+    @property
+    def patch_apodization(self) -> np.ndarray:
+        """Weight of every patch inside its element, shape ``(n_sub_patches,)``.
+
+        `apodization` is what the scanner sets per channel and per transmit; this
+        is how sensitive each part of an element's face is, fixed by construction:
+        a taper towards the ends of a row-column bar ("roll-off" or integrated
+        apodization, which quiets the edge waves those ends send), a shaded
+        elevation, a ring that is not driven. A patch radiates (and listens) with
+        ``apodization[element] × patch_apodization[patch]``. All ones by default.
+
+        Set it as one weight per patch ``(n_sub_patches,)`` (the order of
+        `sub_quad_verts`), as ``(n_elements, M)`` when every element has M
+        patches, or as a function ``w(x_mm, y_mm)`` of each patch centre's offset
+        from its element centre in the array's own frame (x across the elements, y
+        along elevation, so along the bar for `RowColumnAddressedTransducer`
+        `.columns` and `.rows`). The function form fits any probe and survives
+        `transform`; ``None`` restores all ones.
+
+        Returns
+        -------
+        numpy.ndarray
+            Weights in [-1, 1], shape ``(n_sub_patches,)``.
+        """
+        w = self._patch_apodization
+        if w is None:
+            return np.ones(self.n_sub_patches)
+        if not isinstance(w, np.ndarray):  # A function of patch position.
+            idx = np.asarray(self.sub_el_idx)
+            centres = self.to_local(np.asarray(self.sub_patch_frames["centers"]))
+            offset = (centres - self.to_local(self.element_centers)[idx]) * 1e3
+            w = np.broadcast_to(w(offset[:, 0], offset[:, 1]), idx.shape)
+        return validators.validate_apodization_weights(
+            np.asarray(w, dtype=float), self.n_sub_patches, name="patch_apodization"
+        )
+
+    @patch_apodization.setter
+    def patch_apodization(self, weights) -> None:
+        """Set the patch weights: an array, ``(n_elements, M)``, a function or None.
+
+        Parameters
+        ----------
+        weights : numpy.ndarray, callable or None
+            ``(n_sub_patches,)`` or ``(n_elements, M)`` weights in [-1, 1], or
+            ``w(x_mm, y_mm)`` of the patch offset from its element centre.
+
+        Raises
+        ------
+        ValueError
+            If the shape does not match the patches or a weight lies outside [-1, 1].
+        """
+        if weights is None or callable(weights):
+            self._patch_apodization = weights
+            return
+        w = np.asarray(weights, dtype=float)
+        if w.ndim == 2:  # (n_elements, M): row e holds element e's patches in order.
+            idx = np.asarray(self.sub_el_idx)
+            counts = np.bincount(idx, minlength=self.n_elements)
+            if w.shape != (self.n_elements, counts[0]) or np.any(counts != counts[0]):
+                raise ValueError(
+                    f"patch_apodization {w.shape} needs every element to have "
+                    f"{w.shape[1]} patches and one row per element ({self.n_elements})."
+                )
+            flat = np.empty(idx.size)
+            for e in range(self.n_elements):
+                flat[idx == e] = w[e]
+            w = flat
+        self._patch_apodization = validators.validate_apodization_weights(
+            w, self.n_sub_patches, name="patch_apodization"
+        )
 
     @apodization.setter
     def apodization(self, weights: np.ndarray) -> None:
@@ -1091,6 +1158,23 @@ class TransducerBase(ABC):
         R = getattr(self, "_pose_R", np.eye(3))
         t = getattr(self, "_pose_t", np.zeros(3))
         return (np.asarray(points_m, dtype=np.float64) - t) @ R
+
+    @property
+    def beam_axis(self) -> np.ndarray:
+        """Direction the array faces: its own +z axis in world coordinates, ``(3,)``.
+
+        Every eSDIva transducer is built facing +z (a flat array's normal, the middle
+        of a convex arc, a cap's axis); `transform` and `aim` turn it. "In front of"
+        and "behind" the array (a focus versus a diverging source, for example) are
+        judged along this axis. It is the pose, not an average of the element
+        normals, so a sparse or partly active aperture does not tilt it.
+
+        Returns
+        -------
+        numpy.ndarray
+            Unit vector, shape ``(3,)``; ``[0, 0, 1]`` for an array never moved.
+        """
+        return getattr(self, "_pose_R", np.eye(3))[:, 2].copy()
 
     def aim(self, position_mm, target_mm, roll_deg: float = 0.0) -> None:
         """Place the aperture at `position_mm` with its beam axis pointing at `target_mm`.

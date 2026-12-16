@@ -54,9 +54,12 @@ def test_columns_and_rows_wire_the_same_crossings():
     row0 = np.array(rca.rows.sub_quad_verts)[np.asarray(rca.rows.sub_el_idx) == 0]
     assert np.ptp(col0[..., 0]) < 0.31e-3 < np.ptp(col0[..., 1])  # Along y.
     assert np.ptp(row0[..., 1]) < 0.31e-3 < np.ptp(row0[..., 0])  # Along x.
-    # Every column radiates from its caps' virtual sources, 1 mm behind the face.
-    np.testing.assert_allclose(rca.columns.element_virtual_sources[:, 2], -1e-3)
-    np.testing.assert_allclose(rca.rows.element_virtual_radii, -1e-3)
+    # Every bar's wave starts from its caps' phase centres, behind the face.
+    cap = rca.matrix.element
+    z_c = cap.element_lens_centers[0, 2]
+    assert z_c < 0
+    np.testing.assert_allclose(rca.columns.element_lens_centers[:, 2], z_c)
+    np.testing.assert_allclose(rca.rows.element_lens_delays, cap.element_lens_delays[0])
 
 
 def test_matrix_copies_its_element_onto_every_cell():
@@ -75,8 +78,9 @@ def test_matrix_copies_its_element_onto_every_cell():
         kerf_x_mm=0.1, kerf_y_mm=0.1, element=cap,
     )  # fmt: skip
     grid.transform(np.array([[1, 0, 0, 5.0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]))
-    expected = grid.element_centers + [0.0, 0.0, -1e-3]
-    np.testing.assert_allclose(grid.element_virtual_sources, expected, atol=1e-12)
+    expected = grid.element_centers + [0.0, 0.0, cap.element_lens_centers[0, 2]]
+    np.testing.assert_allclose(grid.element_lens_centers, expected, atol=1e-12)
+    np.testing.assert_allclose(grid.element_lens_delays, cap.element_lens_delays[0])
     with pytest.raises(ValueError, match="neighbours would overlap"):
         MatrixArrayTransducer(
             n_elements_x=2, n_elements_y=2, element_width_mm=0.2,

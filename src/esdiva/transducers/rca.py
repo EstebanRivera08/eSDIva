@@ -49,7 +49,13 @@ class _TiedArray(LinearArrayTransducer):
             }
             | {"wu": np.asarray(frames["wu"]), "wv": np.asarray(frames["wv"])},
         )
-        self._lens = matrix._element_lens()
+        # Every crossing has the same lens: its phase centre a fixed distance along
+        # the normal, passed at a fixed delay. A bar's wave starts from that line.
+        normal = matrix.element_normals[0]
+        self._lens_offset = float(
+            (matrix.element_lens_centers[0] - matrix.element_centers[0]) @ normal
+        )
+        self._lens_delay = float(matrix.element_lens_delays[0])
         self._sag = float(matrix.elevation_lens_sag)
 
     def _build_subdivisions(self) -> Tuple[List[np.ndarray], float, List[int]]:
@@ -62,9 +68,27 @@ class _TiedArray(LinearArrayTransducer):
     def _default_elevation_lens_sag(self) -> float:
         return self._sag
 
-    def _element_lens(self) -> Tuple[np.ndarray, np.ndarray]:
-        offset, radius = self._lens
-        return offset[: self.n_elements], radius[: self.n_elements]
+    @property
+    def element_lens_centers(self) -> np.ndarray:
+        """Each bar's wave origin: its crossings' phase centres, on the bar's axis.
+
+        Returns
+        -------
+        numpy.ndarray
+            Array of shape ``(n_elements, 3)`` in m; follows `transform`.
+        """
+        return self.element_centers + self._lens_offset * self.element_normals
+
+    @property
+    def element_lens_delays(self) -> np.ndarray:
+        """Time each bar's wave passes its lens centers (its crossings'), in s.
+
+        Returns
+        -------
+        numpy.ndarray
+            Array of shape ``(n_elements,)``.
+        """
+        return np.full(self.n_elements, self._lens_delay)
 
 
 class RowColumnAddressedTransducer:
@@ -81,7 +105,7 @@ class RowColumnAddressedTransducer:
     The face is the matrix itself (`matrix`), so columns and rows share exactly the
     same crossings, kerfs and lens. A lens is a shaped crossing (`element`), e.g. a
     diverging `RadialProfileTransducer` cap on every crossing: each column then
-    radiates from the line of its crossings' virtual sources. Both sets are linear
+    radiates from the line of its crossings' phase centres. Both sets are linear
     arrays to the simulators and the beamformer::
 
         rca = RowColumnAddressedTransducer(n_elements=64, element_width_mm=0.09,

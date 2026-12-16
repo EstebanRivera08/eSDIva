@@ -104,9 +104,9 @@ def _element_path(dx, dy, dz, bx, by, bz, half, nx, ny, nz, off, rc):
 
     The echo peaks at the face point whose normal looks at the point (stationary
     phase). A flat element: its centre, or for a long one (a bar) its nearest
-    point. A lensed element: its virtual source, `off` along the normal n, with
-    signed wavefront radius `rc`: path = d + rc, or rc − d before a converging
-    lens's focus (d: distance to the source).
+    point. A lensed element: its wave passes its lens center, `off` along the
+    normal n, at time rc/c (rc = c × lens delay, signed): path = d + rc, or rc − d
+    while still converging to a focus (d: distance to the lens center).
     """
     dx, dy, dz = dx - off * nx, dy - off * ny, dz - off * nz
     d = np.sqrt(_seg2(dx, dy, dz, bx, by, bz, half))
@@ -319,22 +319,22 @@ def _das_kernel(is_iq: bool, planar: bool, use_hann: bool, use_cf: bool):
     return njit(parallel=True, fastmath=True, cache=True)(kernel)
 
 
-def _element_model(probe, n: int) -> npt.NDArray:
+def _element_model(probe, n: int, c: float) -> npt.NDArray:
     """Each element's shape and lens, (n, 9): long axis (3), half length, normal (3),
-    virtual-source offset along the normal and signed wavefront radius (m).
+    lens-center offset along the normal (m) and c × lens delay (m).
 
     Read from the patch geometry, the same for every array. An element at least
     twice as long as it is wide is a bar (half length > 0), anything more compact a
-    point. A lensed element radiates from its virtual source; an element curved by
-    an elevation lens without one is kept as a point at its centre.
+    point. A lensed element's wave starts from its lens center (its phase centre);
+    an element curved by an elevation lens without one is kept as a point.
     """
     model = np.zeros((n, 9))
     model[:, 4:7] = getattr(probe, "element_normals", [0.0, 0.0, 1.0])
     if not hasattr(probe, "sub_quad_verts"):  # Bare positions: flat point elements.
         return model
-    to_source = probe.element_virtual_sources - probe.element_centers
-    model[:, 7] = np.einsum("ij,ij->i", to_source, model[:, 4:7])
-    model[:, 8] = probe.element_virtual_radii
+    to_center = probe.element_lens_centers - probe.element_centers
+    model[:, 7] = np.einsum("ij,ij->i", to_center, model[:, 4:7])
+    model[:, 8] = c * probe.element_lens_delays
     if getattr(probe, "elevation_lens_sag", 0) and not model[:, 8].any():
         return model
     verts = np.asarray(probe.sub_quad_verts, dtype=np.float64)  # (patches, 4, 3)
@@ -439,14 +439,15 @@ def DAS(
     least twice as long as wide (the elevation of a linear array, a column of a
     row-column array) hears from its point nearest the pixel; in the imaging plane
     of a linear or convex array (y = 0) both give the same path. A lensed element
-    radiates from its virtual source (`element_virtual_sources`, the centre of
-    curvature), path |r − r_vs| + R with R its signed wavefront radius
-    (`element_virtual_radii`), or R − |r − r_vs| before a converging lens's focus.
-    Measured on one diverging cap seen off axis within its angular span: within
-    0.07 mm of the simulated echo, against up to 0.7 mm from the face centre. An
-    element with an elevation lens but no virtual source is kept as a point. All
-    of it is read from the probe, so a `RowColumnAddressedTransducer`'s `.columns`
-    and `.rows` need nothing special.
+    (a lens cap) sends its wave from its phase centre `element_lens_centers`
+    (r_c), which it passes at `element_lens_delays` (τ_c): the wave reaches r at
+    τ_c + |r − r_c|/c, or τ_c − |r − r_c|/c while still converging to a focus. The
+    phase centre comes from the element's own field, so the carrier phases of all
+    channels line up even for a non-spherical cap (on a 252-cap matrix with a
+    dimpled lens: 5–14 % narrower lateral spot and the 0.3–0.4 mm depth error removed,
+    against the cap's centre of curvature). An element with an elevation lens but
+    no lens center is kept as a point. All of it is read from the probe, so a
+    `RowColumnAddressedTransducer`'s `.columns` and `.rows` need nothing special.
 
     **Pixels.** A regular grid dict, or any array of points: a polar (sector) grid
     for a convex or phased array, a line, a single point.
@@ -540,8 +541,8 @@ def DAS(
         raise ValueError('IQ data needs coords["f_demod"], set by RF2IQ.')
     el = np.asarray(tx.element_centers, dtype=np.float64)  # (E_tx, 3) m, firing
     rx_el = np.asarray(rx.element_centers, dtype=np.float64)  # (E_rx, 3) m, listening
-    tx_model = _element_model(tx, len(el))
-    rx_model = _element_model(rx, len(rx_el))
+    tx_model = _element_model(tx, len(el), c)
+    rx_model = _element_model(rx, len(rx_el), c)
     if data.shape[2] != len(rx_el):
         raise ValueError(f"data has {data.shape[2]} channels but rx has {len(rx_el)}.")
 
@@ -551,7 +552,7 @@ def DAS(
     vs_line = np.zeros((n_ev, 4))
     t_ref = np.zeros(n_ev)
     # The transmitting array's beam axis (its own +z) in world coordinates.
-    axis = getattr(tx, "_pose_R", np.eye(3))[:, 2]
+    axis = np.asarray(getattr(tx, "beam_axis", [0.0, 0.0, 1.0]), dtype=np.float64)
     for i, ev in enumerate(events):
         delays = np.asarray(ev.get("delays", np.zeros(len(el))), np.float64)
         apod = np.asarray(ev.get("apodization", np.ones(len(el))), np.float64)
