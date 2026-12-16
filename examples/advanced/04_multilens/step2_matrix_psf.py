@@ -39,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).parents[1]))  # advanced/, for config.py.
 from config import SAVE_FIG, fig_folder
 from step1_element_fit import optimized_aspheric
 
-from esdiva.beamforming import RF2IQ, das_volume
+from esdiva.beamforming import DAS, RF2IQ
 from esdiva.reception import Reception
 from esdiva.transducers import CustomTransducer
 
@@ -53,7 +53,9 @@ DEPTHS_MM = [30.0, 45.0, 60.0]  # paper's three scatterer depths
 MACHINE = os.environ.get("ESDIVA_MACHINE", "laptop")
 # Patches per cap diameter: 10 under-resolves the cap beam (-6 dB at 28 instead of 33 deg).
 NO_SUB = 20 if MACHINE == "desktop" else 12
-VOXEL_MM = 0.5  # 3-D render voxel: a coarser one misses the ~1.5 mm main lobe (peak -6 dB)
+VOXEL_MM = (
+    0.5  # 3-D render voxel: a coarser one misses the ~1.5 mm main lobe (peak -6 dB)
+)
 DB_FLOOR = -30.0  # display floor of the 2D map panels (grating lobes sit near -22 dB)
 
 # %% Tile 252 copies of the step 1 cap (the free-aspheric fit) on the paper's grid.
@@ -93,13 +95,6 @@ tx.excitation = burst
 # The 16 axis-nearest elements are the middle 4x4 block: its far corner is 2.12 pitches out,
 # the next element 2.55, so the nearest-16 cannot leak outside the block.
 central = np.argsort(np.hypot(positions_mm[:, 0], positions_mm[:, 1]))[:N_SOURCES]
-
-
-def envelope(volume, axes):
-    """|RF2IQ| along depth (z = axis 2) of a beamformed RF volume (Learn 06, 09)."""
-    z_m = axes["z_mm"] * 1e-3
-    fs_depth = C0 / (2 * (z_m[1] - z_m[0]))  # One depth step = a round trip of 2·dz/c.
-    return np.abs(RF2IQ(volume, fs_depth, FC, t0=2 * z_m[0] / C0, axis=2))
 
 
 def make_events(datum_z_mm):
@@ -156,6 +151,7 @@ scat_amp = np.ones(len(DEPTHS_MM), dtype=np.float32)
 # The RF does not depend on the beamforming datum, so it is re-beamformed for each one.
 sim = Reception(tx, rx, fs=FS, c=C0, verbose=False)
 rf, coords = sim.sequence_rf(scat_mm, scat_amp, make_events(Z_VS_MM))
+iq, coords_iq = RF2IQ(rf, coords, FC)  # Every channel to IQ (Learn 06).
 
 
 def fwhm_6db(axis_mm, line_db):
@@ -188,18 +184,19 @@ def fine_plane(depth_mm, datum_z_mm):
         "dy": 0.1,
         "dz": 0.1,
     }
-    fvol, fax = das_volume(
-        rf,
-        coords,
-        make_events(datum_z_mm),
+    fvol, fax = DAS(
+        iq,
+        coords_iq,
+        receive_probe_at(datum_z_mm),
         receive_probe_at(datum_z_mm),
         fine,
+        make_events(datum_z_mm),
         c=C0,
         fnum=FNUM,
         rx_apodization=RX_APOD,
         t_offset_s=datum_offset_s(datum_z_mm),
     )
-    fenv = envelope(fvol, fax)
+    fenv = np.abs(fvol)  # Envelope of the beamformed IQ.
     # Clip at -60 dB (below the -50 dB profile axis) so the full grating ladder resolves.
     fdb = 20 * np.log10(np.clip(fenv / fenv.max(), 10 ** (-60.0 / 20), None))
     return fax["x_mm"], fax["z_mm"], fdb[:, 0, :]
@@ -243,20 +240,21 @@ grid_mm = {
     "z_extent": [20, 70],
     "dx": VOXEL_MM,
     "dy": 2 * VOXEL_MM,  # elevation kept coarse: the spots sit at y~0
-    "dz": 0.25,  # RF2IQ along depth needs c/(2·dz) > 3·fc (Learn 06, 09)
+    "dz": 0.25,  # λ/6 at 1 MHz (λ = 1.54 mm)
 }
-vol, axes = das_volume(
-    rf,
-    coords,
-    make_events(Z_VS_MM),
+vol, axes = DAS(
+    iq,
+    coords_iq,
+    receive_probe_at(Z_VS_MM),
     receive_probe_at(Z_VS_MM),
     grid_mm,
+    make_events(Z_VS_MM),
     c=C0,
     fnum=FNUM,
     rx_apodization=RX_APOD,
     t_offset_s=datum_offset_s(Z_VS_MM),
 )
-env = envelope(vol, axes)
+env = np.abs(vol)
 db = 20 * np.log10(np.clip(env / env.max(), 10 ** (DB_FLOOR / 20), None))
 x_mm, y_mm, z_mm = axes["x_mm"], axes["y_mm"], axes["z_mm"]
 iy0 = int(np.argmin(np.abs(y_mm - 0.0)))

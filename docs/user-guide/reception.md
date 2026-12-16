@@ -133,7 +133,7 @@ scatterer cloud in 3-D — run it before a long simulation.
 
 `coords["t0"]` is the **beamforming time reference**, not the instant of the first
 RF sample: it is set so a scatterer's echo peaks at its geometric round-trip time
-`(|p − r_tx| + |p − r_rx|)/c`. Any beamformer — `das_volume`, `das_rca_volume`, or
+`(|p − r_tx| + |p − r_rx|)/c`. Any beamformer — `DAS` or
 your own — therefore reads the sample at `(t_tx + t_rx − t0)·fs` with no further
 correction.
 
@@ -149,4 +149,19 @@ provenance — **already applied**, so adding it again biases the image deep by
 elsewhere whose time axis is not referenced this way (raw Field II `calc_scat`
 output still carries the lag) or to inject a system delay.
 
-Full signatures: [API → Reception](../api/reception.md) · [API → Beamforming](../api/beamforming.md).
+### From RF to images
+
+```python
+from esdiva.beamforming import DAS, RF2IQ
+
+iq, coords_iq = RF2IQ(rf, coords, tx.fc)                 # every channel to IQ, along time
+image, axes = DAS(iq, coords_iq, tx, rx, grid_mm, events, fnum=1.5)   # complex IQ image
+bmode_db = 20 * np.log10(np.abs(image) / np.abs(image).max())
+```
+
+`DAS` takes the same `tx` and `rx` arrays as `Reception`, reads the transmit time
+from the delays you fired with (a focused transmit also gives its focus as
+`virtual_source_mm`), judges the receive F-number from each element's normal (so
+convex probes and sector grids work), measures paths to the nearest point of a bar
+on row-column probes (`rca.columns`, `rca.rows`), and takes a grid dict or any array
+of pixel positions. The `DAS` and `RF2IQ` functions were inspired by the work of D. Garcia and colleagues on the [MUST](https://www.biomecardio.com/MUST/) toolbox and in the paper [*So you think you can DAS?*](https://doi.org/10.1016/j.ultras.2020.106309) (Perrot et al., Ultrasonics 2021).

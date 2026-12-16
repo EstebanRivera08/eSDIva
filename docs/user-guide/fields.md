@@ -11,7 +11,7 @@ shifts with it. You never need to re-simulate a moved probe — you move the res
 [`Field`][esdiva.fields.Field] wraps any scalar volume on a grid and lets you **move**
 it, bring several onto **one common grid**, and **combine** them point by point. It is
 not tied to pressure (or to Field II): an `Emission` pressure field, a beamformed PSF
-or envelope from `das_volume`, an intensity map — all are a `Field`.
+or envelope from `DAS`, an intensity map — all are a `Field`.
 
 ## Recommended steps
 
@@ -33,7 +33,7 @@ total.show()        # 3-D render — or use total.data / total.coords as arrays
 ```
 
 `coords` is what the simulator or beamformer returned: `Emission` gives `"x"`/`"y"`/`"z"`,
-`das_volume` gives `"x_mm"`/`"y_mm"`/`"z_mm"` — both are accepted. Every operation
+`DAS` gives `"x_mm"`/`"y_mm"`/`"z_mm"` — both are accepted. Every operation
 returns a new `Field`; the original is never modified.
 
 ## Which combination is physically right
@@ -66,10 +66,9 @@ translation by a whole number of grid steps is exact (xAM sound-sheet study: 2.5
 The same steps hold for beamformed PSFs, e.g. two orthogonal probes imaging one target:
 
 ```python
-from scipy.signal import hilbert
-
-vol, axes = das_volume(rf, coords, events, probe, grid_mm)   # in the probe's own frame
-psf = Field(np.abs(hilbert(vol, axis=2)), axes, scalars="PSF")
+iq, coords_iq = RF2IQ(rf, coords, fc)
+vol, axes = DAS(iq, coords_iq, probe, probe, grid_mm, events)   # in the probe's own frame
+psf = Field(np.abs(vol), axes, scalars="PSF")
 
 canvas = Field.canvas(roi_grid, scalars="PSF")
 power = sum(psf.transform(T).resample(canvas) ** 2 for T in (T_probe_a, T_probe_b))

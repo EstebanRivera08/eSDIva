@@ -121,7 +121,7 @@ def echo_to_velocity(rf, coords, events):
     traces, line_axes = beamform_frames(rf, coords, events, range(n), grid_mm=line)
     return (
         line_axes["z_mm"],
-        traces[:, 0, 0],
+        traces[:, 0, 0].real,  # Real part of beamformed IQ = beamformed RF.
         blood[(slice(None), *best)],
         PRF_EMISSION / n,
         echo_frequency,

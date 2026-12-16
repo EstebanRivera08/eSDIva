@@ -36,7 +36,7 @@ Docs: https://estebanrivera08.github.io/eSDIva/user-guide/reception/
 import numpy as np
 import pyvista as pv
 
-from esdiva.beamforming import RF2IQ, das_rca_volume
+from esdiva.beamforming import DAS, RF2IQ
 from esdiva.reception import Reception
 from esdiva.transducers import RowColumnAddressedTransducer
 from esdiva.utilities import tone_burst
@@ -77,22 +77,10 @@ def acquire(tx, rx):
         events.append({"delays": tx.delays.copy(), "apodization": np.ones(32)})
     sim = Reception(tx, rx, c=C, fs=FS, excitation=tone_burst(FC_HZ, 2, fs=FS))
     rf, coords = sim.sequence_rf(np.array([POINT_MM]), np.ones(1), events)
-    kw = {
-        "coords": coords,
-        "angles_deg": ANGLES_DEG,
-        "tx_centers_mm": tx.element_centers * 1e3,
-        "rx_centers_mm": rx.element_centers * 1e3,
-        "rx_length_mm": rca.bar_length_mm,
-        "grid_mm": grid,
-        "c": C,
-        "fnum": 1.5,  # Hann receive apodization (the default) with F# = 1.5.
-    }
-    volume, axes = das_rca_volume(rf, **kw)  # RF along depth (Learn 09).
-    z_m = axes["z_mm"] * 1e-3
-    fs_depth = C / (2 * (z_m[1] - z_m[0]))  # One depth step = a round trip of 2·dz/c.
-    # Learn 06; a short filter because the volume is only 100 samples deep.
-    iq = RF2IQ(volume, fs_depth, FC_HZ, t0=2 * z_m[0] / C, numtaps=31)
-    return iq, axes
+    iq_channels, coords_iq = RF2IQ(rf, coords, FC_HZ)  # Every bar to IQ (Learn 06).
+    # The bars hear each echo from their nearest point; DAS knows it from the probe.
+    # Hann receive apodization (the default) with F# = 1.5.
+    return DAS(iq_channels, coords_iq, tx, rx, grid, events, c=C, fnum=1.5)
 
 
 cols_rows, axes = acquire(rca.columns, rca.rows)  # Side lobes along x.

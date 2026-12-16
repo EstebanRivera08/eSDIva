@@ -139,7 +139,7 @@ gives any other mesh's colour bar the same look.
 The medium is homogeneous, so a computed volume rotates and translates *with* the
 aperture that produced it. You do not re-simulate a steered or displaced probe — you
 move the result. `Field` (`from esdiva import Field`) wraps any `(data, coords)` scalar
-volume: an `Emission` pressure field, a `das_volume` PSF/envelope (its `x_mm`/`y_mm`/
+volume: an `Emission` pressure field, a `DAS` PSF/envelope (its `x_mm`/`y_mm`/
 `z_mm` axes are accepted as-is), an intensity map. Not Field II, and not pressure-only.
 
 **Recommended steps** — the same for every case:

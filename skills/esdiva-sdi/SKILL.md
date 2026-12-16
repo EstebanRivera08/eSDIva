@@ -62,7 +62,7 @@ Public architecture, enough to route and to answer "what does it do":
   (PW/DW sweep, moving clouds for flow/Doppler, `out_path=` checkpointing),
   `synthetic_aperture_rf` (FMC), `scan_focusline` (one focused B-mode line).
 - `esdiva.attenuation` — causal power-law transfer functions.
-- `esdiva.beamforming` — `DAS_focused_scanline`, `das_volume`, `das_rca_volume`,
+- `esdiva.beamforming` — `DAS`, `RF2IQ`, `DAS_focused_scanline`,
   `envelope_db`.
 - `esdiva.io` — `RFDataset` (checkpointed on-disk RF), HDF5/UFF export.
 - `esdiva.plotting` — 2D Matplotlib, 3D PyVista.

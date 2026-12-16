@@ -46,8 +46,10 @@ route because it works sample by sample as the data stream in (a short filter), 
 its narrow band can be decimated; `hilbert` needs the whole record at once (an FFT).
 
 **What we use in these lessons.** `esdiva.beamforming.RF2IQ`, which does the three
-steps in one call. Later lessons beamform the real RF first and demodulate the image
-along depth (Learn 09).
+steps in one call, on every channel, and returns the IQ with its timing (`coords`, now
+holding `fc`). This is the standard pipeline of ultrafast and Doppler imaging:
+
+    RF channel data → RF2IQ (along time) → DAS (Learn 09) → beamformed IQ images
 
 You will see: how mixing and low-pass give I and Q, the same envelope from both routes,
 and where the echo's energy sits in frequency.
@@ -106,7 +108,7 @@ rf_back = np.real(iq * np.exp(2j * np.pi * FC * t))
 print(f"RF recovered from IQ: {100 * np.abs(rf_back - rf).max() / peak:.2f} % error")
 
 # %% The same in one call: RF2IQ does mix, low-pass and decimate
-iq_fn = RF2IQ(rf, FS, FC, t0=coords["t0"], decimation=DECIMATION)
+iq_fn, coords_iq = RF2IQ(rf, coords, FC, decimation=DECIMATION)  # coords_iq["f_demod"] = FC.
 np.testing.assert_allclose(iq_fn, iq_dec, rtol=1e-6, atol=1e-6 * peak)
 print("RF2IQ matches the manual route.")
 
@@ -151,5 +153,5 @@ plt.show()
 
 # %% [markdown]
 # **Where next.** Learn 07 uses the envelope to measure a PSF; Learn 09 delays and sums
-# the channels into an image, then demodulates it to IQ; Learn 11 reads the *phase* of
-# that IQ from image to image to measure blood velocity.
+# the IQ channels into an image; Learn 11 reads the *phase* of that IQ image from image
+# to image to measure blood velocity.

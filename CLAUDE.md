@@ -82,7 +82,7 @@ just api-map           # ASK FIRST — only after an approved public API change
 | `emission/` | `Emission` — pressure fields | primary API |
 | `reception/` | `Reception` (+ `ReceptionConventional` backend, pedagogic `ReceptionPaired`) — pulse-echo RF | primary API |
 | `attenuation/` | causal power-law transfer functions | |
-| `beamforming/` | `das_volume`, `das_rca_volume`, `DAS_focused_scanline`, `envelope_db` | |
+| `beamforming/` | `RF2IQ` → `DAS(data, coords, tx, rx, pixels)` (standard IQ pipeline; RCA bars too), Doppler (`svd_clutter_filter`, `kasai_velocity`), `DAS_focused_scanline`, `envelope_db` | |
 | `fields.py` | `Field` — move/resample/combine volumes | |
 | `io/` | `RFDataset` checkpoint store, HDF5 export | |
 | `plotting/` | Matplotlib 2-D, PyVista 3-D, `scene_style` | |

@@ -1,8 +1,9 @@
-"""Diverging-wave sequence -> RF -> image, with both the built-in and a hand-written
-beamformer.
+"""Diverging-wave sequence -> RF -> IQ -> image, with both the built-in and a
+hand-written beamformer.
 
 This is the skeleton of an imaging study: build the transmit events, acquire RF for
-all of them, then reconstruct. The last cell reconstructs the same data with a dozen
+all of them, demodulate every channel to IQ, then reconstruct (the standard pipeline,
+RF -> RF2IQ -> DAS -> beamformed IQ). The last cell reconstructs the same data with a dozen
 lines of NumPy to show exactly what the RF output contains -- that is the entry
 point for a custom beamformer (Fourier migration, model-based, learned, ...).
 
@@ -16,11 +17,10 @@ notebook cells.
 # %% Imports
 import numpy as np
 import matplotlib.pyplot as plt
-from scipy.signal import hilbert
 
 import esdiva.transducers as transducers
 from esdiva.reception import Reception
-from esdiva.beamforming import das_volume
+from esdiva.beamforming import DAS, RF2IQ
 from esdiva.utilities import make_phantom, to_dB, tone_burst
 
 C = 1540.0
@@ -59,9 +59,6 @@ for vs_mm in VIRTUAL_SOURCES_MM:
         {
             "delays": (d - d.min()).astype(np.float32),
             "apodization": np.ones(len(centers), np.float32),
-            # Extra key: das_volume reads the wavefront geometry from it.
-            # sequence_rf ignores everything but delays/apodization.
-            "virtual_source_mm": np.asarray(vs_mm, float),
         }
     )
 
@@ -85,14 +82,14 @@ rf, coords = sim.sequence_rf(pos_mm, amp, events)  # (N_events, Erx, Nt)
 t0_ev = np.asarray(coords["t0_per_event"], float)
 print(f"RF: {rf.shape} (events, rx channels, samples)   dt = {coords['dt']:.3e} s")
 
-# %% Reconstruct with the built-in beamformer
-# Each event is beamformed with ITS OWN t0 (the time grid depends on that event's
-# delays), then compounded as complex IQ: summing envelopes would throw away the
-# phase and blur the result. t_offset_s stays 0 -- t0 is already the beamforming
-# reference.
-# One elevation plane. Unlike the emission field grid, das_volume builds its axes
-# with np.arange and needs a nonzero step, so collapse an axis with a step larger
-# than its extent rather than with dy = 0.
+# %% IQ of every channel, then the built-in beamformer
+# RF2IQ mixes each event against its own t0 and returns the IQ with its timing (coords
+# now holds fc). DAS reads each channel at t_tx + t_rx, puts back the carrier phase the
+# demodulation removed, and sums the events coherently (complex IQ: summing envelopes
+# would throw the phase away and blur the result). t_offset_s stays 0 -- t0 is already
+# the beamforming reference. One elevation plane: an axis is collapsed with a step
+# larger than its extent (the axes are built with np.arange, so dy = 0 is not allowed).
+iq_rf, coords_iq = RF2IQ(rf, coords, FC)  # (N_events, Erx, Nt), complex
 GRID_MM = {
     "x_extent": [-6.0, 6.0],
     "y_extent": [0.0, 0.5],
@@ -101,55 +98,53 @@ GRID_MM = {
     "dy": 1.0,
     "dz": 0.15,
 }
-iq = None
-for e, event in enumerate(events):
-    vol, axes = das_volume(
-        rf[e : e + 1],
-        {"dt": coords["dt"], "t0_per_event": t0_ev[e : e + 1]},
-        [event],
-        rx,
-        GRID_MM,
-        c=C,
-        fnum=1.0,
-        rx_apodization="rect",  # element directivity already tapers the aperture
-    )
-    iq_e = hilbert(vol, axis=2)  # analytic signal along the axial axis
-    iq = iq_e if iq is None else iq + iq_e
-
+iq, axes = DAS(
+    iq_rf,
+    coords_iq,
+    tx,  # The arrays given to Reception: who fired ...
+    rx,  # ... and who listened.
+    GRID_MM,
+    events,
+    c=C,
+    fnum=1.0,
+    rx_apodization="rect",  # element directivity already tapers the aperture
+)
 bmode_db = to_dB(np.abs(iq[:, 0, :]))
 
 # %% The same image from scratch -- the custom-beamformer entry point
-# Everything a reconstruction needs: rf[event, channel, sample], the per-event time
-# origin, dt, and the element positions in metres. The transmit wavefront is fitted
-# from the event's own delays, so no delay-reference convention is assumed.
+# Everything a reconstruction needs: the IQ[event, channel, sample], the per-event
+# time origin, dt, fc and the element positions in metres. The transmit time is the
+# earliest wavelet of the firing elements, so only the delays are needed.
 x_mm, z_mm = axes["x_mm"], axes["z_mm"]
 X, Z = np.meshgrid(x_mm, z_mm, indexing="ij")
 voxels_m = np.stack([X.ravel(), np.zeros(X.size), Z.ravel()], axis=1) * 1e-3
 n_samples = np.arange(rf.shape[-1])
+to_elements = np.linalg.norm(voxels_m[:, None] - centers[None], axis=2) / C  # (V, E)
 
 iq_manual = np.zeros(len(voxels_m), complex)
 for e, event in enumerate(events):
     tau = event["delays"] - event["delays"].max()  # firing instants, s
-    r_vs = event["virtual_source_mm"] * 1e-3
-    # Diverging wave: tau_e = t_ref - |r_e - r_vs|/c, so t_ref is the mean residual.
-    t_ref = np.mean(tau - np.linalg.norm(centers - r_vs, axis=1) / C)
-    t_tx = t_ref + np.linalg.norm(voxels_m - r_vs, axis=1) / C
-
-    line = np.zeros(len(voxels_m))
-    analytic = hilbert(rf[e], axis=-1)  # interpolate the analytic signal
-    for ch, ce in enumerate(centers):
-        t_rx = np.linalg.norm(voxels_m - ce, axis=1) / C
-        idx = (t_tx + t_rx - t0_ev[e]) / coords["dt"]  # NO pulse-lag term
-        line = line + np.interp(idx, n_samples, analytic[ch].real)
-    iq_manual = iq_manual + hilbert(line.reshape(X.shape), axis=1).ravel()
+    t_tx = np.min(tau[None, :] + to_elements, axis=1)  # earliest wavelet
+    for ch in range(len(centers)):
+        t_read = t_tx + to_elements[:, ch]
+        idx = (t_read - t0_ev[e]) / coords["dt"]  # NO pulse-lag term
+        reading = np.interp(idx, n_samples, iq_rf[e, ch].real) + 1j * np.interp(
+            idx, n_samples, iq_rf[e, ch].imag
+        )
+        # Receive aperture F# = 1: only elements within z / 2 of the voxel across x.
+        inside = np.abs(voxels_m[:, 0] - centers[ch, 0]) <= voxels_m[:, 2] / 2
+        iq_manual += inside * reading * np.exp(2j * np.pi * FC * t_read)  # carrier back
 
 bmode_manual_db = to_dB(np.abs(iq_manual.reshape(X.shape)))
+print(
+    f"DAS vs hand-written: {np.abs(np.abs(iq_manual.reshape(X.shape)) - np.abs(iq[:, 0])).max() / np.abs(iq).max():.2%} of the peak"
+)
 
 # %% Compare
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 5), sharey=True)
 extent = [x_mm[0], x_mm[-1], z_mm[-1], z_mm[0]]
 for ax, img, title in (
-    (ax1, bmode_db, "das_volume"),
+    (ax1, bmode_db, "DAS"),
     (ax2, bmode_manual_db, "hand-written DAS"),
 ):
     ax.imshow(img.T, extent=extent, vmin=-30, vmax=0, cmap="gray", aspect="equal")

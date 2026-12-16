@@ -136,7 +136,7 @@ rca = RowColumnAddressedTransducer(
 )
 rca.columns          # bars along y, steer in x  -> Emission(rca.columns)
 rca.rows             # bars along x, steer in y  -> Reception(rca.columns, rca.rows)
-rca.bar_length_mm    # rx_length_mm for das_rca_volume
+rca.bar_length_mm    # DAS(..., rca.columns, rca.rows, ...) measures paths to the bars
 rca.transform(T)     # moves both
 ```
 

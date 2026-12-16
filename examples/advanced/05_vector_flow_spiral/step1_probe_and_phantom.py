@@ -32,7 +32,7 @@ import numpy as np
 sys.path.append(str(Path(__file__).parents[1] / "04_multilens"))
 from step1_element_fit import TARGET_HALF_DEG, optimized_aspheric  # noqa: E402
 
-from esdiva.beamforming import RF2IQ, das_volume  # noqa: E402
+from esdiva.beamforming import DAS, RF2IQ  # noqa: E402
 from esdiva.reception import Reception  # noqa: E402
 from esdiva.transducers import CustomTransducer  # noqa: E402
 from settings import CAP_SUBDIVISION, N_BLOOD, N_TISSUE, OUT, PHANTOM_SEEDS  # noqa: E402
@@ -129,25 +129,24 @@ def probe_at_virtual_sources(positions):
 
 
 def envelope(volume, axes):
-    """Envelope of a beamformed RF volume, depth on the last axis: |RF2IQ| along depth
-    (Learn 06, 09). One depth step dz is a round trip, so fs = c / (2·dz)."""
-    z_m = axes["z_mm"] * 1e-3
-    fs_depth = C / (2 * (z_m[1] - z_m[0]))
-    numtaps = min(31, (len(z_m) - 1) // 3) // 2 * 2 - 1  # Short volumes: short filter.
-    return np.abs(RF2IQ(volume, fs_depth, FC, t0=2 * z_m[0] / C, numtaps=numtaps))
+    """Envelope of a beamformed IQ volume: its magnitude (Learn 06, 09)."""
+    return np.abs(volume)
 
 
 def beamform(rf, coords, events, probe, grid_mm, listening=None):
-    """Delay-and-sum, events coherently compounded; `listening` masks the receivers.
-    Listening from |z_vs| behind adds a constant round trip, removed by `t_offset_s`."""
+    """IQ of every channel (Learn 06), then delay-and-sum, events coherently compounded
+    (Learn 09-10): a complex IQ volume. `listening` masks the receivers. Listening from
+    |z_vs| behind adds a constant round trip, removed by `t_offset_s`."""
     if listening is not None:
         rf = rf * listening[None, :, None]
-    return das_volume(
-        rf,
-        coords,
-        events,
+    iq, coords_iq = RF2IQ(rf, coords, FC)
+    return DAS(
+        iq,
+        coords_iq,
+        probe,
         probe,
         grid_mm,
+        events,
         c=C,
         fnum=0.2,  # every cap hears every voxel
         rx_apodization="rect",

@@ -92,7 +92,7 @@ Numbered in reading order; each folder splits its study into step scripts and a
 README that opens every step with a question and ends with what was learnt.
 
 1. [RCA xAM sound sheet](advanced/01_rca_xam_sound_sheet.md): a nonlinear sound-sheet sequence from linear fields and `Field` arithmetic.
-2. [3-D phantom volume](advanced/02_3d_phantom_volume.md): diverging-wave matrix acquisition, `das_volume`, compounding, metrics.
+2. [3-D phantom volume](advanced/02_3d_phantom_volume.md): diverging-wave matrix acquisition, `RF2IQ` + `DAS`, compounding, metrics.
 3. [Ultrafast compound Doppler](advanced/03_flow_doppler.md): Bercoff 2011 replicated on a moving phantom.
 4. [Multilens probe](advanced/04_multilens.md): a lens element fitted as a rigid cap, then the 252-cap matrix PSF.
 5. [Spiral vector flow](advanced/05_vector_flow_spiral.md): 3-D vector Doppler with a sparse spiral of those caps.

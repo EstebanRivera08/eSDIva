@@ -58,11 +58,10 @@ a time and saves each to disk. Every element records every transmit: 25 × 1024 
 
 ## Step 4: beamform, add up, measure
 
-**How is the volume formed?** `das_volume` beamforms each transmit on its own (Learn 09,
-in 3-D). Each transmit is described by its virtual source (`virtual_source_mm`; a plane
-wave would use `angles_deg` instead). The 25 beamformed volumes are summed coherently
-(Learn 10), which builds a sharp focus everywhere, and `RF2IQ` along depth gives the
-envelope (Learn 06). A gain that depends only
+**How is the volume formed?** `RF2IQ` turns every channel into IQ (Learn 06), and `DAS`
+beamforms each transmit on its own (Learn 09, in 3-D), from the delays it was fired with.
+The 25 complex volumes are summed coherently (Learn 10), which builds a sharp focus
+everywhere; the magnitude of the sum is the envelope. A gain that depends only
 on depth, taken from the speckle, evens out the brightness, and 30 dB of grey shows it.
 
 **Is it right?** Step 4 measures each target against the speckle around it:

@@ -21,7 +21,7 @@ uv run examples/advanced/05_vector_flow_spiral/step7_video.py                # t
 ```
 
 Steps 4 to 6 reuse the RF that step 3 saves; they never simulate again. The caps are
-the fitted lens of study 4 and the Doppler chain is the package's (`RF2IQ`, `svd_clutter_filter`, `kasai_velocity`, Learn 11). The figure
+the fitted lens of study 4 and the Doppler chain is the package's (`RF2IQ`, `DAS`, `svd_clutter_filter`, `kasai_velocity`, Learn 11). The figure
 code lives in `figures.py` and the scoring against the known flow in `scoring.py`,
 so the step scripts show the eSDIva calls and the physics.
 
@@ -65,7 +65,7 @@ sets the window of speeds one projection can measure:
 | 8 | 1.25 kHz | 0.71 m/s | 6.4 ms |
 | 16 | 0.62 kHz | 0.35 m/s | 12.8 ms |
 
-`f` is the echo frequency measured on the beamformed data, 0.68 MHz, not the 1 MHz drive.
+`f` is the echo frequency measured on the beamformed data, 0.67 MHz, not the 1 MHz drive.
 
 **From where?** One transmit–receive pair measures one projection of the velocity,
 `v · (a_tx + a_rx) / 2`, with `a_tx` and `a_rx` the unit vectors from the source and from
@@ -152,10 +152,10 @@ vessel that shows an arrow.
 | Design | Change | Random | Systematic | Precision | Recall |
 |---|---|---|---|---|---|
 | 1 | 4 central caps coherently compounded, centre + 4 petals | 54 % | 14 % | 93 % | 52 % |
-| 2 | 8 caps on two rings, kept apart: 40 projections | 14 % | 29 % | 33 % | 95 % |
-| 3 | the 8 caps coherently compounded before the petals | 27 % | 26 % | 87 % | 86 % |
-| 4 | k-shift directions instead of mean-path ones | 28 % | 17 % | 87 % | 84 % |
-| 5 | 16 caps per frame, all coherently compounded | 22 % | 17 % | 83 % | 94 % |
+| 2 | 8 caps on two rings, kept apart: 40 projections | 14 % | 28 % | 32 % | 95 % |
+| 3 | the 8 caps coherently compounded before the petals | 27 % | 25 % | 87 % | 87 % |
+| 4 | k-shift directions instead of mean-path ones | 28 % | 17 % | 87 % | 83 % |
+| 5 | 16 caps per frame, all coherently compounded | 21 % | 17 % | 82 % | 95 % |
 | 6 | 8 overlapping 90° receive petals | 18 % | 17 % | 81 % | 97 % |
 | 7 | 16 frames, the 8-frame clutter cutoff kept | 13 % | 14 % | 80 % | 99 % |
 
@@ -183,7 +183,7 @@ direction error, the systematic error per third of the tube, and detection:
   random error doubles.
 - **3 → 4, k-shift directions.** The mean path overestimates the lateral part of each
   direction, which reads as a flattened profile. Measuring `k` in each image cuts the
-  systematic error from 26 to 17 %.
+  systematic error from 25 to 17 %.
 - **4 → 6, more caps, more receive angles.** Both bring the random error back down.
 - **6 → 7, more frames.** New looks in time, as the blood moves on between frames: the
   random error falls by about √2. The systematic error also falls, 17 → 14 %. Step 5

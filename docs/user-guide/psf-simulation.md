@@ -68,10 +68,12 @@ beamformer problem.
 ## Reading the result
 
 ```python
-from esdiva.beamforming import das_volume, envelope_db
+from esdiva.beamforming import DAS, RF2IQ
+from esdiva.utilities import to_dB
 
-vol, gc = das_volume(psf[p][None], coords, [event], rx, grid_mm, c=1540)
-img = envelope_db(vol)
+iq, coords_iq = RF2IQ(psf[p][None], coords, fc)        # one point's channels to IQ
+vol, gc = DAS(iq, coords_iq, tx, rx, grid_mm, [event], c=1540)
+img = to_dB(np.abs(vol))
 ```
 
 Measure lateral and axial FWHM at −6 dB, and the sidelobe level over a window

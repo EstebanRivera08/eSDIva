@@ -47,7 +47,7 @@ Docs: https://estebanrivera08.github.io/eSDIva/user-guide/reception/
 import matplotlib.pyplot as plt
 import numpy as np
 
-from esdiva.beamforming import RF2IQ, das_volume, echo_center_frequency, kasai_velocity
+from esdiva.beamforming import DAS, RF2IQ, echo_center_frequency, kasai_velocity
 from esdiva.reception import Reception
 from esdiva.transducers import LinearArrayTransducer
 from esdiva.utilities import tone_burst
@@ -74,7 +74,6 @@ probe.compute_delays(angle_steering_deg=0.0)
 event = {
     "delays": np.asarray(probe.delays, np.float32).copy(),
     "apodization": np.ones(64, np.float32),
-    "angles_deg": 0.0,
 }
 
 # %% Two blocks of random scatterers: the left one moves up, the right one is still
@@ -106,23 +105,21 @@ sim = Reception(
 )
 rf, coords = sim.sequence_rf(positions, np.ones(2 * n, np.float32), [event] * K)
 
-# %% Beamform each shot (Learn 09), then demodulate along depth (Learn 06)
+# %% IQ of every channel (Learn 06), then one beamformed IQ image per shot (Learn 09)
+iq_channels, coords_iq = RF2IQ(rf, coords, FC_HZ)  # (K shots, 64, Nt).
 grid = {"x_extent": [-4, 4], "y_extent": [-0.05, 0.05], "z_extent": [16, 24],
-        "dx": 0.1, "dy": 0.1, "dz": 0.025}  # fmt: skip
-t0 = coords.get("t0_per_event", [coords["t0"]] * K)
-images = []
-for k in range(K):  # das_volume sums its events, so one call per shot keeps them apart.
-    shot = {"t0": t0[k], "dt": coords["dt"]}
-    image, axes = das_volume(rf[k : k + 1], shot, [event], probe, grid, c=C)
-    images.append(image[:, 0, :])
+        "dx": 0.1, "dy": 0.1, "dz": 0.05}  # fmt: skip
+# A frame axis (K, 1 event, 64, Nt): DAS returns one image per shot, not their sum.
+images, axes = DAS(iq_channels[:, None], coords_iq, probe, probe, grid, [event], c=C)
+iq = images[:, :, 0, :]  # The Doppler packet: K beamformed IQ images, (K, Nx, Nz).
 x, z = axes["x_mm"], axes["z_mm"]
-fs_depth = C / (2 * (z[1] - z[0]) * 1e-3)  # One depth step = a round trip of 2·dz/c.
-iq = RF2IQ(np.array(images), fs_depth, FC_HZ, t0=2 * z[0] * 1e-3 / C)  # (K, Nx, Nz).
 
 # %% Which frequency? Measure it on the beamformed image, not the probe's datasheet
-# The same lag-one trick along depth: the mean phase step between neighbouring depth
-# samples is 2π·(f − fc)/fs_depth on baseband IQ.
-f_echo = echo_center_frequency(iq, fs_depth, fc=FC_HZ)
+# DAS put the carrier phase back, so along depth the image turns like an RF echo:
+# one depth step dz is a round trip of 2·dz/c, i.e. a sampling rate c/(2·dz), and the
+# mean phase step between neighbouring depth samples gives the echo frequency.
+fs_depth = C / (2 * (z[1] - z[0]) * 1e-3)
+f_echo = echo_center_frequency(iq, fs_depth)
 print(f"Echo centre frequency: {f_echo / 1e6:.2f} MHz (probe: {FC_HZ / 1e6:.0f} MHz)")
 
 # %% Kasai: lag-one autocorrelation along slow time, then its angle

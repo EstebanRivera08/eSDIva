@@ -11,8 +11,13 @@ After that one transmit, every element has recorded the echoes of the whole medi
 (Learn 05). To know how bright a pixel r is, ask: *when would an echo from r reach element e?*
 
     t(r, e) = t_tx(r) + t_rx(r, e)
-    t_tx(r) = z / c                     (time for a 0° plane wave to reach depth z)
-    t_rx(r, e) = |r − r_e| / c          (time for the echo to travel back to element e)
+    t_tx(r) = min_k ( τ_k + |r − r_k| / c )   (time for the transmitted wave to reach r)
+    t_rx(r, e) = |r − r_e| / c                (time for the echo to travel back to e)
+
+Each element k fires a small spherical wave at its own delay τ_k; the transmitted wave
+reaches r with the first of them. For a 0° plane wave (all τ_k = 0) this is about z/c;
+the same rule gives the right time for steered and diverging waves too, from the delays
+alone (a focused wave also needs its focus: see `help(DAS)`).
 
 Read each channel at that time (interpolating between samples), weight it by a receive
 apodization and sum over the elements:
@@ -25,14 +30,22 @@ the channel data this is reading along the hyperbola of Learn 05. eSDIva's
 `coords["t0"]` is set so an echo peaks at its geometric round-trip time, so no extra
 pulse-lag correction is needed.
 
-The summed image is still an RF signal, now along depth. Demodulate it to IQ with
-`RF2IQ` (Learn 06): one depth step dz is a round trip of 2·dz/c, so the image is
-"sampled" at fs = c / (2·dz). Its magnitude is the B-mode envelope, its phase is what
-Doppler needs.
+**DAS on IQ, the standard pipeline.** We first demodulate every channel to IQ with
+`RF2IQ` (Learn 06), then beamform the IQ:
 
-`esdiva.beamforming.das_volume` does the same thing for every voxel of a 3-D grid, for
-plane, diverging or focused waves, with a depth-dependent receive aperture
-(F-number). Below we compute one pixel by hand and check `das_volume` gives the same.
+    RF channel data → RF2IQ (along time) → DAS → beamformed IQ image
+
+One thing changes. IQ has lost the carrier: shifting an RF trace by a delay τ also
+turns its carrier by 2π·fc·τ, but shifting IQ only moves the envelope. Each channel
+is read at a different τ, so without a correction the channels would add with
+scattered phases. DAS multiplies each reading by e^(+j 2π fc τ), the carrier phase at
+its read time, which is why it needs fc (it reads it from the IQ's `coords`). The
+image is then complex: its magnitude is the B-mode envelope, its phase is what Doppler
+needs (Learn 11).
+
+`esdiva.beamforming.DAS` does this for every pixel, for any transmit (it reads the
+delays you fired with), with a depth-dependent receive aperture (F-number). Below we
+compute one pixel by hand, on RF and on IQ, and check `DAS` gives the same.
 
 You will see: the channel data with the DAS delay curve of one pixel, and the image
 of three scatterers from a single plane wave.
@@ -44,7 +57,7 @@ Docs: https://estebanrivera08.github.io/eSDIva/user-guide/reception/
 import matplotlib.pyplot as plt
 import numpy as np
 
-from esdiva.beamforming import RF2IQ, das_volume
+from esdiva.beamforming import DAS, RF2IQ
 from esdiva.reception import Reception
 from esdiva.transducers import LinearArrayTransducer
 from esdiva.utilities import tone_burst
@@ -68,7 +81,6 @@ probe.compute_delays(angle_steering_deg=0.0)
 event = {
     "delays": np.asarray(probe.delays, np.float32).copy(),
     "apodization": np.ones(64, np.float32),
-    "angles_deg": 0.0,  # Tells das_volume the wavefront shape: a plane wave.
 }
 
 scatterers_mm = np.array([[0.0, 0.0, 20.0], [-4.0, 0.0, 15.0], [4.0, 0.0, 25.0]])
@@ -82,13 +94,23 @@ dt = coords["dt"]
 # %% One pixel by hand: on the middle scatterer
 pixel = scatterers_mm[0] * 1e-3  # m
 elements = np.asarray(probe.element_centers)  # (64, 3) m, RF channel order.
-t_tx = pixel[2] / C
+t_tx = np.min(np.linalg.norm(pixel - elements, axis=1)) / C  # All τ_k = 0: ≈ z/c.
 t_rx = np.linalg.norm(pixel - elements, axis=1) / C
 samples = (t_tx + t_rx - t0) / dt  # Fractional sample index on each channel.
 channel = np.arange(rf.shape[2])
 by_hand = sum(np.interp(samples[e], channel, rf[0, e]) for e in range(64))
 
-# %% Same pixel with das_volume (rect apodization, whole aperture, to match the sum)
+# %% The same pixel on IQ: read each channel, then restore the carrier phase
+iq, coords_iq = RF2IQ(rf, coords, FC_HZ)  # Every channel to IQ (Learn 06).
+tau = t_tx + t_rx  # Read time on each channel (s).
+readings = [
+    np.interp(samples[e], channel, iq[0, e].real)
+    + 1j * np.interp(samples[e], channel, iq[0, e].imag)
+    for e in range(64)
+]
+by_hand_iq = sum(readings * np.exp(2j * np.pi * FC_HZ * tau))  # e^(+j 2π fc τ).
+
+# %% Same pixel with DAS (rect apodization, whole aperture, to match the sums)
 grid = {
     "x_extent": [-0.1, 0.1],
     "y_extent": [-0.1, 0.1],
@@ -98,29 +120,26 @@ grid = {
     "dz": 0.1,
 }  # A tiny grid whose centre voxel is the pixel.
 kw = {"c": C, "fnum": 1e-3, "rx_apodization": "rect"}  # Tiny F#: every element.
-volume, axes = das_volume(rf, coords, [event], probe, grid, **kw)
-ix, iy, iz = (
-    np.argmin(np.abs(axes[k] - v)) for k, v in zip(["x_mm", "y_mm", "z_mm"], [0, 0, 20])
-)
-by_das = volume[ix, iy, iz]
-print(f"pixel by hand {by_hand:.4g}   das_volume {by_das:.4g}")
+ix, iy, iz = 1, 1, 1  # The centre voxel, (0, 0, 20) mm.
+by_das = DAS(rf, coords, probe, probe, grid, [event], **kw)[0][ix, iy, iz]
+by_das_iq = DAS(iq, coords_iq, probe, probe, grid, [event], **kw)[0][ix, iy, iz]
+print(f"RF pixel: by hand {by_hand:.4g}   DAS {by_das:.4g}")
+print(f"IQ pixel: by hand {by_hand_iq:.4g}   DAS {by_das_iq:.4g}")
 np.testing.assert_allclose(by_das, by_hand, rtol=1e-3)
+np.testing.assert_allclose(by_das_iq, by_hand_iq, rtol=1e-3)
 
-# %% Full image with das_volume (Hann apodization, F# = 1.5)
+# %% Full image with DAS on IQ (Hann apodization, F# = 1.5)
 grid = {
     "x_extent": [-8, 8],
     "y_extent": [-0.05, 0.05],
     "z_extent": [10, 30],
     "dx": 0.05,
     "dy": 0.1,
-    "dz": 0.025,
+    "dz": 0.05,
 }
 kw = {"c": C, "fnum": 1.5, "rx_apodization": "hann"}
-image, axes = das_volume(rf, coords, [event], probe, grid, **kw)  # RF along depth.
-z_m = axes["z_mm"] * 1e-3
-fs_depth = C / (2 * (z_m[1] - z_m[0]))  # One depth step = a round trip of 2·dz/c.
-iq = RF2IQ(image[:, 0, :], fs_depth, FC_HZ, t0=2 * z_m[0] / C)  # (Nx, Nz), Learn 06.
-envelope = np.abs(iq)
+image, axes = DAS(iq, coords_iq, probe, probe, grid, [event], **kw)  # Complex IQ image.
+envelope = np.abs(image[:, 0, :])  # (Nx, Nz): the B-mode envelope.
 bmode_db = 20 * np.log10(np.maximum(envelope / envelope.max(), 1e-3))
 
 # %% Plot: the delay curve on the channel data, and the image

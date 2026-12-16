@@ -65,16 +65,18 @@ functions of `esdiva.beamforming` turn it into colour and power Doppler (the ful
 walk-through is [Learn 11](../examples/learn/11_doppler_kasai.md)):
 
 ```
-beamformed RF images -> RF2IQ (along depth) -> svd_clutter_filter -> kasai_velocity
-                                            -> echo_center_frequency ↗
+RF channel data -> RF2IQ -> DAS (one image per shot) -> svd_clutter_filter -> kasai_velocity
+                                                     -> echo_center_frequency ↗
 ```
 
 ```python
-from esdiva.beamforming import RF2IQ, echo_center_frequency, kasai_velocity, svd_clutter_filter
+from esdiva.beamforming import DAS, RF2IQ, echo_center_frequency, kasai_velocity, svd_clutter_filter
 
+iq_ch, coords_iq = RF2IQ(rf, coords, fc)                  # (K shots, E, Nt), every channel
+images, axes = DAS(iq_ch[:, None], coords_iq, probe, probe, grid_mm, [event])  # (K, Nx, Ny, Nz)
+iq = images[:, :, 0, :]                                   # the packet, (K, Nx, Nz)
 fs_depth = c / (2 * dz_m)                                 # one depth step = 2·dz/c
-iq = RF2IQ(images, fs_depth, fc, t0=2 * z0_m / c)         # (K, Nx, Nz) baseband IQ
-f_echo = echo_center_frequency(iq, fs_depth, fc=fc)       # the beamformed echo's frequency
+f_echo = echo_center_frequency(iq, fs_depth)              # the beamformed echo's frequency
 blood = svd_clutter_filter(iq, n_tissue=1)                # tissue removed from the K images
 v_z = kasai_velocity(blood, prf, f_echo, c=c)             # colour Doppler, + = deeper
 power = (abs(blood) ** 2).mean(axis=0)                    # power Doppler
@@ -84,8 +86,9 @@ power = (abs(blood) ** 2).mean(axis=0)                    # power Doppler
   moving scatterers (Demené et al. 2015). With still tissue, one component is enough.
 - Use the measured `f_echo`, not the probe's nominal frequency: it is lower after
   pulse-echo filtering and delay-and-sum, and every velocity scales as 1/f.
-- `RF2IQ` along depth needs `c/(2·dz) > 3·fc` (it warns otherwise): choose a fine
-  enough depth step.
+- `DAS` puts the carrier phase back, so the beamformed IQ turns along depth like an
+  RF echo: `echo_center_frequency` reads it with `fc=0`, and the depth step must keep
+  `c/(2·dz)` above twice the echo frequency.
 - Velocities alias beyond `v_max = c·prf/(4·f_echo)`.
 
 ## Worked example
