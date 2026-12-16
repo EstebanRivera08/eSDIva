@@ -42,6 +42,10 @@ All notable changes to eSDIva are documented here.
   own length, ignoring the other direction, was not physical); `element=` puts a lens
   cap on every crossing instead. `no_sub_x`/`no_sub_y` now count patches per crossing
   (default 1).
+- **`DAS` on a Doppler packet computes the delays once** — a frame axis no longer
+  re-runs the whole beamformer per frame: every frame is read with the same paths
+  and weights (32 frames, 128 elements, 120k pixels: 8.8× faster on RF, 3.6× on IQ;
+  images identical).
 - **`DAS` element model** — a bar (at least twice as long as wide) is measured from
   its nearest point at every depth (the L²/λ near-field switch is gone: beyond it the
   two differ by less than λ/8); a compact element from its centre; a lensed one from

@@ -678,9 +678,6 @@ class TransducerBase(ABC):
         Multi-element subclasses (linear, matrix) override this method with
         window-based aperture selection.
 
-        For mono-element transducers, patch-wise apodization can still be
-        set directly via ``set_apodization()``.
-
         Parameters
         ----------
         focus_mm : array-like, optional
@@ -702,8 +699,7 @@ class TransducerBase(ABC):
         if self.n_elements == 1:
             warnings.warn(
                 f"{self.name} is a mono-element transducer. "
-                "compute_apodization() returns uniform weights. "
-                "Use set_apodization() for custom patch-wise weighting.",
+                "compute_apodization() returns uniform weights.",
                 UserWarning,
                 stacklevel=2,
             )

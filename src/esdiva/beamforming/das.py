@@ -188,16 +188,21 @@ def _das_kernel(is_iq: bool, planar: bool, use_hann: bool, use_cf: bool):
     The options are fixed at compile time rather than tested in the loop: a branch
     in the inner loop, even one never taken, made the kernel 3-5x slower (measured
     on a 1024-element matrix), so each combination gets its own lean kernel.
+
+    Frames (the shots of a Doppler packet) share the probe and the pixels, so the
+    geometry (aperture test, element path, apodization weight) is computed once per
+    pixel, event and element, then every frame is read with it. Frames are the last
+    data axis, so those reads sit side by side in memory.
     """
 
     def kernel(
-        data_re,  # (Nev, Erx, Nt) float32, RF or the real part of IQ
-        data_im,  # (Nev, Erx, Nt) float32, imaginary part of IQ (unused for RF)
-        rot_c,  # (Nev, Nt) cos of the carrier phase 2π·fc·t at each sample time
-        rot_s,  # (Nev, Nt) sin of the same
+        data_re,  # (Nev, Erx, Nt, F) float32, RF or the real part of IQ
+        data_im,  # (Nev, Erx, Nt, F) float32, imaginary part of IQ (unused for RF)
+        rot_c,  # (Nev, Nt, F) cos of the carrier phase 2π·fc·t at each sample time
+        rot_s,  # (Nev, Nt, F) sin of the same
         lut_c,  # (M,) cos of the carrier phase over a fraction f of one sample
         lut_s,  # (M,) sin of the same
-        t0_ev,  # (Nev,) time of the first sample of each event (s)
+        t0_ev,  # (Nev, F) time of the first sample of each event of each frame (s)
         dt,  # sample period (s)
         t_tx,  # (Nev, Npix) transmit arrival time at each pixel (s)
         rx_x,  # (Erx,) receive element x (m)
@@ -219,16 +224,15 @@ def _das_kernel(is_iq: bool, planar: bool, use_hann: bool, use_cf: bool):
         inv_two_fnum,  # 1/(2·F#): aperture half-width per unit range along the normal
         t_off,  # extra time offset (s)
     ):
-        n_ev, n_rx, nt = data_re.shape
+        n_ev, n_rx, nt, n_fr = data_re.shape
         n_lut = lut_c.size - 1
-        out_re = np.zeros(px.size, dtype=np.float32)
-        out_im = np.zeros(px.size, dtype=np.float32)
+        # float64 sums, one per pixel and frame (cast to float32 by the caller).
+        acc_re = np.zeros((px.size, n_fr))
+        acc_im = np.zeros((px.size, n_fr))
+        sum_sq = np.zeros((px.size if use_cf else 1, n_fr))
+        n_used = np.zeros((px.size if use_cf else 1, n_fr), dtype=np.int64)
         for p in prange(px.size):  # ty: ignore[not-iterable]
             x, y, z = px[p], py[p], pz[p]
-            acc_re = 0.0
-            acc_im = 0.0
-            sum_sq = 0.0
-            n_used = 0
             for e in range(n_ev):
                 for r in range(n_rx):
                     # Receive aperture: an element hears the pixel only inside its
@@ -255,45 +259,57 @@ def _das_kernel(is_iq: bool, planar: bool, use_hann: bool, use_cf: bool):
                         dx, dy, dz, rx_bx[r], rx_by[r], rx_bz[r], rx_half[r],
                         rx_nx[r], rx_ny[r], rx_nz[r], rx_off[r], rx_rc[r],
                     )  # fmt: skip
-                    s = (t_tx[e, p] + path / c + t_off - t0_ev[e]) / dt
-                    i0 = int(np.floor(s))
-                    if i0 < 0 or i0 >= nt - 1:
-                        continue
-                    f = s - i0
-                    v_re = data_re[e, r, i0] * (1.0 - f) + data_re[e, r, i0 + 1] * f
-                    v_im = 0.0
-                    if is_iq:
-                        v_im = data_im[e, r, i0] * (1.0 - f) + data_im[e, r, i0 + 1] * f
-                        # RF2IQ removed the carrier e^(j·2π·fc·t) at the absolute time
-                        # t; put back its phase at the read time t0 + (i0 + f)·dt, as
-                        # (phase at sample i0) x (phase over the fraction f).
-                        k = int(f * n_lut + 0.5)
-                        cos_p = rot_c[e, i0] * lut_c[k] - rot_s[e, i0] * lut_s[k]
-                        sin_p = rot_s[e, i0] * lut_c[k] + rot_c[e, i0] * lut_s[k]
-                        v_re, v_im = (
-                            v_re * cos_p - v_im * sin_p,
-                            v_re * sin_p + v_im * cos_p,
-                        )
+                    w = 1.0
                     if use_hann:
                         w = 0.5 + 0.5 * np.cos(
                             np.pi * np.sqrt(max(lat2, 0.0)) / half_ap
                         )
+                    s_abs = (t_tx[e, p] + path / c + t_off) / dt  # read time, samples
+                    for fr in range(n_fr):
+                        s = s_abs - t0_ev[e, fr] / dt
+                        i0 = int(np.floor(s))
+                        if i0 < 0 or i0 >= nt - 1:
+                            continue
+                        f = s - i0
+                        v_re = (
+                            data_re[e, r, i0, fr] * (1.0 - f)
+                            + data_re[e, r, i0 + 1, fr] * f
+                        )
+                        v_im = 0.0
+                        if is_iq:
+                            v_im = (
+                                data_im[e, r, i0, fr] * (1.0 - f)
+                                + data_im[e, r, i0 + 1, fr] * f
+                            )
+                            # RF2IQ removed the carrier e^(j·2π·fc·t) at the absolute
+                            # time t; put back its phase at the read time
+                            # t0 + (i0 + f)·dt, as (phase at sample i0) x (phase over
+                            # the fraction f).
+                            k = int(f * n_lut + 0.5)
+                            rc, rs = rot_c[e, i0, fr], rot_s[e, i0, fr]
+                            cos_p = rc * lut_c[k] - rs * lut_s[k]
+                            sin_p = rs * lut_c[k] + rc * lut_s[k]
+                            v_re, v_im = (
+                                v_re * cos_p - v_im * sin_p,
+                                v_re * sin_p + v_im * cos_p,
+                            )
                         v_re *= w
                         v_im *= w
-                    acc_re += v_re
-                    acc_im += v_im
-                    if use_cf:
-                        sum_sq += v_re * v_re + v_im * v_im
-                        n_used += 1
-            if use_cf and n_used > 0 and sum_sq > 0.0:
+                        acc_re[p, fr] += v_re
+                        acc_im[p, fr] += v_im
+                        if use_cf:
+                            sum_sq[p, fr] += v_re * v_re + v_im * v_im
+                            n_used[p, fr] += 1
+            if use_cf:
                 # Coherence factor |Σs|²/(N·Σ|s|²) in [0, 1]: 1 when every channel
                 # saw the same in-phase echo (a true reflector), near 0 for clutter.
-                cf = (acc_re * acc_re + acc_im * acc_im) / (n_used * sum_sq)
-                acc_re *= cf
-                acc_im *= cf
-            out_re[p] = acc_re
-            out_im[p] = acc_im
-        return out_re, out_im
+                for fr in range(n_fr):
+                    if n_used[p, fr] > 0 and sum_sq[p, fr] > 0.0:
+                        a2 = acc_re[p, fr] ** 2 + acc_im[p, fr] ** 2
+                        cf = a2 / (n_used[p, fr] * sum_sq[p, fr])
+                        acc_re[p, fr] *= cf
+                        acc_im[p, fr] *= cf
+        return acc_re, acc_im
 
     # Each variant needs its own name: Numba's disk cache is keyed by it, and variants
     # sharing one name would load each other's compiled code.
@@ -444,8 +460,9 @@ def DAS(
     data : numpy.ndarray
         Channel data `(events, channels, time)`, RF (real) or IQ (complex), as
         returned by `Reception.sequence_rf` or `RF2IQ`. A leading frame axis
-        `(frames, events, channels, time)` beamforms each frame separately (a
-        Doppler packet: one image per shot); `coords["t0_per_event"]` may then hold
+        `(frames, events, channels, time)` gives one image per frame (a Doppler
+        packet: one image per shot); the delays are computed once and every frame
+        is read with them. `coords["t0_per_event"]` may then hold
         one value per event of every frame, frame after frame (as `sequence_rf`
         returns for a packet fired as one sequence).
     coords : dict
@@ -509,28 +526,15 @@ def DAS(
     if events is None:
         events = [{"delays": tx.delays, "apodization": tx.apodization}]
     data = np.asarray(data)
-    if data.ndim == 4:
-        kw = {
-            "c": c,
-            "fnum": fnum,
-            "rx_apodization": rx_apodization,
-            "coherence_weight": coherence_weight,
-            "t_offset_s": t_offset_s,
-        }
-        n_f, n_ev = data.shape[0], data.shape[1]
-        t0s = coords.get("t0_per_event")
-        frames = []
-        for f in range(n_f):
-            coords_f = coords
-            if t0s is not None and len(t0s) == n_f * n_ev:  # One t0 per shot.
-                coords_f = dict(coords, t0_per_event=t0s[f * n_ev : (f + 1) * n_ev])
-            frames.append(DAS(data[f], coords_f, tx, rx, pixels_mm, events, **kw))
-        return np.stack([image for image, _ in frames]), frames[0][1]
-    if data.ndim != 3:
+    has_frames = data.ndim == 4
+    if data.ndim == 3:
+        data = data[None]
+    if data.ndim != 4:
         raise ValueError(f"data must be (events, channels, time), got {data.shape}.")
+    n_fr = data.shape[0]
     n_ev = len(events)
-    if data.shape[0] != n_ev:
-        raise ValueError(f"data has {data.shape[0]} events but {n_ev} events dicts.")
+    if data.shape[1] != n_ev:
+        raise ValueError(f"data has {data.shape[1]} events but {n_ev} events dicts.")
     is_iq = np.iscomplexobj(data)
     if is_iq and "f_demod" not in coords:
         raise ValueError('IQ data needs coords["f_demod"], set by RF2IQ.')
@@ -538,8 +542,8 @@ def DAS(
     rx_el = np.asarray(rx.element_centers, dtype=np.float64)  # (E_rx, 3) m, listening
     tx_model = _element_model(tx, len(el))
     rx_model = _element_model(rx, len(rx_el))
-    if data.shape[1] != len(rx_el):
-        raise ValueError(f"data has {data.shape[1]} channels but rx has {len(rx_el)}.")
+    if data.shape[2] != len(rx_el):
+        raise ValueError(f"data has {data.shape[2]} channels but rx has {len(rx_el)}.")
 
     tx_pos, tx_bar, tx_tau, tx_start = [], [], [], [0]
     use_vs = np.zeros(n_ev, dtype=np.bool_)
@@ -586,10 +590,14 @@ def DAS(
     tx_pos = np.concatenate(tx_pos)
     tx_bar = np.concatenate(tx_bar)
 
-    if "t0_per_event" in coords:
-        t0_ev = np.asarray(coords["t0_per_event"], dtype=np.float64)
+    # Time of the first sample, (events, frames): one value for all, one per event,
+    # or one per event of every frame, frame after frame (a packet fired as one
+    # sequence).
+    t0 = np.asarray(coords.get("t0_per_event", coords.get("t0")), dtype=np.float64)
+    if t0.size == n_fr * n_ev:
+        t0_ev = np.ascontiguousarray(t0.reshape(n_fr, n_ev).T)
     else:
-        t0_ev = np.full(n_ev, float(coords["t0"]))
+        t0_ev = np.ascontiguousarray(np.broadcast_to(t0.reshape(-1, 1), (n_ev, n_fr)))
     normals = rx_model[:, 4:7]
     planar = bool(np.allclose(normals, [0.0, 0.0, 1.0], atol=1e-6))
     points, shape, axes = _pixels_m(pixels_mm)
@@ -610,12 +618,15 @@ def DAS(
         float(c),
     )
     dt = float(coords["dt"])
+    # Frames last: (events, channels, time, frames).
+    data = data.transpose(1, 2, 3, 0)
     data_re = np.ascontiguousarray(data.real, dtype=np.float32)
     data_im = np.ascontiguousarray(data.imag, dtype=np.float32) if is_iq else data_re
     # Carrier phase tables for IQ: at every sample time, and over a fraction of a
     # sample (2049 steps: at most 1.5 mrad of phase error for fs >= 2·fc).
     wc = 2 * np.pi * float(coords.get("f_demod", 0.0))
-    phase = wc * (t0_ev[:, None] + np.arange(data.shape[-1])[None] * dt)
+    n_t = data.shape[2] if is_iq else 1  # RF never reads the tables.
+    phase = wc * (t0_ev[:, None, :] + (np.arange(n_t) * dt)[None, :, None])
     fraction = wc * dt * np.linspace(0.0, 1.0, 2049)
     kernel = _das_kernel(
         is_iq, planar, rx_apodization == "hann", bool(coherence_weight)
@@ -640,7 +651,9 @@ def DAS(
         float(t_offset_s),
     )
     image = (out_re + 1j * out_im).astype(np.complex64) if is_iq else out_re
-    return image.reshape(shape), axes
+    image = image if is_iq else image.astype(np.float32)
+    image = image.T.reshape((n_fr, *shape))  # (frames, pixels) back to the grid
+    return (image if has_frames else image[0]), axes
 
 
 def envelope_db(
