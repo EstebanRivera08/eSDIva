@@ -573,20 +573,19 @@ def DAS(
             use_vs[i] = True
             vs[i] = np.asarray(ev["virtual_source_mm"], dtype=np.float64) * 1e-3
             vs_line[i] = tx_model[active][0, :4]
-            d = (
-                np.array(
-                    [
-                        _element_path(*(vs[i] - r), *m)
-                        for r, m in zip(el[active], tx_model[active])
-                    ]
-                )
-                / c
-            )
+            # Each firing element's wave starts from its lens center at its lens
+            # delay (rc/c; the centre at 0 for a flat element). Distance d from
+            # there to the source (rc = 0: geometry only).
+            model = tx_model[active]
+            d = np.array([_element_path(*(vs[i] - r), *m[:8], 0.0)
+                          for r, m in zip(el[active], model)])  # fmt: skip
+            start = tau + model[:, 8] / c
             # Time the wave passes the source, fitted to the delays: a focused wave
-            # (source in front of the array) leaves each element d before reaching
-            # it; a diverging one (source behind) reaches each element d after.
+            # (source in front of the array) reaches it d/c after leaving each
+            # element; a diverging one (source behind) passed it d/c before.
             in_front = (vs[i] - el[active].mean(axis=0)) @ axis > 0
-            t_ref[i] = (tau + d).mean() if in_front else (tau - d).mean()
+            sign = 1.0 if in_front else -1.0
+            t_ref[i] = (start + sign * d / c).mean()
         tx_start.append(tx_start[-1] + int(active.sum()))
     tx_pos = np.concatenate(tx_pos)
     tx_bar = np.concatenate(tx_bar)

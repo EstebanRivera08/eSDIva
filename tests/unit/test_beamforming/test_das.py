@@ -310,3 +310,31 @@ def test_event_with_wrong_number_of_delays():
     rf = np.zeros((1, 64, 100), dtype=np.float32)
     with pytest.raises(ValueError, match="one value per tx element"):
         DAS(rf, {"t0": 0.0, "dt": 1 / FS}, arr, arr, GRID, [{"delays": np.zeros(32)}])
+
+
+def test_virtual_source_event_of_a_lensed_element():
+    """A diverging lens cap fired alone: giving DAS its phase centre as the event's
+    virtual source must image the point where the element model alone does (the lens
+    delay enters the fitted source time with its sign)."""
+    from esdiva.reception import Reception
+    from esdiva.transducers import RadialProfileTransducer
+
+    cap = RadialProfileTransducer(
+        diameter_mm=3.82,
+        surface_sag_mm=lambda r: np.sqrt(3.2**2 - np.asarray(r) ** 2) - 3.2,
+        no_sub_diameter=30, frequency_Hz=1e6,
+    )  # fmt: skip
+    burst = (np.sin(2e6 * np.pi * np.arange(0, 2e-6, 2e-8)) * np.hanning(100)).astype(
+        np.float32
+    )
+    cap.impulse_response = burst
+    rx = cap.copy()
+    sim = Reception(cap, rx, fs=50e6, c=C, excitation=burst, verbose=False)
+    rf, coords = sim.sequence_rf(np.array([[0.0, 0.0, 20.0]]), [1.0], [{}])
+    iq, coords_iq = RF2IQ(rf, coords, 1e6)
+    line = np.stack([np.zeros(301), np.zeros(301), np.linspace(18, 22, 301)], -1)
+    source = {"virtual_source_mm": cap.element_lens_centers[0] * 1e3}
+    plain = np.abs(DAS(iq, coords_iq, cap, rx, line, [{}], c=C)[0])
+    sourced = np.abs(DAS(iq, coords_iq, cap, rx, line, [source], c=C)[0])
+    assert abs(line[np.argmax(plain), 2] - 20.0) < 0.15
+    assert abs(line[np.argmax(sourced), 2] - line[np.argmax(plain), 2]) < 0.03
