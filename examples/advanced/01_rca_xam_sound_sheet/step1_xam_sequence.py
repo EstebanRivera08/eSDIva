@@ -53,8 +53,6 @@ rca = RowColumnAddressedTransducer(
     n_elements=64,
     element_width_mm=0.09,
     kerf_mm=0.01,  # pitch 0.1 mm ≈ lambda (0.099 mm)
-    no_sub_x=1,
-    no_sub_y=32,  # 6.4 mm bars cut into 0.2 mm patches (far field from ~1 mm)
     frequency_Hz=FC,
 )
 cols = rca.columns

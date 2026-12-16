@@ -90,19 +90,29 @@ def DAS_focused_scanline(
 
 
 @njit(inline="always", fastmath=True, cache=True)
-def _dist2_to_element(dx, dy, dz, bx, by, bz, half, near2):
-    """Squared path length between an element and a point offset (dx, dy, dz) from its centre.
-
-    A long, flat element hears a point in its near field first from the element
-    point nearest to it (stationary phase): the segment centre ± half·b along its
-    long axis b. Beyond its near-field distance (`near2` = (L²/λ)², 0 for a small
-    or lensed element) it acts as a point at its centre.
-    """
-    d2 = dx * dx + dy * dy + dz * dz
+def _seg2(dx, dy, dz, bx, by, bz, half):
+    """Squared distance from a segment (centre ± half·b) to a point offset (dx, dy, dz)
+    from its centre; a point when half = 0."""
     along = dx * bx + dy * by + dz * bz
     beyond = max(abs(along) - half, 0.0)
-    seg2 = d2 - along * along + beyond * beyond
-    return seg2 if seg2 < near2 else d2
+    return max(dx * dx + dy * dy + dz * dz - along * along + beyond * beyond, 0.0)
+
+
+@njit(inline="always", fastmath=True, cache=True)
+def _element_path(dx, dy, dz, bx, by, bz, half, nx, ny, nz, off, rc):
+    """Path (m) of an element's wave to a point offset (dx, dy, dz) from its centre.
+
+    The echo peaks at the face point whose normal looks at the point (stationary
+    phase). A flat element: its centre, or for a long one (a bar) its nearest
+    point. A lensed element: its virtual source, `off` along the normal n, with
+    signed wavefront radius `rc`: path = d + rc, or rc − d before a converging
+    lens's focus (d: distance to the source).
+    """
+    dx, dy, dz = dx - off * nx, dy - off * ny, dz - off * nz
+    d = np.sqrt(_seg2(dx, dy, dz, bx, by, bz, half))
+    if rc > 0.0 and dx * nx + dy * ny + dz * nz < 0.0:
+        return rc - d
+    return d + rc
 
 
 @njit(parallel=True, fastmath=True, cache=True)
@@ -118,13 +128,17 @@ def _transmit_times(
     tx_by,  # (Σ active,) bar long axis y
     tx_bz,  # (Σ active,) bar long axis z
     tx_half,  # (Σ active,) half bar length (m; 0 for a point element)
-    tx_near2,  # (Σ active,) squared near-field distance of the bar (m², 0 for a point)
+    tx_nx,  # (Σ active,) element normal x (unit, into the medium)
+    tx_ny,  # (Σ active,) element normal y
+    tx_nz,  # (Σ active,) element normal z
+    tx_off,  # (Σ active,) virtual source offset along the normal (m; 0 if flat)
+    tx_rc,  # (Σ active,) signed wavefront radius (m; 0 if flat)
     tx_tau,  # (Σ active,) firing time of each element in the data's time frame (s)
     use_vs,  # (Nev,) True: virtual-source model (event gave "virtual_source_mm")
     vs_x,  # (Nev,) virtual source x (m)
     vs_y,  # (Nev,) virtual source y (m)
     vs_z,  # (Nev,) virtual source z (m)
-    vs_line,  # (Nev, 5) long axis, half length, near2 of the firing elements (zeros: point)
+    vs_line,  # (Nev, 4) long axis and half length of the firing elements (zeros: point)
     ax_x,  # (Nev,) beam axis x of the transmitting array (unit, its own +z)
     ax_y,  # (Nev,) beam axis y
     ax_z,  # (Nev,) beam axis z
@@ -145,9 +159,9 @@ def _transmit_times(
                 # on a point: the same element model measures the distance to it.
                 rx_, ry_, rz_ = x - vs_x[e], y - vs_y[e], z - vs_z[e]
                 d_vs = np.sqrt(
-                    _dist2_to_element(
+                    _seg2(
                         rx_, ry_, rz_, vs_line[e, 0], vs_line[e, 1], vs_line[e, 2],
-                        vs_line[e, 3], vs_line[e, 4],
+                        vs_line[e, 3],
                     )
                 )  # fmt: skip
                 before = rx_ * ax_x[e] + ry_ * ax_y[e] + rz_ * ax_z[e] < 0.0
@@ -157,11 +171,12 @@ def _transmit_times(
                 # wave reaches the pixel with the earliest one.
                 best = 1e30
                 for k in range(tx_start[e], tx_start[e + 1]):
-                    d_k = _dist2_to_element(
+                    path = _element_path(
                         x - tx_x[k], y - tx_y[k], z - tx_z[k],
-                        tx_bx[k], tx_by[k], tx_bz[k], tx_half[k], tx_near2[k],
+                        tx_bx[k], tx_by[k], tx_bz[k], tx_half[k],
+                        tx_nx[k], tx_ny[k], tx_nz[k], tx_off[k], tx_rc[k],
                     )  # fmt: skip
-                    best = min(best, tx_tau[k] + np.sqrt(d_k) / c)
+                    best = min(best, tx_tau[k] + path / c)
                 t_tx[e, p] = best
     return t_tx
 
@@ -192,10 +207,11 @@ def _das_kernel(is_iq: bool, planar: bool, use_hann: bool, use_cf: bool):
         rx_by,  # (Erx,) bar long axis y
         rx_bz,  # (Erx,) bar long axis z
         rx_half,  # (Erx,) half bar length (m; 0 for a point element)
-        rx_near2,  # (Erx,) squared near-field distance of the bar (m², 0 for a point)
         rx_nx,  # (Erx,) receive element normal x (unit, into the medium)
         rx_ny,  # (Erx,) receive element normal y
         rx_nz,  # (Erx,) receive element normal z
+        rx_off,  # (Erx,) virtual source offset along the normal (m; 0 if flat)
+        rx_rc,  # (Erx,) signed wavefront radius (m; 0 if flat)
         px,  # (Npix,) pixel x (m)
         py,  # (Npix,) pixel y (m)
         pz,  # (Npix,) pixel z (m)
@@ -223,16 +239,7 @@ def _das_kernel(is_iq: bool, planar: bool, use_hann: bool, use_cf: bool):
                     dx = x - rx_x[r]
                     dy = y - rx_y[r]
                     dz = z - rx_z[r]
-                    dist2 = _dist2_to_element(
-                        dx,
-                        dy,
-                        dz,
-                        rx_bx[r],
-                        rx_by[r],
-                        rx_bz[r],
-                        rx_half[r],
-                        rx_near2[r],
-                    )
+                    dist2 = _seg2(dx, dy, dz, rx_bx[r], rx_by[r], rx_bz[r], rx_half[r])
                     if planar:
                         lat2 = dist2 - dz * dz
                         half_ap = dz * inv_two_fnum
@@ -244,7 +251,11 @@ def _das_kernel(is_iq: bool, planar: bool, use_hann: bool, use_cf: bool):
                         lat2 = dist2 - along * along
                         if along <= 0.0 or lat2 > half_ap * half_ap:
                             continue
-                    s = (t_tx[e, p] + np.sqrt(dist2) / c + t_off - t0_ev[e]) / dt
+                    path = _element_path(
+                        dx, dy, dz, rx_bx[r], rx_by[r], rx_bz[r], rx_half[r],
+                        rx_nx[r], rx_ny[r], rx_nz[r], rx_off[r], rx_rc[r],
+                    )  # fmt: skip
+                    s = (t_tx[e, p] + path / c + t_off - t0_ev[e]) / dt
                     i0 = int(np.floor(s))
                     if i0 < 0 or i0 >= nt - 1:
                         continue
@@ -292,25 +303,33 @@ def _das_kernel(is_iq: bool, planar: bool, use_hann: bool, use_cf: bool):
     return njit(parallel=True, fastmath=True, cache=True)(kernel)
 
 
-def _element_lines(probe, n: int, c: float) -> npt.NDArray:
-    """Each element's long axis, half length and squared near-field distance, (n, 5).
+def _element_model(probe, n: int) -> npt.NDArray:
+    """Each element's shape and lens, (n, 9): long axis (3), half length, normal (3),
+    virtual-source offset along the normal and signed wavefront radius (m).
 
-    Read from the patch geometry, the same for every array: the long axis is the
-    main direction of the element's patch corners. An element is a point (zeros)
-    when its long side is curved by a lens, or when the probe has no patches.
+    Read from the patch geometry, the same for every array. An element at least
+    twice as long as it is wide is a bar (half length > 0), anything more compact a
+    point. A lensed element radiates from its virtual source; an element curved by
+    an elevation lens without one is kept as a point at its centre.
     """
-    lines = np.zeros((n, 5))
-    if not hasattr(probe, "sub_quad_verts") or getattr(probe, "elevation_lens_sag", 0):
-        return lines
-    wavelength = c / float(probe.fc)
+    model = np.zeros((n, 9))
+    model[:, 4:7] = getattr(probe, "element_normals", [0.0, 0.0, 1.0])
+    if not hasattr(probe, "sub_quad_verts"):  # Bare positions: flat point elements.
+        return model
+    to_source = probe.element_virtual_sources - probe.element_centers
+    model[:, 7] = np.einsum("ij,ij->i", to_source, model[:, 4:7])
+    model[:, 8] = probe.element_virtual_radii
+    if getattr(probe, "elevation_lens_sag", 0) and not model[:, 8].any():
+        return model
     verts = np.asarray(probe.sub_quad_verts, dtype=np.float64)  # (patches, 4, 3)
     idx = np.asarray(probe.sub_el_idx)
     for e, centre in enumerate(np.asarray(probe.element_centers, dtype=np.float64)):
         corners = verts[idx == e].reshape(-1, 3) - centre
-        axis = np.linalg.svd(corners, full_matrices=False)[2][0]
-        half = np.abs(corners @ axis).max()
-        lines[e] = [*axis, half, ((2 * half) ** 2 / wavelength) ** 2]
-    return lines
+        axes = np.linalg.svd(corners, full_matrices=False)[2]
+        half_long, half_short = np.abs(corners @ axes[:2].T).max(axis=0)
+        if half_long >= 2 * half_short:
+            model[e, :4] = [*axes[0], half_long]
+    return model
 
 
 def _pixels_m(pixels_mm) -> tuple[npt.NDArray, tuple[int, ...], dict]:
@@ -399,14 +418,19 @@ def DAS(
     usual |x − x_e| ≤ z/(2·F#); on a convex (or any curved or moved) array each
     element uses its own normal (`rx.element_normals`).
 
-    **Element size.** A small element (about a wavelength) sends and hears from
-    its centre. A long, flat one (the elevation of a linear array, the bars of a
-    row-column array) hears a point inside its near field, closer than L²/λ, first
-    from the element point nearest to it, as in Field II-based RCA beamforming;
-    paths are measured to that point. In the imaging plane of a linear or convex
-    array (y = 0) both give the same path. An element curved by an elevation lens
-    is kept as a point. All of it is read from the probe's patch geometry, so a
-    `RowColumnAddressedTransducer`'s `.columns` and `.rows` need nothing special.
+    **Element shape.** An echo peaks where the element face looks straight at the
+    pixel (stationary phase). A compact flat element hears from its centre. One at
+    least twice as long as wide (the elevation of a linear array, a column of a
+    row-column array) hears from its point nearest the pixel; in the imaging plane
+    of a linear or convex array (y = 0) both give the same path. A lensed element
+    radiates from its virtual source (`element_virtual_sources`, the centre of
+    curvature), path |r − r_vs| + R with R its signed wavefront radius
+    (`element_virtual_radii`), or R − |r − r_vs| before a converging lens's focus.
+    Measured on one diverging cap seen off axis within its angular span: within
+    0.07 mm of the simulated echo, against up to 0.7 mm from the face centre. An
+    element with an elevation lens but no virtual source is kept as a point. All
+    of it is read from the probe, so a `RowColumnAddressedTransducer`'s `.columns`
+    and `.rows` need nothing special.
 
     **Pixels.** A regular grid dict, or any array of points: a polar (sector) grid
     for a convex or phased array, a line, a single point.
@@ -512,15 +536,15 @@ def DAS(
         raise ValueError('IQ data needs coords["f_demod"], set by RF2IQ.')
     el = np.asarray(tx.element_centers, dtype=np.float64)  # (E_tx, 3) m, firing
     rx_el = np.asarray(rx.element_centers, dtype=np.float64)  # (E_rx, 3) m, listening
-    tx_lines = _element_lines(tx, len(el), c)
-    rx_lines = _element_lines(rx, len(rx_el), c)
+    tx_model = _element_model(tx, len(el))
+    rx_model = _element_model(rx, len(rx_el))
     if data.shape[1] != len(rx_el):
         raise ValueError(f"data has {data.shape[1]} channels but rx has {len(rx_el)}.")
 
     tx_pos, tx_bar, tx_tau, tx_start = [], [], [], [0]
     use_vs = np.zeros(n_ev, dtype=np.bool_)
     vs = np.zeros((n_ev, 3))
-    vs_line = np.zeros((n_ev, 5))
+    vs_line = np.zeros((n_ev, 4))
     t_ref = np.zeros(n_ev)
     # The transmitting array's beam axis (its own +z) in world coordinates.
     axis = getattr(tx, "_pose_R", np.eye(3))[:, 2]
@@ -539,24 +563,20 @@ def DAS(
         tau = (delays - delays.max())[active]
         tx_tau.append(tau)
         tx_pos.append(el[active])
-        tx_bar.append(tx_lines[active])
+        tx_bar.append(tx_model[active])
         if "virtual_source_mm" in ev:
             use_vs[i] = True
             vs[i] = np.asarray(ev["virtual_source_mm"], dtype=np.float64) * 1e-3
-            vs_line[i] = tx_lines[active][0]
-            b, half, near2 = (
-                tx_lines[active][:, :3],
-                tx_lines[active][:, 3],
-                tx_lines[active][:, 4],
+            vs_line[i] = tx_model[active][0, :4]
+            d = (
+                np.array(
+                    [
+                        _element_path(*(vs[i] - r), *m)
+                        for r, m in zip(el[active], tx_model[active])
+                    ]
+                )
+                / c
             )
-            off = vs[i] - el[active]
-            along = np.sum(off * b, axis=1)
-            seg2 = (
-                np.sum(off**2, axis=1)
-                - along**2
-                + np.maximum(np.abs(along) - half, 0) ** 2
-            )
-            d = np.sqrt(np.where(seg2 < near2, seg2, np.sum(off**2, axis=1))) / c
             # Time the wave passes the source, fitted to the delays: a focused wave
             # (source in front of the array) leaves each element d before reaching
             # it; a diverging one (source behind) reaches each element d after.
@@ -570,10 +590,7 @@ def DAS(
         t0_ev = np.asarray(coords["t0_per_event"], dtype=np.float64)
     else:
         t0_ev = np.full(n_ev, float(coords["t0"]))
-    if hasattr(rx, "element_normals"):
-        normals = np.asarray(rx.element_normals, dtype=np.float64)
-    else:  # A bare positions object: a flat array facing +z.
-        normals = np.tile([0.0, 0.0, 1.0], (len(rx_el), 1))
+    normals = rx_model[:, 4:7]
     planar = bool(np.allclose(normals, [0.0, 0.0, 1.0], atol=1e-6))
     points, shape, axes = _pixels_m(pixels_mm)
     px, py, pz = (np.ascontiguousarray(points[:, k]) for k in range(3))
@@ -583,7 +600,7 @@ def DAS(
         pz,
         np.asarray(tx_start, dtype=np.int64),
         *(np.ascontiguousarray(tx_pos[:, k]) for k in range(3)),
-        *(np.ascontiguousarray(tx_bar[:, k]) for k in range(5)),
+        *(np.ascontiguousarray(tx_bar[:, k]) for k in range(9)),
         np.concatenate(tx_tau),
         use_vs,
         *(np.ascontiguousarray(vs[:, k]) for k in range(3)),
@@ -614,8 +631,7 @@ def DAS(
         dt,
         t_tx,
         *(np.ascontiguousarray(rx_el[:, k]) for k in range(3)),
-        *(np.ascontiguousarray(rx_lines[:, k]) for k in range(5)),
-        *(np.ascontiguousarray(normals[:, k]) for k in range(3)),
+        *(np.ascontiguousarray(rx_model[:, k]) for k in range(9)),
         px,
         py,
         pz,

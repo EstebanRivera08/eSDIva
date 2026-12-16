@@ -87,7 +87,7 @@ with `no_sub_y`).
 ### Free elevation profiles (2026-11-23)
 
 `elevation_profile_mm` (callable `y_mm -> z_mm`, +z toward medium) generalises the arc on
-`LinearArrayTransducer`, `ConvexArrayTransducer`, `RowColumnAddressedTransducer` and the
+`LinearArrayTransducer`, `ConvexArrayTransducer` and the
 mono-element `ElevationProfileTransducer`. One tiler for all:
 `geometry_utils.elevation_profile_quads` — equal-ARC-LENGTH strips along y, rims averaged
 onto z = 0, signed `elevation_lens_sag = −z(0)` after that datum. `elevation_focus_mm=R`
@@ -97,9 +97,21 @@ Exclusive with `elevation_focus_mm`; `elevation_focus_depth_mm` is `nan` for a f
 
 ### RCA
 
-`RowColumnAddressedTransducer` is a CONTAINER, not a `TransducerBase`: `.columns`
-(LinearArray, bars along y) and `.rows` (copy rotated +90° about z), both at z = 0
-(co-located face; only one set active per simulation). Bar length = `n·pitch − kerf`.
+`RowColumnAddressedTransducer` is a CONTAINER, not a `TransducerBase` (rebuilt
+2026-12-16): one `MatrixArrayTransducer` N×N face (`.matrix`, optional `element=` lens
+on every crossing) wired two ways — `.columns` (crossings tied by column, elements along
+x) and `.rows` (tied by row; built turned −90° then `transform(ROT_Z_90)` so its own
+frame has elements along x). Both are `_TiedArray(LinearArrayTransducer)`: linear
+delays/apodization API, patches = the matrix's crossings (same set, tested). Old
+`elevation_focus_mm`/`elevation_profile_mm` on RCA removed (lens per bar along its own
+length, no cross-term: unphysical). `no_sub_x/no_sub_y` are now per crossing.
+
+`MatrixArrayTransducer(element=...)`: any single-element transducer copied onto every
+cell (patch CENTRES must fit within the pitch — corners of a curved face poke ~1 %
+past the rim); the matrix carries the element's patch frames, `elevation_lens_sag` and
+lens. `element_virtual_sources` / `element_virtual_radii` (base, default = centres / 0;
+`RadialProfileTransducer` gives its centre of curvature) are what DAS measures element
+paths from.
 
 ## focus_mm Definition (Concave / Convex / Focused)
 
@@ -174,7 +186,7 @@ Internal computation: SI units (meters, seconds).
 
 ## Lenses, RCA, pose
 
-**`src/esdiva/transducers/`** — Transducer geometry. Under active development; prioritize generalization, keep backward compatibility. Elevation lenses on linear/convex/RCA arrays are any profile `z(y)` (`elevation_profile_mm`, one tiler `geometry_utils.elevation_profile_quads`; `elevation_focus_mm` = circular case; single element = `ElevationProfileTransducer`). `RowColumnAddressedTransducer` = container of two crossed `LinearArrayTransducer`s (`.columns`, `.rows`).
+**`src/esdiva/transducers/`** — Transducer geometry. Under active development; prioritize generalization, keep backward compatibility. Elevation lenses on linear/convex/RCA arrays are any profile `z(y)` (`elevation_profile_mm`, one tiler `geometry_utils.elevation_profile_quads`; `elevation_focus_mm` = circular case; single element = `ElevationProfileTransducer`). `RowColumnAddressedTransducer` = one matrix (`.matrix`) wired by columns and rows (`.columns`, `.rows`, linear-array API).
 
 ### Transducer State
 Each transducer stores geometry (element centers, patch subdivisions, normals),

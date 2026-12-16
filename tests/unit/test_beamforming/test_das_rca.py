@@ -89,8 +89,6 @@ def test_point_localized_synthetic(columns_send):
         n_elements=17,
         element_width_mm=0.55,
         kerf_mm=0.05,
-        no_sub_x=1,
-        no_sub_y=4,
         frequency_Hz=3e6,
     )
     tx, rx = (rca.columns, rca.rows) if columns_send else (rca.rows, rca.columns)
@@ -129,8 +127,6 @@ def test_point_localized_end_to_end(iq):
         n_elements=n,
         element_width_mm=0.55,
         kerf_mm=0.05,
-        no_sub_x=1,
-        no_sub_y=8,
         frequency_Hz=fc,
     )
     tx, rx = rca.columns, rca.rows
@@ -171,7 +167,7 @@ def test_focused_sheet_beyond_its_focus_line():
 
     fc, fs = 3e6, 50e6
     rca = RowColumnAddressedTransducer(
-        n_elements=16, element_width_mm=0.45, kerf_mm=0.05, no_sub_x=1, no_sub_y=32,
+        n_elements=16, element_width_mm=0.45, kerf_mm=0.05,
         frequency_Hz=fc,
     )  # fmt: skip
     tx, rx = rca.columns, rca.rows

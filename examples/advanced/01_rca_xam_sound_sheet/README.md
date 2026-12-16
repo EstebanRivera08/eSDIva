@@ -46,8 +46,8 @@ The script compares the time-RMS maps of the linear X-wave (TX1) and of xAM:
 
 | | Linear TX1 | xAM |
 |---|---|---|
-| Brightest point more than 0.6 mm off the bisector, z = 3 mm | −2.1 dB | −16.6 dB |
-| −6 dB width on the bisector, z = 2 to 6 mm | 0.12 to 2.48 mm | 0.20 mm at every depth |
+| Brightest point more than 0.6 mm off the bisector, z = 3 mm | −2.1 dB | −18.0 dB |
+| −6 dB width on the bisector, z = 2 to 6 mm | 0.12 to 2.52 mm | 0.20 mm at every depth |
 
 **How is the sheet swept?** In a homogeneous medium a slid sub-aperture radiates the same
 field, only translated. So `Field.transform` moves the sheet instead of simulating it
@@ -73,7 +73,7 @@ by its apodization (the 52 fired columns stand out).
   slides down the bisector, and its trace is the sheet.
 - In the step 2 figure, the linear map is bright almost everywhere the two halves
   overlap, and its central lobe changes a lot with depth. The xAM map keeps one thin
-  line, 0.20 mm wide from 2 to 6 mm, with everything else more than 16 dB down.
+  line, 0.20 mm wide from 2 to 6 mm, with everything else more than 18 dB down.
 - The swept panel is seven copies of one simulation, moved. Nothing new was simulated,
   and the check says moving is as good as recomputing here.
 - Try it: change `ALPHA_DEG` in step 1 and watch the sheet get thinner or wider and the

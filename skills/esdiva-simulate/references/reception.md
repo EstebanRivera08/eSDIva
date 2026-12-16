@@ -508,11 +508,12 @@ img, axes = DAS(iq, coords_iq, tx, rx, grid_mm, events,
   (Garcia) and Perrot et al. 2021 ("So you think you can DAS?"); gives the same image
   as `pymust.dasmtx` on linear and convex arrays (tested). Row-column probes: the
   same `DAS(iq, coords, rca.columns, rca.rows, grid, events)`. Element model, read
-  from the patch geometry for every array: a long flat element hears a point in its
-  near field (closer than L²/λ) from its nearest point (the Field II RCA line-element
-  model; treating bars as points put a shallow off-centre point 0.3 mm off, measured),
-  a small or lensed one from its centre; in the y = 0 plane of a linear/convex array
-  both agree. Focused RCA sheets converge on a line, handled the same way.
+  from the probe for every array: an element at least twice as long as wide hears a
+  point from its nearest point (the Field II RCA line-element model; treating bars as
+  points put a shallow off-centre point 0.3 mm off, measured), a compact one from its
+  centre, a lensed one (`element_virtual_sources`, e.g. `RadialProfileTransducer` caps
+  on a matrix or RCA) from its virtual source with path |r − r_vs| + R; in the y = 0
+  plane of a linear/convex array these agree. Focused RCA sheets converge on a line.
 - `must_param(probe, coords, event)` → `(fields, z_shift)` — MUST `param` fields
   (`fs, fc, c, pitch, width, kerf, Nelements, radius, t0, TXdelay`) for eSDIva data;
   `SIG = rf[e].T`; MUST pixel depth = eSDIva depth + `z_shift` (convex chord frame;

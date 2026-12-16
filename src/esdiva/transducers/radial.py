@@ -157,6 +157,12 @@ class RadialProfileTransducer(TransducerBase):
         )
         return np.array([0.0, 0.0, float(coeff[0]) / 2.0])
 
+    def _element_lens(self) -> Tuple[np.ndarray, np.ndarray]:
+        # The wave leaves the face centre (z = sag(0)) toward the centre of curvature.
+        z_vs = float(self.virtual_source_m[2])
+        radius = z_vs - float(self._sag(np.array([0.0]))[0]) if z_vs else 0.0
+        return np.array([z_vs]), np.array([radius])
+
     def __repr__(self) -> str:
         return (
             f"RadialProfileTransducer(diameter={self.diameter * 1e3:.2f} mm, "

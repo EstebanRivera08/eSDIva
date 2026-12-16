@@ -96,8 +96,6 @@ def test_rca_rows_are_columns_rotated():
         n_elements=8,
         element_width_mm=0.09,
         kerf_mm=0.01,
-        no_sub_x=1,
-        no_sub_y=8,
         frequency_Hz=15e6,
     )
     assert rca.bar_length_mm == pytest.approx(8 * 0.1 - 0.01)

@@ -5,9 +5,10 @@ Notes
 **Array transducers** (multi-element, electronic steering):
 
 - ``LinearArrayTransducer`` -- 1-D row of rectangular elements, optional elevation lens.
-- ``MatrixArrayTransducer`` -- 2-D grid of rectangular elements.
-- ``RowColumnAddressedTransducer`` -- RCA probe: N columns crossed with N rows
-  (two ``LinearArrayTransducer`` attributes, ``.columns`` and ``.rows``).
+- ``MatrixArrayTransducer`` -- 2-D grid of rectangular elements, or of any single
+  element (``element=``, e.g. a lens cap).
+- ``RowColumnAddressedTransducer`` -- RCA probe: one N×N matrix wired by columns and
+  by rows (``.matrix``, and the linear arrays ``.columns`` and ``.rows``).
 
 **Mono-element transducers** (geometric focusing, no electronic delays):
 
@@ -20,7 +21,7 @@ Notes
 - ``RadialProfileTransducer`` -- Arbitrary axisymmetric surface ``z(r)`` (dome, bowl,
   aspheric lens).
 - ``ElevationProfileTransducer`` -- Rectangular element curved along elevation by any
-  profile ``z(y)`` (the element of a lensed linear/convex/RCA array).
+  profile ``z(y)`` (the element of a lensed linear/convex array).
 
 **Composite arrays**:
 

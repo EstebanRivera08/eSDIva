@@ -90,7 +90,7 @@ def test_rejects_rotated_array():
     from esdiva.transducers import RowColumnAddressedTransducer
 
     rca = RowColumnAddressedTransducer(
-        n_elements=8, element_width_mm=0.3, kerf_mm=0.05, no_sub_x=1, no_sub_y=4,
+        n_elements=8, element_width_mm=0.3, kerf_mm=0.05,
         frequency_Hz=FC,
     )  # fmt: skip
     probe = rca.rows  # Elements along y: not MUST's frame.

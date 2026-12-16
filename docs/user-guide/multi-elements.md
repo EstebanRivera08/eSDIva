@@ -120,28 +120,29 @@ once. Worked example:
 
 ## Row-column addressed (RCA) probe
 
-An RCA crosses N long "column" bars with N "row" bars on one face: 2N channels for
-3-D imaging instead of the N² of a matrix. Each set focuses in one direction only.
-`RowColumnAddressedTransducer` builds both as ordinary `LinearArrayTransducer`s, so
-everything above works on each:
+An RCA is an N×N matrix whose crossings are wired two ways: N "column" strips on top,
+N "row" strips below, 2N channels for 3-D imaging instead of N². Each set focuses in
+one direction only. `RowColumnAddressedTransducer` builds the matrix once and exposes
+both sets as linear arrays, so everything above works on each. A lens is a shaped
+crossing: pass `element=` (e.g. a diverging `RadialProfileTransducer` cap) and every
+crossing carries it, as in `MatrixArrayTransducer(element=...)`.
 
 ```python
 from esdiva.transducers import RowColumnAddressedTransducer
 
 rca = RowColumnAddressedTransducer(
     n_elements=64, element_width_mm=0.09, kerf_mm=0.01,
-    no_sub_x=1, no_sub_y=32,          # bars are the full aperture long
     frequency_Hz=15.6e6,
-    # elevation_focus_mm= / elevation_profile_mm= add a lens along every bar
+    # element=RadialProfileTransducer(...) puts a lens on every crossing
 )
+rca.matrix           # the N x N crossings both sets are wired from
 rca.columns          # bars along y, steer in x  -> Emission(rca.columns)
 rca.rows             # bars along x, steer in y  -> Reception(rca.columns, rca.rows)
 rca.bar_length_mm    # DAS(..., rca.columns, rca.rows, ...) measures paths to the bars
-rca.transform(T)     # moves both
+rca.transform(T)     # moves all three
 ```
 
-Rows and columns share the physical face (both at `z = 0`); only one set is active in a
-simulation, so their overlapping patches never radiate together. `rca.show()` colours
+Rows and columns are the same crossings; only one set is active in a simulation. `rca.show()` colours
 each set by its own apodization (`scalars="Delays"` for delays), with one colour bar
 each, and draws the rows `offset_mm` (default 0.1 mm) behind the columns so the two
 don't flicker. The offset is display only. See

@@ -46,6 +46,19 @@ class MatrixArrayTransducer(TransducerBase):
     dir_angle_deg : float, optional
         Half-angle directivity cone used when computing the active aperture
         for a given F/D.  Default is 30°.
+    element : TransducerBase, optional
+        One single-element transducer copied onto every cell of the grid, e.g. a
+        `RadialProfileTransducer` lens cap (any radial profile, such as one
+        optimised for a directivity), an `ElevationProfileTransducer` (lens along
+        y), a `FlatCircularTransducer` disc or a one-element `CustomTransducer`.
+        Like every eSDIva transducer it is made of small rectangular patches, so
+        its patch size sets the accuracy as usual. Options that weight patches
+        along a row or a column assume the default flat cells and do not apply to
+        a custom element. Its face must fit within one pitch
+        (cell size plus kerf), so neighbours never overlap. It brings its own patches
+        (`no_sub_x`/`no_sub_y` are then unused) and its lens: each element radiates
+        from the copy's virtual source (`element_virtual_sources`). ``None`` gives
+        flat rectangular elements.
     """
 
     def __init__(
@@ -57,10 +70,11 @@ class MatrixArrayTransducer(TransducerBase):
         element_height_mm,
         kerf_x_mm: float,
         kerf_y_mm: float,
-        no_sub_x: int,
-        no_sub_y: int,
+        no_sub_x: int = 1,
+        no_sub_y: int = 1,
         frequency_Hz: Optional[float] = None,
         dir_angle_deg: float = 30.0,
+        element: Optional[TransducerBase] = None,
     ) -> None:
         super().__init__()
         t0 = TIME()
@@ -109,8 +123,11 @@ class MatrixArrayTransducer(TransducerBase):
         self.dir_angle_deg = dir_angle_deg
 
         self.fc = float(frequency_Hz) if frequency_Hz is not None else 1e6
+        self.element = None if element is None else self._fit_element(element)
 
-        n_patches = self.n_elements * no_sub_x * no_sub_y
+        n_patches = self.n_elements * (
+            no_sub_x * no_sub_y if element is None else element.n_sub_patches
+        )
         print(
             f"MatrixArrayTransducer initialised in {TIME() - t0:.4f} s  "
             f"({self.n_elements} elements, {n_patches} patches)."
@@ -141,14 +158,76 @@ class MatrixArrayTransducer(TransducerBase):
                 centers.append([x, y, 0.0])
         return np.array(centers)
 
+    def _fit_element(self, element: TransducerBase) -> TransducerBase:
+        """Check the element is one element that fits a cell; keep it at rest."""
+        if element.n_elements != 1:
+            raise ValueError(
+                f"element must be a single-element transducer, got {element.n_elements}."
+            )
+        # Patch centres lie on the true face; the flat patches of a curved face
+        # poke slightly past its rim, so their corners would overstate it.
+        centres = element.to_local(np.asarray(element.sub_patch_frames["centers"]))
+        half_w, half_h = np.abs(centres[:, :2]).max(axis=0)
+        pitch_x = (self._widths_m.min() + self.kerf_x) / 2
+        pitch_y = (self._heights_m.min() + self.kerf_y) / 2
+        if half_w > pitch_x or half_h > pitch_y:
+            raise ValueError(
+                f"element face {2e3 * half_w:.3f} x {2e3 * half_h:.3f} mm is wider "
+                f"than the {2e3 * pitch_x:.3f} x {2e3 * pitch_y:.3f} mm pitch: "
+                "neighbours would overlap."
+            )
+        return element.copy()
+
+    def _element_frames(self) -> dict:
+        """The element's patch frames in its own rest frame (face at z = 0)."""
+        el = self.element
+        assert el is not None
+        R = getattr(el, "_pose_R", np.eye(3))
+        f = el.sub_patch_frames
+        out = {
+            k: np.asarray(f[k], np.float64) @ R
+            for k in ("normals", "tangents_u", "tangents_v")
+        }
+        out["centers"] = el.to_local(f["centers"])
+        out["wu"], out["wv"] = np.asarray(f["wu"]), np.asarray(f["wv"])
+        return out
+
+    def _build_patch_frames(self):
+        if self.element is None:
+            return super()._build_patch_frames()
+        one = self._element_frames()
+        n = self.n_elements
+        frames = {
+            k: np.tile(v, (n, 1)) if v.ndim == 2 else np.tile(v, n)
+            for k, v in one.items()
+        }
+        frames["centers"] = frames["centers"] + np.repeat(
+            self.element_centers, len(one["wu"]), axis=0
+        )
+        return frames
+
+    def _element_lens(self):
+        if self.element is None:
+            return super()._element_lens()
+        offset, radius = self.element._element_lens()
+        return np.full(self.n_elements, offset[0]), np.full(self.n_elements, radius[0])
+
+    def _default_elevation_lens_sag(self) -> float:
+        return 0.0 if self.element is None else float(self.element.elevation_lens_sag)
+
     def _build_subdivisions(
         self,
     ) -> Tuple[List[np.ndarray], float, List[int]]:
-        """Flat rectangular patches tiling every element.
+        """Patches tiling every element: flat rectangles, or copies of `element`.
 
         Each element uses its own width/height so variable-size arrays are
         supported.  The representative patch area returned is the mean area.
         """
+        if self.element is not None:
+            local = [self.element.to_local(q) for q in self.element.sub_quad_verts]
+            quads = [q + c for c in self.element_centers for q in local]
+            el_indices = np.repeat(np.arange(self.n_elements), len(local)).tolist()
+            return quads, float(self.element.sub_area), el_indices
         quads, el_indices = [], []
         total_area = 0.0
 

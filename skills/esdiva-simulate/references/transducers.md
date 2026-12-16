@@ -18,7 +18,7 @@ import esdiva.transducers as transducers
 |---|---|---|
 | `LinearArrayTransducer` | 1-D row of rectangles, optional elevation lens (`elevation_focus_mm` arc or free `elevation_profile_mm`) | `n_elements`, `element_width_mm`, `element_height_mm`, `kerf_mm`, `no_sub_x`, `no_sub_y` |
 | `ConvexArrayTransducer` | curved 1-D row (abdominal probe) | as above **+** `radius_of_curvature_mm` |
-| `RowColumnAddressedTransducer` | RCA: N column bars crossed with N row bars; `.columns` / `.rows` are `LinearArrayTransducer`s (not itself a `TransducerBase`) | `n_elements`, `element_width_mm`, `kerf_mm`, `no_sub_x`, `no_sub_y` |
+| `RowColumnAddressedTransducer` | RCA: one N×N matrix (`.matrix`) wired by columns and rows; `.columns` / `.rows` are linear arrays (not itself a `TransducerBase`); `element=` puts a lens on every crossing | `n_elements`, `element_width_mm`, `kerf_mm`, `element` |
 | `MatrixArrayTransducer` | 2-D grid of rectangles | `n_elements_x`, `n_elements_y`, `element_width_mm`, `element_height_mm`, `kerf_x_mm`, `kerf_y_mm`, `no_sub_x`, `no_sub_y` |
 | `FlatCircularTransducer` | flat piston disc | `diameter_mm` |
 | `ConcaveCircularTransducer` | spherical bowl, geometric focus in front (HIFU/TUS) | `diameter_mm`, `focus_mm` |

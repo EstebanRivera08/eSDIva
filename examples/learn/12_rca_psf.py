@@ -53,8 +53,6 @@ rca = RowColumnAddressedTransducer(
     n_elements=32,
     element_width_mm=0.28,
     kerf_mm=0.02,
-    no_sub_x=1,
-    no_sub_y=16,  # A bar is long: many patches along it.
     frequency_Hz=FC_HZ,
 )
 for probe in (rca.columns, rca.rows):

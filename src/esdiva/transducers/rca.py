@@ -1,12 +1,13 @@
-"""Row-column addressed (RCA) array: two crossed linear arrays on one face."""
+"""Row-column addressed (RCA) array: one matrix wired by columns and by rows."""
 
-from typing import Any, Callable, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pyvista as pv
 
-from .base import _finish_plotter
+from .base import TransducerBase, _finish_plotter
 from .linear import LinearArrayTransducer
+from .matrix import MatrixArrayTransducer
 
 ROT_Z_90 = np.array(
     [[0.0, -1.0, 0.0, 0.0], [1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0, 0, 0, 1.0]]
@@ -14,53 +15,96 @@ ROT_Z_90 = np.array(
 """4x4 rotation of +90° about z: turns the columns (bars along y) into the rows."""
 
 
+class _TiedArray(LinearArrayTransducer):
+    """One electrode set of an RCA: element i is line i of matrix crossings, wired
+    together. A linear array in its own frame (elements along x), so delays and
+    apodization work as for any `LinearArrayTransducer`."""
+
+    def __init__(self, matrix: MatrixArrayTransducer, rows: bool) -> None:
+        n = matrix.n_elem_x
+        super().__init__(
+            n_elements=n,
+            element_width_mm=matrix.elem_width * 1e3,
+            element_height_mm=(n * matrix.pitch_x - matrix.kerf_x) * 1e3,
+            kerf_mm=matrix.kerf_x * 1e3,
+            no_sub_x=1,
+            no_sub_y=1,
+            frequency_Hz=matrix.fc,
+        )
+        # Rows are built turned -90° about z (row j along x), then turned back by
+        # the RCA, so both sets hold the very same crossings.
+        R = ROT_Z_90[:3, :3].T if rows else np.eye(3)
+        crossing = np.arange(matrix.n_elements)
+        frames = matrix.sub_patch_frames
+        # Canonical geometry, rebuilt from here after `clean()`.
+        self._crossings = (
+            [q @ R.T for q in matrix.sub_quad_verts],
+            matrix.sub_area,
+            list(
+                (crossing // n if rows else crossing % n)[np.asarray(matrix.sub_el_idx)]
+            ),
+            {
+                k: np.asarray(frames[k], np.float64) @ R.T
+                for k in ("centers", "normals", "tangents_u", "tangents_v")
+            }
+            | {"wu": np.asarray(frames["wu"]), "wv": np.asarray(frames["wv"])},
+        )
+        self._lens = matrix._element_lens()
+        self._sag = float(matrix.elevation_lens_sag)
+
+    def _build_subdivisions(self) -> Tuple[List[np.ndarray], float, List[int]]:
+        quads, area, idx, _ = self._crossings
+        return [q.copy() for q in quads], area, list(idx)
+
+    def _build_patch_frames(self) -> Dict:
+        return {k: v.copy() for k, v in self._crossings[3].items()}
+
+    def _default_elevation_lens_sag(self) -> float:
+        return self._sag
+
+    def _element_lens(self) -> Tuple[np.ndarray, np.ndarray]:
+        offset, radius = self._lens
+        return offset[: self.n_elements], radius[: self.n_elements]
+
+
 class RowColumnAddressedTransducer:
-    """Row-column addressed (RCA) probe: N columns crossed with N rows on one face.
+    """Row-column addressed (RCA) probe: an N×N matrix wired by columns and by rows.
 
-    A fully populated N×N matrix needs N² channels. An RCA keeps 2N: the top
-    electrodes are N long strips ("columns", bars along y, steering in x) and the
-    bottom electrodes N strips at 90° ("rows", bars along x, steering in y). One
-    set fires, typically the orthogonal set listens, so each array focuses in one
-    direction only and the bar length gives no elevation focus unless a lens is
-    added. That is enough for 3-D imaging: plane waves or sound sheets swept along
-    one array, received and beamformed on the other.
+    A fully populated N×N matrix needs N² channels. An RCA keeps 2N: each crossing
+    of the matrix sits between a top electrode strip and a bottom one, at 90°. The
+    N top strips ("columns", along y, steering in x) wire the crossings of each
+    column together, the N bottom strips ("rows", along x, steering in y) those of
+    each row. One set fires, typically the other listens, so each array focuses in
+    one direction only. That is enough for 3-D imaging: plane waves or sound
+    sheets swept along one array, received and beamformed on the other.
 
-    Each set is an ordinary `LinearArrayTransducer` (rectangular bar elements,
-    the same SIR patches, the same delay/apodization API), so both are exposed as
-    attributes and plug straight into the simulators::
+    The face is the matrix itself (`matrix`), so columns and rows share exactly the
+    same crossings, kerfs and lens. A lens is a shaped crossing (`element`), e.g. a
+    diverging `RadialProfileTransducer` cap on every crossing: each column then
+    radiates from the line of its crossings' virtual sources. Both sets are linear
+    arrays to the simulators and the beamformer::
 
         rca = RowColumnAddressedTransducer(n_elements=64, element_width_mm=0.09,
-                                           kerf_mm=0.01, no_sub_x=1, no_sub_y=32,
-                                           frequency_Hz=15e6)
+                                           kerf_mm=0.01, frequency_Hz=15e6)
         p, coords = Emission(rca.columns)(grid)             # transmit on columns
         rf, coords = Reception(rca.columns, rca.rows)(...)  # receive on rows
-        DAS(rf, coords, rca.columns, rca.rows, grid, events)  # Bars, not points.
-
-    Rows and columns occupy the same physical face (both at ``z = 0``), so their
-    patches overlap in space; that is harmless because only one set radiates or
-    receives in any one simulation.
+        DAS(rf, coords, rca.columns, rca.rows, grid, events)
 
     Parameters
     ----------
     n_elements : int
-        Bars per array (N columns and N rows).
+        Columns and rows (N), the matrix is N×N.
     element_width_mm : float
-        Bar width in mm (pitch = width + kerf).
+        Crossing (and strip) width in mm; pitch = width + kerf.
     kerf_mm : float
-        Gap between bars in mm.
-    no_sub_x : int
-        Patches across a bar's width.
-    no_sub_y : int
-        Patches along a bar's length. A bar is as long as the whole aperture, so
-        it needs many patches to stay in each patch's far field.
+        Gap between strips in mm.
+    no_sub_x, no_sub_y : int, default: 1
+        Patches across a flat crossing (unused with `element`, which brings its own).
     frequency_Hz : float, optional
         Centre frequency in Hz.
-    elevation_focus_mm : float, optional
-        Signed radius of a cylindrical lens along each bar's length (as in
-        `LinearArrayTransducer`); ``None`` is the flat, lens-free RCA.
-    elevation_profile_mm : callable, optional
-        Free lens shape ``y_mm -> z_mm`` along each bar, exclusive with
-        `elevation_focus_mm`.
+    element : TransducerBase, optional
+        One single-element transducer copied onto every crossing (lens cap, disc,
+        ...), as in `MatrixArrayTransducer`; it must fit one crossing.
     """
 
     def __init__(
@@ -69,28 +113,28 @@ class RowColumnAddressedTransducer:
         n_elements: int,
         element_width_mm: float,
         kerf_mm: float,
-        no_sub_x: int,
-        no_sub_y: int,
+        no_sub_x: int = 1,
+        no_sub_y: int = 1,
         frequency_Hz: Optional[float] = None,
-        elevation_focus_mm: Optional[float] = None,
-        elevation_profile_mm: Optional[Callable[[np.ndarray], np.ndarray]] = None,
+        element: Optional[TransducerBase] = None,
     ) -> None:
         self.n_elements = n_elements
         self.pitch_mm = element_width_mm + kerf_mm
-        # Square RCA: each bar spans the full aperture of the crossing array.
         self.bar_length_mm = n_elements * self.pitch_mm - kerf_mm
-        self.columns = LinearArrayTransducer(
-            n_elements=n_elements,
+        self.matrix = MatrixArrayTransducer(
+            n_elements_x=n_elements,
+            n_elements_y=n_elements,
             element_width_mm=element_width_mm,
-            element_height_mm=self.bar_length_mm,
-            kerf_mm=kerf_mm,
+            element_height_mm=element_width_mm,
+            kerf_x_mm=kerf_mm,
+            kerf_y_mm=kerf_mm,
             no_sub_x=no_sub_x,
             no_sub_y=no_sub_y,
-            elevation_focus_mm=elevation_focus_mm,
-            elevation_profile_mm=elevation_profile_mm,
             frequency_Hz=frequency_Hz,
+            element=element,
         )
-        self.rows = self.columns.copy()
+        self.columns = _TiedArray(self.matrix, rows=False)
+        self.rows = _TiedArray(self.matrix, rows=True)
         self.rows.transform(ROT_Z_90)
         self.columns.name, self.rows.name = "RCA columns", "RCA rows"
         self.fc = self.columns.fc
@@ -103,6 +147,7 @@ class RowColumnAddressedTransducer:
         T_matrix : (4, 4) array-like
             Homogeneous rigid-body transform, as for any transducer.
         """
+        self.matrix.transform(T_matrix)
         self.columns.transform(T_matrix)
         self.rows.transform(T_matrix)
 

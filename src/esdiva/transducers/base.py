@@ -139,6 +139,49 @@ class TransducerBase(ABC):
         return normals / np.linalg.norm(normals, axis=1, keepdims=True)
 
     @property
+    def element_virtual_sources(self) -> np.ndarray:
+        """Point each element's wave radiates from, shape ``(n_elements, 3)`` in metres.
+
+        A rigid element moves as one surface, so its first wavefront is the surface
+        itself. A flat element radiates from its centre. A lens-shaped element of
+        curvature radius ``R`` radiates from its centre of curvature, ``R`` along
+        the normal from the face: behind it for a diverging (convex) lens, in front
+        for a converging one (the focus). A beamformer measures element paths from
+        here (`element_virtual_radii` gives the matching radius).
+
+        Returns
+        -------
+        numpy.ndarray
+            Array of shape ``(n_elements, 3)``; equals `element_centers` for flat
+            elements. Follows `transform` and `aim`.
+        """
+        offset, _ = self._element_lens()
+        return self.element_centers + offset[:, None] * self.element_normals
+
+    @property
+    def element_virtual_radii(self) -> np.ndarray:
+        """Signed wavefront radius of each element at t = 0, shape ``(n_elements,)`` in m.
+
+        The distance from the face to `element_virtual_sources`: positive for a
+        converging (concave) lens, the wave reaching the focus ``R/c`` after it
+        leaves; negative for a diverging (convex) lens, the wave starting ``|R|``
+        from its source; zero for a flat element. The wave reaches a point ``r`` at
+        ``(|r − r_vs| + R)/c``, or ``(R − |r − r_vs|)/c`` before a focus.
+
+        Returns
+        -------
+        numpy.ndarray
+            Array of shape ``(n_elements,)``.
+        """
+        return self._element_lens()[1]
+
+    def _element_lens(self) -> Tuple[np.ndarray, np.ndarray]:
+        """Per element: virtual-source offset along the normal from the element
+        centre, and signed wavefront radius (both m). Flat elements: zeros."""
+        zeros = np.zeros(self.n_elements)
+        return zeros, zeros
+
+    @property
     def elevation_lens_sag(self) -> float:
         """SIGNED offset (m) of a cylindrical elevation lens surface at its centre.
 
