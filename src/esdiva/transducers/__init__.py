@@ -44,7 +44,6 @@ Notes
 **Utilities**:
 
 - ``available_transducers()`` -- List all exported class names.
-- ``create_transducer()`` -- Simple factory for 'linear' and 'matrix' kinds.
 """
 
 from .base import TransducerBase
@@ -114,37 +113,3 @@ def available_transducers() -> list:
         and issubclass(obj, TransducerBase)
         and obj is not TransducerBase
     ]
-
-
-def create_transducer(kind: str, **kwargs):
-    """
-    Instantiate a transducer by kind name.
-
-    Parameters
-    ----------
-    kind : str
-        One of ``'linear'``, ``'matrix'``, ``'flat_circular'``,
-        ``'concave_circular'``, ``'focused_circular'``.
-    **kwargs
-        Passed directly to the transducer constructor.
-
-    Returns
-    -------
-    TransducerBase
-        A transducer instance of the requested kind.
-    """
-    mapping = {
-        "linear": LinearArrayTransducer,
-        "convex": ConvexArrayTransducer,
-        "matrix": MatrixArrayTransducer,
-        "flat_circular": FlatCircularTransducer,
-        "concave_circular": ConcaveCircularTransducer,
-        "convex_circular": ConvexCircularTransducer,
-        "focused_circular": FocusedCircularTransducer,
-    }
-    key = kind.lower()
-    if key not in mapping:
-        raise ValueError(
-            f"Unknown transducer kind '{kind}'. Available: {list(mapping.keys())}"
-        )
-    return mapping[key](**kwargs)
