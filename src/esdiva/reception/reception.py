@@ -51,8 +51,7 @@ So the two paths are DUALS: the echo is compact in time (temporal wins) OR the s
 compact in frequency (spectral wins); sparsity simply moves between the domains with the
 imaging geometry.
 
-The paired SDI form (16 corner deltas per patch pair, O(M²)) is the separate pedagogic
-class `ReceptionPaired`. All agree to correlation ~1.0 with each other and Field II.
+Both agree to correlation ~1.0 with each other and Field II.
 Attenuation (causal power law) uses the round trip TX-centre → scatterer → RX element
 centre in every method, as do per-element excitation ``(L, E)`` and the soft baffle
 (``transducer.baffle = "soft"``).
@@ -106,8 +105,6 @@ class Reception(ReceptionBase):
       convolve, delegated to `ReceptionConventional`. The string names its SIR-sampling
       kernel: ``"fst"`` fully samples each trapezoid, ``"sdi"`` places sparse corner
       deltas, ``"temporal"``/``"auto"`` lets the delegate choose per grid.
-
-    The paired SDI form (O(M²), pedagogic) is the separate class `ReceptionPaired`.
 
     Parameters
     ----------
@@ -199,11 +196,6 @@ class Reception(ReceptionBase):
     def _validate_method(method):
         if method is None:  # auto: resolved per call by regime (see _resolve_method)
             return None
-        if method == "paired":
-            raise ValueError(
-                "method='paired' moved to its own class: "
-                "esdiva.reception.ReceptionPaired(tx, rx, ...)."
-            )
         if method not in _VALID_METHODS:
             raise ValueError(
                 f"Unknown method {method!r}. Valid: {list(_VALID_METHODS)}"
@@ -389,7 +381,7 @@ class Reception(ReceptionBase):
     ):
         """Common time-grid, FFT-filter and band-range setup for the spectral core.
 
-        Returns a dict of everything the spectral (and `ReceptionPaired`) cores share.
+        Returns a dict of everything the spectral cores share.
 
         ``grid_override`` (a ``(pe_t0, dt, pe_T, tx_t0, rx_t0)`` tuple) bypasses the
         natural time grid — used by the depth-binned spectral path, where each bin's

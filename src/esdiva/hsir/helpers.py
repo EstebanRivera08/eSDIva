@@ -1,15 +1,13 @@
 """Shared helpers for the far-field rectangular-patch SIR kernels.
 
-Holds the geometry and array-prep pieces every SIR engine in this package needs, so the
-temporal (`sir_temporal.py`), spectral (`sir_spectral.py`) and paired (`sir_paired.py`) kernels
-do not each carry their own copy:
+Holds the geometry pieces every SIR engine in this package needs, so the
+temporal (`sir_temporal.py`) and spectral (`sir_spectral.py`) kernels do not each carry
+their own copy:
 
 - `_compute_rectangle_SIR_params` — the trapezoidal SIR of a single rectangular patch
   (corner times + plateau height), the atom every kernel evaluates per patch.
 - `identity_tangents` / `pack_tangents` — build and pack the per-patch local frame
   (in-plane unit vectors) the kernels project the field-point direction onto.
-- `_prep_pe_arrays` — cast the pulse-echo TX/RX patch arrays to the float32 layout the
-  Numba kernels expect.
 """
 
 import numpy as np
@@ -121,81 +119,3 @@ def pack_tangents(eu, ev):
     tangents[:, :3] = eu
     tangents[:, 3:] = ev
     return np.ascontiguousarray(tangents)
-
-
-def _prep_pe_arrays(
-    points,
-    tx_centers,
-    tx_wx,
-    tx_wy,
-    tx_apod,
-    tx_delays,
-    rx_centers,
-    rx_wx,
-    rx_wy,
-    rx_apod,
-    rx_delays,
-    inv_c,
-    t0,
-    T,
-    fs,
-    dt,
-    tx_eu,
-    tx_ev,
-    rx_eu,
-    rx_ev,
-):
-    """Cast pulse-echo TX/RX patch arrays to float32 and pack their tangent frames.
-
-    The Numba pulse-echo kernels run in float32; this returns every patch array in that
-    dtype, with TX and RX local frames packed to (M, 6) (flat-patch identity frames when
-    none are supplied). Scalars are returned as plain Python floats/ints.
-
-    Returns the kernel-ready tuple ``(points, tx_centers, tx_wx, tx_wy, tx_apod,
-    tx_delays, tx_tangents, rx_centers, rx_wx, rx_wy, rx_apod, rx_delays, rx_tangents,
-    inv_c, t0, fs, dt, T)``.
-    """
-    points = np.asarray(points, dtype=np.float32)
-    tx_centers = np.asarray(tx_centers, dtype=np.float32)
-    tx_wx = np.asarray(tx_wx, dtype=np.float32)
-    tx_wy = np.asarray(tx_wy, dtype=np.float32)
-    tx_apod = np.asarray(tx_apod, dtype=np.float32)
-    tx_delays = np.asarray(tx_delays, dtype=np.float32)
-    rx_centers = np.asarray(rx_centers, dtype=np.float32)
-    rx_wx = np.asarray(rx_wx, dtype=np.float32)
-    rx_wy = np.asarray(rx_wy, dtype=np.float32)
-    rx_apod = np.asarray(rx_apod, dtype=np.float32)
-    rx_delays = np.asarray(rx_delays, dtype=np.float32)
-    inv_c, t0, fs, dt, T = float(inv_c), float(t0), float(fs), float(dt), int(T)
-    M_e = tx_centers.shape[0]
-    M_r = rx_centers.shape[0]
-    if tx_eu is None or tx_ev is None:
-        tx_eu, tx_ev = identity_tangents(M_e)
-    if rx_eu is None or rx_ev is None:
-        rx_eu, rx_ev = identity_tangents(M_r)
-    tx_tangents = pack_tangents(
-        np.asarray(tx_eu, dtype=np.float32), np.asarray(tx_ev, dtype=np.float32)
-    )
-    rx_tangents = pack_tangents(
-        np.asarray(rx_eu, dtype=np.float32), np.asarray(rx_ev, dtype=np.float32)
-    )
-    return (
-        points,
-        tx_centers,
-        tx_wx,
-        tx_wy,
-        tx_apod,
-        tx_delays,
-        tx_tangents,
-        rx_centers,
-        rx_wx,
-        rx_wy,
-        rx_apod,
-        rx_delays,
-        rx_tangents,
-        inv_c,
-        t0,
-        fs,
-        dt,
-        T,
-    )

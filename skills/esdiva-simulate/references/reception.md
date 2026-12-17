@@ -121,8 +121,6 @@ All backends compute the same physics; they differ in cost.
 Every method supports a global `(L,)` or per-element `(L, E)` excitation (spectral forms
 `H_TX = Σ_t DFT(e_t)·H_TX,t`), `tx.baffle`/`rx.baffle = "soft"`, and attenuation along
 the round trip TX centre → scatterer → RX element centre.
-- `ReceptionPaired(tx, rx, ...)` (separate class; `method="paired"` raises) — the pedagogic two-way delta train. Exact, no FFT, but cost ∝ M², so
-  far slower; it warns on construction. For teaching or auditing the kernel only.
 
 ## Scatterers
 

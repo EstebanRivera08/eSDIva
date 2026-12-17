@@ -224,11 +224,6 @@ float32). `rfft(h[n]) ≈ fs·H(ω)` links the two sources (`hsir.compute_h_sir_
 - **Attenuation** is applied per path origin (TX centre, RX element centre, or element
   centre in emission) — never inside a kernel (attenuation.md).
 
-**Paired (`ReceptionPaired`, pedagogic)** — convolve the corner trains analytically into
-Δδ_pe = d2h_tx ⊛ d2h_rx (16 deltas per patch pair), push I4 = ÷(jω)⁴ (× fs, deltas hold
-areas) onto the drive once, w = I4 v_pe, and splat w per corner event. Exact, cost ∝
-M_tx·M_rx·len(w). (`hsir/sir_paired.py`, `reception/paired.py`.)
-
 **Excitation.** v_pe = (rho_0 / 2c_0^2) · (E_m * v). No explicit derivative on v — the
 physical d3v/dt3 is carried by the band-limited excitation/IR chain (same as Field II).
 This differs from Emission, where the chain has an explicit dv/dt.

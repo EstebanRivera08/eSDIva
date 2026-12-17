@@ -46,8 +46,7 @@ Answer package questions from the graph first, source second — never from memo
 Public architecture, enough to route and to answer "what does it do":
 
 - `esdiva.hsir` — the SIR core: temporal `sir_temporal` (FST/SDI, sampled `h(t)`),
-  spectral `sir_spectral`/`compute_h_sir_spectrum` (closed-form `H(ω)`), `sir_paired`
-  (pedagogic corner-train convolution). Modify carefully.
+  spectral `sir_spectral`/`compute_h_sir_spectrum` (closed-form `H(ω)`). Modify carefully.
 - `esdiva.transducers` — geometry: `LinearArrayTransducer`, convex, matrix, circular
   piston/bowl, custom, Field II import; ready-made `LinearArrayExample()` (128-el linear),
   `MatrixArrayExample()` (55×55). Delays/apodization recompute per focus; `transform(T)` moves
@@ -57,7 +56,7 @@ Public architecture, enough to route and to answer "what does it do":
   SIR source).
 - `esdiva.reception` — `Reception` (fast PE-SDI, `method=None` default = fastest per run:
   temporal for lossless single-drive, spectral otherwise),
-  `ReceptionConventional` (sampled backend), `ReceptionPaired` (pedagogic). Methods:
+  `ReceptionConventional` (sampled backend). Methods:
   `pulse_echo_rf` (=`__call__`, `per_scatterer=True` gives the PSF), `sequence_rf`
   (PW/DW sweep, moving clouds for flow/Doppler, `out_path=` checkpointing),
   `synthetic_aperture_rf` (FMC), `scan_focusline` (one focused B-mode line).

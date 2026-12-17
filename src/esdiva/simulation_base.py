@@ -130,15 +130,6 @@ class SimulationBase:
         t0_snap = t0_global + n0 * dt
         return n0, t0_snap, t0_nat - t0_snap
 
-    @staticmethod
-    def _require_rigid(*transducers):
-        """Refuse ``baffle="soft"`` in a core that models the rigid baffle only."""
-        if any(getattr(t, "baffle", "rigid") == "soft" for t in transducers):
-            raise NotImplementedError(
-                "This core models a rigid baffle only; use Reception or Emission for "
-                "baffle='soft'."
-            )
-
     # ------------------------------------------------------------------
     # Per-element patch grouping
     # ------------------------------------------------------------------

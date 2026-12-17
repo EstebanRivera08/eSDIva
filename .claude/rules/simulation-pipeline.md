@@ -83,9 +83,7 @@ bandwidth, per-element drive spectra) the maths must enter Fourier space anyway,
 is then the natural, fastest choice: it already has the closed-form `H(ω)` (no forward FFT),
 applies each `H(f)` as one complex multiply per bin, and inverts once — the time-domain
 placement cannot carry an `H(f)` without transforming, forfeiting its advantage.
-**`ReceptionPaired`** (separate pedagogic class; `method="paired"` raises) — the two-way
-delta train `Δδ_pe = D²h_tx ⊛ D²h_rx`, 16 deltas/pair, splats `w = I⁴ v_pe` per corner
-event: exact but cost ∝ M²·len(w), warns on construction. Field II shares the convention
+Field II shares the convention
 (`calc_scat`≡`calc_hhp`, no explicit ∂³), so both coincide with it — adoption
 parallel, not justification. Four methods (axis `[emission, reception,
 Nt]`): `pulse_echo_rf` (core, =`__call__`; `per_scatterer=True` gives the PSF),

@@ -63,9 +63,8 @@ Building the SIR over all patches at once vs grouping patches by element and sum
 ### 3. PE SDI On-Axis Lag Must Be 0
 
 The pulse-echo event of a (TX corner, RX corner) pair occurs at the combined time
-`t_e + t_r`. Both PE-SDI forms reference it to `pe_t0 = tx_t0 + rx_t0`: `spectral` puts a
-phasor at each corner time and multiplies the TX and RX spectra (phases add), `paired`
-splats `w = I⁴ v_pe` at the combined corner sum. Because `pe_t0 = tx_t0 + rx_t0`, the
+`t_e + t_r`. `spectral` references it to `pe_t0 = tx_t0 + rx_t0`: it puts a
+phasor at each corner time and multiplies the TX and RX spectra (phases add). Because `pe_t0 = tx_t0 + rx_t0`, the
 combined onset matches the FST `h_tx ⊛ h_rx` onset exactly — **no extra sample shift**.
 
 **History**: an earlier kernel added a +2-sample shift (derived on the wrong premise that

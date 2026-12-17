@@ -17,7 +17,6 @@ to the line given here. Units: public API in mm (`_mm`), internals SI.
 | `reception/conventional.py` | `ReceptionConventional`: sampled-SIR FFT-convolution backend | temporal/fst/auto path internals |
 | `hsir/sir_temporal.py` | sampled SIR h(t) (SDI/FST numba kernels), `place_twoway_rf` | SIR accuracy, float32 cumsum, echo placement |
 | `hsir/sir_spectral.py` | closed-form SIR spectrum H(ω) per patch, fused two-way spectrum | spectral path, attenuation in reception |
-| `hsir/sir_paired.py` | pedagogic two-way delta train (`ReceptionPaired`) | only for the paired method |
 | `attenuation/attenuation.py` | causal power-law H_att(f), path distances | attenuation / dispersion |
 | `transducers/base.py` | `TransducerBase`: lazy geometry, delays, apodization, IR, `transform`, `copy`, mesh | anything every probe shares |
 | `transducers/{linear,matrix,circular,radial,custom,fieldii_compat}.py` | concrete probes and their geometry/apodization | one probe type's geometry |
@@ -52,10 +51,10 @@ Compute emitted acoustic pressure fields (monochromatic or transient). `src/esdi
 
 ### `Reception`
 
-Compute pulse-echo RF from point scatterers (Jensen's SIR scattering model). `src/esdiva/reception/reception.py:93`
+Compute pulse-echo RF from point scatterers (Jensen's SIR scattering model). `src/esdiva/reception/reception.py:92`
 
-- `Reception(tx, rx, *, c=1540.0, rho=1.0, fs=100000000.0, alpha0=None, freq_power=1.0, excitation=None, method=None, n_depth_bins='auto', verbose=True)` `src/esdiva/reception/reception.py:166`
-  - `.set(name, value)` — Update a parameter at runtime, then invalidate the conventional delegate. `src/esdiva/reception/reception.py:231`
+- `Reception(tx, rx, *, c=1540.0, rho=1.0, fs=100000000.0, alpha0=None, freq_power=1.0, excitation=None, method=None, n_depth_bins='auto', verbose=True)` `src/esdiva/reception/reception.py:163`
+  - `.set(name, value)` — Update a parameter at runtime, then invalidate the conventional delegate. `src/esdiva/reception/reception.py:223`
 
 ### `ReceptionConventional`
 

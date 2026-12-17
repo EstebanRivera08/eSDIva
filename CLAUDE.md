@@ -77,10 +77,10 @@ just api-map           # ASK FIRST — only after an approved public API change
 
 | Module | Role | Care |
 |---|---|---|
-| `hsir/` | SIR engine: `sir_temporal` (sampled h(t)), `sir_spectral` (closed-form H(ω)), `sir_paired` | **core — ask first** |
+| `hsir/` | SIR engine: `sir_temporal` (sampled h(t)), `sir_spectral` (closed-form H(ω)) | **core — ask first** |
 | `transducers/` | geometry: linear/convex/matrix/RCA arrays, pistons, lenses, Field II import | keep backward compatible |
 | `emission/` | `Emission` — pressure fields | primary API |
-| `reception/` | `Reception` (+ `ReceptionConventional` backend, pedagogic `ReceptionPaired`) — pulse-echo RF | primary API |
+| `reception/` | `Reception` (+ `ReceptionConventional` backend) — pulse-echo RF | primary API |
 | `attenuation/` | causal power-law transfer functions | |
 | `beamforming/` | `RF2IQ` → `DAS(data, coords, tx, rx, pixels)` (standard IQ pipeline; RCA bars too), Doppler (`svd_clutter_filter`, `kasai_velocity`), `envelope_db` | |
 | `fields.py` | `Field` — move/resample/combine volumes | |
