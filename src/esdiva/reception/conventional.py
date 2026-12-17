@@ -273,13 +273,7 @@ class ReceptionConventional(ReceptionBase):
         if focused_sum and per_scatterer:
             raise ValueError("focused_sum and per_scatterer are mutually exclusive.")
         self._reset_time_log()
-        P = points_m.shape[0]
-        n_rx = int(self.rx.delays.shape[0])
         rx_groups = self._rx_groups(focused_sum)
-        n_out = len(rx_groups)
-        show = (
-            self.verbose and not focused_sum
-        )  # focused_sum is the quiet loop primitive
         method_flag = _method_to_flag(self.method)
 
         # Per-element excitation (L, E): one pulse per TX element. It must be folded into
@@ -307,6 +301,37 @@ class ReceptionConventional(ReceptionBase):
                 downsampling=downsampling,
             )
 
+        return self._fft_rf(
+            points_m, amps, rx_groups, method_flag, exc,
+            per_scatterer=per_scatterer, focused_sum=focused_sum,
+            downsampling=downsampling,
+        )  # fmt: skip
+
+    def _fft_rf(
+        self,
+        points_m,
+        amps,
+        rx_groups,
+        method_flag,
+        exc,
+        *,
+        per_scatterer,
+        focused_sum,
+        downsampling,
+    ):
+        """Pulse-echo RF through the frequency domain: H_pe = FFT(h_tx)·FFT(h_rx).
+
+        Used whenever a frequency-dependent factor is unavoidable: attenuation (one
+        transfer function per scatterer and element), a per-element excitation (one
+        pulse per transmit element) or the per-scatterer PSF. Each one-way SIR is
+        sampled with the chosen fst/sdi kernel, then transformed and multiplied.
+        """
+        P = points_m.shape[0]
+        n_rx = int(self.rx.delays.shape[0])
+        n_tx = int(self.tx.delays.shape[0])
+        n_out = len(rx_groups)
+        show = self.verbose and not focused_sum  # focused_sum is the quiet primitive
+        per_elem_exc = exc is not None and exc.ndim == 2
         with self._timer("time_grid_s"):
             time_grid_tx, t0_tx, dt, T_tx, time_grid_rx, t0_rx, T_rx = (
                 self._compute_sir_time_grids(points_m)
@@ -380,73 +405,30 @@ class ReceptionConventional(ReceptionBase):
         # the SIR is float32 already and the exc/IR band-pass tolerates it (matches
         # the SDI cores). Upcasting to float64 here doubled the dominant FFT cost for
         # negligible accuracy gain.
-        if per_elem_exc:
-            # One pulse per TX element: sum each element's SIR spectrum weighted by its
-            # own excitation FFT, H_tx = Σ_e FFT(h_tx_e)·FFT(exc[:, e]).
-            tx_groups = self._group_patches_by_element(
-                n_tx,
-                self._tx_sub_el_idx,
-                (
-                    self._tx_centers,
-                    self._tx_wx,
-                    self._tx_wy,
-                    self._tx_apod,
-                    self._tx_delays,
-                    self._tx_eu,
-                    self._tx_ev,
-                ),
-            )
-            H_tx = np.zeros((P, freqs.shape[0]), dtype=np.complex64)
-            for e in range(n_tx):
-                c_e, wx_e, wy_e, ap_e, dl_e, eu_e, ev_e = tx_groups[e]
-                if c_e.shape[0] == 0:
-                    continue
-                h_e, _ = self._timed_h_sir(
-                    P,
-                    c_e.shape[0],
-                    T_tx,
-                    dt,
-                    time_grid_tx,
-                    points_m,
-                    c_e,
-                    wx_e,
-                    wy_e,
-                    inv_c,
-                    self.fs,
-                    ap_e,
-                    dl_e,
-                    method_flag,
-                    eu_e,
-                    ev_e,
-                    soft_baffle=self.tx.baffle == "soft",
-                )  # (P, T_tx) float32
-                with self._timer("fft_s"):
-                    H_tx += rfft(h_e, n=nfft, axis=1, workers=-1) * _rfft64(exc[:, e])
-                del h_e
-        else:
-            # Compute h_tx once for all scatterers from every TX patch: (P, T_tx).
-            h_tx, _ = self._timed_h_sir(
-                P,
-                self._tx_M,
-                T_tx,
-                dt,
-                time_grid_tx,
-                points_m,
-                self._tx_centers,
-                self._tx_wx,
-                self._tx_wy,
-                inv_c,
-                self.fs,
-                self._tx_apod,
-                self._tx_delays,
-                method_flag,
-                self._tx_eu,
-                self._tx_ev,
+        # One group of patches per TX element when each has its own pulse, otherwise the
+        # whole aperture at once: H_tx = Σ_e FFT(h_tx,e)·FFT(exc_e).
+        tx_arrays = (
+            self._tx_centers, self._tx_wx, self._tx_wy, self._tx_apod,
+            self._tx_delays, self._tx_eu, self._tx_ev,
+        )  # fmt: skip
+        tx_groups = (
+            self._group_patches_by_element(n_tx, self._tx_sub_el_idx, tx_arrays)
+            if per_elem_exc
+            else [tx_arrays]
+        )
+        H_tx = np.zeros((P, freqs.shape[0]), dtype=np.complex64)
+        for e, (c_e, wx_e, wy_e, ap_e, dl_e, eu_e, ev_e) in enumerate(tx_groups):
+            if c_e.shape[0] == 0:
+                continue
+            h_e, _ = self._timed_h_sir(
+                P, c_e.shape[0], T_tx, dt, time_grid_tx, points_m, c_e, wx_e, wy_e,
+                inv_c, self.fs, ap_e, dl_e, method_flag, eu_e, ev_e,
                 soft_baffle=self.tx.baffle == "soft",
-            )  # (P, T_tx) float32
+            )  # (P, T_tx) float32  # fmt: skip
             with self._timer("fft_s"):
-                H_tx = rfft(h_tx, n=nfft, axis=1, workers=-1)  # (P, N_freq) complex64
-            del h_tx
+                spectrum = rfft(h_e, n=nfft, axis=1, workers=-1)
+                H_tx += spectrum * _rfft64(exc[:, e]) if per_elem_exc else spectrum
+            del h_e
 
         rf = np.zeros(
             (P, n_out, pe_T) if per_scatterer else (n_out, pe_T), dtype=np.float32
@@ -472,24 +454,10 @@ class ReceptionConventional(ReceptionBase):
 
             # Compute h_rx for this element's patches: (P, T_rx).
             h_rx_e, _ = self._timed_h_sir(
-                P,
-                M_e,
-                T_rx,
-                dt,
-                time_grid_rx,
-                points_m,
-                rx_c,
-                rx_wx,
-                rx_wy,
-                inv_c,
-                self.fs,
-                rx_ap,
-                rx_dl,
-                method_flag,
-                rx_eu,
-                rx_ev,
+                P, M_e, T_rx, dt, time_grid_rx, points_m, rx_c, rx_wx, rx_wy, inv_c,
+                self.fs, rx_ap, rx_dl, method_flag, rx_eu, rx_ev,
                 soft_baffle=self.rx.baffle == "soft",
-            )  # (P, T_rx) float32
+            )  # (P, T_rx) float32  # fmt: skip
 
             # H_pe = FFT(h_tx) * FFT(h_rx_e) — convolve SIRs in freq domain.
             # float32 FFT (→complex64); see the h_tx note above.
@@ -545,102 +513,6 @@ class ReceptionConventional(ReceptionBase):
             )
 
         return self._finalize(rf, pe_t0, dt, focused_sum, downsampling)
-
-    def pulse_echo_rf(
-        self,
-        scatterer_positions_mm,
-        amplitudes=None,
-        *,
-        per_scatterer=False,
-        downsampling=None,
-        out_path=None,
-        checkpoint_chunks=1,
-    ):
-        """Pulse-echo RF from point scatterers.
-
-        The core reception primitive. The recorded pulse-echo signal is the
-        amplitude-weighted superposition of each scatterer's pulse-echo response::
-
-            rf = (ρ₀/2c₀²) Σ_i a_i (exc ⊛ ir_tx ⊛ ir_rx ⊛ h_pe)|_{r_i}
-
-        The three physical excitation derivatives are carried by the band-limited
-        ``exc ⊛ ir_tx ⊛ ir_rx`` chain, so NO extra explicit ∂/∂t is applied. Field II
-        uses the same convention, so this equals its ``calc_scat`` (≡ ``calc_hhp`` for a
-        unit point, corr 1.0000).
-
-        ``per_scatterer=True`` keeps each scatterer separate — the point-spread
-        function (PSF) use; ``False`` sums them (the recorded echo).
-
-        ``coords["t0"]`` is referenced to the beam axis (the TX focusing bulk
-        ``tx.delays.max()`` is subtracted), so downstream beamforming needs no
-        per-line bulk correction.
-
-        Parameters
-        ----------
-        scatterer_positions_mm : (N_scat, 3) numpy.ndarray
-            Scatterer positions in mm.
-        amplitudes : (N_scat,) numpy.ndarray or None, default None
-            Scattering coefficient at each position. None defaults to ones.
-        per_scatterer : bool, default False
-            If False, sum over scatterers → ``(Erx, Nt)``. If True, keep each
-            scatterer separate → ``(N_scat, Erx, Nt)`` (PSF per point).
-        downsampling : int or None, default None
-            Anti-aliased time decimation factor.
-        out_path : str or pathlib.Path or None, default None
-            Checkpoint folder (an ``RFDataset``): the acquisition is written
-            to disk as it progresses and a re-run resumes instead of starting
-            over — use with ``checkpoint_chunks`` for hours-long phantoms.
-        checkpoint_chunks : int, default 1
-            Scatterer chunks checkpointed separately (requires ``out_path``);
-            the RF is linear in the scatterers, so a crash costs at most one
-            chunk. Incompatible with ``per_scatterer=True``.
-
-        Returns
-        -------
-        rf : (Erx, Nt) or (N_scat, Erx, Nt) numpy.ndarray
-            Pulse-echo RF per receive element (channels before time).
-        coords : dict
-            Keys ``"t0"`` and ``"dt"`` (seconds).
-
-        Raises
-        ------
-        ValueError
-            If ``out_path`` is combined with ``per_scatterer=True``.
-        """
-        if out_path is not None or checkpoint_chunks != 1:
-            return self._checkpointed_pulse_echo(
-                scatterer_positions_mm,
-                amplitudes,
-                per_scatterer=per_scatterer,
-                downsampling=downsampling,
-                out_path=out_path,
-                checkpoint_chunks=checkpoint_chunks,
-            )
-        points_m, amps = self._validate_scatterer_inputs(
-            scatterer_positions_mm, amplitudes
-        )
-        return self._compute_rf_inner(
-            points_m,
-            amps,
-            downsampling=downsampling,
-            per_scatterer=per_scatterer,
-        )
-
-    def _focused_sum_rf(self, points_m, amps, *, downsampling=None):
-        """Receive-beamformed line via in-kernel focused sum.
-
-        Backend hook for `ReceptionBase.scan_focusline`: the pulse-echo RF with
-        ``focused_sum=True`` (the exc/IR chain carries the physical derivatives).
-        Returns the single line ``(Nt,)`` and its coords. Field II's ``calc_scat``
-        builds its line the same way (focused, apodized, summed on receive).
-        """
-        rf, coords = self._compute_rf_inner(
-            points_m,
-            amps,
-            downsampling=downsampling,
-            focused_sum=True,
-        )
-        return rf[0], coords
 
     def __repr__(self) -> str:
         return (

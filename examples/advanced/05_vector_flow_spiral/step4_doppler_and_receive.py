@@ -2,7 +2,7 @@
 Step 4: from Doppler projections to one 3-D velocity vector.
 
 Question 1: what do the full aperture and Kasai measure?
-Each frame is beamformed into a volume and demodulated to IQ along depth (Learn 06, 09).
+Every channel is demodulated to IQ (Learn 06) and each frame beamformed into an IQ volume (Learn 09).
 The SVD clutter filter removes the still tissue from the images of each packet, and
 Kasai reads the phase the blood echo turns between frames (Learn 11). For a pair of
 transmit and receive directions a_tx, a_rx, that phase measures the velocity along
@@ -43,7 +43,7 @@ from step1_probe_and_phantom import (
     C,
     FC,
     beamform,
-    probe_at_virtual_sources,
+    make_probe,
     spiral_positions,
     true_velocity,
     unit,
@@ -51,7 +51,6 @@ from step1_probe_and_phantom import (
 from step3_acquire_rf import GRID_MM, frame_coords
 
 from esdiva.beamforming import (
-    RF2IQ,
     echo_center_frequency,
     kasai_velocity,
     svd_clutter_filter,
@@ -61,7 +60,7 @@ from esdiva.beamforming import (
 DEPTH_SAMPLING_HZ = C / (2 * GRID_MM["dz"] * 1e-3)  # a depth sample is a round trip
 BLOOD_SNR_DB = 20.0
 positions = spiral_positions()
-probe = probe_at_virtual_sources(positions)
+probe = make_probe(positions)
 radius = np.hypot(positions[:, 0], positions[:, 1])
 azimuth = np.degrees(np.arctan2(positions[:, 1], positions[:, 0]))
 
@@ -99,17 +98,15 @@ def beamform_frames(rf, coords, events, tx_group, listening=None, grid_mm=GRID_M
 
 
 def to_iq(frames, echo_frequency=None):
-    """Baseband IQ of the frames along depth (Learn 06, 09), and the echo frequency.
+    """The beamformed IQ frames, and the echo frequency (Learn 11).
 
-    The echo frequency is measured on the beamformed IQ unless given (Learn 11): the
-    echo is centred well below the 1 MHz drive, and velocity scales as 1 / f. The
-    frames are then demodulated at that frequency, so the echo band sits at 0 Hz."""
-    t0 = 2 * GRID_MM["z_extent"][0] * 1e-3 / C
+    The echo frequency is measured on the beamformed IQ unless given: the echo is
+    centred well below the 1 MHz drive, and velocity scales as 1 / f. DAS restored the
+    carrier phase, so along depth the IQ turns like an RF echo, one depth sample being
+    a round trip (`DEPTH_SAMPLING_HZ`)."""
     if echo_frequency is None:
-        first = RF2IQ(frames, DEPTH_SAMPLING_HZ, FC, t0=t0, numtaps=31)
-        echo_frequency = echo_center_frequency(first, DEPTH_SAMPLING_HZ, fc=FC)
-    iq = RF2IQ(frames, DEPTH_SAMPLING_HZ, echo_frequency, t0=t0, numtaps=31)
-    return iq, echo_frequency
+        echo_frequency = echo_center_frequency(frames, DEPTH_SAMPLING_HZ)
+    return frames, echo_frequency
 
 
 def remove_clutter(iq):
@@ -163,13 +160,13 @@ def _neighbour_product(iq, axis, smooth):
 
 def k_shift_direction(iq, echo_frequency, smooth=(3, 3, 9)):
     """The direction a projection reads along, measured in its own image:
-    k = phase step / voxel size per axis, then d = k c / (4 pi f)."""
+    k = phase step / voxel size per axis, then d = k c / (4 pi f). The beamformed IQ
+    keeps its carrier (DAS restored it), so the step along depth already includes it."""
     step_m = 1e-3 * np.array([GRID_MM[k] for k in ("dx", "dy", "dz")])
     k = [
         np.angle(_neighbour_product(iq, axis, smooth)) / step_m[axis]
         for axis in range(3)
     ]
-    k[2] = k[2] + 4 * np.pi * echo_frequency / C  # the carrier IQ demodulation removed
     return np.stack(k, axis=-1) * C / (4 * np.pi * echo_frequency)
 
 

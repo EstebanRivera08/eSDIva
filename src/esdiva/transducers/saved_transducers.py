@@ -2,6 +2,7 @@
 
 from .linear import LinearArrayTransducer
 from .matrix import MatrixArrayTransducer
+from .rca import RowColumnAddressedTransducer
 
 
 def LinearArrayExample():
@@ -22,14 +23,14 @@ def LinearArrayExample():
     pitch_mm = 0.11
     element_width_mm = 0.108
     element_height_mm = 1.5
-    elevation_focus_mm = 8  # mm
+    elevation_radius_mm = 8  # mm
     tx_freq = 12.5  # MHz
 
     return LinearArrayTransducer(
         n_elements=n_elements,
         element_width_mm=element_width_mm,
         element_height_mm=element_height_mm,
-        elevation_focus_mm=elevation_focus_mm,
+        elevation_radius_mm=elevation_radius_mm,
         kerf_mm=pitch_mm - element_width_mm,
         no_sub_x=1,
         no_sub_y=10,
@@ -40,7 +41,7 @@ def LinearArrayExample():
 def MatrixArrayExample(no_sub_x=2, no_sub_y=2):
     """Ready-made 55 x 55 matrix array at 10 MHz for 3-D imaging.
 
-    Pitch 0.3 mm (element 0.29 x 0.29 mm), element directivity limited to 30 deg.
+    Pitch 0.3 mm (element 0.29 x 0.29 mm).
 
     Parameters
     ----------
@@ -67,7 +68,6 @@ def MatrixArrayExample(no_sub_x=2, no_sub_y=2):
     tx_kerf_x_mm = tx_pitch_mm - tx_elem_width_mm
     tx_kerf_y_mm = tx_pitch_mm - tx_elem_height_mm
     tx_freq = 10  # MHz
-    directivity = 30
 
     return MatrixArrayTransducer(
         n_elements_x=tx_N_elem_x,
@@ -79,5 +79,21 @@ def MatrixArrayExample(no_sub_x=2, no_sub_y=2):
         no_sub_x=no_sub_x,
         no_sub_y=no_sub_y,
         frequency_Hz=tx_freq * 1e6,
-        dir_angle_deg=directivity,
+    )
+
+
+def RCA():
+    """Ready-made 64 + 64 row-column addressed (RCA) probe at 15.6 MHz.
+
+    64 column bars crossed by 64 row bars on one 64 x 64 matrix, pitch 0.1 mm
+    (bars 0.09 mm wide, about one wavelength), as in sound-sheet microscopy (Heiles
+    et al., Science 2025). Fire `.columns` or `.rows`, each a linear array.
+
+    Returns
+    -------
+    RowColumnAddressedTransducer
+        The configured row-column probe.
+    """
+    return RowColumnAddressedTransducer(
+        n_elements=64, element_width_mm=0.09, kerf_mm=0.01, frequency_Hz=15.6e6
     )

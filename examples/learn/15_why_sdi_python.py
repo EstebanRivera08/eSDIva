@@ -77,7 +77,7 @@ plt.show()
 # one thing at a time (probe, sequence, phantom), run it, and compare with the lesson's
 # figure. Keep millimetres in the eSDIva calls; internally everything is in SI units.
 #
-# **When you are stuck.** Every function has a docstring: `help(das_volume)` prints it.
+# **When you are stuck.** Every function has a docstring: `help(DAS)` prints it.
 # The documentation site has a user guide and the full API. And the eSDIva AI skill
 # (`/esdiva` in Claude Code, or the `skills/` folder for other assistants) can answer
 # ultrasound and eSDIva questions grounded in this package's code, tests and references.

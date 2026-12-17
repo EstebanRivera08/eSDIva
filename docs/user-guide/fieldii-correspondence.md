@@ -13,9 +13,9 @@ correspondences in one place.
 | Field II | eSDIva | z-datum |
 |---|---|---|
 | `xdc_linear_array` | `LinearArrayTransducer` | flat face at z = 0 |
-| `xdc_focused_array` | `LinearArrayTransducer(elevation_focus_mm=...)` | element face (rim) at z = 0, lens dished back to −sag |
+| `xdc_focused_array` | `LinearArrayTransducer(elevation_radius_mm=...)` | element face (rim) at z = 0, lens dished back to −sag |
 | `xdc_convex_array` | `ConvexArrayTransducer` | centre element at z = 0, arc centre at z = −R |
-| `xdc_convex_focused_array` | `ConvexArrayTransducer(elevation_focus_mm=...)` | as above + rim-referenced lens |
+| `xdc_convex_focused_array` | `ConvexArrayTransducer(elevation_radius_mm=...)` | as above + rim-referenced lens |
 | `xdc_2d_array` / `xdc_rectangles` | `MatrixArrayTransducer` | flat face at z = 0 |
 | `xdc_piston` | `FlatCircularTransducer` | face at z = 0 |
 | `xdc_concave` | `ConcaveCircularTransducer` | apex at z = 0, rim at z = +sag |
@@ -60,7 +60,7 @@ Field II pulse-echo RF at lag 0.
 
 **Imported probes:** the lens curvature is already in the imported patches
 (the RF *shape* matches without help), but the `t0` transit correction needs
-the lens focal length — pass `elevation_focus_mm=` (the Field II `Rfocus`) to
+the lens focal length — pass `elevation_radius_mm=` (the Field II `Rfocus`) to
 `from_fieldii_xdc_data` / `FieldIITransducer`, or set
 `tx.elevation_lens_sag` (metres) directly.
 

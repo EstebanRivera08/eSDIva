@@ -98,7 +98,7 @@ piston = FlatCircularTransducer(
 piston.show()
 
 bowl = ConcaveCircularTransducer(
-    diameter_mm=40.0, focus_mm=60.0, no_sub_diameter=30, frequency_Hz=FC_HZ
+    diameter_mm=40.0, radius_of_curvature_mm=60.0, no_sub_diameter=30, frequency_Hz=FC_HZ
 )
 bowl.show()
 

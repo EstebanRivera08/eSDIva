@@ -65,8 +65,10 @@ record the echoes, form an image. Every result is a NumPy array with its coordin
   scatterers (linear Born model): PSFs, speckle phantoms, moving scatterers for
   Doppler. Focused lines, plane and diverging waves, full matrix capture. Long runs
   checkpoint to disk and resume.
-- **Form images.** 2-D and 3-D delay-and-sum beamformers with envelope detection, or
-  HDF5 export (UFF field names) for MATLAB, USTB or your own code.
+- **Form images.** The standard pipeline: RF → IQ (`RF2IQ`) → one delay-and-sum
+  beamformer (`DAS`) for every probe and transmit (focused, plane, diverging, row-column),
+  then envelope or Doppler (SVD clutter filter, Kasai). Or HDF5 export (UFF field names)
+  for MATLAB, USTB or your own code.
 - **Describe the medium and hardware.** Power-law attenuation with causal dispersion,
   rigid or soft baffle, transducer impulse responses
   ([attenuation guide](https://estebanrivera08.github.io/eSDIva/user-guide/attenuation/)).
@@ -235,7 +237,7 @@ p_t, _ = diva.Emission(tx, excitation=pulse, method="temporal")(field_points)   
 
 ## Learn by example
 
-The fastest way in: 12 short lessons, one physical idea each, in order. Each is a
+The fastest way in: 15 short lessons, one physical idea each, in order. Each is a
 plain Python script **and** a Jupyter notebook. Nothing installed yet? Click
 **Open in Colab** to run it in your browser.
 
@@ -282,7 +284,7 @@ If you use eSDIva in your research, please cite it using the following reference
 
 ## References
 
-These works underpin the theory and helped as inspiration for the methods implemented in eSDIva (far-field trapezoid SIR for rectangular apertures, pulse‑echo modelling, power‑law attenuation, and related simulators).
+These works underpin the theory and helped as inspiration for the methods implemented in eSDIva (far-field trapezoid SIR for rectangular apertures, pulse‑echo modelling, power‑law attenuation, beamforming and Doppler, and related simulators).
 
 1. B. T. Cox, S. Kara, S. R. Arridge, and P. C. Beard, "k‑space propagation models for acoustically heterogeneous media: Application to biomedical photoacoustics," *The Journal of the Acoustical Society of America*, vol. 121, no. 6, pp. 3453–3464, Jun. 2007. [Online]. Available: <https://pubs.aip.org/jasa/article/121/6/3453/537252/>
 2. G. Pinton, J. Dahl, S. Rosenzweig, and G. Trahey, "A heterogeneous nonlinear attenuating full‑wave model of ultrasound," *IEEE Trans. Ultrason., Ferroelect., Freq. Contr.*, vol. 56, no. 3, pp. 474–488, Mar. 2009. [Online]. Available: <http://ieeexplore.ieee.org/document/4816057/>
@@ -300,3 +302,12 @@ These works underpin the theory and helped as inspiration for the methods implem
 14. J. A. Jensen, "A model for the propagation and scattering of ultrasound in tissue," *The Journal of the Acoustical Society of America*, vol. 89, no. 1, pp. 182–190, Jan. 1991. [Online]. Available: <https://pubs.aip.org/jasa/article/89/1/182/678841/>
 15. B. A. J. Angelsen, "A Theoretical Study of the Scattering of Ultrasound from Blood," *IEEE Transactions on Biomedical Engineering*, vol. BME‑27, no. 2, pp. 61–67, Feb. 1980.
 16. J. Jensen and I. Nikolov, "Fast simulation of ultrasound images," in *2000 IEEE Ultrasonics Symposium. Proceedings*, vol. 2, San Juan, Puerto Rico: IEEE, 2000, pp. 1721–1724. [Online]. Available: <http://ieeexplore.ieee.org/document/921654/>
+17. T. L. Szabo, "Time domain wave equations for lossy media obeying a frequency power law," *The Journal of the Acoustical Society of America*, vol. 96, no. 1, pp. 491–500, Jul. 1994. [Online]. Available: <https://doi.org/10.1121/1.410434>
+18. M. O'Donnell, E. T. Jaynes, and J. G. Miller, "Kramers–Kronig relationship between ultrasonic attenuation and phase velocity," *The Journal of the Acoustical Society of America*, vol. 69, no. 3, pp. 696–701, Mar. 1981. [Online]. Available: <https://doi.org/10.1121/1.385566>
+19. S. Holm, *Waves with Power-Law Attenuation*. Cham: Springer, 2019. [Online]. Available: <https://doi.org/10.1007/978-3-030-14927-7>
+20. V. Perrot, M. Polichetti, F. Varray, and D. Garcia, "So you think you can DAS? A viewpoint on delay-and-sum beamforming," *Ultrasonics*, vol. 111, p. 106309, Mar. 2021. [Online]. Available: <https://doi.org/10.1016/j.ultras.2020.106309>
+21. D. Garcia, "Make the most of MUST, an open-source Matlab UltraSound Toolbox," in *2021 IEEE International Ultrasonics Symposium (IUS)*, 2021, pp. 1–4. [Online]. Available: <https://doi.org/10.1109/IUS52206.2021.9593605>
+22. G. Montaldo, M. Tanter, J. Bercoff, N. Benech, and M. Fink, "Coherent plane-wave compounding for very high frame rate ultrasonography and transient elastography," *IEEE Trans. Ultrason., Ferroelect., Freq. Contr.*, vol. 56, no. 3, pp. 489–506, Mar. 2009. [Online]. Available: <https://doi.org/10.1109/TUFFC.2009.1067>
+23. M. F. Rasmussen, T. L. Christiansen, E. V. Thomsen, and J. A. Jensen, "3-D imaging using row-column-addressed arrays with integrated apodization — Part I: Apodization design and line element beamforming," *IEEE Trans. Ultrason., Ferroelect., Freq. Contr.*, vol. 62, no. 5, pp. 947–958, May 2015. [Online]. Available: <https://doi.org/10.1109/TUFFC.2014.006531>
+24. C. Kasai, K. Namekawa, A. Koyano, and R. Omoto, "Real-time two-dimensional blood flow imaging using an autocorrelation technique," *IEEE Trans. Sonics Ultrason.*, vol. 32, no. 3, pp. 458–464, May 1985. [Online]. Available: <https://doi.org/10.1109/T-SU.1985.31615>
+25. C. Demené, T. Deffieux, M. Pernot, B.-F. Osmanski, V. Biran, J.-L. Gennisson, L.-A. Sieu, A. Bergel, S. Franqueville, and M. Tanter, "Spatiotemporal clutter filtering of ultrafast ultrasound data highly increases Doppler and fUltrasound sensitivity," *IEEE Trans. Med. Imaging*, vol. 34, no. 11, pp. 2271–2285, Nov. 2015. [Online]. Available: <https://doi.org/10.1109/TMI.2015.2428634>

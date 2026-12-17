@@ -26,6 +26,12 @@ eSDIva provides two visualization backends suited for different workflows.
 
     Flat cross-section planes rendered in 3-D with PyVista. Useful for locating focal spots and visualising field cross-sections in anatomical context.
 
+-   :lucide-sigma: **[Field: Volume Arithmetic](fields.md)**
+
+    ---
+
+    Add, subtract, square and move simulated volumes point by point: compounding, two-way beams, nonlinear (xAM) sheets.
+
 </div>
 
 ---

@@ -21,7 +21,7 @@ uv run examples/advanced/05_vector_flow_spiral/step7_video.py                # t
 ```
 
 Steps 4 to 6 reuse the RF that step 3 saves; they never simulate again. The caps are
-the fitted lens of study 4 and the Doppler chain is the package's (`RF2IQ`, `svd_clutter_filter`, `kasai_velocity`, Learn 11). The figure
+the fitted lens of study 4 and the Doppler chain is the package's (`RF2IQ`, `DAS`, `svd_clutter_filter`, `kasai_velocity`, Learn 11). The figure
 code lives in `figures.py` and the scoring against the known flow in `scoring.py`,
 so the step scripts show the eSDIva calls and the physics.
 
@@ -36,9 +36,9 @@ a point gets bright copies, the grating lobes. The same caps on a golden-angle s
 over the same area, repeat no spacing: the copies never add in phase and spread into a
 low, even floor. That floor is the price of a sparse probe, and it comes back in step 5.
 
-**Where does the wave come from?** Each cap is a diverging lens. It radiates as if from
-a point 1.8 mm behind its surface (its virtual source), and the beamformer listens from
-there too.
+**Where does the wave come from?** Each cap is a diverging lens. Its wave looks as if it came
+from a point 2.4 mm behind its surface, its phase centre (found from the cap's own field;
+feature example `lens_phase_center.py`), and the beamformer listens from there too.
 
 **What flow?** A straight vessel, 8 mm wide, 50 mm long, 50 mm deep, tilted 65° from the
 beam and turned 30° out of the x axis, so the flow has all three components. Parabolic
@@ -65,7 +65,7 @@ sets the window of speeds one projection can measure:
 | 8 | 1.25 kHz | 0.71 m/s | 6.4 ms |
 | 16 | 0.62 kHz | 0.35 m/s | 12.8 ms |
 
-`f` is the echo frequency measured on the beamformed data, 0.68 MHz, not the 1 MHz drive.
+`f` is the echo frequency measured on the beamformed data, 0.67 MHz, not the 1 MHz drive.
 
 **From where?** One transmit–receive pair measures one projection of the velocity,
 `v · (a_tx + a_rx) / 2`, with `a_tx` and `a_rx` the unit vectors from the source and from
@@ -82,8 +82,8 @@ SNR, as long as the blood barely moves during the n emissions.
 is delayed so its waves seem to leave from one point behind it, and the beamformer
 assumes that point. But each cap still sends its own spherical wave, and the waves agree
 with the assumed one only along each cap's own ray; elsewhere the echo comes back late.
-A point at 50 mm images at 50.0 mm with one cap, at 51.9 mm with two caps fired
-together, and at 51.2 mm, smeared and split, with four. So each cap is decoded on its
+A point at 50 mm images at 50.0 mm with one cap, at 51.8 mm with two caps fired
+together, and at 51.0 mm, smeared and split, with four. So each cap is decoded on its
 own (one source per image), and more caps per frame means more emissions per frame.
 
 Three designs come out of this: 4 central caps; 8 caps on two rings (Hadamard); 16 caps
@@ -104,10 +104,10 @@ blood does not.
 **From that echo to one velocity.** The second figure follows the beamformed echo on a
 short depth line through one voxel near the vessel centre, over the 8 frames (A).
 Subtracting the mean over the packet, which holds the still tissue, leaves the blood (B):
-its echo slides a little deeper every frame, about 0.7 mm over the packet. The slide per
+its echo slides a little deeper every frame, about 0.8 mm over the packet. The slide per
 frame is the phase step between frames; Kasai's estimator averages those steps (the angle
 of R(1), the mean of each frame times the conjugate of the previous one), and shift over
-time is the speed along the voxel's projection direction (C): 0.20 m/s measured, 0.18 m/s
+time is the speed along the voxel's projection direction (C): 0.23 m/s measured, 0.18 m/s
 true. This is what step 4 does in every voxel.
 
 ![step 3: from echo to velocity](../expected/advanced/05_vector_flow_spiral/step3_echo_to_velocity.png)
@@ -151,13 +151,13 @@ vessel that shows an arrow.
 
 | Design | Change | Random | Systematic | Precision | Recall |
 |---|---|---|---|---|---|
-| 1 | 4 central caps coherently compounded, centre + 4 petals | 54 % | 14 % | 93 % | 52 % |
-| 2 | 8 caps on two rings, kept apart: 40 projections | 14 % | 29 % | 33 % | 95 % |
-| 3 | the 8 caps coherently compounded before the petals | 27 % | 26 % | 87 % | 86 % |
-| 4 | k-shift directions instead of mean-path ones | 28 % | 17 % | 87 % | 84 % |
-| 5 | 16 caps per frame, all coherently compounded | 22 % | 17 % | 83 % | 94 % |
-| 6 | 8 overlapping 90° receive petals | 18 % | 17 % | 81 % | 97 % |
-| 7 | 16 frames, the 8-frame clutter cutoff kept | 13 % | 14 % | 80 % | 99 % |
+| 1 | 4 central caps coherently compounded, centre + 4 petals | 53 % | 14 % | 95 % | 53 % |
+| 2 | 8 caps on two rings, kept apart: 40 projections | 14 % | 28 % | 32 % | 99 % |
+| 3 | the 8 caps coherently compounded before the petals | 26 % | 25 % | 89 % | 92 % |
+| 4 | k-shift directions instead of mean-path ones | 27 % | 17 % | 88 % | 88 % |
+| 5 | 16 caps per frame, all coherently compounded | 21 % | 18 % | 76 % | 99 % |
+| 6 | 8 overlapping 90° receive petals | 18 % | 18 % | 77 % | 99 % |
+| 7 | 16 frames, the 8-frame clutter cutoff kept | 13 % | 15 % | 76 % | 100 % |
 
 What each design fires, how it combines the caps and how it listens, at a glance:
 
@@ -179,16 +179,16 @@ direction error, the systematic error per third of the tube, and detection:
   times, but two-thirds of the shown arrows sit outside the vessel: blood echo leaking
   through the sparse probe's low, even floor (step 1).
 - **2 → 3, compound the caps.** A spread transmit aperture adds its own floor suppression to
-  the receive one. Precision jumps from 33 to 86 %; with 5 projections instead of 40, the
+  the receive one. Precision jumps from 32 to 89 %; with 5 projections instead of 40, the
   random error doubles.
 - **3 → 4, k-shift directions.** The mean path overestimates the lateral part of each
   direction, which reads as a flattened profile. Measuring `k` in each image cuts the
-  systematic error from 26 to 17 %.
+  systematic error from 25 to 17 %.
 - **4 → 6, more caps, more receive angles.** Both bring the random error back down.
 - **6 → 7, more frames.** New looks in time, as the blood moves on between frames: the
-  random error falls by about √2. The systematic error also falls, 17 → 14 %. Step 5
+  random error falls by about √2. The systematic error also falls, 18 → 15 %. Step 5
   checks why: the same 16 frames processed as two 8-frame velocity maps, then averaged,
-  give 16.4 %, no gain. So the gain comes from pooling R(1) over more frames before
+  give 16.9 %, no gain. So the gain comes from pooling R(1) over more frames before
   taking its angle.
 - The cost of design 7: a 25.6 ms packet, half the volume rate of design 6.
 
@@ -204,7 +204,7 @@ projection that group measures, the Doppler part of the story. Nine projections,
 unknowns: the fit turns them into one vector, and the scatterers fade into the measured
 vectors of every voxel, next to the true flow in white. Nothing is simulated again: the
 movie reads the phantom of step 1 and the vectors step 5 saved. The waves are drawn, not
-computed: each is the ±33° cap of a sphere around its cap's virtual source.
+computed: each is the ±33° cap of a sphere around its cap's phase centre.
 
 <video controls muted loop playsinline preload="metadata" style="width:100%;max-width:720px;display:block;margin:0 auto">
   <source src="../../expected/advanced/05_vector_flow_spiral/step7_vector_flow.mp4" type="video/mp4">
@@ -224,7 +224,7 @@ computed: each is the ±33° cap of a sphere around its cap's virtual source.
 - Step 5, the ladder figure: follow the profile across the vessel from design 1 to 7. It
   fills in, gets less noisy, and the arrows outside the vessel thin out from design 3 on.
 - Step 5, numbers figure, panel C: in most designs the error is largest in the shallow
-  third of the tube (design 7: 21 % shallow, 9 % middle, 12 % deep).
+  third of the tube (design 7: about 22 % shallow, 9 % middle, 13 % deep).
 - Try it: in `settings.py`, switch `MACHINE` to `"desktop"` (more scatterers, finer caps
   and voxels) and compare the step 5 numbers with the laptop ones.
 

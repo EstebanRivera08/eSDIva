@@ -23,18 +23,19 @@ Patch dimensions must satisfy far-field condition: w << sqrt(4*l*c_0/f).
 
 Apex (surface centre) at z = 0, matching Field II `xdc_concave`/`xdc_convex`
 and transducer datasheets. Focus/medium in +z direction.
-- **ConcaveCircular**: apex at z = 0, rim at z = +sag, focus at z = +focus_mm (= R)
+- **ConcaveCircular**: apex at z = 0, rim at z = +sag, focus at z = +radius_of_curvature_mm (= R)
 - **ConvexCircular**: apex at z = 0, rim at z = -sag, virtual focus at z = -R
 - **FocusedCircular**: rim-referenced (2026-07-02, Field II lens convention) — face
   (curved-axis rim) at z = 0, centre line dished back to z = -sag; exposes
-  `elevation_lens_sag = sag`; line focus at z = +R
+  `elevation_lens_sag = sag`; line focus at z = R − sag (every patch exactly R away;
+  measured 2026-12-17, spread 0 vs 0.019 mm at z = R for D 10, R 20)
 - **FlatCircular**: entire face at z = 0
 
 `sag = R - sqrt(R^2 - (D/2)^2)`
 
 ### Elevation lens datum (LinearArray / ConvexArray)
 
-The cylindrical elevation lens (`elevation_focus_mm`) is **rim-referenced**: the element
+The cylindrical elevation lens (`elevation_radius_mm`) is **rim-referenced**: the element
 face (rim, at `y = ±height/2`) sits at `z = 0` and the surface dishes **back** toward the
 backing, so the centre (`y = 0`) is the deepest point at `z = -sag_edge`, where
 `sag_edge = R - sqrt(R^2 - (height/2)^2)` and `R = elevation_focus`. This matches Field II
@@ -43,11 +44,11 @@ backing, so the centre (`y = 0`) is the deepest point at `z = -sag_edge`, where
 
 `elevation_lens_sag` is **settable**: subclasses supply the geometric default via
 `_default_elevation_lens_sag()`; assigning a value in metres overrides it (needed for
-`FieldIITransducer` imports — or pass `elevation_focus_mm=` to the import, which
+`FieldIITransducer` imports — or pass `elevation_radius_mm=` to the import, which
 computes the sag from the imported patches' elevation extent). Assign `None` to
 restore the default.
 
-`elevation_focus_mm` is **SIGNED**: `+R` = concave (converging, centre recessed to
+`elevation_radius_mm` is **SIGNED**: `+R` = concave (converging, centre recessed to
 `z = -sag`), `-R` = convex (diverging, centre protruding to `z = +sag`). `|R|` must be
 >= `height/2` and `no_sub_y >= 2`. `elevation_lens_sag` carries that sign.
 
@@ -87,19 +88,46 @@ with `no_sub_y`).
 ### Free elevation profiles (2026-11-23)
 
 `elevation_profile_mm` (callable `y_mm -> z_mm`, +z toward medium) generalises the arc on
-`LinearArrayTransducer`, `ConvexArrayTransducer`, `RowColumnAddressedTransducer` and the
+`LinearArrayTransducer`, `ConvexArrayTransducer` and the
 mono-element `ElevationProfileTransducer`. One tiler for all:
 `geometry_utils.elevation_profile_quads` — equal-ARC-LENGTH strips along y, rims averaged
-onto z = 0, signed `elevation_lens_sag = −z(0)` after that datum. `elevation_focus_mm=R`
+onto z = 0, signed `elevation_lens_sag = −z(0)` after that datum. `elevation_radius_mm=R`
 is now sugar for `circular_elevation_sag(R)` through the same tiler; it reproduces the old
 equal-angle quads to ~1e-11 m and the regression golden passed unchanged (the guard).
-Exclusive with `elevation_focus_mm`; `elevation_focus_depth_mm` is `nan` for a free profile.
+Exclusive with `elevation_radius_mm`; `elevation_focus_depth_mm` is `nan` for a free profile.
 
 ### RCA
 
-`RowColumnAddressedTransducer` is a CONTAINER, not a `TransducerBase`: `.columns`
-(LinearArray, bars along y) and `.rows` (copy rotated +90° about z), both at z = 0
-(co-located face; only one set active per simulation). Bar length = `n·pitch − kerf`.
+`RowColumnAddressedTransducer` is a CONTAINER, not a `TransducerBase` (rebuilt
+2026-12-16): one `MatrixArrayTransducer` N×N face (`.matrix`, optional `element=` lens
+on every crossing) wired two ways — `.columns` (crossings tied by column, elements along
+x) and `.rows` (tied by row; built turned −90° then `transform(ROT_Z_90)` so its own
+frame has elements along x). Both are `_TiedArray(LinearArrayTransducer)`: linear
+delays/apodization API, patches = the matrix's crossings (same set, tested). Old
+`elevation_radius_mm`/`elevation_profile_mm` on RCA removed (lens per bar along its own
+length, no cross-term: unphysical). `no_sub_x/no_sub_y` are now per crossing.
+
+`MatrixArrayTransducer(element=...)`: any single-element transducer copied onto every
+cell (patch CENTRES must fit within the pitch — corners of a curved face poke ~1 %
+past the rim); the matrix carries the element's patch frames, `elevation_lens_sag` and
+lens. `element_lens_centers` / `element_lens_delays` (base, default = centres / 0) are
+what DAS measures element paths from. `RadialProfileTransducer` fits them from its own
+field (2026-12-16): far-field phase centre (complex monochromatic `Emission` on an arc
+30·D²/λ away, main lobe to −20 dB, |P|²-weighted line fit in cos θ then exact
+Gauss-Newton) and on-axis group delay (fc ± 1 %); ~0.1 s, cached per fc, kept by copies.
+`virtual_source_m` (circle fit of the sag) was REMOVED (study 05 migrated; `CustomTransducer` carries each element's lens too). DAS t_ref for a `virtual_source_mm` BEHIND lensed elements: start = tau + lens delay, minus d/c (was + lens delay twice wrong; guard test_das.py::test_virtual_source_event_of_a_lensed_element). Why not the circle:
+the multilens cap is dimpled (sag −0.30 at centre, ~0 at r 0.8, −1.03 at rim) → circle
+−1.82 mm vs field −2.34 mm; step 2 widths 1.53/1.99/2.13 → 1.28/1.72/2.07 mm, depth error
+−0.3..−0.4 → 0. Rejected alternative: a (ρ, z) phase lookup table in DAS (1–2 dB worse
+PSLR/ISLR on sphere/parabolic caps, noisy group delay; fresh-context review). Sphere: the
+far-field fit narrows slightly but shifts depth −0.2..−0.3 mm (known residual).
+**CONVERGING caps (fit lands in front, z_c > 0) → deepest face point, delay 0** (user
+decision 2026-12-16: nothing starts at a focus; same as an elevation-focused linear
+array, whose sag shifts t0). Measured on bowls R20/R10 D8 3 MHz (scratchpad
+review/bowl_apex.py): focus model (virtual source at focus, τ − d before it) was 9–11 mm
+wrong beside the bowl at focal depth (outside the focusing cone) and 0.2–0.4 mm late on
+axis (field-fit delay bias); deepest point exact on axis, ≤ 0.37/0.77 mm off axis. So no
+lens delay is ever positive and DAS has no "before the focus" branch.
 
 ## focus_mm Definition (Concave / Convex / Focused)
 
@@ -119,7 +147,7 @@ Field II `xdc_concave` `Rfocus`). `R = focus_mm` directly.
 For mono-element (all circular types):
 - `compute_delays()` → ignored with warning (entire surface acts simultaneously)
 - `compute_apodization()` → uniform weights with warning
-- **Patch-wise apodization** still meaningful (edge apodization) via `set_apodization()`
+- **Patch-wise apodization**: `patch_apodization` on every transducer — `(n_sub_patches,)`, `(n_elements, M)` or `w(x_mm, y_mm)` of patch offset in the array frame; multiplied with `apodization[element]` in `compute_sub_elem_attributes` (no hsir change). Fingerprinted in RF checkpoints only when non-uniform (old folders keep resuming).
 - Geometric focusing = physical curvature, not electronic delays
 
 ## Surface Subdivision Methods
@@ -174,7 +202,7 @@ Internal computation: SI units (meters, seconds).
 
 ## Lenses, RCA, pose
 
-**`src/esdiva/transducers/`** — Transducer geometry. Under active development; prioritize generalization, keep backward compatibility. Elevation lenses on linear/convex/RCA arrays are any profile `z(y)` (`elevation_profile_mm`, one tiler `geometry_utils.elevation_profile_quads`; `elevation_focus_mm` = circular case; single element = `ElevationProfileTransducer`). `RowColumnAddressedTransducer` = container of two crossed `LinearArrayTransducer`s (`.columns`, `.rows`).
+**`src/esdiva/transducers/`** — Transducer geometry. Under active development; prioritize generalization, keep backward compatibility. Elevation lenses on linear/convex/RCA arrays are any profile `z(y)` (`elevation_profile_mm`, one tiler `geometry_utils.elevation_profile_quads`; `elevation_radius_mm` = circular case; single element = `ElevationProfileTransducer`). `RowColumnAddressedTransducer` = one matrix (`.matrix`) wired by columns and rows (`.columns`, `.rows`, linear-array API).
 
 ### Transducer State
 Each transducer stores geometry (element centers, patch subdivisions, normals),

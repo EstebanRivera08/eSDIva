@@ -7,7 +7,6 @@ focusing and steering in both lateral directions are controlled by
 ``compute_delays`` / ``compute_apodization``.
 """
 
-from time import time as TIME
 from typing import List, Optional, Tuple
 
 import matplotlib.pyplot as plt
@@ -37,15 +36,25 @@ class MatrixArrayTransducer(TransducerBase):
         Inter-element gap in x, in mm (≥ 0).
     kerf_y_mm : float
         Inter-element gap in y, in mm (≥ 0).
-    no_sub_x : int
-        Subdivisions per element in x (≥ 1).
-    no_sub_y : int
-        Subdivisions per element in y (≥ 1).
-    frequency_Hz : float, optional
+    no_sub_x, no_sub_y : int, default: 1
+        Patches per element along x and y. Each patch must stay in its
+        own far field: side ≪ √(4·l·λ) at the range l of interest.
+    frequency_Hz : float, default: 1e6
         Centre frequency in Hz.
-    dir_angle_deg : float, optional
-        Half-angle directivity cone used when computing the active aperture
-        for a given F/D.  Default is 30°.
+    element : TransducerBase, optional
+        One single-element transducer copied onto every cell of the grid, e.g. a
+        `RadialProfileTransducer` lens cap (any radial profile, such as one
+        optimised for a directivity), an `ElevationProfileTransducer` (lens along
+        y), a `FlatCircularTransducer` disc or a one-element `CustomTransducer`.
+        Like every eSDIva transducer it is made of small rectangular patches, so
+        its patch size sets the accuracy as usual. Options that weight patches
+        along a row or a column assume the default flat cells and do not apply to
+        a custom element. Its face must fit within one pitch
+        (cell size plus kerf), so neighbours never overlap. It brings its own patches
+        (`no_sub_x`/`no_sub_y` are then unused) and its lens: each element's wave
+        starts from the copy's phase centre (`element_lens_centers`,
+        `element_lens_delays`). ``None`` gives
+        flat rectangular elements.
     """
 
     def __init__(
@@ -57,13 +66,12 @@ class MatrixArrayTransducer(TransducerBase):
         element_height_mm,
         kerf_x_mm: float,
         kerf_y_mm: float,
-        no_sub_x: int,
-        no_sub_y: int,
-        frequency_Hz: Optional[float] = None,
-        dir_angle_deg: float = 30.0,
+        no_sub_x: int = 1,
+        no_sub_y: int = 1,
+        frequency_Hz: float = 1e6,
+        element: Optional[TransducerBase] = None,
     ) -> None:
         super().__init__()
-        t0 = TIME()
 
         self.type = "matrix"
         self.name = "MatrixArrayTransducer"
@@ -106,15 +114,27 @@ class MatrixArrayTransducer(TransducerBase):
         self.pitch_y = self.elem_height + self.kerf_y
         self.no_sub_x = no_sub_x
         self.no_sub_y = no_sub_y
-        self.dir_angle_deg = dir_angle_deg
 
-        self.fc = float(frequency_Hz) if frequency_Hz is not None else 1e6
-
-        n_patches = self.n_elements * no_sub_x * no_sub_y
-        print(
-            f"MatrixArrayTransducer initialised in {TIME() - t0:.4f} s  "
-            f"({self.n_elements} elements, {n_patches} patches)."
-        )
+        self.fc = float(frequency_Hz)
+        if element is not None:
+            if element.n_elements != 1:
+                raise ValueError(
+                    f"element must be a single-element transducer, got {element.n_elements}."
+                )
+            # Patch centres lie on the true face; the flat patches of a curved face
+            # poke slightly past its rim, so their corners would overstate it.
+            centres = element.to_local(np.asarray(element.sub_patch_frames["centers"]))
+            half_w, half_h = np.abs(centres[:, :2]).max(axis=0)
+            pitch_x = (self._widths_m.min() + self.kerf_x) / 2
+            pitch_y = (self._heights_m.min() + self.kerf_y) / 2
+            if half_w > pitch_x or half_h > pitch_y:
+                raise ValueError(
+                    f"element face {2e3 * half_w:.3f} x {2e3 * half_h:.3f} mm is wider "
+                    f"than the {2e3 * pitch_x:.3f} x {2e3 * pitch_y:.3f} mm pitch: "
+                    "neighbours would overlap."
+                )
+            element = element.copy()
+        self.element = element
 
     # ------------------------------------------------------------------
     # Abstract method implementations
@@ -141,14 +161,53 @@ class MatrixArrayTransducer(TransducerBase):
                 centers.append([x, y, 0.0])
         return np.array(centers)
 
+    def _build_patch_frames(self):
+        if self.element is None:
+            return super()._build_patch_frames()
+        # The element's patch frames in its own rest frame (face at z = 0), tiled.
+        el = self.element
+        R = el.transform_matrix[:3, :3]
+        f = el.sub_patch_frames
+        one = {
+            k: np.asarray(f[k], np.float64) @ R
+            for k in ("normals", "tangents_u", "tangents_v")
+        }
+        one["centers"] = el.to_local(f["centers"])
+        one["wu"], one["wv"] = np.asarray(f["wu"]), np.asarray(f["wv"])
+        n = self.n_elements
+        frames = {
+            k: np.tile(v, (n, 1)) if v.ndim == 2 else np.tile(v, n)
+            for k, v in one.items()
+        }
+        frames["centers"] = frames["centers"] + np.repeat(
+            self.element_centers, len(one["wu"]), axis=0
+        )
+        return frames
+
+    def _element_lens(self) -> Tuple[np.ndarray, np.ndarray]:
+        """Every cell keeps the `element` copy's lens: its centre the same distance
+        along the cell's normal, passed at the same delay. Flat cells: zeros."""
+        if self.element is None:
+            return super()._element_lens()
+        offset, delay = self.element._element_lens()
+        return np.full(self.n_elements, offset[0]), np.full(self.n_elements, delay[0])
+
+    def _default_elevation_lens_sag(self) -> float:
+        return 0.0 if self.element is None else float(self.element.elevation_lens_sag)
+
     def _build_subdivisions(
         self,
     ) -> Tuple[List[np.ndarray], float, List[int]]:
-        """Flat rectangular patches tiling every element.
+        """Patches tiling every element: flat rectangles, or copies of `element`.
 
         Each element uses its own width/height so variable-size arrays are
         supported.  The representative patch area returned is the mean area.
         """
+        if self.element is not None:
+            local = [self.element.to_local(q) for q in self.element.sub_quad_verts]
+            quads = [q + c for c in self.element_centers for q in local]
+            el_indices = np.repeat(np.arange(self.n_elements), len(local)).tolist()
+            return quads, float(self.element.sub_area), el_indices
         quads, el_indices = [], []
         total_area = 0.0
 
@@ -192,6 +251,7 @@ class MatrixArrayTransducer(TransducerBase):
         *,
         FoverD: Optional[float] = None,
         apodization_type: Optional[str] = "circular",
+        dir_angle_deg: float = 30.0,
         plot: bool = False,
         inplace: bool = True,
     ) -> np.ndarray:
@@ -220,6 +280,9 @@ class MatrixArrayTransducer(TransducerBase):
             F-number.
         apodization_type : {'none', 'rect', 'circular', 'hanning', 'hamming'}
             Window shape.  Default is ``'circular'``.
+        dir_angle_deg : float, default: 30.0
+            Half-angle of the element directivity cone that, with F/D, sets the
+            active aperture width (see above).
         plot : bool
             Display the 2-D apodization map after computation.
         inplace : bool
@@ -242,11 +305,8 @@ class MatrixArrayTransducer(TransducerBase):
         if focus_m.shape != (3,):
             raise ValueError("focus_mm must be a 3-D coordinate [x, y, z].")
 
-        x_foc, y_foc, z_foc = focus_m
+        x_foc, y_foc, z_foc = self.to_local(focus_m)  # In the array's own frame.
         N_x, N_y = self.n_elem_x, self.n_elem_y
-
-        if z_foc <= 0:
-            print("z_foc <= 0: computing diverging-wave apodization.")
 
         if apodization_type == "none":
             apod_2d = np.ones((N_x, N_y))
@@ -254,11 +314,10 @@ class MatrixArrayTransducer(TransducerBase):
             if FoverD is not None:
                 self.FoverD = float(FoverD)
             if self.FoverD is None:
-                print("F/D not set — defaulting to 1.0.")
                 self.FoverD = 1.0
 
             # Active aperture diameter from directivity + F/D
-            d_tx = 2 * abs(z_foc) * np.tan(np.radians(self.dir_angle_deg)) / self.FoverD
+            d_tx = 2 * abs(z_foc) * np.tan(np.radians(dir_angle_deg)) / self.FoverD
             Nvx = int(round(d_tx / self.pitch_x)) | 1  # force odd
             Nvy = int(round(d_tx / self.pitch_y)) | 1
 

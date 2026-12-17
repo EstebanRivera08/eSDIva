@@ -37,7 +37,6 @@ to the line given here. Units: public API in mm (`_mm`), internals SI.
 | `reception/conventional.py` | `ReceptionConventional`: sampled-SIR FFT-convolution backend | temporal/fst/auto path internals |
 | `hsir/sir_temporal.py` | sampled SIR h(t) (SDI/FST numba kernels), `place_twoway_rf` | SIR accuracy, float32 cumsum, echo placement |
 | `hsir/sir_spectral.py` | closed-form SIR spectrum H(ω) per patch, fused two-way spectrum | spectral path, attenuation in reception |
-| `hsir/sir_paired.py` | pedagogic two-way delta train (`ReceptionPaired`) | only for the paired method |
 | `attenuation/attenuation.py` | causal power-law H_att(f), path distances | attenuation / dispersion |
 | `transducers/base.py` | `TransducerBase`: lazy geometry, delays, apodization, IR, `transform`, `copy`, mesh | anything every probe shares |
 | `transducers/{linear,matrix,circular,radial,custom,fieldii_compat}.py` | concrete probes and their geometry/apodization | one probe type's geometry |
@@ -47,7 +46,7 @@ to the line given here. Units: public API in mm (`_mm`), internals SI.
 | `plotting/plotting3D.py` | one-call PyVista volume/slice figures | quick 3-D figure |
 | `plotting/plotting_pyvista.py` + `pyvista_functions.py` | `add_*` scene builders (take `plotter=`, never `show()`), `create_*_mesh` | composing 3-D scenes |
 | `plotting/export_utils.py` | screenshots, PyVista/Matplotlib movies | saving figures |
-| `beamforming/das.py` | DAS scanline, general 3-D DAS (`das_volume`), RCA DAS, envelope | imaging from RF |
+| `beamforming/das.py` | general DAS of RF or IQ (`DAS`), RCA DAS, DAS scanline, envelope | imaging from RF/IQ |
 | `io/rf_dataset.py`, `io/hdf5.py` | checkpointed RF store, HDF5/USTB export | long runs, interchange |
 | `utilities/` | phantoms, noise, grids, dB, time alignment, runtime estimate, brain atlas | helpers |
 

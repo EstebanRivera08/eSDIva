@@ -2,7 +2,7 @@
 Step 3 — beamform the three sequences and estimate velocity with one chain.
 
 Only the transmit differs between the sequences, so everything after it is the same:
-beamform (Learn 09) -> RF2IQ along depth (Learn 06) -> SVD clutter filter -> echo
+RF2IQ on every channel (Learn 06) -> DAS (Learn 09) -> SVD clutter filter -> echo
 centre frequency and Kasai (Learn 11). The results are stored for step 4.
 
 How each sequence becomes a Doppler packet (K beamformed IQ images):
@@ -57,8 +57,8 @@ NOISE_SNR_DB = 6.0  # single-emission channel SNR, referenced to the tissue echo
 
 probe = make_probe()
 _, frame_events = compound_events(probe, 1)
-# The same events the acquisition fired: das_volume reads each transmit's time origin
-# from its own delays.
+# The same events the acquisition fired: DAS reads each transmit's arrival time from
+# its delays (and, for the focused lines, from their focus).
 line_events = focused_events(probe, 1)  # one per line
 
 

@@ -81,6 +81,7 @@ One capability per script, built from the same pieces as the lessons.
 - [Move & refocus a probe](features/transform_and_refocus.md): delays follow the new pose.
 - [Custom curved element](features/custom_surface_element.md): an aspheric cap; radial vs cartesian tiling.
 - [Any elevation lens](features/elevation_lens_profile.md): a cubic lens z(y) on a linear array widens and tilts the beam, as lenses do in the multilens probe.
+- [Lens phase centre](features/lens_phase_center.md): where a lens cap's wave appears to start, found from its own field, and why a dimpled cap's shape alone would defocus the image.
 - [Sparse spiral array](features/sparse_spiral_array.md): grating lobes of a periodic matrix vs a sparse spiral.
 
 ## Advanced case studies
@@ -92,7 +93,7 @@ Numbered in reading order; each folder splits its study into step scripts and a
 README that opens every step with a question and ends with what was learnt.
 
 1. [RCA xAM sound sheet](advanced/01_rca_xam_sound_sheet.md): a nonlinear sound-sheet sequence from linear fields and `Field` arithmetic.
-2. [3-D phantom volume](advanced/02_3d_phantom_volume.md): diverging-wave matrix acquisition, `das_volume`, compounding, metrics.
+2. [3-D phantom volume](advanced/02_3d_phantom_volume.md): diverging-wave matrix acquisition, `RF2IQ` + `DAS`, compounding, metrics.
 3. [Ultrafast compound Doppler](advanced/03_flow_doppler.md): Bercoff 2011 replicated on a moving phantom.
 4. [Multilens probe](advanced/04_multilens.md): a lens element fitted as a rigid cap, then the 252-cap matrix PSF.
 5. [Spiral vector flow](advanced/05_vector_flow_spiral.md): 3-D vector Doppler with a sparse spiral of those caps.

@@ -77,12 +77,12 @@ just api-map           # ASK FIRST — only after an approved public API change
 
 | Module | Role | Care |
 |---|---|---|
-| `hsir/` | SIR engine: `sir_temporal` (sampled h(t)), `sir_spectral` (closed-form H(ω)), `sir_paired` | **core — ask first** |
+| `hsir/` | SIR engine: `sir_temporal` (sampled h(t)), `sir_spectral` (closed-form H(ω)) | **core — ask first** |
 | `transducers/` | geometry: linear/convex/matrix/RCA arrays, pistons, lenses, Field II import | keep backward compatible |
 | `emission/` | `Emission` — pressure fields | primary API |
-| `reception/` | `Reception` (+ `ReceptionConventional` backend, pedagogic `ReceptionPaired`) — pulse-echo RF | primary API |
+| `reception/` | `Reception` (+ `ReceptionConventional` backend) — pulse-echo RF | primary API |
 | `attenuation/` | causal power-law transfer functions | |
-| `beamforming/` | `das_volume`, `das_rca_volume`, `DAS_focused_scanline`, `envelope_db` | |
+| `beamforming/` | `RF2IQ` → `DAS(data, coords, tx, rx, pixels)` (standard IQ pipeline; RCA bars too), Doppler (`svd_clutter_filter`, `kasai_velocity`), `envelope_db` | |
 | `fields.py` | `Field` — move/resample/combine volumes | |
 | `io/` | `RFDataset` checkpoint store, HDF5 export | |
 | `plotting/` | Matplotlib 2-D, PyVista 3-D, `scene_style` | |
@@ -115,7 +115,7 @@ just api-map           # ASK FIRST — only after an approved public API change
 5. Global and per-element drives take different paths (one combined SIR vs per-element groups) and must agree — `test_uniform_per_element_matches_global`.
 6. After editing numba kernels clear the whole cache: `Get-ChildItem -Path src\esdiva -Recurse -Include *.nbi,*.nbc | Remove-Item -Force`.
 7. Emission `method=None` chooses by measurement — re-benchmark before changing the rule.
-8. Elevation-lens sag is signed and reception SUBTRACTS it from `t0`; a sign flip only shifts the image. `elevation_focus_mm` is a radius.
+8. Elevation-lens sag is signed and reception SUBTRACTS it from `t0`; a sign flip only shifts the image. `elevation_radius_mm` is a radius.
 9. Emission is in Pa because `H` is the continuous spectrum (no hidden `fs`).
 
 ## graphify

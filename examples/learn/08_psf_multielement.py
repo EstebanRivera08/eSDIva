@@ -26,6 +26,7 @@ Docs: https://estebanrivera08.github.io/eSDIva/user-guide/reception/
 # %% Imports
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy.signal import hilbert
 
 from esdiva.reception import Reception
 from esdiva.transducers import LinearArrayTransducer
@@ -58,16 +59,18 @@ targets_mm = np.column_stack(
 
 # %% [markdown]
 # `scan_focusline` makes one full image line: focus on transmit and receive at the
-# given point, sum the channels, take the envelope. Looping over x builds the image.
+# given point and sum the channels into one RF line; its envelope is one image
+# column. Looping over x builds the image.
 
 # %% Scan: one focused line every 0.5 mm
 x_lines_mm = np.arange(-8, 8.01, 0.5)
 depth_mm = np.arange(10, 110, 0.05)  # Common depth axis for all lines.
 image = []
 for x in x_lines_mm:
-    envelope, coords = sim.scan_focusline(
+    line, coords = sim.scan_focusline(
         [x, 0, FOCUS_DEPTH_MM], targets_mm, FoverD=2.0, apodization_type="hanning"
     )
+    envelope = np.abs(hilbert(line))  # The line's envelope (Learn 06).
     t = coords["t0"] + np.arange(envelope.size) * coords["dt"]
     # Round trip: the echo from depth z arrives at t = 2z/c, so z = c·t/2 (in mm).
     image.append(np.interp(depth_mm, t * C / 2 * 1e3, envelope))

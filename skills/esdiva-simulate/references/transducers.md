@@ -16,20 +16,28 @@ import esdiva.transducers as transducers
 
 | Class | Geometry | Required kwargs |
 |---|---|---|
-| `LinearArrayTransducer` | 1-D row of rectangles, optional elevation lens (`elevation_focus_mm` arc or free `elevation_profile_mm`) | `n_elements`, `element_width_mm`, `element_height_mm`, `kerf_mm`, `no_sub_x`, `no_sub_y` |
+| `LinearArrayTransducer` | 1-D row of rectangles, optional elevation lens (`elevation_radius_mm` arc or free `elevation_profile_mm`) | `n_elements`, `element_width_mm`, `element_height_mm`, `kerf_mm`, `no_sub_x`, `no_sub_y` |
 | `ConvexArrayTransducer` | curved 1-D row (abdominal probe) | as above **+** `radius_of_curvature_mm` |
-| `RowColumnAddressedTransducer` | RCA: N column bars crossed with N row bars; `.columns` / `.rows` are `LinearArrayTransducer`s (not itself a `TransducerBase`) | `n_elements`, `element_width_mm`, `kerf_mm`, `no_sub_x`, `no_sub_y` |
+| `RowColumnAddressedTransducer` | RCA: one N×N matrix (`.matrix`) wired by columns and rows; `.columns` / `.rows` are linear arrays (not itself a `TransducerBase`); `element=` puts a lens on every crossing | `n_elements`, `element_width_mm`, `kerf_mm`, `element` |
 | `MatrixArrayTransducer` | 2-D grid of rectangles | `n_elements_x`, `n_elements_y`, `element_width_mm`, `element_height_mm`, `kerf_x_mm`, `kerf_y_mm`, `no_sub_x`, `no_sub_y` |
 | `FlatCircularTransducer` | flat piston disc | `diameter_mm` |
-| `ConcaveCircularTransducer` | spherical bowl, geometric focus in front (HIFU/TUS) | `diameter_mm`, `focus_mm` |
-| `ConvexCircularTransducer` | spherical dome, virtual focus behind (lens) | `diameter_mm`, `focus_mm` |
-| `FocusedCircularTransducer` | disc with single-axis curvature (line focus) | `diameter_mm`, `focus_mm`, `focus_axis` |
+| `ConcaveCircularTransducer` | spherical bowl, geometric focus in front (HIFU/TUS) | `diameter_mm`, `radius_of_curvature_mm` |
+| `ConvexCircularTransducer` | spherical dome, virtual focus behind (lens) | `diameter_mm`, `radius_of_curvature_mm` |
+| `FocusedCircularTransducer` | disc with single-axis curvature (line focus at R − sag) | `diameter_mm`, `radius_of_curvature_mm`, `focus_axis` |
 | `ElevationProfileTransducer` | one rectangle curved along y by any `z(y)` (lens element) | `element_width_mm`, `element_height_mm`, `elevation_profile_mm`, `no_sub_x`, `no_sub_y` |
 | `CustomTransducer` | any list of the above placed at arbitrary positions/normals (helmet, dual probe) | `elements`, `positions_mm`, `normals` |
 | `FieldIITransducer` | built from `xdc_get(Th, 'all')` patch data | via `from_fieldii_xdc_data` / `from_fieldii_rect_data` / `from_fieldii_patch_arrays` |
 
+Every transducer also has `patch_apodization` (a weight per patch inside its element:
+array, `(n_elements, M)`, or `w(x_mm, y_mm)` of the patch position, e.g. a Hann roll-off
+along RCA bars: `rca.columns.patch_apodization = lambda x, y: np.cos(np.pi * y / L) ** 2`),
+`beam_axis` (its own +z after `transform`/`aim`) and `element_lens_centers` /
+`element_lens_delays` (where and when each element's wave starts; a
+`RadialProfileTransducer` cap fits them from its own field, read by `DAS`).
+
 Ready-made probes: `transducers.LinearArrayExample()` (128-element linear) and
-`transducers.MatrixArrayExample()` (55×55 matrix). Use them for demos and quick checks
+`transducers.MatrixArrayExample()` (55×55 matrix) and `transducers.RCA()` (64 + 64
+row-column, 15.6 MHz). Use them for demos and quick checks
 instead of retyping element dimensions.
 
 ```python
@@ -76,7 +84,7 @@ diverging wave — that is how DW transmits are built. `FoverD` is the F-number:
 sets how much of the aperture is open, so a small `FoverD` means a wide aperture,
 a tighter focus, and stronger sidelobes.
 
-For a mono-element bowl the focus is *geometric* (`focus_mm` in the constructor);
+For a mono-element bowl the focus is *geometric* (`radius_of_curvature_mm` in the constructor);
 there are no electronic delays to compute.
 
 ## Moving a probe in space

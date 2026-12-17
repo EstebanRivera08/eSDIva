@@ -3,7 +3,7 @@
 `ReceptionBase` holds everything common to both backends: the patch-state
 extraction (`_refresh_sub_elem_attributes`), runtime parameter update (`set`),
 scatterer/excitation helpers, and the backend-agnostic public API built on each
-subclass's own ``pulse_echo_rf`` / ``_focused_sum_rf`` core — ``sequence_rf``,
+subclass's own ``pulse_echo_rf`` / ``_compute_rf_inner`` core — ``sequence_rf``,
 ``synthetic_aperture_rf`` and ``scan_focusline``. Each subclass only adds its
 constructor, time-grid helper, SIR algorithm (``_compute_rf_inner``) and the two
 convention-defining wrappers, so the algorithmic flow stays readable.
@@ -17,13 +17,12 @@ import json
 import sys
 import time
 import warnings
-from contextlib import contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pyvista as pv
-from scipy.signal import decimate, hilbert
+from scipy.signal import decimate
 
 from esdiva.hsir.sir_temporal import compute_h_sir
 from esdiva.plotting import add_transducer_mesh
@@ -32,7 +31,6 @@ from esdiva.utilities.helper_functions import (
     announce_eta as _announce_eta,
 )
 from esdiva.utilities.helper_functions import (
-    compute_sub_elem_attributes,
     compute_time_grid,
     create_3D_spatial_grid_from_points,
 )
@@ -108,7 +106,7 @@ class ReceptionBase(SimulationBase):
 
     Subclasses provide the constructor (setting ``tx``/``rx``/``c``/``fs``/…),
     a per-backend ``_SETTABLE`` map, the SIR core ``_compute_rf_inner`` and its
-    convention wrappers ``pulse_echo_rf`` / ``_focused_sum_rf``. Everything else
+    convention wrappers ``pulse_echo_rf`` / ``_compute_rf_inner``. Everything else
     (patch extraction, ``set``, input validation, ``sequence_rf`` /
     ``synthetic_aperture_rf`` / ``scan_focusline``) lives here.
     """
@@ -126,12 +124,82 @@ class ReceptionBase(SimulationBase):
         excitation: Any
         _SETTABLE: dict
 
-        def pulse_echo_rf(
+        def _compute_rf_inner(
             self, *args: Any, **kwargs: Any
         ) -> tuple[np.ndarray, dict]: ...
-        def _focused_sum_rf(
-            self, points_m: Any, amps: Any, *, downsampling: Any = None
-        ) -> tuple[np.ndarray, dict]: ...
+
+    def pulse_echo_rf(
+        self,
+        scatterer_positions_mm,
+        amplitudes=None,
+        *,
+        per_scatterer=False,
+        downsampling=None,
+        out_path=None,
+        checkpoint_chunks=1,
+    ):
+        """Pulse-echo RF from point scatterers.
+
+        The core reception primitive: amplitude-weighted superposition of each
+        scatterer's pulse-echo response ``v_pe ⊛ h_tx ⊛ h_rx``; the single physical ∂³
+        stays on the band-limited excitation / impulse-response chain (``e ⊛ h_e ⊛ h_r``).
+        Field II uses the same convention, so this equals Field II ``calc_scat``
+        (≡ ``calc_hhp`` for a unit point, corr 1.0000).
+
+        ``per_scatterer=True`` keeps each scatterer separate (PSF); ``False`` sums
+        them. ``coords["t0"]`` is beam-axis referenced (TX bulk ``delays.max()``
+        subtracted) so downstream beamforming needs no per-line correction.
+
+        Parameters
+        ----------
+        scatterer_positions_mm : (N_scat, 3) numpy.ndarray
+            Scatterer positions in mm.
+        amplitudes : (N_scat,) numpy.ndarray or None, default None
+            Scattering coefficient at each position. None defaults to ones.
+        per_scatterer : bool, default False
+            If False, sum over scatterers → ``(Erx, Nt)``. If True →
+            ``(N_scat, Erx, Nt)`` (PSF per point).
+        downsampling : int or None, default None
+            Anti-aliased time decimation factor.
+        out_path : str or pathlib.Path or None, default None
+            Checkpoint folder (an ``RFDataset``): the acquisition is written
+            to disk as it progresses and a re-run resumes instead of starting
+            over — use with ``checkpoint_chunks`` for hours-long phantoms.
+        checkpoint_chunks : int, default 1
+            Scatterer chunks checkpointed separately (requires ``out_path``);
+            the RF is linear in the scatterers, so a crash costs at most one
+            chunk. Incompatible with ``per_scatterer=True``.
+
+        Returns
+        -------
+        rf : (Erx, Nt) or (N_scat, Erx, Nt) numpy.ndarray
+            Pulse-echo RF per receive element (channels before time).
+        coords : dict
+            Keys ``"t0"`` and ``"dt"`` (seconds).
+
+        Raises
+        ------
+        ValueError
+            If ``out_path`` is combined with ``per_scatterer=True``.
+        """
+        if out_path is not None or checkpoint_chunks != 1:
+            return self._checkpointed_pulse_echo(
+                scatterer_positions_mm,
+                amplitudes,
+                per_scatterer=per_scatterer,
+                downsampling=downsampling,
+                out_path=out_path,
+                checkpoint_chunks=checkpoint_chunks,
+            )
+        points_m, amps = self._validate_scatterer_inputs(
+            scatterer_positions_mm, amplitudes
+        )
+        return self._compute_rf_inner(
+            points_m,
+            amps,
+            downsampling=downsampling,
+            per_scatterer=per_scatterer,
+        )
 
     # ``sim(...)`` is the ergonomic alias for the most common operation.
     def __call__(self, *args, **kwargs):
@@ -145,17 +213,6 @@ class ReceptionBase(SimulationBase):
         """Zero the per-phase wall-clock log at the start of an RF computation."""
         self.time_log = dict.fromkeys(_TIME_LOG_KEYS, 0.0)
 
-    @contextmanager
-    def _timer(self, key):
-        """Add the wall-clock time of the enclosed block to ``self.time_log[key]``."""
-        if not hasattr(self, "time_log"):
-            self._reset_time_log()
-        t = time.perf_counter()
-        try:
-            yield
-        finally:
-            self.time_log[key] = self.time_log.get(key, 0.0) + (time.perf_counter() - t)
-
     def _timed_h_sir(self, *args, **kwargs):
         """``compute_h_sir`` timed into ``time_log["sir_s"]`` (the SIR kernel cost)."""
         with self._timer("sir_s"):
@@ -163,7 +220,7 @@ class ReceptionBase(SimulationBase):
 
     def _fmt_time_log(self):
         """One-line ``time_grid/sir/fft`` breakdown of the last RF computation."""
-        tl = self.time_log
+        tl = dict.fromkeys(_TIME_LOG_KEYS, 0.0) | getattr(self, "time_log", {})
         return (
             f"time_grid {tl['time_grid_s']:.2f}s, sir {tl['sir_s']:.2f}s, "
             f"fft {tl['fft_s']:.2f}s"
@@ -183,13 +240,9 @@ class ReceptionBase(SimulationBase):
             self._tx_wx,
             self._tx_wy,
             self._tx_sub_el_idx,
-        ) = compute_sub_elem_attributes(self.tx)
-        self._tx_wx_max = float(self._tx_wx.max())
-        self._tx_wy_max = float(self._tx_wy.max())
-        tx_frames = self.tx.sub_patch_frames
-        self._tx_eu = np.asarray(tx_frames["tangents_u"], dtype=np.float32)
-        self._tx_ev = np.asarray(tx_frames["tangents_v"], dtype=np.float32)
-
+            self._tx_eu,
+            self._tx_ev,
+        ) = self._patch_arrays(self.tx)
         (
             self._rx_centers,
             self._rx_apod,
@@ -198,12 +251,17 @@ class ReceptionBase(SimulationBase):
             self._rx_wx,
             self._rx_wy,
             self._rx_sub_el_idx,
-        ) = compute_sub_elem_attributes(self.rx)
-        self._rx_wx_max = float(self._rx_wx.max())
-        self._rx_wy_max = float(self._rx_wy.max())
-        rx_frames = self.rx.sub_patch_frames
-        self._rx_eu = np.asarray(rx_frames["tangents_u"], dtype=np.float32)
-        self._rx_ev = np.asarray(rx_frames["tangents_v"], dtype=np.float32)
+            self._rx_eu,
+            self._rx_ev,
+        ) = self._patch_arrays(self.rx)
+        self._tx_wx_max, self._tx_wy_max = (
+            float(self._tx_wx.max()),
+            float(self._tx_wy.max()),
+        )
+        self._rx_wx_max, self._rx_wy_max = (
+            float(self._rx_wx.max()),
+            float(self._rx_wy.max()),
+        )
 
     def set(self, name: str, value):
         """Update a simulation parameter at runtime.
@@ -1142,11 +1200,27 @@ class ReceptionBase(SimulationBase):
         """
         from esdiva.io import RFDataset
 
+        # Each aperture's patch snapshot (what the kernels read, not the transducer
+        # object), impulse response, lens sag and any non-uniform patch weighting.
+        # Delays and apodization are left out: the TX events carry them.
+        geometry = {}
+        for side in ("tx", "rx"):
+            probe, ir = getattr(self, side), getattr(self, side).impulse_response
+            geometry[side] = {
+                key: np.asarray(getattr(self, f"_{side}_{key}"))
+                for key in ("centers", "wx", "wy", "eu", "ev")
+            }
+            geometry[side]["impulse_response"] = None if ir is None else np.asarray(ir)
+            geometry[side]["elevation_lens_sag"] = float(probe.elevation_lens_sag)
+            # Recorded only when not uniform, so older folders keep their fingerprint.
+            patch_w = np.asarray(probe.patch_apodization)
+            if np.any(patch_w != 1.0):
+                geometry[side]["patch_apodization"] = patch_w
         config = {
             "tx": repr(self.tx),
             "rx": repr(self.rx),
-            "tx_geometry": self._probe_fingerprint("tx"),
-            "rx_geometry": self._probe_fingerprint("rx"),
+            "tx_geometry": geometry["tx"],
+            "rx_geometry": geometry["rx"],
             "fs": float(self.fs),
             "c": float(self.c),
             "rho": float(self.rho),
@@ -1186,25 +1260,6 @@ class ReceptionBase(SimulationBase):
                     stacklevel=3,
                 )
         return RFDataset(out_path, config, meta=meta)
-
-    def _probe_fingerprint(self, side):
-        """Arrays of one aperture (``"tx"``/``"rx"``) that shape its SIR and pulse.
-
-        Uses the simulator's patch snapshot (what the kernels actually read), not
-        the transducer object, plus the impulse response and the lens sag that
-        shifts ``t0``. Delays and apodization are left out: the TX events carry them.
-        """
-        probe = getattr(self, side)
-        ir = probe.impulse_response
-        return {
-            "centers": np.asarray(getattr(self, f"_{side}_centers")),
-            "wx": np.asarray(getattr(self, f"_{side}_wx")),
-            "wy": np.asarray(getattr(self, f"_{side}_wy")),
-            "eu": getattr(self, f"_{side}_eu"),
-            "ev": getattr(self, f"_{side}_ev"),
-            "impulse_response": None if ir is None else np.asarray(ir),
-            "elevation_lens_sag": float(probe.elevation_lens_sag),
-        }
 
     def _grid_sentinels_mm(self, pos_mm):
         """Four zero-amplitude points that pin the pulse-echo time grid.
@@ -1390,18 +1445,17 @@ class ReceptionBase(SimulationBase):
         apodization_type=None,
         rx_FoverD=None,
         rx_apodization_type=None,
-        output="envelope",
         downsampling=None,
     ):
         """One conventional focused scan line (Field II ``calc_scat`` match).
 
         Recomputes the TX **and** RX focus + apodization FROM ``focus_mm`` (reusing
         each transducer's ``compute_delays`` / ``compute_apodization``), then
-        beamforms ON RECEIVE INSIDE THE SIR KERNEL via ``_focused_sum_rf``
+        beamforms ON RECEIVE INSIDE THE SIR KERNEL via ``_compute_rf_inner``
         (``focused_sum=True``): every RX patch carries its focusing delay +
         apodization and the kernel sums them into one line — exactly Field II
-        ``calc_scat``'s internal receive beamforming. This replaces the old
-        per-element-RF + external ``DAS_focused_scanline`` path, so it is ~``E_rx``×
+        ``calc_scat``'s internal receive beamforming. Against per-element RF
+        beamformed afterwards (`DAS`), it is ~``E_rx``×
         cheaper (one FFT pair, no per-channel loop) and applies the receive focus at
         corner-time resolution (no sample-interpolation loss). Loop ``focus_mm``
         externally to build a B-mode, e.g. ``img[i] = sim.scan_focusline(...)[0]``.
@@ -1429,15 +1483,14 @@ class ReceptionBase(SimulationBase):
             RX F-number. None → mirror ``FoverD`` (identical TX/RX aperture).
         rx_apodization_type : str or None, default None
             RX apodization type. None → mirror ``apodization_type``.
-        output : {"envelope", "rf"}, default "envelope"
-            Return the Hilbert envelope (default) or the raw beamformed RF line.
         downsampling : int or None, default None
             Anti-aliased time decimation factor.
 
         Returns
         -------
-        out : (Nt,) numpy.ndarray
-            Envelope (or RF line) of the beamformed scan line at lateral focus[0].
+        line : (Nt,) numpy.ndarray
+            The beamformed RF line, as `DAS` returns RF; its B-mode envelope is
+            `envelope_db(line)`.
         coords : dict
             ``"t0"``/``"dt"`` of the line's time axis (beam-axis referenced).
         """
@@ -1470,7 +1523,10 @@ class ReceptionBase(SimulationBase):
             pts_m, amps = self._validate_scatterer_inputs(
                 scatterer_positions_mm, amplitudes
             )
-            line, coords = self._focused_sum_rf(pts_m, amps, downsampling=downsampling)
+            rf, coords = self._compute_rf_inner(
+                pts_m, amps, downsampling=downsampling, focused_sum=True
+            )
+            line = rf[0]
         finally:
             (
                 self.tx.delays,
@@ -1480,6 +1536,4 @@ class ReceptionBase(SimulationBase):
             ) = orig
             self._refresh_sub_elem_attributes()
 
-        if output == "rf":
-            return line.astype(np.float32), coords
-        return np.abs(hilbert(line.astype(np.float64))).astype(np.float32), coords
+        return line.astype(np.float32), coords

@@ -45,8 +45,8 @@ sys.path.insert(0, str(Path(__file__).parents[1]))  # advanced/, for config.py.
 from config import SAVE_FIG, fig_folder  # noqa: E402
 
 from esdiva.beamforming import (  # noqa: E402
+    DAS,
     RF2IQ,
-    das_volume,
     echo_center_frequency,
     kasai_velocity,
     svd_clutter_filter,
@@ -144,7 +144,8 @@ GRID_MM = {
     "z_extent": [BOX_Z_MM[0], BOX_Z_MM[1]],
     "dx": DX_MM,  # one voxel column per conventional line
     "dy": 0.10,
-    # Depth sampled at c / (2·dz) = 15.4 MHz, above 3·fc as RF2IQ needs (Learn 06).
+    # Depth step 0.05 mm: the echo frequency is read along depth (c/(2·dz) = 15.4 MHz,
+    # well above twice the 3 MHz echo), and it is finer than the 0.2 mm axial PSF.
     "dz": 0.05,
 }
 GATE_MM = (0.0, 16.0)  # (x, z) of the spectral-Doppler sample volume
@@ -194,7 +195,7 @@ def make_probe():
         kerf_mm=KERF_MM,
         no_sub_x=1,
         no_sub_y=NO_SUB_Y,
-        elevation_focus_mm=ELEVATION_FOCUS_MM,
+        elevation_radius_mm=ELEVATION_FOCUS_MM,
         frequency_Hz=FC,
     )
 
@@ -241,8 +242,9 @@ def focused_events(probe, ensemble=E_SHORT):
     estimated from the slow-time phase within its own packet. The event order
     here is therefore line-major: all of line 0's ensemble, then line 1's.
 
-    `virtual_source_mm` carries the transmit focus for `das_volume`, which needs
-    the wavefront geometry; the simulator itself reads only delays/apodization.
+    `virtual_source_mm` carries the transmit focus for `DAS`: beyond a focus the
+    delays alone do not give the wave's arrival time. The simulator reads only
+    delays/apodization.
     """
     events = []
     for x_line in line_positions_mm():
@@ -377,68 +379,61 @@ def build_phantom(n_emissions, prf_emission, profile="poiseuille"):
     return positions, amplitudes, truth
 
 
-# %% The processing every step shares: beamform (Learn 09-10), then Doppler (Learn 11).
-def _one_event_coords(coords, events):
-    """Time axis of a subset of emissions (an index slice or list)."""
-    return {"dt": coords["dt"], "t0_per_event": coords["t0_per_event"][events]}
+# %% The processing every step shares: IQ, beamform (Learn 06, 09-10), Doppler (Learn 11).
+def _events_coords(coords, events):
+    """Timing of a subset of emissions (an index slice or list)."""
+    return dict(coords, t0_per_event=np.asarray(coords["t0_per_event"])[events])
 
 
 def beamform_compound(rf, coords, frame_events, probe, ensemble):
-    """Arms B and C: the N_ANGLES plane waves of each frame summed coherently, frames
-    kept apart (each frame is one slow-time sample). Returns (ensemble, Nx, Nz), x, z."""
-    frames = []
-    for k in range(ensemble):
-        frame = slice(k * N_ANGLES, (k + 1) * N_ANGLES)
-        volume, axes = das_volume(
-            rf[frame],
-            _one_event_coords(coords, frame),
-            frame_events,
-            probe,
-            GRID_MM,
-            c=C,
-            fnum=1.0,
-        )
-        frames.append(volume[:, 0, :])
-    return np.stack(frames), axes["x_mm"], axes["z_mm"]
+    """Arms B and C: RF -> IQ on every channel, then the N_ANGLES plane waves of each
+    frame summed coherently, frames kept apart (each frame is one slow-time sample).
+    Returns the beamformed IQ packet (ensemble, Nx, Nz), x, z."""
+    shots = slice(0, ensemble * N_ANGLES)
+    iq, coords_iq = RF2IQ(rf[shots], _events_coords(coords, shots), FC)
+    frames = iq.reshape(ensemble, N_ANGLES, *iq.shape[1:])  # (frames, events, E, Nt).
+    images, axes = DAS(
+        frames, coords_iq, probe, probe, GRID_MM, frame_events, c=C, fnum=1.0
+    )
+    return images[:, :, 0, :], axes["x_mm"], axes["z_mm"]
 
 
 def beamform_lines(rf, coords, line_events, probe, ensemble, n_frames=None):
-    """Arm A: each focused transmit beamformed onto its own line (voxel column); the
-    packet on a line is its slow time. Returns (n_frames, N_LINES, Nz), x, z."""
-    x_lines = line_positions_mm()
+    """Arm A: RF -> IQ, then each focused transmit beamformed onto its own line (voxel
+    column); the packet on a line is its slow time. Returns the beamformed IQ
+    (n_frames, N_LINES, Nz), x, z."""
+    n_frames = n_frames or ensemble
     columns = []
-    for i, x_line in enumerate(x_lines):
+    for i, x_line in enumerate(line_positions_mm()):
         line_grid = dict(GRID_MM, x_extent=[float(x_line), float(x_line) + DX_MM])
-        packet = []
-        for e in range(n_frames or ensemble):
-            n = slice(i * ensemble + e, i * ensemble + e + 1)
-            volume, axes = das_volume(
-                rf[n],
-                _one_event_coords(coords, n),
-                [line_events[i]],
-                probe,
-                line_grid,
-                c=C,
-                fnum=1.0,
-            )
-            packet.append(volume[0, 0, :])
-        columns.append(np.stack(packet))  # (n_frames, Nz)
-    return np.stack(columns, axis=1), x_lines, axes["z_mm"]
+        shots = slice(i * ensemble, i * ensemble + n_frames)
+        iq, coords_iq = RF2IQ(rf[shots], _events_coords(coords, shots), FC)
+        packet, axes = DAS(
+            iq[:, None],  # One frame per shot of this line's packet.
+            coords_iq,
+            probe,
+            probe,
+            line_grid,
+            [line_events[i]],
+            c=C,
+            fnum=1.0,
+        )
+        columns.append(packet[:, 0, 0, :])  # (n_frames, Nz)
+    return np.stack(columns, axis=1), line_positions_mm(), axes["z_mm"]
 
 
-def doppler_chain(beamformed, n_tissue=1):
-    """Doppler packet of beamformed RF images (K, Nx, Nz) -> IQ, IQ without tissue,
-    axial velocity v_z (m/s, + = deeper), flow power, and the echo frequency used.
+def doppler_chain(iq, n_tissue=1):
+    """Doppler packet of beamformed IQ images (K, Nx, Nz) -> the same IQ, IQ without
+    tissue, axial velocity v_z (m/s, + = deeper), flow power, and the echo frequency.
 
-    The chain of Learn 11: RF2IQ along depth (Learn 06, 09), echo centre frequency
-    measured on that IQ, SVD clutter filter (Demené et al., IEEE TMI 2015: drops the
-    `n_tissue` strongest components, the still tissue), then Kasai and power Doppler.
-    The tissue here does not move, so `n_tissue=1` removes it (it is then the same as
-    subtracting the mean over the packet)."""
-    z0_m = GRID_MM["z_extent"][0] * 1e-3
+    The chain of Learn 11: echo centre frequency measured on the beamformed IQ (DAS
+    restored the carrier phase, so along depth it turns like an RF echo), SVD clutter
+    filter (Demené et al., IEEE TMI 2015: drops the `n_tissue` strongest components,
+    the still tissue), then Kasai and power Doppler. The tissue here does not move, so
+    `n_tissue=1` removes it (it is then the same as subtracting the mean over the
+    packet)."""
     fs_depth = C / (2.0 * GRID_MM["dz"] * 1e-3)  # One depth step = 2·dz/c.
-    iq = RF2IQ(beamformed, fs_depth, FC, t0=2 * z0_m / C, numtaps=31)
-    f_echo = echo_center_frequency(iq, fs_depth, fc=FC)
+    f_echo = echo_center_frequency(iq, fs_depth)
     iq_flow = svd_clutter_filter(iq, n_tissue)
     v_map = kasai_velocity(iq_flow, PRF_DOPPLER, f_echo, c=C)
     power = np.mean(np.abs(iq_flow) ** 2, axis=0)

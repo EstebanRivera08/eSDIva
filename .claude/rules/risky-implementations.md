@@ -28,7 +28,7 @@ unchanged from `no_sub_y` 2 → 10. Guard:
 `tests/unit/test_psimulation/test_lens_time_origin.py`, which also asserts its own
 tolerance is tighter than `2·sag`.
 
-**`elevation_focus_mm` is a RADIUS OF CURVATURE, not a focal depth.** The rim is the
+**`elevation_radius_mm` is a RADIUS OF CURVATURE, not a focal depth.** The rim is the
 `z = 0` datum, so the arc's centre of curvature — the true line focus, every patch
 exactly `|R|` away (spread < 1 nm) — sits one sagitta shallower. Use the
 `elevation_focus_depth_mm` property; `inf` for flat, negative (virtual) for convex.
@@ -63,9 +63,8 @@ Building the SIR over all patches at once vs grouping patches by element and sum
 ### 3. PE SDI On-Axis Lag Must Be 0
 
 The pulse-echo event of a (TX corner, RX corner) pair occurs at the combined time
-`t_e + t_r`. Both PE-SDI forms reference it to `pe_t0 = tx_t0 + rx_t0`: `spectral` puts a
-phasor at each corner time and multiplies the TX and RX spectra (phases add), `paired`
-splats `w = I⁴ v_pe` at the combined corner sum. Because `pe_t0 = tx_t0 + rx_t0`, the
+`t_e + t_r`. `spectral` references it to `pe_t0 = tx_t0 + rx_t0`: it puts a
+phasor at each corner time and multiplies the TX and RX spectra (phases add). Because `pe_t0 = tx_t0 + rx_t0`, the
 combined onset matches the FST `h_tx ⊛ h_rx` onset exactly — **no extra sample shift**.
 
 **History**: an earlier kernel added a +2-sample shift (derived on the wrong premise that

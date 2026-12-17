@@ -13,7 +13,7 @@ from esdiva.utilities import subdivide_radial
 R_MM = (
     3.0  # radius of curvature for the spherical test caps (mm, transducer convention)
 )
-R = R_MM * 1e-3  # same, in metres (virtual_source_m and subdivide_radial are SI)
+R = R_MM * 1e-3  # same, in metres (subdivide_radial is SI)
 
 
 # Sag callables are mm->mm (the RadialProfileTransducer user convention).
@@ -91,40 +91,100 @@ def test_flat_piston_matches_analytic_jinc():
     assert abs(measured - analytic) < 1.5
 
 
-def test_virtual_source_recovers_sphere_centre():
-    # A spherical cap radiates from its centre of curvature. CONVEX is a diverging
-    # cap (apex at z=0, centre BEHIND at z=−R); CONCAVE is a bowl pinned at its rim
-    # (apex the rim, centre IN FRONT at z=+R−sag). The circle fit must recover both.
-    sag = R - np.sqrt(R**2 - (2e-3) ** 2)  # rim sagitta of the 4 mm concave cap
-    cases = {
-        CONVEX: -R,  # diverging: virtual source behind the aperture
-        CONCAVE: R - sag,  # converging: focus in front, shifted by the rim pin
-    }
-    for profile, expect_z in cases.items():
-        el = RadialProfileTransducer(
-            diameter_mm=4.0, surface_sag_mm=profile, no_sub_diameter=20
-        )
-        vs = el.virtual_source_m
-        np.testing.assert_allclose(vs[:2], 0.0, atol=1e-12)  # on-axis
-        np.testing.assert_allclose(vs[2], expect_z, rtol=1e-3)
-
-
-def test_virtual_source_flat_is_aperture_plane():
-    # A flat piston has no curvature → the virtual source collapses to z=0.
-    el = RadialProfileTransducer(
-        diameter_mm=4.0,
-        surface_sag_mm=lambda r_mm: np.zeros_like(np.asarray(r_mm, float)),
-        no_sub_diameter=20,
+def test_lens_center_explains_the_far_field():
+    """The phase centre and its delay reproduce a cap's own far-field phase (reference:
+    Emission's complex field), on a dimpled cap where the circle fit is far off (the
+    multilens study's lens: centre 0.3 mm below a ring at r = 0.8 mm, 1 MHz)."""
+    coeffs = [-0.29845, 0.52051, -0.22924, -0.00112, 0.00268]  # z = sum c_k r^2k (mm)
+    dimpled = RadialProfileTransducer(
+        diameter_mm=3.82,
+        surface_sag_mm=lambda r: sum(
+            c * np.asarray(r) ** (2 * k) for k, c in enumerate(coeffs)
+        ),
+        no_sub_diameter=40,
     )
-    np.testing.assert_array_equal(el.virtual_source_m, [0.0, 0.0, 0.0])
+    r_c, t_c = dimpled.element_lens_centers[0], dimpled.element_lens_delays[0]
+    c, w = 1540.0, 2 * np.pi * dimpled.fc
+    theta = np.radians(np.arange(0.0, 40.0, 2.0))
+    arc = 0.3 * np.stack([np.sin(theta), 0 * theta, np.cos(theta)], axis=1)  # m
+    p = Emission(dimpled, monochromatic=True, complex_output=True, verbose=False)(
+        arc * 1e3
+    )[0]
+    weight = np.abs(p) ** 2
+
+    def phase_error_deg(centre, delay):
+        model = -w * (delay + np.linalg.norm(arc - centre, axis=1) / c)
+        err = np.angle(p * np.exp(-1j * model))
+        err = np.angle(np.exp(1j * (err - np.angle(np.sum(weight * np.exp(1j * err))))))
+        return np.degrees(np.sqrt(np.average(err**2, weights=weight)))
+
+    # Measured: 7.9 deg rms from the phase centre, 13.8 deg from the circle fit.
+    assert phase_error_deg(r_c, t_c) < 10.0
+    # A circle fitted to the shape alone: r^2 + z^2 = 2 z_c z + const, linear in z_c.
+    r = np.linspace(0.0, 1.91, 200)
+    z = sum(c * r ** (2 * k) for k, c in enumerate(coeffs))
+    z = (z - z.max()) * 1e-3
+    z_circle = (
+        np.linalg.lstsq(
+            np.stack([z, np.ones_like(z)], 1), (r * 1e-3) ** 2 + z**2, rcond=None
+        )[0][0]
+        / 2
+    )
+    assert phase_error_deg([0.0, 0.0, z_circle], 0.0) > 1.5 * phase_error_deg(r_c, t_c)
+    # Group delay: the on-axis envelope arrives at t_c + |r - r_c|/c (+-1 % of fc).
+    f = dimpled.fc * np.array([0.99, 1.01])
+    phases = []
+    for fi in f:
+        dimpled_f = dimpled.copy()
+        dimpled_f.fc = fi
+        p_ax = Emission(
+            dimpled_f, monochromatic=True, complex_output=True, verbose=False
+        )(arc[:1] * 1e3)[0][0]
+        phases.append(np.angle(p_ax * np.exp(2j * np.pi * fi * arc[0, 2] / c)))
+    t_group = arc[0, 2] / c - np.angle(np.exp(1j * np.diff(phases)[0])) / (
+        2 * np.pi * np.diff(f)[0]
+    )
+    np.testing.assert_allclose(t_group, t_c + (arc[0, 2] - r_c[2]) / c, atol=0.02e-6)
+    # A flat piston: its centre at t = 0, exactly; a moved cap carries its centre along.
+    flat = RadialProfileTransducer(
+        diameter_mm=3.8, surface_sag_mm=lambda r: 0.0 * np.asarray(r), no_sub_diameter=8
+    )
+    np.testing.assert_array_equal(flat.element_lens_centers, flat.element_centers)
+    np.testing.assert_array_equal(flat.element_lens_delays, [0.0])
+    moved = dimpled.copy()
+    moved.aim([5.0, 0.0, 0.0], [5.0, 0.0, -10.0])  # turned to face -z
+    np.testing.assert_allclose(
+        moved.element_lens_centers[0], [5e-3, 0.0, -r_c[2]], atol=1e-9
+    )
+    np.testing.assert_allclose(moved.beam_axis, [0.0, 0.0, -1.0], atol=1e-12)
+
+
+def test_converging_cap_is_timed_from_its_deepest_point():
+    """A bowl's field seems to come from its focus, but no wave starts there: it is
+    a point at its deepest face point, with no lens delay (as a linear array with an
+    elevation focus is timed)."""
+    bowl = RadialProfileTransducer(
+        diameter_mm=8.0,
+        surface_sag_mm=lambda r: 20.0 - np.sqrt(400.0 - np.asarray(r) ** 2),
+        no_sub_diameter=40,
+        frequency_Hz=3e6,
+    )
+    sag_m = (20.0 - np.sqrt(400.0 - 16.0)) * 1e-3
+    np.testing.assert_allclose(bowl.element_lens_centers[0], [0, 0, -sag_m], atol=1e-9)
+    np.testing.assert_array_equal(bowl.element_lens_delays, [0.0])
 
 
 def test_method_radial_rename():
     # "radial" is the new ring method; "spherical" was removed (no deprecation shim).
     ConvexCircularTransducer(
-        diameter_mm=10.0, focus_mm=6.0, no_sub_diameter=16, method="radial"
+        diameter_mm=10.0,
+        radius_of_curvature_mm=6.0,
+        no_sub_diameter=16,
+        method="radial",
     )
     with pytest.raises(ValueError):
-        ConvexCircularTransducer(diameter_mm=10.0, focus_mm=6.0, method="spherical")
+        ConvexCircularTransducer(
+            diameter_mm=10.0, radius_of_curvature_mm=6.0, method="spherical"
+        )
     with pytest.raises(ImportError):
         from esdiva.utilities import subdivide_spherical_cap  # noqa: F401

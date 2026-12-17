@@ -14,7 +14,7 @@ Usage example — TUS helmet::
     import numpy as np
 
     # Ten identical bowl elements, positions and normals defined by the user
-    elem = ConcaveCircularTransducer(diameter_mm=30, focus_mm=60,
+    elem = ConcaveCircularTransducer(diameter_mm=30, radius_of_curvature_mm=60,
                                      no_sub_diameter=20, frequency_Hz=0.5e6)
 
     positions = np.array([...])  # shape (10, 3), in mm
@@ -30,7 +30,6 @@ Usage example — TUS helmet::
 """
 
 import warnings
-from time import time as TIME
 from typing import List, Optional, Tuple
 
 import numpy as np
@@ -85,7 +84,6 @@ class CustomTransducer(TransducerBase):
         frequency_Hz: Optional[float] = None,
     ) -> None:
         super().__init__()
-        t0 = TIME()
 
         self.type = "custom"
         self.name = "CustomTransducer"
@@ -162,12 +160,6 @@ class CustomTransducer(TransducerBase):
         # Build geometry immediately so n_sub_patches is available
         _ = self.sub_quad_verts
 
-        total_patches = sum(len(e.sub_quad_verts) for e in elements)
-        print(
-            f"CustomTransducer initialised in {TIME() - t0:.4f} s  "
-            f"({self.n_elements} elements, {total_patches} total patches)."
-        )
-
     # ------------------------------------------------------------------
     # Abstract method implementations
     # ------------------------------------------------------------------
@@ -179,6 +171,15 @@ class CustomTransducer(TransducerBase):
         These are the points from which the electronic delay law is computed.
         """
         return self._positions_m.copy()
+
+    def _element_lens(self) -> Tuple[np.ndarray, np.ndarray]:
+        """Each element keeps its own lens: its centre the same distance along the
+        element's normal in the array, passed at the same delay."""
+        lenses = [el._element_lens() for el in self._elements]
+        return (
+            np.array([float(off[0]) for off, _ in lenses]),
+            np.array([float(delay[0]) for _, delay in lenses]),
+        )
 
     def _build_subdivisions(
         self,

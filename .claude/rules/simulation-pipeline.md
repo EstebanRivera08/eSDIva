@@ -83,9 +83,7 @@ bandwidth, per-element drive spectra) the maths must enter Fourier space anyway,
 is then the natural, fastest choice: it already has the closed-form `H(ω)` (no forward FFT),
 applies each `H(f)` as one complex multiply per bin, and inverts once — the time-domain
 placement cannot carry an `H(f)` without transforming, forfeiting its advantage.
-**`ReceptionPaired`** (separate pedagogic class; `method="paired"` raises) — the two-way
-delta train `Δδ_pe = D²h_tx ⊛ D²h_rx`, 16 deltas/pair, splats `w = I⁴ v_pe` per corner
-event: exact but cost ∝ M²·len(w), warns on construction. Field II shares the convention
+Field II shares the convention
 (`calc_scat`≡`calc_hhp`, no explicit ∂³), so both coincide with it — adoption
 parallel, not justification. Four methods (axis `[emission, reception,
 Nt]`): `pulse_echo_rf` (core, =`__call__`; `per_scatterer=True` gives the PSF),
@@ -119,13 +117,13 @@ from esdiva.reception import Reception
 sim = Reception(tx, rx, fs=200e6, c=1540)
 rf, coords = sim.pulse_echo_rf(scatterer_pos_mm, scatterer_amp)        # (Erx, Nt)
 psf, coords = sim.pulse_echo_rf(pts, per_scatterer=True)               # (P, Erx, Nt) PSF
-env, coords = sim.scan_focusline([0, 0, 30], pts, amp, FoverD=2.0,
-                                 apodization_type="hanning")           # (Nt,) one B-mode line
+line, coords = sim.scan_focusline([0, 0, 30], pts, amp, FoverD=2.0,
+                                  apodization_type="hanning")          # (Nt,) one RF line
 ```
 
 ## Beamforming, Field, RF storage
 
-8. **`src/esdiva/beamforming/`** — RF post-processing: `DAS_focused_scanline` (one line), `das_rca_volume` (numba 3-D DAS for row-column plane-wave sequences), `das_volume` (general numba 3-D DAS, TX=RX: each event dict carries `delays`/`apodization` + `virtual_source_mm` (DW z<0 / focused z>0 / synthetic-aperture z≈0) or `angles_deg` (PW/multiplane (θx,θy)); the TX time origin is recovered from the event's own delays, so no min/max delay-reference convention is assumed; `coherence_weight=True` multiplies each voxel by its aperture coherence factor to suppress incoherent clutter), `envelope_db`. (Diverging waves use `das_volume` with `virtual_source_mm` z<0 — the former `das_dw_volume` was a redundant subset, removed.)
+8. **`src/esdiva/beamforming/`** — standard IQ pipeline: `RF2IQ(rf, coords, f_demod)` → `(iq, coords_iq)` (mix on absolute time per event, `coords_iq["f_demod"]` = the mixing frequency, not necessarily the probe fc), then `DAS(data, coords, tx, rx, pixels_mm, events=None)` (numba, RF or IQ; IQ readings rotated by e^(+j2π·fc·τ); transmit time = earliest wavelet of the firing elements from `delays`/`apodization` (MUST `dasmtx` rule), EXCEPT beyond a focus where it is wrong (+0.3 mm on axis 8 mm past a 20 mm focus, measured 2026-12-16) → focused events carry `virtual_source_mm` (virtual-source model, identical to the old `das_volume`); pixels = grid dict or `(...,3)` array; leading frame axis = one image per frame; `coherence_weight=True` = aperture coherence factor; receive F-number from each element's normal (MUST convex rule; flat arrays take the cheap `planar` kernel); one numba kernel per (IQ, planar, hann, cf) — a branch in the inner loop, even untaken, cost 3-5× (measured), and each variant has its own `__qualname__` or the numba disk cache mixes them up; IQ rotation via phase tables, 2e-5 of peak vs exact). Equals `pymust.dasmtx` on linear/convex (tests/unit/test_beamforming/test_must.py, needs `--with pymust`). `must_param` = MUST `param` fields + convex z_shift. RCA through the same `DAS`: element model from patch geometry, no flag — bar (long side ≥ 2× short side) → distance to its nearest point at every depth (Field II RCA line-element model, Rasmussen 2013 eq. 5), lens cap → its phase centre (`element_lens_centers`, `element_lens_delays`, fitted from the cap's field), other small element → centre; measured single-element arrivals: bar 0.3×10 mm y=3 z=15 centre −0.28 mm vs nearest +0.016; flat 5 mm elevation y=2 z=30 centre −0.078 vs nearest −0.011; lensed (R 20) centre +0.117 vs nearest +0.184 (no exact lens model yet); focused RCA sheets use a line virtual source (point VS put depth 0.25 mm off); diced/tied-matrix RCA = bars ×area ratio (corr 0.9999); `das_rca_volume` removed 2026-12-16; element term costs ~12 % on every array, `envelope_db` (|IQ| or Hilbert along `axis=-1`), Doppler (`svd_clutter_filter`, `echo_center_frequency` with `fc=0` on beamformed IQ since DAS restored the carrier, `kasai_velocity`). `das_volume` was replaced by `DAS` (2026-12-16).
 9. **`src/esdiva/fields.py`** — `Field`: move (`transform`, same 4×4 as the probe) and combine any scalar volume (pressure, PSF, envelope) on a common grid. Recipe: `Field.canvas(grid_dict)` → `Field(vol, coords).transform(T)` → `.resample(canvas)` → `+ - * / **` point by point. Sum POWER (`** 2`) for views fired apart, signed pressure only for one coherent wavefront; `tx * rx` = two-way beam. Accepts `x_mm`-style beamformer axes. (Formerly `PressureField`, renamed without alias.)
 10. **`src/esdiva/io/`** — `RFDataset`: checkpointed on-disk RF store (one compressed `.npz` per TX event + `contents.json` with a config fingerprint; atomic writes, resume skips completed events, changed config refuses with a diff; `load_all` sums chunk groups when written with `checkpoint_chunks > 1`). `save_rf_hdf5(path, rf, coords, ...)` / `RFDataset.to_hdf5(path)` export one self-describing HDF5 file (channel data + timing, UFF-compatible field names: `sampling_frequency`/`initial_time`/`sound_speed`) for MATLAB/USTB interchange — the `.npz` store stays the internal checkpoint format.
 
@@ -150,9 +148,8 @@ Full recipe and measured evidence: `skills/esdiva-simulate/references/reception.
    `initial_time` and what MUST's `dasmtx` assumes. So **any** beamformer, built-in
    or custom, reads the sample at `(t_tx + t_rx − t0)·fs` with no lag term;
    `t_offset_s` defaults to `0.0` and exists for foreign RF (raw Field II
-   `calc_scat`, which still carries the lag) or a system delay. `das_volume`
-   additionally recovers each event's delay reference. Rect RX apodization
-   (element directivity already tapers); RCA bars → `das_rca_volume`.
+   `calc_scat`, which still carries the lag) or a system delay. Rect RX apodization
+   (element directivity already tapers); RCA bars → the same `DAS` (`rca.columns`, `rca.rows`).
 6. Metrics: TGC from speckle-only, PSF-scaled ROIs/margins (λz/D units, not mm),
    plain DAS numbers (CF only as ceiling), ~30 dB display window.
 7. **Doppler/flow**: measure the echo centre frequency on the *beamformed*

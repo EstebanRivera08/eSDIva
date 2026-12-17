@@ -83,12 +83,16 @@ def echo_center_frequency(
     Parameters
     ----------
     iq : numpy.ndarray
-        Complex signal: baseband IQ (from [RF2IQ][esdiva.beamforming.RF2IQ], then
-        `fc` is its demodulation frequency) or an analytic signal (`fc` = 0). Any
-        shape; all other axes are averaged over.
+        Complex signal: baseband IQ channel data (from
+        [RF2IQ][esdiva.beamforming.RF2IQ], then `fc` is its demodulation frequency),
+        or a signal that still carries its carrier, `fc` = 0: an analytic signal, or
+        a beamformed IQ image from [DAS][esdiva.beamforming.DAS], which puts the
+        carrier phase back. Any shape; all other axes are averaged over.
     fs : float
         Sampling frequency along `axis` (Hz). For an image sampled in depth with a
-        step dz, one sample is a round trip 2·dz/c, so `fs = c / (2·dz)`.
+        step dz, one sample is a round trip 2·dz/c, so `fs = c / (2·dz)`; it must
+        stay above twice the echo frequency (with `fc` = 0) for the phase step not to
+        wrap.
     fc : float, default: 0.0
         Demodulation frequency already removed from `iq` (Hz).
     axis : int, default: -1

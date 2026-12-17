@@ -91,10 +91,12 @@ ds.to_hdf5("channels.h5")        # UFF-compatible fields for MATLAB / USTB
 ## Beamforming the result
 
 ```python
-from esdiva.beamforming import das_volume, envelope_db
+from esdiva.beamforming import DAS, RF2IQ
+from esdiva.utilities import to_dB
 
-vol, gc = das_volume(rf, coords, events, rx, grid_mm, c=1540, fnum=1.0)
-img = envelope_db(vol)
+iq, coords_iq = RF2IQ(rf, coords, fc)                  # every channel to IQ
+vol, gc = DAS(iq, coords_iq, tx, rx, grid_mm, events, c=1540, fnum=1.0)
+img = to_dB(np.abs(vol))                               # envelope in dB
 ```
 
 A few things that decide whether the numbers are honest:

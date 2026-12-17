@@ -68,10 +68,12 @@ beamformer problem.
 ## Reading the result
 
 ```python
-from esdiva.beamforming import das_volume, envelope_db
+from esdiva.beamforming import DAS, RF2IQ
+from esdiva.utilities import to_dB
 
-vol, gc = das_volume(psf[p][None], coords, [event], rx, grid_mm, c=1540)
-img = envelope_db(vol)
+iq, coords_iq = RF2IQ(psf[p][None], coords, fc)        # one point's channels to IQ
+vol, gc = DAS(iq, coords_iq, tx, rx, grid_mm, [event], c=1540)
+img = to_dB(np.abs(vol))
 ```
 
 Measure lateral and axial FWHM at −6 dB, and the sidelobe level over a window
@@ -87,8 +89,9 @@ transmit and returns a single beamformed line, summing the receive channels
 inside the kernel rather than handing you channel data.
 
 ```python
-env, coords = sim.scan_focusline([0, 0, 30], pts, amp,
-                                 FoverD=2.0, apodization_type="hanning")  # (Nt,)
+line, coords = sim.scan_focusline([0, 0, 30], pts, amp,
+                                  FoverD=2.0, apodization_type="hanning")  # (Nt,) RF
+env_db = envelope_db(line)  # B-mode envelope, as for any RF from DAS
 ```
 
 Cheaper than a full `pulse_echo_rf` when the line is all you want, and it is the

@@ -37,7 +37,7 @@ Modelling caveats that shape accuracy rather than forbid a study:
   between its own normal and the direction to the point — per patch, not per element
   (per-element weighting is wrong in the near field and on curved apertures, up to −62 %
   / −42 % measured), zero behind the patch. Applies on transmit and, by reciprocity, on
-  receive; both SIR methods support it (not `ReceptionPaired`).
+  receive; both SIR methods support it.
 - **Far-field trapezoid per patch.** A patch's SIR is the trapezoid seen from far
   *relative to that patch* (direction cosines and one centre distance). The remedy is
   subdivision: shrink patches until the field stops moving. Accuracy is therefore worst

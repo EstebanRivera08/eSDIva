@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from numpy.testing import assert_allclose
 
-from esdiva.reception import Reception, ReceptionPaired
+from esdiva.reception import Reception
 from esdiva.transducers import LinearArrayTransducer
 from esdiva.utilities.helper_functions import create_3D_spatial_grid_from_points
 
@@ -399,7 +399,7 @@ class TestMovingScatterers:
 
 
 class TestReceptionFormulations:
-    """method selector + conventional/spectral/ReceptionPaired equivalence."""
+    """method selector + conventional/spectral equivalence."""
 
     @staticmethod
     def _exc(fs=100e6, fc=5e6):
@@ -426,31 +426,16 @@ class TestReceptionFormulations:
             sim.set("method", "bogus")
 
     def test_all_methods_agree(self, simple_tx, simple_rx):
-        """fst ≈ spectral ≈ paired produce the same physical RF."""
+        """fst ≈ spectral produce the same physical RF."""
         exc = self._exc()
-        simple_tx.impulse_response = exc  # band-limited chain → splat is exact
+        simple_tx.impulse_response = exc
         simple_rx.impulse_response = exc
         pos = np.array([[0, 0, 18], [1.0, 0, 22], [-1.5, 0, 26]], dtype=np.float32)
         amp = np.array([1.0, 0.8, 1.2], dtype=np.float32)
-        cases = {
-            "fst": (Reception, {"method": "fst"}),
-            "spectral": (Reception, {"method": "spectral"}),
-            "paired": (ReceptionPaired, {}),
-        }
         out = {}
-        for name, (cls, kw) in cases.items():
-            # ReceptionPaired warns (pedagogic reference); silence it here.
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore", UserWarning)
-                sim = cls(
-                    simple_tx,
-                    simple_rx,
-                    fs=100e6,
-                    c=1540,
-                    excitation=exc,
-                    verbose=False,
-                    **kw,
-                )
+        for name in ("fst", "spectral"):
+            sim = Reception(simple_tx, simple_rx, fs=100e6, c=1540, excitation=exc,
+                            method=name, verbose=False)  # fmt: skip
             out[name], _ = sim.pulse_echo_rf(pos, amp)
         n = min(v.shape[-1] for v in out.values())
 
@@ -526,13 +511,6 @@ class TestReceptionFormulations:
         with pytest.raises(ValueError, match="rigid"):
             simple_tx.baffle = "hard"
 
-    def test_paired_is_its_own_class(self, simple_tx, simple_rx):
-        """ReceptionPaired warns it is slow; Reception(method='paired') points to it."""
-        with pytest.warns(UserWarning, match="pedagogic"):
-            ReceptionPaired(simple_tx, simple_rx, verbose=False)
-        with pytest.raises(ValueError, match="ReceptionPaired"):
-            Reception(simple_tx, simple_rx, method="paired", verbose=False)
-
     def test_spectral_binning_matches_single_window(self):
         """Depth-binned spectral RF == single-window spectral RF (binning is exact).
 
@@ -580,20 +558,6 @@ class TestReceptionFormulations:
         sim = Reception(simple_tx, simple_rx, method="fst", verbose=False)
         sim.pulse_echo_rf(pos, amp)
         assert sim._last_method == "fst"
-
-    def test_paired_attenuation_not_supported(self, simple_tx, simple_rx):
-        exc = self._exc()
-        with pytest.warns(UserWarning, match="pedagogic"):
-            sim = ReceptionPaired(
-                simple_tx,
-                simple_rx,
-                fs=100e6,
-                excitation=exc,
-                alpha0=0.5,
-                verbose=False,
-            )
-        with pytest.raises(NotImplementedError, match="attenuation"):
-            sim.pulse_echo_rf(np.array([[0, 0, 20]], dtype=np.float32))
 
     def test_spectral_attenuation_decays_with_depth(self, simple_tx, simple_rx):
         """spectral folds per-patch attenuation in: deeper scatterers echo weaker."""

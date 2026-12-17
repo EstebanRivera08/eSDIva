@@ -25,8 +25,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\scripts\\gen_api_map.py": {
-    "mtime": 1796115715.141273,
-    "ast_hash": "ec8f733721413eb6af98f4e6ce3503cd",
+    "mtime": 1797377486.2193923,
+    "ast_hash": "83c369a2ed588b3fb8a117042855ad92",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva-simulate\\templates\\emission_monochromatic.py": {
@@ -40,38 +40,38 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva-simulate\\templates\\reception_psf.py": {
-    "mtime": 1796115715.1517437,
-    "ast_hash": "751473e066bf7ba7a257ad9aa4cd3880",
+    "mtime": 1797415710.3918445,
+    "ast_hash": "66a9157661e53b6d11c0a0421c3fc7b8",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva-simulate\\templates\\reception_sequence_das.py": {
-    "mtime": 1796115715.1517437,
-    "ast_hash": "50aac7682c19a64baf9bc9599e77f0b7",
+    "mtime": 1797410147.0149386,
+    "ast_hash": "33083438e7cea181bd384812a1d309d7",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\__init__.py": {
-    "mtime": 1796115715.1517437,
-    "ast_hash": "51fd2f597dfadce0e6f8fe1ddcbb1808",
+    "mtime": 1797455204.744757,
+    "ast_hash": "89961d26ab46b81a87564c5efbdb19bb",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\attenuation\\__init__.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "016bba3dac5c377aaa11ba02ae6e66af",
+    "mtime": 1797507340.9021757,
+    "ast_hash": "9a6f959be79b6ffb3cda6c93c2f11bf2",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\attenuation\\attenuation.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "79e33a2b9110539b1f81a4148137b511",
+    "mtime": 1797507340.9021757,
+    "ast_hash": "67f07d233f2360806fa7333774eee35d",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\beamforming\\__init__.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "9341b5a0f8fd36195a39b99d51239855",
+    "mtime": 1797455204.737266,
+    "ast_hash": "31ccf8837a5e6a32f3468adfea29d20e",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\beamforming\\das.py": {
-    "mtime": 1796115731.606794,
-    "ast_hash": "e004a1e54a97c7db0bccf4aacaacae10",
+    "mtime": 1797499234.1734211,
+    "ast_hash": "61f016902ebdc9d94951e27c5fd6f909",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\emission\\__init__.py": {
@@ -80,13 +80,13 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\emission\\emission.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "28118bedbe6b6cdb718bf8ac2e210322",
+    "mtime": 1797502124.9327264,
+    "ast_hash": "52707ebd486de4a3d64b6b5928b86c95",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\fields.py": {
-    "mtime": 1796400582.837776,
-    "ast_hash": "8dad58fddd8b7bb9fdd0e59393a6f296",
+    "mtime": 1797501903.2641928,
+    "ast_hash": "52aa568ecd2e4c155b6b8c651d4aa1ef",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\hsir\\__init__.py": {
@@ -150,18 +150,18 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\plotting\\plotting2D.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "49a2a3c08893fca4e3a5104d479d683e",
+    "mtime": 1797505142.8265157,
+    "ast_hash": "b7cec9263d5c666d42cd87e16da97825",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\plotting\\plotting3D.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "0eec64b28c3e5989c54d1ada6067962c",
+    "mtime": 1797239751.660203,
+    "ast_hash": "bafe54cb9fb122af5880148404524e32",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\plotting\\plotting_pyvista.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "aba9b2d93dd6cdde2a5c7776ea452242",
+    "mtime": 1797239751.660203,
+    "ast_hash": "8a04669d87568992714a1758164563f6",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\plotting\\pyvista_functions.py": {
@@ -180,13 +180,13 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\reception\\base.py": {
-    "mtime": 1796983347.281314,
-    "ast_hash": "89f765506f50944ef67c8396ee6e8018",
+    "mtime": 1797509307.007177,
+    "ast_hash": "ba8ebd3cd94701bd9ec4b72b68930b52",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\reception\\conventional.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "b4158fd578da82e3fc1cc70b85ab65d2",
+    "mtime": 1797504351.706938,
+    "ast_hash": "deb68cb94f60eed479993f30c215ed8e",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\reception\\paired.py": {
@@ -195,63 +195,63 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\reception\\reception.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "87a8e7b878b106efb84e85163558a67d",
+    "mtime": 1797504351.706938,
+    "ast_hash": "91a7b90e184743af1c91ec272f02c2a5",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\simulation_base.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "8d2ed8bee5f6eef5036d5a6cc816d3d1",
+    "mtime": 1797502124.735792,
+    "ast_hash": "edacd3456dd74fddb80f70a30af2f49f",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\transducers\\__init__.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "bffbd4fa90b8e13a9081b9e72228c530",
+    "mtime": 1797505860.2138596,
+    "ast_hash": "9796bb803405d5b990d88030180fa55c",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\transducers\\base.py": {
-    "mtime": 1796115731.6132195,
-    "ast_hash": "7436100bc9e52d0437481fc2bf381333",
+    "mtime": 1797507418.8353715,
+    "ast_hash": "252fa185ffcd195e9e9354ffee05d2f9",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\transducers\\circular.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "8f1047db15ea7e316352c0969007b516",
+    "mtime": 1797507909.8444712,
+    "ast_hash": "af2e7801166c23bcc4b948de0596a270",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\transducers\\custom.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "8392805a63deed00c994819cb0918cca",
+    "mtime": 1797507911.7369344,
+    "ast_hash": "b9ad5722575bda417185fa97c4ef2e44",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\transducers\\fieldii_compat.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "4ee06a38e425753b09e81d4188bed68d",
+    "mtime": 1797456307.2490425,
+    "ast_hash": "ce8882e9ffa3c9bd5197865dc9c68d07",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\transducers\\geometry_utils.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "a5ab33164397d64bfbfb9c6020ee5ec4",
+    "mtime": 1797456307.2490425,
+    "ast_hash": "ec12db48d81929fdadd3e6e31ad0dd97",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\transducers\\linear.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "c9e0558d01b8ab7ef170a66f719218af",
+    "mtime": 1797507911.7369344,
+    "ast_hash": "23ca69a62f7d8ea391f71dda8af67b18",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\transducers\\matrix.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "c3d0c5a4dcb4f101dc7f75c48077abe9",
+    "mtime": 1797507911.7369344,
+    "ast_hash": "a0e61e4836084276192d23ac2948bf50",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\transducers\\radial.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "b71d46062806fd79b298a937ccdb4a0f",
+    "mtime": 1797499134.7317033,
+    "ast_hash": "0421dbea43edf801ec00f827160209be",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\transducers\\saved_transducers.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "986c66c51df27e320259d39602e1f3a2",
+    "mtime": 1797456345.8400435,
+    "ast_hash": "c57babd1304a98f6c2d32a8f30bfc5e0",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\transducers\\validators.py": {
@@ -260,8 +260,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\utilities\\__init__.py": {
-    "mtime": 1796115715.1726968,
-    "ast_hash": "e521d9b7a2214668c79fde71acfc0bcb",
+    "mtime": 1797507340.9021757,
+    "ast_hash": "a28ece9074a132d86be05f262e868dab",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\utilities\\benchmark.py": {
@@ -275,13 +275,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\utilities\\helper_functions.py": {
-    "mtime": 1796115715.1726968,
-    "ast_hash": "6a5576c254fccbbdf7fb24ee7cf0e8dd",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\utilities\\matlab.py": {
-    "mtime": 1796115715.1726968,
-    "ast_hash": "d8c8aa2cd00ece2ed3d3550eeaa857b4",
+    "mtime": 1797445880.3086896,
+    "ast_hash": "97a894c5ebcdfc4157520c5e7aae3363",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\utilities\\noise.py": {
@@ -330,8 +325,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\integration\\test_skill_templates.py": {
-    "mtime": 1796115715.1726968,
-    "ast_hash": "c2012406f9e685e1c29c67aaf15f376e",
+    "mtime": 1797377486.2047331,
+    "ast_hash": "d69644b0c6c6972caac2a9ae85cf14f1",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\regression\\headless.py": {
@@ -340,13 +335,13 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\regression\\test_examples.py": {
-    "mtime": 1796115731.6132195,
-    "ast_hash": "e02de0fbb26cef0b3453f81f2ec9b4e7",
+    "mtime": 1797371143.3578162,
+    "ast_hash": "e1e73a262f49ce72188e0e33574caf6b",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\regression\\test_golden.py": {
-    "mtime": 1796115715.1726968,
-    "ast_hash": "752038fccea46f90d85a6a61aff3c9cf",
+    "mtime": 1797509307.007177,
+    "ast_hash": "60f64b38cd950a232176f35fd7b3a837",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\__init__.py": {
@@ -365,18 +360,13 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_beamforming\\test_das_rca.py": {
-    "mtime": 1796115715.1726968,
-    "ast_hash": "d01b703fd5c98b634480b589fd938a91",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_das_volume.py": {
-    "mtime": 1796115731.6132195,
-    "ast_hash": "fa002e5da5f200d19a07f603737d78db",
+    "mtime": 1797426885.5417144,
+    "ast_hash": "e83358fbed65f8cde2f82253d869b1fa",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_fields.py": {
-    "mtime": 1796400643.167915,
-    "ast_hash": "7a5f1f600dc8422d6af6cba5c79d0ff0",
+    "mtime": 1797502037.0625033,
+    "ast_hash": "8299a674bd29b031d55864b4099ccf02",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_h_sir\\__init__.py": {
@@ -425,18 +415,18 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_psimulation\\test_attenuation.py": {
-    "mtime": 1796115715.1726968,
-    "ast_hash": "524b8598f3798997d3d9273237905629",
+    "mtime": 1797507340.9021757,
+    "ast_hash": "1ef048f8908f5932c390f97a6640071b",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_psimulation\\test_emission.py": {
-    "mtime": 1796115715.1864195,
-    "ast_hash": "e7cb56d085e7e3d395b3aa74a594fcc3",
+    "mtime": 1797446024.557258,
+    "ast_hash": "f1c712a79213144549163eecfe4cecf0",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_psimulation\\test_lens_time_origin.py": {
-    "mtime": 1796115715.1864195,
-    "ast_hash": "8a623e73f26678f0bd1cb2a05b8b422d",
+    "mtime": 1797456307.2622366,
+    "ast_hash": "ecaa1203e4f0b3cd73c913a6bb751486",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_psimulation\\test_reception.py": {
@@ -450,8 +440,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_transducers\\conftest.py": {
-    "mtime": 1796115715.1864195,
-    "ast_hash": "1f26750e2d8fcfb7340a0b8b87cdfb0a",
+    "mtime": 1797456307.2781048,
+    "ast_hash": "5d926dad250cfc75650d3e3ffd073a8e",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_transducers\\test_geometry_utils.py": {
@@ -460,13 +450,13 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_transducers\\test_lens_conventions.py": {
-    "mtime": 1796115715.1884267,
-    "ast_hash": "4211ca01bb8ea00e48c9fbf0b7a7364e",
+    "mtime": 1797456394.6238666,
+    "ast_hash": "b140a3470e77548e9e334b8fdcc3a3fa",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_transducers\\test_linear.py": {
-    "mtime": 1796115715.1884267,
-    "ast_hash": "2864bdfd37fafa81a7e867c13792d776",
+    "mtime": 1797456885.5485766,
+    "ast_hash": "9ff6f3ff61ac19dafcd7fe663d6467c7",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_transducers\\test_matrix_apodization.py": {
@@ -475,13 +465,13 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_transducers\\test_radial.py": {
-    "mtime": 1796115715.1884267,
-    "ast_hash": "ae39e036e7579bd8f7821771139ee415",
+    "mtime": 1797456394.6238666,
+    "ast_hash": "8805a76bdc926aa581654cafc1362ec8",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_transducers\\test_steering.py": {
-    "mtime": 1796115715.1884267,
-    "ast_hash": "96b9a4d3246df287b60702fe31be7509",
+    "mtime": 1797499134.7479732,
+    "ast_hash": "b002d08ad158d011d943d98aac901b89",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_transducers\\test_transform.py": {
@@ -525,8 +515,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\agents\\esdiva-plot.md": {
-    "mtime": 1796115714.5550702,
-    "ast_hash": "ec9a929a05112c2df71e2ed4c4d42e66",
+    "mtime": 1797371143.122831,
+    "ast_hash": "1dfa6005e36a08c65d9713f65401af9b",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\agents\\esdiva-sim.md": {
@@ -550,8 +540,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\rules\\transducers.md": {
-    "mtime": 1796915091.7764242,
-    "ast_hash": "1ff3b124f139643dba5bb2b75982c1ec",
+    "mtime": 1797499207.2491002,
+    "ast_hash": "49dcfedac014d971d6a7275340521504",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\skills\\graphify\\SKILL.md": {
@@ -585,8 +575,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.github\\workflows\\ci.yml": {
-    "mtime": 1796115714.5710137,
-    "ast_hash": "b337d076e90d4b225a17f4ac4021538a",
+    "mtime": 1797239751.6429949,
+    "ast_hash": "fd05be0c2159ac46dcc01c2bd5a40ee4",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.github\\workflows\\codecov.yml": {
@@ -610,13 +600,13 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\CLAUDE.md": {
-    "mtime": 1796915091.6978152,
-    "ast_hash": "61dd98c8bdbaa0a64354dcb3a73fb7ec",
+    "mtime": 1797456307.3566422,
+    "ast_hash": "5bf9fa79c87682a84dbf4942a01bcf1c",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\README.md": {
-    "mtime": 1796819682.381946,
-    "ast_hash": "a497e9df001f071e1239cc77463e90a0",
+    "mtime": 1797453890.0758688,
+    "ast_hash": "53d83bc1868bac1c729009c04627f447",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\codecov.yml": {
@@ -625,8 +615,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\api\\beamforming.md": {
-    "mtime": 1796115714.5710137,
-    "ast_hash": "afdb3532d9c8798735dfcfc808e6a7ac",
+    "mtime": 1797455204.744757,
+    "ast_hash": "43d2f229f208abe6e695a8410a068745",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\api\\brain_atlas.md": {
@@ -675,8 +665,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\changelog.md": {
-    "mtime": 1796115714.5710137,
-    "ast_hash": "790e953ccfd88ed79f776d7af95a6504",
+    "mtime": 1797509365.1004362,
+    "ast_hash": "a9fa416df9d1bf168d73c1dad768c62a",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\citing.md": {
@@ -690,13 +680,13 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\index.md": {
-    "mtime": 1796389414.505508,
-    "ast_hash": "24df44f3fa513512d3e6bc60e055df2e",
+    "mtime": 1797446301.017517,
+    "ast_hash": "2169394e563d2c27d69deb971ce6f8a0",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\index.md": {
-    "mtime": 1796115715.0146883,
-    "ast_hash": "083f8e5e38c5e27580d86893ef024fd5",
+    "mtime": 1797371143.1399019,
+    "ast_hash": "37aba0e6a739f59be636a16aaa25031a",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\2d-planes.md": {
@@ -705,28 +695,28 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\3d-planes.md": {
-    "mtime": 1796389414.421254,
-    "ast_hash": "8878f88b14ddf7b9b72adf4405066a93",
+    "mtime": 1797371143.1399019,
+    "ast_hash": "89cd2273f2387be483d9bbeb8bf33ac9",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\3d-volume.md": {
-    "mtime": 1796389414.4303966,
-    "ast_hash": "4de5a7333b48923d2d802a6754328830",
+    "mtime": 1797371143.1399019,
+    "ast_hash": "e6c61291736c73646b2f832f2a38cdf8",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\ai-assistant.md": {
-    "mtime": 1796115715.0146883,
-    "ast_hash": "e3d23b03d04d2f239250d72eeb6cb937",
+    "mtime": 1797377486.2047331,
+    "ast_hash": "d62033b14e4919f6ef3eb67d2e325599",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\attenuation.md": {
-    "mtime": 1796115731.2853878,
-    "ast_hash": "d43ae5e0ae33f7c9c09d8361b771f397",
+    "mtime": 1797371143.1399019,
+    "ast_hash": "59aa4a0bcb23335c2d1cae1ff53344b1",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\brain-atlas.md": {
-    "mtime": 1796115731.2853878,
-    "ast_hash": "e788c9c8ab88f69e22ce77d4460d9595",
+    "mtime": 1797371143.1399019,
+    "ast_hash": "c885000037961580e35b12ebf6843042",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\emission.md": {
@@ -735,18 +725,18 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\fieldii-correspondence.md": {
-    "mtime": 1796115715.0146883,
-    "ast_hash": "a0fd3a47d16477b6379841557dbd2042",
+    "mtime": 1797456307.321047,
+    "ast_hash": "e2b76c74f603e2569276d51b7a397533",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\fields.md": {
-    "mtime": 1796400584.113156,
-    "ast_hash": "fe7b4e788c6825551202faf514bb9f9d",
+    "mtime": 1797410054.0133421,
+    "ast_hash": "00903194485c8afb6ca33df7ea1ab5f9",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\flow-simulation.md": {
-    "mtime": 1796389414.445754,
-    "ast_hash": "ab212ea327f7b462c97efced0557ef70",
+    "mtime": 1797410054.0215964,
+    "ast_hash": "2925cc1a4d8d0c5dd0dce69bbc3a13fd",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\geometry.md": {
@@ -755,8 +745,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\getting-started.md": {
-    "mtime": 1796115731.2853878,
-    "ast_hash": "8e489e7839944ddcb1c4f6822b2eed03",
+    "mtime": 1797239751.6429949,
+    "ast_hash": "36b5bc4f44375926112cf16d6bdc8cfd",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\index.md": {
@@ -770,8 +760,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\mono-elements.md": {
-    "mtime": 1796389414.5300958,
-    "ast_hash": "7b40973f71919ce4645a88daf7efa5c6",
+    "mtime": 1797499207.2491002,
+    "ast_hash": "b77f0068d0cd193ef6f0c3cf52633bc0",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\monochromatic.md": {
@@ -780,28 +770,28 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\multi-elements.md": {
-    "mtime": 1796389414.5230381,
-    "ast_hash": "f76468b3e21737710aa44c91e5ffb689",
+    "mtime": 1797499207.2491002,
+    "ast_hash": "290f23dfd6f2e685eaa3ce9eed59f9ee",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\phantom-simulation.md": {
-    "mtime": 1796115731.2888749,
-    "ast_hash": "550b51fd288e71109eb4e6c1217cfb70",
+    "mtime": 1797410180.6762242,
+    "ast_hash": "aa6df6384d4e037cd3fae292c5f5471d",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\psf-simulation.md": {
-    "mtime": 1796115731.2888749,
-    "ast_hash": "473bde1d577702b3fd88727347d3b2c2",
+    "mtime": 1797509365.1004362,
+    "ast_hash": "bcefa98015f0f2a241b621be26bcf4e5",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\pyvista.md": {
-    "mtime": 1796115731.2888749,
-    "ast_hash": "a0df5b9e4f32f4f1ef5095ffd9797a12",
+    "mtime": 1797371143.144471,
+    "ast_hash": "2502208864f98526e7e8700c0a8fb028",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\reception.md": {
-    "mtime": 1796115731.2898784,
-    "ast_hash": "d3b7579a8606c30f938683ff44adee85",
+    "mtime": 1797509365.1004362,
+    "ast_hash": "7adee3d60f103d9ab468881862d00791",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\simulation.md": {
@@ -815,13 +805,13 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\transducers.md": {
-    "mtime": 1796115731.2898784,
-    "ast_hash": "bf21e6055de829e996483189e598bdcc",
+    "mtime": 1797446349.0597334,
+    "ast_hash": "4cb48f46af31fe2957eb3cb9911bee02",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\transient-excitation.md": {
-    "mtime": 1796115731.2898784,
-    "ast_hash": "fea9680be85d82e359d718a14f25c760",
+    "mtime": 1797371143.1474977,
+    "ast_hash": "8f47f66f2e1e94e3e50cad8678a38e9c",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\transient-impulse.md": {
@@ -835,13 +825,13 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\visualization.md": {
-    "mtime": 1796404607.0678937,
-    "ast_hash": "b4871d7b5c57955cb2a0d5a95a82df6f",
+    "mtime": 1797371143.1480029,
+    "ast_hash": "4c1934643970e2060a840d5b60c784be",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\README.md": {
-    "mtime": 1796389414.505508,
-    "ast_hash": "e6ad7a5e1c65870c3f337adcbbb15d6d",
+    "mtime": 1797446301.017517,
+    "ast_hash": "cec4256599d5b7819900c1a7d75ed740",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\README.md": {
@@ -855,8 +845,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva-sdi\\SKILL.md": {
-    "mtime": 1796115715.141273,
-    "ast_hash": "bc4592ddf5f6203a9c2d7aa3809963f2",
+    "mtime": 1797455204.7462957,
+    "ast_hash": "e016934379d515c6efb61e3bcd9a73ab",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva-sdi\\references\\sdi-theory.md": {
@@ -870,13 +860,13 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva-simulate\\references\\api-map.md": {
-    "mtime": 1796998831.0701692,
-    "ast_hash": "e984b41829bac3c56f7271b47a9233de",
+    "mtime": 1797509377.4340298,
+    "ast_hash": "27f6ce99868959b58c9a3effaa48e31c",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva-simulate\\references\\emission.md": {
-    "mtime": 1796115715.1517437,
-    "ast_hash": "308bf1032ccf24875ee07d7648a4d3af",
+    "mtime": 1797239751.660203,
+    "ast_hash": "69d52fe0c083b779e11f942918c050ed",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva-simulate\\references\\physics.md": {
@@ -890,13 +880,13 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva-simulate\\references\\reception.md": {
-    "mtime": 1796904561.7696743,
-    "ast_hash": "457ce246b876adb3a2fa748ba312166d",
+    "mtime": 1797509365.1004362,
+    "ast_hash": "8d7c62a93a6572380bcfd5caeeb85650",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva-simulate\\references\\transducers.md": {
-    "mtime": 1796115731.606794,
-    "ast_hash": "3623eccb6d85e9b7dca4af1459c0d601",
+    "mtime": 1797499207.2508461,
+    "ast_hash": "aa385419f19faf6cb374fe52bfb33b2d",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva-simulate\\references\\validation.md": {
@@ -905,8 +895,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva-simulate\\references\\visualization.md": {
-    "mtime": 1796404607.0678937,
-    "ast_hash": "ea9960201023a562cb4b21979948f4ae",
+    "mtime": 1797377486.2178776,
+    "ast_hash": "f945fd604b28c06ee8dc5887498356b2",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\skills\\esdiva\\SKILL.md": {
@@ -915,13 +905,13 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\transducers\\elevation.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "f160a4dd17d03e58104b16f2abf4cc5b",
+    "mtime": 1797456392.2007146,
+    "ast_hash": "6817afb7f00ddecca747bf62687c122c",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\transducers\\rca.py": {
-    "mtime": 1796115715.1569805,
-    "ast_hash": "b8a17978dcc0aaf4e828d67cfe87894f",
+    "mtime": 1797456357.282714,
+    "ast_hash": "c967dcc3209a27a60f250f866742e242",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_psimulation\\test_method_agreement.py": {
@@ -930,8 +920,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_transducers\\test_elevation_profile.py": {
-    "mtime": 1796115715.1884267,
-    "ast_hash": "f3a3f28b0ad1f53006753d52d6fe1ad7",
+    "mtime": 1797456307.2781048,
+    "ast_hash": "b3b1cb18210e11b60639b4c35a54caf7",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\config.py": {
@@ -939,104 +929,29 @@
     "ast_hash": "3b87bfaa5f9eda9f6b423bc43b01e12a",
     "semantic_hash": ""
   },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\brain_atlas_targeting.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "129dac09d6b8efb8876c35992a6a5c70",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\custom_surface_element.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "48221749519b9a7baa04cfe7fec26f3f",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\fieldii\\domino_fieldii.m": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "3abd0483bb29bbe231de862e3fb10498",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\import_fieldii_probe.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "2343dea9acc4dbab5828b834606a8342",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\matrix_steered_pw_3d.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "aeda5e6a31d2daf586887aabeb3d5782",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\petri_dish_setup.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "40bddcd3b2dd3abecdf98bcdf15bd55d",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\pitch_catch_two_probes.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "c902d9d2b014853248508a2d104243b2",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\transform_and_refocus.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "d4b3ee632815877defc8227df94ea036",
-    "semantic_hash": ""
-  },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\01_transducers.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "130e27c28dfc3de375672b4cb93086ee",
+    "mtime": 1797456307.2817917,
+    "ast_hash": "aa8abef692b1b1fc7fd76320252a5460",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\02_piston_and_bowl_cw.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "a87bb1e7fc20212a08b0995cd088706a",
+    "mtime": 1797456307.2912014,
+    "ast_hash": "da8351a5f222bc64d0c57d4b1d70014d",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\03_array_focusing_cw.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "d46228e94c2ad23dd2489670106c0379",
+    "mtime": 1797371143.3117325,
+    "ast_hash": "d73462aa026db071ba3176bf44ead428",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\04_plane_vs_diverging_wave.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "d03bf21941dbbe3eaa3fd22e07d0ccdf",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\05_attenuation.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "8bba0227e8797f8b4f0188332cb3fb48",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\06_pulse_echo_rf.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "cb88b73dbf4996fc77b16bc3b1e36d07",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\07_psf.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "95872ce57cf38a80b4d8541bf21fb977",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\08_bmode_line_by_line.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "09c90d770dc8411a15de5783ecca7755",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\09_full_matrix_capture.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "e5257d27fe98ff90bf0b112cee14158b",
+    "mtime": 1797371143.3117325,
+    "ast_hash": "a46d54034c337fcfdb460f976b107f31",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\10_speckle_phantom.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "ee1e71b942a01c11aee6f593bedeed80",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\11_sparse_spiral_array.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "646dda27a21979862a28b2b8c0664139",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\12_why_sdi.py": {
-    "mtime": 1796115715.1097662,
-    "ast_hash": "facdc83236ae18c4a630f82a449ef421",
+    "mtime": 1797509316.6332388,
+    "ast_hash": "07942679de3d3106f1148b9c6e8804fb",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\utilities\\signals.py": {
@@ -1045,8 +960,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_transducers\\test_fieldii_import.py": {
-    "mtime": 1796115715.1884267,
-    "ast_hash": "e9ddf452d6b9d387b434b0f857c303fd",
+    "mtime": 1797456307.2801108,
+    "ast_hash": "c67a2abef188fe53357d3d2f2bdf8c4c",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_utilities\\test_signals.py": {
@@ -1055,108 +970,38 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tools\\trapezoid_sdi_slider.py": {
-    "mtime": 1796115715.1884267,
-    "ast_hash": "b6c4206acab8b340e507c0f3b35bcc60",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\applications\\brain_atlas_targeting.md": {
-    "mtime": 1796115731.135502,
-    "ast_hash": "38c97522e4200a2123f067928f1ed93d",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\applications\\custom_surface_element.md": {
-    "mtime": 1796115731.135502,
-    "ast_hash": "ca21f658a204359031ad034ce7f8b1aa",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\applications\\import_fieldii_probe.md": {
-    "mtime": 1796115731.135502,
-    "ast_hash": "6be34e253d15dd0774e22852c86cbb4c",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\applications\\matrix_steered_pw_3d.md": {
-    "mtime": 1796115731.135502,
-    "ast_hash": "df7c0405a333d4b624c209a3fdf9cdad",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\applications\\petri_dish_setup.md": {
-    "mtime": 1796115731.135502,
-    "ast_hash": "6c833936c51c112796e3f31bd4644fd0",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\applications\\pitch_catch_two_probes.md": {
-    "mtime": 1796115731.1475527,
-    "ast_hash": "065e5ac03fd1656e6d67f945dd837578",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\applications\\transform_and_refocus.md": {
-    "mtime": 1796115731.1475527,
-    "ast_hash": "4725e1ad9807b6c4ab2c66c459ae64d1",
+    "mtime": 1797371143.3616457,
+    "ast_hash": "c49bab41da7d49118bd67224c926d6e6",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\01_transducers.md": {
-    "mtime": 1796115731.1475527,
-    "ast_hash": "0446f57e07da3c4b3c674ac80b88d778",
+    "mtime": 1797239751.6429949,
+    "ast_hash": "dc4de1e7dce1b617fb4a3014d2b4e2cf",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\02_piston_and_bowl_cw.md": {
-    "mtime": 1796115731.1475527,
-    "ast_hash": "314307633ab7346c32fed9c38c495002",
+    "mtime": 1797239751.6429949,
+    "ast_hash": "2166b56e3d26753424d8e725e12987b1",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\03_array_focusing_cw.md": {
-    "mtime": 1796115731.1495998,
-    "ast_hash": "4814dbfd010f6910e1d8644570c5afa9",
+    "mtime": 1797371143.1316783,
+    "ast_hash": "1c19559dc86f2beab75282321910b676",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\04_plane_vs_diverging_wave.md": {
-    "mtime": 1796115731.1495998,
-    "ast_hash": "7bc5e1e587a32c6b2760aab54c18e32a",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\05_attenuation.md": {
-    "mtime": 1796115731.1495998,
-    "ast_hash": "c6d6208c34178d145c005ff5a2fdbb11",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\06_pulse_echo_rf.md": {
-    "mtime": 1796115731.1495998,
-    "ast_hash": "fad4224df6333046acb889bd6a167289",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\07_psf.md": {
-    "mtime": 1796115731.1495998,
-    "ast_hash": "6f61cb23ea9baf0417238165c0e83968",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\08_bmode_line_by_line.md": {
-    "mtime": 1796115731.1495998,
-    "ast_hash": "66b95ff8c51d357bd5756baa428d4e57",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\09_full_matrix_capture.md": {
-    "mtime": 1796115731.1516037,
-    "ast_hash": "7273f1617cf71017fec95907491bbb7c",
+    "mtime": 1797239751.6429949,
+    "ast_hash": "24f418e084c1a08bda979782d65f820e",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\10_speckle_phantom.md": {
-    "mtime": 1796115731.1516037,
-    "ast_hash": "5655c0ed7ce5152546ae8f61f414c742",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\11_sparse_spiral_array.md": {
-    "mtime": 1796115731.1516037,
-    "ast_hash": "edf76347a54b4c6d4350c139d9bbff89",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\12_why_sdi.md": {
-    "mtime": 1796115731.1516037,
-    "ast_hash": "cd12db9e569b77729d375831910bae2d",
+    "mtime": 1797239751.6429949,
+    "ast_hash": "5ccf928e09b1903be57fd15db27a853d",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\scripts\\sync_example_figures.py": {
-    "mtime": 1796389418.4871306,
-    "ast_hash": "f6b7174b823e6281d6ba354b03dc8f01",
+    "mtime": 1797371143.350282,
+    "ast_hash": "2ecbce3cf562d615ad11ff0031cb1f4e",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\user-guide\\assets\\attenuation_brain.png": {
@@ -1254,319 +1099,199 @@
     "ast_hash": "ee0a28decbca76bf866b808eebb81dd5",
     "semantic_hash": ""
   },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\expected\\brain_atlas_targeting_1.png": {
-    "mtime": 1796115731.4856722,
-    "ast_hash": "c3a4b698f733ab66c432c9ec4a45fa2b",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\expected\\custom_surface_element_1.png": {
-    "mtime": 1796115731.4856722,
-    "ast_hash": "8974a362262884b2c7b38014b2d4efe0",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\expected\\custom_surface_element_2.png": {
-    "mtime": 1796115731.4856722,
-    "ast_hash": "1f8a7d6eccd1d7bd5cbad7532fbfa98c",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\expected\\custom_surface_element_3.png": {
-    "mtime": 1796115731.4856722,
-    "ast_hash": "99cd62dcc29214ae330fee29ccd13b93",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\expected\\import_fieldii_probe_1.png": {
-    "mtime": 1796115731.4856722,
-    "ast_hash": "81b768dffb042ab1ffb101405c157d70",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\expected\\import_fieldii_probe_2.png": {
-    "mtime": 1796115731.4856722,
-    "ast_hash": "8781c921e49f0a5413b003373b0a966c",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\expected\\matrix_steered_pw_3d_1.gif": {
-    "mtime": 1796115731.5111754,
-    "ast_hash": "39808c9f2dcccf1855e34710b7cb1c5b",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\expected\\petri_dish_setup_1.png": {
-    "mtime": 1796115731.5111754,
-    "ast_hash": "c1f3a85884bc3fea3220420e764036d9",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\expected\\pitch_catch_two_probes_1.png": {
-    "mtime": 1796115731.5111754,
-    "ast_hash": "54eddcb1c216309c2c9982e84da0bd9b",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\expected\\pitch_catch_two_probes_2.png": {
-    "mtime": 1796115731.5111754,
-    "ast_hash": "4d2ad7768e47ca36443dcf4302d40cf4",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\expected\\transform_and_refocus_1.png": {
-    "mtime": 1796115731.5111754,
-    "ast_hash": "57bc6d3fbc411eb7eea04d75d145e208",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\applications\\expected\\transform_and_refocus_2.png": {
-    "mtime": 1796115731.5111754,
-    "ast_hash": "e507df6cfba1af9acbb8d0e69a48da63",
-    "semantic_hash": ""
-  },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\01_transducers_1.png": {
-    "mtime": 1796115731.5111754,
+    "mtime": 1797410372.408849,
     "ast_hash": "491059db5a569e6f1d818b3a268b1531",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\01_transducers_2.png": {
-    "mtime": 1796115731.5111754,
+    "mtime": 1797410372.9110377,
     "ast_hash": "cbfd99baaace6110c8b0ff78e22d8d61",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\01_transducers_3.png": {
-    "mtime": 1796115731.5111754,
+    "mtime": 1797410373.06925,
     "ast_hash": "df2a9531a45f32098c37298d040013f5",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\01_transducers_4.png": {
-    "mtime": 1796115731.5111754,
+    "mtime": 1797410373.2179515,
     "ast_hash": "5ea9b2e057959985f0f6e1ea79060d35",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\01_transducers_5.png": {
-    "mtime": 1796115731.5111754,
+    "mtime": 1797410373.364753,
     "ast_hash": "4f151521c690c5bcd4a33ec1176c3c94",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\01_transducers_6.png": {
-    "mtime": 1796115731.5111754,
+    "mtime": 1797410373.6929536,
     "ast_hash": "a59ff141be34227b697b3bd762458029",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\02_piston_and_bowl_cw_1.png": {
-    "mtime": 1796115731.5111754,
+    "mtime": 1797410376.438157,
     "ast_hash": "c71d9c929a65aab59a075d1797dd97d9",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\02_piston_and_bowl_cw_2.png": {
-    "mtime": 1796115731.5111754,
+    "mtime": 1797410376.7387152,
     "ast_hash": "f5f89acc025263c6a915406d7532b79d",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\03_array_focusing_cw_1.png": {
-    "mtime": 1796115731.5111754,
-    "ast_hash": "32beb73467bf51226d416b22465e31c2",
+    "mtime": 1797410379.1642983,
+    "ast_hash": "1877d458364c005064ee01d17dc07739",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\04_plane_vs_diverging_wave_1.gif": {
-    "mtime": 1796115731.5532238,
+    "mtime": 1797410403.2614553,
     "ast_hash": "1bd5deada611108db267c99c521d6b13",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\04_plane_vs_diverging_wave_2.gif": {
-    "mtime": 1796115731.5911286,
+    "mtime": 1797410424.1284306,
     "ast_hash": "8317c362c267d160463078e58d1fa9c3",
     "semantic_hash": ""
   },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\05_attenuation_1.png": {
-    "mtime": 1796115731.5911286,
-    "ast_hash": "d58f8b82cd78847caa6249dab84c6c77",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\06_pulse_echo_rf_1.png": {
-    "mtime": 1796115731.5911286,
-    "ast_hash": "1c8642639afa31ca2a514e9e730c34f8",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\06_pulse_echo_rf_2.png": {
-    "mtime": 1796115731.6013675,
-    "ast_hash": "a30c65c27af71b96215c30535f0dc52e",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\07_psf_1.png": {
-    "mtime": 1796115731.6013675,
-    "ast_hash": "2466ef0551010e45ac5feba318c99935",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\08_bmode_line_by_line_1.png": {
-    "mtime": 1796115731.6013675,
-    "ast_hash": "38a7cc1468d63e805effe98e696e43de",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\09_full_matrix_capture_1.png": {
-    "mtime": 1796115731.6013675,
-    "ast_hash": "fa47e040ddf3891934cbc78ae74f2aa0",
-    "semantic_hash": ""
-  },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\10_speckle_phantom_1.png": {
-    "mtime": 1796115731.6013675,
-    "ast_hash": "05da17e8f6a579bde2c06b3104027b11",
+    "mtime": 1797410443.756605,
+    "ast_hash": "0d161abd4f32d73d53fe679a113e314c",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\10_speckle_phantom_2.png": {
-    "mtime": 1796115731.6013675,
-    "ast_hash": "5f34e29e8e8ab6d5062a2d14d132ba48",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\11_sparse_spiral_array_1.png": {
-    "mtime": 1796115731.6013675,
-    "ast_hash": "479d6a0de6936580d9ef8dc95a7d7504",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\11_sparse_spiral_array_2.png": {
-    "mtime": 1796115731.606794,
-    "ast_hash": "afe5809b00aac2a50e9a38596388e36e",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\11_sparse_spiral_array_3.png": {
-    "mtime": 1796115731.606794,
-    "ast_hash": "754d26481b4f20d48afa3eacbf9623e7",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\11_sparse_spiral_array_4.png": {
-    "mtime": 1796115731.606794,
-    "ast_hash": "d7e36b6133e6921b353a3b3ae6166566",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\12_why_sdi_1.png": {
-    "mtime": 1796115731.606794,
-    "ast_hash": "e0a167fd69a444992114cb14a21771ab",
+    "mtime": 1797410455.8264463,
+    "ast_hash": "314bdf6899e6e69a2ff7746879946d5e",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\01_rca_xam_sound_sheet\\helpers.py": {
-    "mtime": 1796814583.4072852,
-    "ast_hash": "817aeb59886fc384fd6b0757382c7a2a",
+    "mtime": 1797371143.1500156,
+    "ast_hash": "725b324c58366a0545db0f88b3a84aa2",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\01_rca_xam_sound_sheet\\step1_xam_sequence.py": {
-    "mtime": 1796814583.4210987,
-    "ast_hash": "e809872aada5b8079a7a970f5469e4d2",
+    "mtime": 1797426885.5417144,
+    "ast_hash": "4b30827501d8ff5fbe9404233ef91272",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\01_rca_xam_sound_sheet\\step2_sheet_and_sweep.py": {
-    "mtime": 1796814583.436849,
-    "ast_hash": "bcbe824833bbe9b583f80a42efc5b0d5",
+    "mtime": 1797371143.1500156,
+    "ast_hash": "e983577540a982eeb85107663f499915",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\01_rca_xam_sound_sheet\\step3_sheet_in_3d.py": {
-    "mtime": 1796814583.4494,
-    "ast_hash": "8b7061dcc31ea651ac9ac49db7f51340",
+    "mtime": 1797371143.1500156,
+    "ast_hash": "c79bc70f280e0253733144d05d3fe92f",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\helpers.py": {
-    "mtime": 1796814583.4845128,
+    "mtime": 1797358933.8071382,
     "ast_hash": "65fb1577b1df5971cbb9ccb1648365a2",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\step1_define_phantom_TX_RX.py": {
-    "mtime": 1796814583.4845128,
-    "ast_hash": "0bdcaa2fa510a999b46c11966f767d66",
+    "mtime": 1797377339.8878553,
+    "ast_hash": "50b4ef3b29273b056659ae03d922b571",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\step2_preview_phantom.py": {
-    "mtime": 1796814583.503421,
-    "ast_hash": "1bd03f691cbf068e8add6cdcc708f976",
+    "mtime": 1797371143.1758199,
+    "ast_hash": "7eafbe1be0122d07a7d055d8e18db0db",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\step3_acquire_RF.py": {
-    "mtime": 1796395492.1584165,
-    "ast_hash": "c03824c80a35a92695dfef498d4ed6c5",
+    "mtime": 1797371143.1758199,
+    "ast_hash": "8b03b2d831c1d9e57cb8195e06700853",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\step4_beamforming.py": {
-    "mtime": 1796814583.798914,
-    "ast_hash": "e4523f54206e45a8d8f69153f9df5923",
+    "mtime": 1797410075.8838162,
+    "ast_hash": "f0779a87847a586b59618fc6d2266f0c",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\step5_visualize_volume.py": {
-    "mtime": 1796814583.5271268,
-    "ast_hash": "c2753c3299bf5520c5a8eb3c69fcc4c9",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\03_flow_doppler\\doppler_tools.py": {
-    "mtime": 1796388979.881271,
-    "ast_hash": "6ca5fc1a83cdc6c3f4df7cf69875b837",
+    "mtime": 1797371143.1758199,
+    "ast_hash": "31d4ffccd11c1122f963cc0921418010",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\03_flow_doppler\\step1_define_flow_phantom.py": {
-    "mtime": 1796814583.798914,
-    "ast_hash": "e9504285a3b3983d43feb447203cb207",
+    "mtime": 1797456307.3026638,
+    "ast_hash": "312e6cc74e4defbb5ca7041e2d0bf93b",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\03_flow_doppler\\step2_acquire_RF.py": {
-    "mtime": 1796814583.5683117,
-    "ast_hash": "556e222ea632b23991dc7a9f496e1d7b",
+    "mtime": 1797371143.2063217,
+    "ast_hash": "cd2f2658f0bcae85298aa2773e144166",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\03_flow_doppler\\step3_doppler_processing.py": {
-    "mtime": 1796814583.7969124,
-    "ast_hash": "33ca128ccca77cf02ea49aac66f387cb",
+    "mtime": 1797377278.7849889,
+    "ast_hash": "fdf20318339e29e9ea9bc3aa2aaa19cb",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\03_flow_doppler\\step4_visualize.py": {
-    "mtime": 1796814583.5806718,
-    "ast_hash": "9e7319e7e9856ea54775848f83938eba",
+    "mtime": 1797371143.2083266,
+    "ast_hash": "03abe08487bd89a367fc4aae7710f9a7",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\03_flow_doppler\\step5_error_budget.py": {
-    "mtime": 1796814583.7969124,
-    "ast_hash": "f28b8bb497d123da7188e4954a241716",
+    "mtime": 1797371143.2083266,
+    "ast_hash": "fb9106b2fc977d484411fe1a2fde0f99",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\03_flow_doppler\\step6_videos.py": {
-    "mtime": 1796814583.9278116,
-    "ast_hash": "ab1454e1b3f8078db747ca1311be1f2f",
+    "mtime": 1797410075.8782823,
+    "ast_hash": "67de0a77078f649ecc37a3126fb0ed2a",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\04_multilens\\step1_element_fit.py": {
-    "mtime": 1796814583.6449835,
-    "ast_hash": "99538f3e60445e24bc1097eea91c349c",
+    "mtime": 1797371143.2113352,
+    "ast_hash": "7c8724fba7de2a3cd25b0fabc5361129",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\04_multilens\\step2_matrix_psf.py": {
-    "mtime": 1796814583.6607025,
-    "ast_hash": "28e4857ab430b10e1fe5c262b3dca066",
+    "mtime": 1797446279.828769,
+    "ast_hash": "d0dd01836e70af0cedd5851f3982870f",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\settings.py": {
-    "mtime": 1796388962.7746408,
-    "ast_hash": "4e8edc73f95c89fc26b3edff82cd648b",
+    "mtime": 1797371143.2483008,
+    "ast_hash": "c3afbcac8b2dd8afcdbbc7303bd08f7f",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\step1_probe_and_phantom.py": {
-    "mtime": 1796812958.0351956,
-    "ast_hash": "ba818d4259f52da6a0689ea8ed5c3803",
+    "mtime": 1797447650.2892697,
+    "ast_hash": "1f17060ae5808160c3439dfe39eb0645",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\step2_design_transmits.py": {
-    "mtime": 1796812958.560744,
-    "ast_hash": "0a388961af9d52f8c6223c141f30011d",
+    "mtime": 1797447650.2892697,
+    "ast_hash": "2f624b5d9fc3a79dd34750a2948aa913",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\step3_acquire_rf.py": {
-    "mtime": 1796812958.0466309,
-    "ast_hash": "1f8d1697f689f7139cc924df91c93230",
+    "mtime": 1797447650.2892697,
+    "ast_hash": "9ae5f51644f33aa3d48d69aef5c492d7",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\step4_doppler_and_receive.py": {
-    "mtime": 1796812958.560744,
-    "ast_hash": "0fed2b26d9c5c2dd379a380dc84a909b",
+    "mtime": 1797447650.2892697,
+    "ast_hash": "da0f403714409958edd0a8c613735e8a",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\step5_strategies.py": {
-    "mtime": 1796812958.560744,
-    "ast_hash": "ea43f638118d90d9abde00fff3231047",
+    "mtime": 1797371143.2527263,
+    "ast_hash": "9a7e0cf5911229b97bdd266b8b67923a",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\step6_conclusion.py": {
-    "mtime": 1796813008.5249686,
+    "mtime": 1797359273.638092,
     "ast_hash": "1724db8d138ee02c8689a1d54975be63",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\step7_video.py": {
-    "mtime": 1796813403.900592,
-    "ast_hash": "b812c49f1b9cc03adb25a65d33a116ab",
+    "mtime": 1797447650.2907834,
+    "ast_hash": "356750d69f276d55b4eb81ecd9f99cfa",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\plotting\\scene_style.py": {
@@ -1580,53 +1305,53 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\advanced\\01_rca_xam_sound_sheet.md": {
-    "mtime": 1796637266.4093337,
-    "ast_hash": "8cd9fca7fe88b44fee1332f896e1438d",
+    "mtime": 1797427170.598483,
+    "ast_hash": "26ae518ec9af5ae04a9a614b18f1466a",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\advanced\\02_3d_phantom_volume.md": {
-    "mtime": 1796637266.4093337,
-    "ast_hash": "5df6f75807bf298410bf5a1722a30814",
+    "mtime": 1797377486.1780798,
+    "ast_hash": "ad1b82f8a19768ed02ff74d7706d2e02",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\advanced\\03_flow_doppler.md": {
-    "mtime": 1796637266.4093337,
-    "ast_hash": "72d02d536f8753f9a9dc0cf258f5851f",
+    "mtime": 1797456307.3258526,
+    "ast_hash": "4a478cff15580b89f9b4a7b45226e7d1",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\advanced\\04_multilens.md": {
-    "mtime": 1796637266.4192796,
-    "ast_hash": "82d0afca1cca5cb11fe98fbfa7859dff",
+    "mtime": 1797446291.7013025,
+    "ast_hash": "0956101b4996bd557ede444045a9a966",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\advanced\\05_vector_flow_spiral.md": {
-    "mtime": 1796813032.2197247,
-    "ast_hash": "bb6a75250d0712b03d7ddc6e117806f3",
+    "mtime": 1797453103.7209406,
+    "ast_hash": "03cf43a70b446a0ae395bc564ed77b2e",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\01_rca_xam_sound_sheet\\README.md": {
-    "mtime": 1796398144.0012589,
-    "ast_hash": "983765175aff1aeb04a0451b387ba51d",
+    "mtime": 1797427170.5727112,
+    "ast_hash": "2a60d627649bca9488efaa7ae431c4de",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\README.md": {
-    "mtime": 1796398144.0082123,
-    "ast_hash": "7504774b74c69fd2e4a64a200223136a",
+    "mtime": 1797377339.8878553,
+    "ast_hash": "d07d30d252e9f86fc0766b1d181bb415",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\03_flow_doppler\\README.md": {
-    "mtime": 1796398153.2869952,
-    "ast_hash": "ae31af5861b376b3531349e5a80f1590",
+    "mtime": 1797456307.3010974,
+    "ast_hash": "96b929a9e2d2c0eb899606514be0f5c2",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\04_multilens\\README.md": {
-    "mtime": 1796398144.0082123,
-    "ast_hash": "7327cc0c62a096176599a8e751f3b22c",
+    "mtime": 1797446291.7013025,
+    "ast_hash": "5b0e46051d5db60c6a065d76e497d8e0",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\README.md": {
-    "mtime": 1796813032.355422,
-    "ast_hash": "9d6730aefb35eb58501951ae49de21c6",
+    "mtime": 1797453103.7209406,
+    "ast_hash": "8c6a069b1a929de1e1a3c7bdfa8dd281",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\01_rca_xam_sound_sheet\\expected\\step1_xam_sequence.gif": {
@@ -1645,103 +1370,53 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\expected\\vermon_bmode.png": {
-    "mtime": 1796814703.3795297,
-    "ast_hash": "de6422def14be96ed0a54a4a3d0f2847",
+    "mtime": 1797377751.1206014,
+    "ast_hash": "0cfec56b728e1664b8db3822613610a2",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\expected\\vermon_mpr_3d.png": {
-    "mtime": 1796814703.381131,
-    "ast_hash": "61fa2c9fa23a41be206c2736631cbf03",
+    "mtime": 1797371143.1621258,
+    "ast_hash": "441df041d080a453979542ba308dd67f",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\expected\\vermon_phantom_cloud.png": {
-    "mtime": 1796814703.3897498,
+    "mtime": 1797358856.4400363,
     "ast_hash": "e30c7e68f92db840ba1bf17ae62dbc78",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\expected\\vermon_phantom_preview.png": {
-    "mtime": 1796814703.3897498,
+    "mtime": 1797358853.489428,
     "ast_hash": "5e795ca1f0f8fa605bb015f032f23cfc",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\expected\\vermon_phantom_setup.png": {
-    "mtime": 1796814703.3953748,
+    "mtime": 1797358855.1236668,
     "ast_hash": "a788b3ece91bff518527e65b1a60675e",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\expected\\vermon_slices_compare.png": {
-    "mtime": 1796814703.3953748,
-    "ast_hash": "42eb0701c4bfa94839641ec6315292b8",
+    "mtime": 1797377751.8357925,
+    "ast_hash": "efb9d3e92a92cd20cf09de5c4bddc65d",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\expected\\vermon_volume_3d.png": {
-    "mtime": 1796814703.3953748,
-    "ast_hash": "0283221bdc9ebd2fc137a5a2fa9d32d6",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\expected\\zeus10_mpr_3d.png": {
-    "mtime": 1796115731.319245,
-    "ast_hash": "ccbaa3571597a9682491534e19c09a35",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\expected\\zeus10_phantom_cloud.png": {
-    "mtime": 1796115731.3212478,
-    "ast_hash": "f7f4232b51af3b33d9d84c20178a3355",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\expected\\zeus10_phantom_preview.png": {
-    "mtime": 1796115731.3212478,
-    "ast_hash": "bf55d2113aef5ed3da539641f946e8e6",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\expected\\zeus10_phantom_setup.png": {
-    "mtime": 1796115731.33353,
-    "ast_hash": "7ea725e278e923f345f97bad9aecdebe",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\expected\\zeus10_volume_3d.png": {
-    "mtime": 1796115731.337283,
-    "ast_hash": "91901e728cd6adc105ae9a1a81792578",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\expected\\zeus5_mpr_3d.png": {
-    "mtime": 1796115731.3529224,
-    "ast_hash": "d1dc3bb82f580f23902680e38257742b",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\expected\\zeus5_phantom_cloud.png": {
-    "mtime": 1796115731.3529224,
-    "ast_hash": "fbacc2d94521809c67afafbd01869453",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\expected\\zeus5_phantom_preview.png": {
-    "mtime": 1796115731.3529224,
-    "ast_hash": "02371814e58f170ce3de766e684c4fe2",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\expected\\zeus5_phantom_setup.png": {
-    "mtime": 1796115731.3529224,
-    "ast_hash": "a43d1500b473df9d0b0cfc0f293a8edb",
-    "semantic_hash": ""
-  },
-  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\02_3d_phantom_volume\\expected\\zeus5_volume_3d.png": {
-    "mtime": 1796115731.3686397,
-    "ast_hash": "85a58e4da931e3406fb2e8545056efc0",
+    "mtime": 1797371143.1738155,
+    "ast_hash": "fc6ad4febe8c3a9f95f7331900b4e96f",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\03_flow_doppler\\expected\\bercoff_arms.png": {
-    "mtime": 1796814828.4813013,
-    "ast_hash": "4a3dd00e008e2faea69e1506ff68505b",
+    "mtime": 1797377334.6974142,
+    "ast_hash": "7d3e54b9f59347591da205d801af9988",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\03_flow_doppler\\expected\\bercoff_tradeoff.png": {
-    "mtime": 1796814828.496338,
-    "ast_hash": "b8557b49b6d6ce1386f1fa808a0e9193",
+    "mtime": 1797377335.292685,
+    "ast_hash": "78822cb62268a99efbc1d563e11d5420",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\03_flow_doppler\\expected\\flow_setup.png": {
-    "mtime": 1796814828.496338,
-    "ast_hash": "ce24339e73c4c63d007b10fbadd4a1a3",
+    "mtime": 1797371143.1792724,
+    "ast_hash": "8387b03a71b674cf48013fce77134f20",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\04_multilens\\expected\\step1_element_fit_aspheric.png": {
@@ -1765,23 +1440,23 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\04_multilens\\expected\\step2_matrix_psf.png": {
-    "mtime": 1796815103.564332,
-    "ast_hash": "cd92a24482ff49ff2e20936a7a20ed88",
+    "mtime": 1797407742.42986,
+    "ast_hash": "3e9eb10d212e0055a79bcaa5473c3452",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\04_multilens\\expected\\step2_matrix_psf_probe.png": {
-    "mtime": 1796815103.5709033,
-    "ast_hash": "5c19cb1e74bafacd63ce76d977ee0262",
+    "mtime": 1797407742.9113572,
+    "ast_hash": "eed84cba16c7b742e5728b348cef0cb1",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\04_multilens\\expected\\step2_matrix_psf_slices.png": {
-    "mtime": 1796815103.5709033,
-    "ast_hash": "c814aa89af6387c8bd84e6108b290a30",
+    "mtime": 1797407743.1885338,
+    "ast_hash": "96043fb05028a0493477e46c4866be2c",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step1_probe_and_phantom.png": {
-    "mtime": 1796813338.4765737,
-    "ast_hash": "db0f47190b740defa1bfe33266f3cce5",
+    "mtime": 1797451294.2255294,
+    "ast_hash": "5c912b167dc9332f9b877321146439d7",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step1_probe_and_phantom_desktop.png": {
@@ -1790,8 +1465,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step2_transmit_design.png": {
-    "mtime": 1796813047.2623048,
-    "ast_hash": "d7ad3527d1b714abadfb8ae66754ae64",
+    "mtime": 1797451302.629143,
+    "ast_hash": "7e883856194dfd9c295885f3003795a3",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step2_transmit_design_desktop.png": {
@@ -1800,8 +1475,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step3_acquisition.png": {
-    "mtime": 1796813338.4765737,
-    "ast_hash": "543af53196f30c41689aa0e0e2d41031",
+    "mtime": 1797451315.2650926,
+    "ast_hash": "31b2fd34153edb04cb0196ca8749e3be",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step3_acquisition_desktop.png": {
@@ -1810,8 +1485,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step3_echo_to_velocity.png": {
-    "mtime": 1796813063.718194,
-    "ast_hash": "8e702febfb2af2b12b9ea80973e5cd91",
+    "mtime": 1797451320.6914313,
+    "ast_hash": "caaf2b8a98c451488167ee4ee038b8b3",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step3_echo_to_velocity_desktop.png": {
@@ -1820,8 +1495,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step4_doppler.png": {
-    "mtime": 1796813082.851254,
-    "ast_hash": "5d1eb5e6b345b379a679bdae37fa251f",
+    "mtime": 1797451382.1413288,
+    "ast_hash": "ef1134b15f42dee44b0cde7e5caea063",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step4_doppler_desktop.png": {
@@ -1830,7 +1505,7 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step5_designs.png": {
-    "mtime": 1796813086.3777206,
+    "mtime": 1797451385.2256162,
     "ast_hash": "9a7a3caac31517de50982cc6fff4f3b9",
     "semantic_hash": ""
   },
@@ -1840,8 +1515,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step5_ladder.png": {
-    "mtime": 1796813333.8932102,
-    "ast_hash": "9135e94dea6d88facf35fe282d0cd3b6",
+    "mtime": 1797453078.8666258,
+    "ast_hash": "7a327efe962386f7389f97dfe7b7f95d",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step5_ladder_desktop.png": {
@@ -1850,8 +1525,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step5_numbers.png": {
-    "mtime": 1796813334.114738,
-    "ast_hash": "5142d0858616685fbe1a4c5f7fca63ac",
+    "mtime": 1797453079.0774164,
+    "ast_hash": "4dd6faf1158c25b12649112f5e864dd6",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step5_numbers_desktop.png": {
@@ -1860,8 +1535,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step6_best_design.png": {
-    "mtime": 1796813338.4818714,
-    "ast_hash": "7d0e23f37363b075897a158160b194c1",
+    "mtime": 1797453082.8116791,
+    "ast_hash": "bcaca1e65be214d4fed5aa097ffe55d1",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step6_best_design_desktop.png": {
@@ -1870,8 +1545,8 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step6_conclusion.png": {
-    "mtime": 1796813338.4818714,
-    "ast_hash": "da445dde32e5c78d45b2b3cd0ff0bff1",
+    "mtime": 1797453082.3522408,
+    "ast_hash": "a893b7dbbbe12c299d06b632c7778504",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step6_conclusion_desktop.png": {
@@ -1885,18 +1560,18 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\03_flow_doppler\\expected\\video1_flow.mp4": {
-    "mtime": 1796814828.5124989,
-    "ast_hash": "3377aca3ffcf48ce73151e38fff88528",
+    "mtime": 1797377430.6685,
+    "ast_hash": "0111485f7f53ef41791ae75a9b1122e7",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\03_flow_doppler\\expected\\video2_sequences.mp4": {
-    "mtime": 1796814828.5124989,
-    "ast_hash": "fb9e6347185baf5beac5f47e223db643",
+    "mtime": 1797377484.736117,
+    "ast_hash": "c505e16c82e9e47444e37d2c7414182e",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step7_vector_flow.mp4": {
-    "mtime": 1796335724.9600353,
-    "ast_hash": "cd151b0bb84f3a08b842d9cee7af8045",
+    "mtime": 1797408999.706533,
+    "ast_hash": "6f2c866c77684b2a2ffd29ebfdd03ccf",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step7_vector_flow_desktop.mp4": {
@@ -1905,13 +1580,13 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\figures.py": {
-    "mtime": 1796813015.93873,
-    "ast_hash": "beda2123171e2ccb0bdcbfcc2603417f",
+    "mtime": 1797359267.2752466,
+    "ast_hash": "839ab7b1e7bbe4856a4291a9e9896078",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\scoring.py": {
-    "mtime": 1796812958.0321178,
-    "ast_hash": "44a1024ab75f6063230a5bb5c57f6100",
+    "mtime": 1797359267.2789698,
+    "ast_hash": "dfcf63d3ff7719e2820de80430799f67",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\advanced\\05_vector_flow_spiral\\expected\\step7_vector_flow.gif": {
@@ -1920,18 +1595,453 @@
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\rules\\docs-and-skills.md": {
-    "mtime": 1796915091.7263508,
-    "ast_hash": "d554582dc40ab43311cd766f855fd293",
+    "mtime": 1797371143.122831,
+    "ast_hash": "c227ff59f4e281fd02058c05e3cd2145",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\rules\\risky-implementations.md": {
-    "mtime": 1796915091.7407491,
-    "ast_hash": "9cf7a50ee65e3111f705149a4008f250",
+    "mtime": 1797456307.3517244,
+    "ast_hash": "f5040d3332f06a7a4d53e91baecf8a6e",
     "semantic_hash": ""
   },
   "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\.claude\\rules\\simulation-pipeline.md": {
-    "mtime": 1796983394.80711,
-    "ast_hash": "a2e955ef7c2bc8525e6d3f7403516a70",
+    "mtime": 1797509365.1004362,
+    "ast_hash": "734a0ac6b77808207f5424972f2442c9",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\brain_atlas_targeting.py": {
+    "mtime": 1797371143.2527263,
+    "ast_hash": "6297042f8b4b8b62e7e25c067c768194",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\custom_surface_element.py": {
+    "mtime": 1797371143.2527263,
+    "ast_hash": "e2abf4ef25bc87c7906e42251e49c1ab",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\elevation_lens_profile.py": {
+    "mtime": 1797456307.2817917,
+    "ast_hash": "917b64919a5ab664eb4a95eaf2d64cca",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\fieldii\\domino_fieldii.m": {
+    "mtime": 1797371143.306315,
+    "ast_hash": "02ce3186dfa29108cfc7c5d39c001c96",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\import_fieldii_probe.py": {
+    "mtime": 1797456307.2817917,
+    "ast_hash": "b7cb3297eddb8d2cbeefb1f023ab97b2",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\lens_phase_center.py": {
+    "mtime": 1797447512.5937617,
+    "ast_hash": "efbc4e4f67b52a605239c79e9abf6626",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\matrix_steered_pw_3d.py": {
+    "mtime": 1797371143.3081691,
+    "ast_hash": "229020c48592892cc9081bb8e98139c5",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\petri_dish_setup.py": {
+    "mtime": 1797456307.2817917,
+    "ast_hash": "e228affa70e5b44989f87ee34b9b2b5a",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\pitch_catch_two_probes.py": {
+    "mtime": 1797371143.3081691,
+    "ast_hash": "941fec62c037dcaacd61bc0ea48a1f1d",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\sparse_spiral_array.py": {
+    "mtime": 1797371143.3081691,
+    "ast_hash": "0b3a3094b3776ea9de69d0942eea9fab",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\transform_and_refocus.py": {
+    "mtime": 1797371143.3081691,
+    "ast_hash": "2eb81a5df53262125638560693d46c06",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\05_pulse_echo_rf.py": {
+    "mtime": 1797371143.3137374,
+    "ast_hash": "4f771af8d8373354ab8317e4d7207115",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\06_rf_to_iq.py": {
+    "mtime": 1797417230.9103975,
+    "ast_hash": "685e4c5d68f02b4df48d4b88a6646994",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\07_psf_monoelement.py": {
+    "mtime": 1797456307.2912014,
+    "ast_hash": "4c392ca3dff480b70bfb628c63a25850",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\08_psf_multielement.py": {
+    "mtime": 1797509316.6444497,
+    "ast_hash": "86d4063d9890fc099bcbe558856a3578",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\09_ultrafast_das.py": {
+    "mtime": 1797410147.0149386,
+    "ast_hash": "c3105e35205c5b6ef1fd40014a5e6a1e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\11_doppler_kasai.py": {
+    "mtime": 1797410054.003756,
+    "ast_hash": "9c1a4550ddf8e591f3f3f84879956bb1",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\12_rca_psf.py": {
+    "mtime": 1797499343.1394641,
+    "ast_hash": "d5fa123324bcfe0c5a12fd757f2bab1f",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\13_full_matrix_capture.py": {
+    "mtime": 1797371143.316765,
+    "ast_hash": "38fdf01c7cc36360d94068623d846cc6",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\14_attenuation.py": {
+    "mtime": 1797371143.316765,
+    "ast_hash": "748d65aec24221a51535406dec8e7e1a",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\15_why_sdi_python.py": {
+    "mtime": 1797376593.440508,
+    "ast_hash": "241f1694290d56863f8488b419d0c7fe",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\scripts\\gen_learn_notebooks.py": {
+    "mtime": 1797239751.660203,
+    "ast_hash": "df5f62bf0318815e5f7f2109b6c816cc",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\beamforming\\doppler.py": {
+    "mtime": 1797415588.5858293,
+    "ast_hash": "f6c55fd792f5be7c4619604d8ac2ee1a",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\beamforming\\iq.py": {
+    "mtime": 1797455224.2167761,
+    "ast_hash": "1524100d3486e3cb66effea095dbe20e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\src\\esdiva\\beamforming\\must.py": {
+    "mtime": 1797423528.5149233,
+    "ast_hash": "fee41361ba06f9ca8a6e5491adea00a2",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\integration\\test_learn_notebooks.py": {
+    "mtime": 1797239751.660203,
+    "ast_hash": "cf91ba2813ec312b015660b6f6db99df",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_beamforming\\test_das.py": {
+    "mtime": 1797455195.5418024,
+    "ast_hash": "c7556be52801acece001ee10f07dd256",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_beamforming\\test_doppler.py": {
+    "mtime": 1797371143.3578162,
+    "ast_hash": "25d35cda510dce192a48ed4c9f7f3659",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_beamforming\\test_iq.py": {
+    "mtime": 1797455239.252471,
+    "ast_hash": "18aca3b08ed3e03d221831fea72390dd",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_beamforming\\test_must.py": {
+    "mtime": 1797426885.5417144,
+    "ast_hash": "c59e204f2441a9210106b877ad612e3e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\tests\\unit\\test_transducers\\test_rca.py": {
+    "mtime": 1797445712.8650074,
+    "ast_hash": "4d76f678b20d491896260e09de9b0a0a",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\features\\brain_atlas_targeting.md": {
+    "mtime": 1797371143.1301498,
+    "ast_hash": "cb9609c509e5a5b6b74904b00852257f",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\features\\custom_surface_element.md": {
+    "mtime": 1797371143.1301498,
+    "ast_hash": "08a2d35c2a7a1c0000ffbc484b977279",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\features\\elevation_lens_profile.md": {
+    "mtime": 1797371143.1316783,
+    "ast_hash": "a57223cb9ee750cba090bd1468e6cb36",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\features\\import_fieldii_probe.md": {
+    "mtime": 1797371143.1316783,
+    "ast_hash": "1d18aa9d0f8eec1f1ef30a319502d71c",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\features\\lens_phase_center.md": {
+    "mtime": 1797446300.9035,
+    "ast_hash": "a897019ada191cfc0c8c9b6327a6b5a6",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\features\\matrix_steered_pw_3d.md": {
+    "mtime": 1797371143.1316783,
+    "ast_hash": "3f735b9158de41cd9b8e18088820b03d",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\features\\petri_dish_setup.md": {
+    "mtime": 1797371143.1316783,
+    "ast_hash": "56a33971777e7b19ed29d5abf92ce897",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\features\\pitch_catch_two_probes.md": {
+    "mtime": 1797371143.1316783,
+    "ast_hash": "4822257911bbfc1c5573d251b96f903f",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\features\\sparse_spiral_array.md": {
+    "mtime": 1797371143.1316783,
+    "ast_hash": "052bc1c69a0de0dbcccbdd35e7ba9b5f",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\features\\transform_and_refocus.md": {
+    "mtime": 1797371143.1316783,
+    "ast_hash": "8d59ef3fdaa2576f712642fc97eb2d83",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\05_pulse_echo_rf.md": {
+    "mtime": 1797371143.1316783,
+    "ast_hash": "294db1f44d1588e674dc683a8f1373bb",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\06_rf_to_iq.md": {
+    "mtime": 1797371143.1316783,
+    "ast_hash": "31d141dbac968069290fa49b21f1a4f3",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\07_psf_monoelement.md": {
+    "mtime": 1797371143.1316783,
+    "ast_hash": "3c5f113064a840cfbe45ee245073f4b6",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\08_psf_multielement.md": {
+    "mtime": 1797371143.1316783,
+    "ast_hash": "0887d3ecf7b16aebda833f3462f5baf4",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\09_ultrafast_das.md": {
+    "mtime": 1797371143.1316783,
+    "ast_hash": "6c8c36fc44ef678e4ee7551eb81ae27c",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\11_doppler_kasai.md": {
+    "mtime": 1797371143.1316783,
+    "ast_hash": "bc7dd7543484cb3a247c5536c7787398",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\12_rca_psf.md": {
+    "mtime": 1797371143.1316783,
+    "ast_hash": "2abc366eba83c11e88e1cf1f5ed7428a",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\13_full_matrix_capture.md": {
+    "mtime": 1797371143.1316783,
+    "ast_hash": "0a8b826e90f614686381df7ca112f3ea",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\14_attenuation.md": {
+    "mtime": 1797371143.1316783,
+    "ast_hash": "a794bb81b242c5fd36a362d23e73fae9",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\learn\\15_why_sdi_python.md": {
+    "mtime": 1797371143.1316783,
+    "ast_hash": "10be5ed3127f0cefdb29aec7b5471eb8",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\brain_atlas_targeting_1.png": {
+    "mtime": 1797410481.4305632,
+    "ast_hash": "723e8ab2fd350aab323be7c421db3823",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\custom_surface_element_1.png": {
+    "mtime": 1797410484.2988153,
+    "ast_hash": "1260dad112efeb7f2395a05f39862754",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\custom_surface_element_2.png": {
+    "mtime": 1797410487.0136912,
+    "ast_hash": "34f1a70d470ca9fbff12018f6fee2d1c",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\elevation_lens_profile_1.png": {
+    "mtime": 1797410489.6648805,
+    "ast_hash": "83c59125fdf70e48c812f8a3e9f45931",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\elevation_lens_profile_2.png": {
+    "mtime": 1797410491.022345,
+    "ast_hash": "6a5f2a02dc102109e3db103974acb0af",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\import_fieldii_probe_1.png": {
+    "mtime": 1797410493.6320982,
+    "ast_hash": "544a8e3330122ec7bff9346a7e1dc7c7",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\import_fieldii_probe_2.png": {
+    "mtime": 1797410494.043497,
+    "ast_hash": "8781c921e49f0a5413b003373b0a966c",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\lens_phase_center_1.png": {
+    "mtime": 1797446240.0739424,
+    "ast_hash": "5e3a383141115baaad24cec310b40a02",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\matrix_steered_pw_3d_1.gif": {
+    "mtime": 1797410524.034838,
+    "ast_hash": "4edaa56ccaefe008e2b3e2359dd84080",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\petri_dish_setup_1.png": {
+    "mtime": 1797410527.9703796,
+    "ast_hash": "888eba76fa54e1091929b537e666f2b9",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\pitch_catch_two_probes_1.png": {
+    "mtime": 1797410530.5970225,
+    "ast_hash": "e3ccafc771c742770acb79e02dea60dc",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\pitch_catch_two_probes_2.png": {
+    "mtime": 1797410531.5287385,
+    "ast_hash": "4d2ad7768e47ca36443dcf4302d40cf4",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\sparse_spiral_array_1.png": {
+    "mtime": 1797410534.163657,
+    "ast_hash": "b1fb6c7889f51e7ba36442f1dbc4c6d1",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\sparse_spiral_array_2.png": {
+    "mtime": 1797410536.4931393,
+    "ast_hash": "afe5809b00aac2a50e9a38596388e36e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\sparse_spiral_array_3.png": {
+    "mtime": 1797410536.7293754,
+    "ast_hash": "226177e161723fc1ff155fe567289dfa",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\sparse_spiral_array_4.png": {
+    "mtime": 1797410538.8368611,
+    "ast_hash": "d7e36b6133e6921b353a3b3ae6166566",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\transform_and_refocus_1.png": {
+    "mtime": 1797410541.5588565,
+    "ast_hash": "b0a4201e497ae8caa65bac4fd1180781",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\transform_and_refocus_2.png": {
+    "mtime": 1797410543.8962264,
+    "ast_hash": "e507df6cfba1af9acbb8d0e69a48da63",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\03_array_focusing_cw_2.png": {
+    "mtime": 1797410379.304014,
+    "ast_hash": "050f0c6f49383eb565fb82374854a47d",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\03_array_focusing_cw_3.png": {
+    "mtime": 1797410379.7735927,
+    "ast_hash": "32beb73467bf51226d416b22465e31c2",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\05_pulse_echo_rf_1.png": {
+    "mtime": 1797410426.8169048,
+    "ast_hash": "1c8642639afa31ca2a514e9e730c34f8",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\05_pulse_echo_rf_2.png": {
+    "mtime": 1797410427.7515574,
+    "ast_hash": "a30c65c27af71b96215c30535f0dc52e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\06_rf_to_iq_1.png": {
+    "mtime": 1797410430.842265,
+    "ast_hash": "76d9f5c80f1f06fddfee25c134e49837",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\07_psf_monoelement_1.png": {
+    "mtime": 1797410433.7290812,
+    "ast_hash": "212141c0d3b3cc6d6ecc0cda4ecdff73",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\08_psf_multielement_1.png": {
+    "mtime": 1797410437.9891133,
+    "ast_hash": "ef1b03fb15a6a94dc69cebf6d7091c41",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\09_ultrafast_das_1.png": {
+    "mtime": 1797410441.2144475,
+    "ast_hash": "fd8fda730a5965cdbdf15196c374be08",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\11_doppler_kasai_1.png": {
+    "mtime": 1797410457.981007,
+    "ast_hash": "d543486647dd0e6e6ca24b7c3676880e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\11_doppler_kasai_2.png": {
+    "mtime": 1797410459.3805618,
+    "ast_hash": "12fffc02d22540f1be591fd66b9ad600",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\12_rca_psf_1.png": {
+    "mtime": 1797423728.5206618,
+    "ast_hash": "86fcdebbee0f4c66f18e0f20d506e86e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\12_rca_psf_2.png": {
+    "mtime": 1797423735.903388,
+    "ast_hash": "9225dae066b41dd154643e22c8c25ccc",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\13_full_matrix_capture_1.png": {
+    "mtime": 1797410472.2936566,
+    "ast_hash": "fa47e040ddf3891934cbc78ae74f2aa0",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\14_attenuation_1.png": {
+    "mtime": 1797410475.5015752,
+    "ast_hash": "d58f8b82cd78847caa6249dab84c6c77",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\learn\\expected\\15_why_sdi_python_1.png": {
+    "mtime": 1797410477.6402495,
+    "ast_hash": "e0a167fd69a444992114cb14a21771ab",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\rca_rolloff_apodization.py": {
+    "mtime": 1797499490.400048,
+    "ast_hash": "c94d9540a28efb0d014e0d86bb04f722",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\docs\\examples\\features\\rca_rolloff_apodization.md": {
+    "mtime": 1797499465.2272594,
+    "ast_hash": "7e18248525c207cae3e3a66c4b82d64b",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\INSERM\\Documents\\Esteban\\eSDIva\\examples\\features\\expected\\rca_rolloff_apodization_1.png": {
+    "mtime": 1797499497.5517502,
+    "ast_hash": "7f22a5389b335ab71f15fc5c5f7f33a1",
     "semantic_hash": ""
   }
 }

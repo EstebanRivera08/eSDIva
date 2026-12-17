@@ -28,7 +28,7 @@ from step1_probe_and_phantom import (
     build_phantom,
     diverging_transmits,
     make_simulator,
-    probe_at_virtual_sources,
+    make_probe,
     spiral_positions,
     true_velocity,
 )
@@ -71,7 +71,7 @@ def one_frame_bmode(rf, coords, events):
     """B-mode (dB) of the first frame in the y = 0 plane, with its x and z axes."""
     n = len(events)
     slab = {**GRID_MM, "y_extent": [-0.5, 0.5]}
-    probe = probe_at_virtual_sources(positions)
+    probe = make_probe(positions)
     volume, axes = beamform(rf[:n], frame_coords(coords, range(n)), events, probe, slab)
     bmode = envelope(volume, axes)[:, 0]
     return 20 * np.log10(bmode / bmode.max() + 1e-6), axes["x_mm"], axes["z_mm"]
@@ -121,7 +121,7 @@ def echo_to_velocity(rf, coords, events):
     traces, line_axes = beamform_frames(rf, coords, events, range(n), grid_mm=line)
     return (
         line_axes["z_mm"],
-        traces[:, 0, 0],
+        traces[:, 0, 0].real,  # Real part of beamformed IQ = beamformed RF.
         blood[(slice(None), *best)],
         PRF_EMISSION / n,
         echo_frequency,

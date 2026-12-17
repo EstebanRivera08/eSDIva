@@ -24,7 +24,7 @@ def _sorted_patch_centres(t):
 def test_fieldii_rect_import_matches_native_linear_array():
     data = scipy.io.loadmat(MAT, simplify_cells=True)
     imported = from_fieldii_rect_data(
-        data["rect"], frequency_hz=float(data["f0"]), elevation_focus_mm=8.0
+        data["rect"], frequency_Hz=float(data["f0"]), elevation_radius_mm=8.0
     )
     native, ported = (
         _sorted_patch_centres(LinearArrayExample()),

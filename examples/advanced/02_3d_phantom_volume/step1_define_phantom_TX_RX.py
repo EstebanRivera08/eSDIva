@@ -164,7 +164,7 @@ def dw_events(transducer, virtual_sources_mm):
 
     Element e fires at its extra path from the source, so the wavefront is a sphere
     centred on it: delay_e = (|r_e - r_vs| - min |r_e - r_vs|) / c. Each event also
-    carries ``virtual_source_mm`` for the beamformer (`das_volume`); step 3 strips it
+    carries ``virtual_source_mm`` for the beamformer (`DAS`); step 3 strips it
     before simulating, since `sequence_rf` reads only delays and apodization."""
     centers = transducer.element_centers  # (E, 3), metres
     events = []
@@ -248,10 +248,6 @@ SCENARIOS = {
     "zeus10": {
         **_PHANTOM,
         "fc": 10e6,
-        "grid": {
-            **_PHANTOM["grid"],
-            "dz": 0.02,
-        },  # RF2IQ along depth needs c/(2·dz) > 3·fc.
         "make_probe": make_zeus,
         "per_cell": 5,
         "checkpoint_chunks": 4,

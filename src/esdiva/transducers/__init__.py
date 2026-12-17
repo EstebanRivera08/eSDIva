@@ -5,9 +5,10 @@ Notes
 **Array transducers** (multi-element, electronic steering):
 
 - ``LinearArrayTransducer`` -- 1-D row of rectangular elements, optional elevation lens.
-- ``MatrixArrayTransducer`` -- 2-D grid of rectangular elements.
-- ``RowColumnAddressedTransducer`` -- RCA probe: N columns crossed with N rows
-  (two ``LinearArrayTransducer`` attributes, ``.columns`` and ``.rows``).
+- ``MatrixArrayTransducer`` -- 2-D grid of rectangular elements, or of any single
+  element (``element=``, e.g. a lens cap).
+- ``RowColumnAddressedTransducer`` -- RCA probe: one N×N matrix wired by columns and
+  by rows (``.matrix``, and the linear arrays ``.columns`` and ``.rows``).
 
 **Mono-element transducers** (geometric focusing, no electronic delays):
 
@@ -20,7 +21,7 @@ Notes
 - ``RadialProfileTransducer`` -- Arbitrary axisymmetric surface ``z(r)`` (dome, bowl,
   aspheric lens).
 - ``ElevationProfileTransducer`` -- Rectangular element curved along elevation by any
-  profile ``z(y)`` (the element of a lensed linear/convex/RCA array).
+  profile ``z(y)`` (the element of a lensed linear/convex array).
 
 **Composite arrays**:
 
@@ -39,11 +40,11 @@ Notes
 
 - ``LinearArrayExample`` -- 128-element linear array (clinical probe).
 - ``MatrixArrayExample`` -- 55x55 matrix array (research probe).
+- ``RCA`` -- 64 + 64 row-column probe at 15.6 MHz.
 
 **Utilities**:
 
 - ``available_transducers()`` -- List all exported class names.
-- ``create_transducer()`` -- Simple factory for 'linear' and 'matrix' kinds.
 """
 
 from .base import TransducerBase
@@ -65,7 +66,7 @@ from .linear import LinearArrayTransducer, ConvexArrayTransducer
 from .matrix import MatrixArrayTransducer
 from .radial import RadialProfileTransducer
 from .rca import RowColumnAddressedTransducer
-from .saved_transducers import LinearArrayExample, MatrixArrayExample
+from .saved_transducers import RCA, LinearArrayExample, MatrixArrayExample
 
 __all__ = [
     # Base
@@ -92,6 +93,7 @@ __all__ = [
     # Pre-defined
     "LinearArrayExample",
     "MatrixArrayExample",
+    "RCA",
 ]
 
 
@@ -113,37 +115,3 @@ def available_transducers() -> list:
         and issubclass(obj, TransducerBase)
         and obj is not TransducerBase
     ]
-
-
-def create_transducer(kind: str, **kwargs):
-    """
-    Instantiate a transducer by kind name.
-
-    Parameters
-    ----------
-    kind : str
-        One of ``'linear'``, ``'matrix'``, ``'flat_circular'``,
-        ``'concave_circular'``, ``'focused_circular'``.
-    **kwargs
-        Passed directly to the transducer constructor.
-
-    Returns
-    -------
-    TransducerBase
-        A transducer instance of the requested kind.
-    """
-    mapping = {
-        "linear": LinearArrayTransducer,
-        "convex": ConvexArrayTransducer,
-        "matrix": MatrixArrayTransducer,
-        "flat_circular": FlatCircularTransducer,
-        "concave_circular": ConcaveCircularTransducer,
-        "convex_circular": ConvexCircularTransducer,
-        "focused_circular": FocusedCircularTransducer,
-    }
-    key = kind.lower()
-    if key not in mapping:
-        raise ValueError(
-            f"Unknown transducer kind '{kind}'. Available: {list(mapping.keys())}"
-        )
-    return mapping[key](**kwargs)

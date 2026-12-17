@@ -3,13 +3,14 @@ Step 4 — beamform each transmit, compound coherently, measure.
 
 The pipeline of Learn 09-10, in 3-D:
 
-1. Delay-and-sum per diverging wave with `das_volume` (Learn 09). Receive aperture: full
+1. IQ of every channel with `RF2IQ` (Learn 06), then delay-and-sum per diverging wave
+   with `DAS` (Learn 09), which gives a complex IQ volume. Receive aperture: full
    width, rect. The ~1 wavelength elements already taper the aperture through their
    directivity, so a Hann window on top tapers twice and widens the PSF (measured on the
    ZeUS: 0.98 mm with Hann, 0.52 mm with rect).
-2. Coherent compounding: the per-transmit RF volumes are added (Learn 10).
-3. IQ along depth with `RF2IQ` (Learn 06); its magnitude is the envelope.
-4. Depth gain (`depth_gain` of step 1), then a 30 dB log display.
+2. Coherent compounding: the per-transmit IQ volumes are added (Learn 10); the
+   magnitude of the sum is the envelope.
+3. Depth gain (`depth_gain` of step 1), then a 30 dB log display.
 
 Outputs: the compounded IQ volume and its axes in ``out/<scenario>/IQ/`` (step 5 reads
 it), contrast, speckle and wire-width metrics (printed and in
@@ -45,7 +46,7 @@ from step1_define_phantom_TX_RX import (
     phantom_map,
 )
 
-from esdiva.beamforming import RF2IQ, das_volume
+from esdiva.beamforming import DAS, RF2IQ
 from esdiva.io import RFDataset
 from esdiva.utilities import to_dB
 
@@ -58,31 +59,28 @@ GRID = SC["grid"]
 MARGIN = max(0.5, 1.5 * lateral_psf_mm(SC))
 
 
-# %% Beamform one transmit at a time (Learn 09), sum coherently (Learn 10), then IQ.
+# %% IQ (Learn 06), beamform one transmit at a time (Learn 09), sum coherently (Learn 10).
 def beamform_compound(rf, coords, events, probe):
     """Compounded IQ volume (Nx, Ny, Nz) and its axes. `t0_per_event` is already the
-    beamforming reference (Learn 09), so no `t_offset_s` is needed."""
+    beamforming reference (Learn 09), so no `t_offset_s` is needed. One transmit at a
+    time keeps the complex channel data of a single event in memory."""
     compound = 0
     for e, event in enumerate(events):
-        one_event = {
-            "dt": coords["dt"],
-            "t0_per_event": coords["t0_per_event"][e : e + 1],
-        }
-        volume, axes = das_volume(
-            rf[e : e + 1],
-            one_event,
-            [event],
+        one_event = dict(coords, t0_per_event=coords["t0_per_event"][e : e + 1])
+        iq, coords_iq = RF2IQ(rf[e : e + 1], one_event, SC["fc"])
+        volume, axes = DAS(
+            iq,
+            coords_iq,
+            probe,
             probe,
             GRID,
+            [event],
             c=C,
             fnum=FNUM,
             rx_apodization=RX_APOD,
         )
-        compound = compound + volume  # DAS is linear: summing RF = summing IQ.
-    z_m = axes["z_mm"] * 1e-3
-    fs_depth = C / (2 * (z_m[1] - z_m[0]))  # One depth step = a round trip of 2·dz/c.
-    iq = RF2IQ(compound, fs_depth, SC["fc"], t0=2 * z_m[0] / C, axis=2)  # Learn 06.
-    return iq, axes
+        compound = compound + volume
+    return compound, axes
 
 
 # %% Measure: contrast of each target against clean speckle, and wire widths.

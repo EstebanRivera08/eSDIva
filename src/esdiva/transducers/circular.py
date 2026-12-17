@@ -19,8 +19,8 @@ Available classes:
   only (cylindrical arc), producing a line focus.
 """
 
-from time import time as TIME
-from typing import Dict, List, Optional, Tuple
+import warnings
+from typing import Dict, List, Tuple
 
 import numpy as np
 
@@ -59,8 +59,9 @@ def _tile_disk(
     ----------
     radius_m : float
         Disc radius in metres.
-    no_sub_diameter : int
-        Number of coarse patches across the diameter.
+    no_sub_diameter : int, default: 25
+        Patches across the diameter. Each patch must stay in its
+        own far field: side ≪ √(4·l·λ) at the range l of interest.
     refine_factor : int
         Subdivision factor applied to boundary patches.  Default ``3``.
     ratio_big_patches : float
@@ -167,17 +168,17 @@ class FlatCircularTransducer(TransducerBase):
     ----------
     diameter_mm : float
         Outer diameter of the active aperture in mm.
-    no_sub_diameter : int
-        Number of coarse patches across the diameter.  A value of 20–40 is
-        typically sufficient for far-field calculations.
+    no_sub_diameter : int, default: 25
+        Patches across the diameter. Each patch must stay in its
+        own far field: side ≪ √(4·l·λ) at the range l of interest.
     ratio_big_patches : float
         Fraction of the radius filled with coarse patches (0–1).  The outer
         ``1 - ratio_big_patches`` fraction is refined.  Default ``0.85``.
     refine_factor : int
         Subdivision factor for boundary patches.  Each boundary patch is
         replaced by ``refine_factor²`` smaller patches.  Default ``3``.
-    frequency_Hz : float, optional
-        Centre frequency in Hz.  Defaults to 1 MHz.
+    frequency_Hz : float, default: 1e6
+        Centre frequency in Hz.
 
     Notes
     -----
@@ -194,10 +195,9 @@ class FlatCircularTransducer(TransducerBase):
         no_sub_diameter: int = 25,
         ratio_big_patches: float = 0.85,
         refine_factor: int = 3,
-        frequency_Hz: Optional[float] = None,
+        frequency_Hz: float = 1e6,
     ) -> None:
         super().__init__()
-        t0 = TIME()
 
         self.type = "circular"
         self.name = "FlatCircularTransducer"
@@ -218,15 +218,9 @@ class FlatCircularTransducer(TransducerBase):
         self.no_sub_x = no_sub_diameter
         self.no_sub_y = no_sub_diameter
 
-        self.fc = float(frequency_Hz) if frequency_Hz is not None else 1e6
+        self.fc = float(frequency_Hz)
 
         _ = self.sub_quad_verts
-        print(
-            f"FlatCircularTransducer initialised in {TIME() - t0:.4f} s  "
-            f"(diameter={diameter_mm:.2f} mm, {self.n_sub_patches} patches, "
-            f"coarse={self.diameter / no_sub_diameter * 1e3:.3f} mm, "
-            f"border={self.diameter / no_sub_diameter / refine_factor * 1e3:.3f} mm)."
-        )
 
     def _compute_element_centers(self) -> np.ndarray:
         """Single element centred at the origin."""
@@ -265,22 +259,23 @@ class ConcaveCircularTransducer(TransducerBase):
     equidistant from the geometric focus, so the acoustic wave converges at
     that point without any electronic delays.  Common in HIFU therapy and TUS.
 
-    ``focus_mm`` is the **focal length** — the radius of curvature of the bowl,
+    ``radius_of_curvature_mm`` is the radius of curvature R of the bowl,
     i.e. the value printed on a transducer datasheet (Field II ``xdc_concave``
     ``Rfocus``).  The surface **apex sits at z = 0**, the geometric focus at
-    ``z = focus_mm`` in front of the bowl, and the rim is lifted to
-    ``z = +sag`` where ``sag = R - sqrt(R² - (D/2)²)``.  ``focus_mm = D/2`` gives
+    ``z = radius_of_curvature_mm`` in front of the bowl, and the rim is lifted to
+    ``z = +sag`` where ``sag = R - sqrt(R² - (D/2)²)``.  ``radius_of_curvature_mm = D/2`` gives
     a hemisphere.
 
     Parameters
     ----------
     diameter_mm : float
         Outer diameter of the bowl aperture in mm.
-    focus_mm : float
-        Focal length = radius of curvature in mm.  Must be ``>= D/2``
-        (the aperture radius).  ``focus_mm = D/2`` = hemisphere.
-    no_sub_diameter : int
-        Target number of patches across the diameter.
+    radius_of_curvature_mm : float
+        Radius of curvature R in mm (the datasheet focal length).  Must be ``>= D/2``
+        (the aperture radius).  ``radius_of_curvature_mm = D/2`` = hemisphere.
+    no_sub_diameter : int, default: 25
+        Patches across the diameter. Each patch must stay in its
+        own far field: side ≪ √(4·l·λ) at the range l of interest.
     method : {'cartesian', 'radial'}
         ``'cartesian'`` (default) uses the arc-length reparameterised Cartesian
         grid via :func:`subdivide_cartesian` — good for shallow bowls.
@@ -297,24 +292,23 @@ class ConcaveCircularTransducer(TransducerBase):
         If True, set patch widths to the arc-length step size, ignoring
         Jacobian stretch.  Produces uniform-sized patches.  Useful with
         ``method='cartesian'`` at high curvature to avoid rim-patch inflation.
-    frequency_Hz : float, optional
-        Centre frequency in Hz.  Defaults to 1 MHz.
+    frequency_Hz : float, default: 1e6
+        Centre frequency in Hz.
     """
 
     def __init__(
         self,
         *,
         diameter_mm: float,
-        focus_mm: float,
+        radius_of_curvature_mm: float,
         no_sub_diameter: int = 25,
         method: str = "cartesian",
         ratio_big_patches: float = 0.85,
         refine_factor: int = 3,
         normalize_patch_size: bool = False,
-        frequency_Hz: Optional[float] = None,
+        frequency_Hz: float = 1e6,
     ) -> None:
         super().__init__()
-        t0 = TIME()
 
         self.type = "focused_bowl"
         self.name = "ConcaveCircularTransducer"
@@ -322,11 +316,11 @@ class ConcaveCircularTransducer(TransducerBase):
         validators.validate_positive(diameter_mm, "diameter_mm", strict=True)
         validators.validate_integer(no_sub_diameter, "no_sub_diameter", min_val=4)
 
-        if focus_mm < diameter_mm / 2:
+        if radius_of_curvature_mm < diameter_mm / 2:
             raise ValueError(
-                f"focus_mm ({focus_mm:.2f}) is the focal length (= radius of "
-                f"curvature) and must be >= the aperture radius "
-                f"({diameter_mm / 2:.2f} mm).  Use focus_mm = D/2 for a hemisphere."
+                f"radius_of_curvature_mm ({radius_of_curvature_mm:.2f}) is a radius of "
+                f"curvature and must be >= the aperture radius "
+                f"({diameter_mm / 2:.2f} mm).  Use radius_of_curvature_mm = D/2 for a hemisphere."
             )
         if method not in ("radial", "cartesian"):
             raise ValueError("method must be 'radial' or 'cartesian'.")
@@ -340,10 +334,10 @@ class ConcaveCircularTransducer(TransducerBase):
         self.normalize_patch_size = normalize_patch_size
         self.n_elements = 1
 
-        # focus_mm = focal length = radius of curvature (datasheet / Field II).
+        # Radius of curvature = the datasheet focal length (Field II ``Rfocus``).
         # Apex at z=0; geometric focus at z=R in front of the bowl.
         r_ap = self.radius
-        R = focus_mm * 1e-3
+        R = radius_of_curvature_mm * 1e-3
         self.radius_of_curvature = R
         self._sag = R - np.sqrt(max(R * R - r_ap * r_ap, 0.0))
 
@@ -360,23 +354,16 @@ class ConcaveCircularTransducer(TransducerBase):
         self.no_sub_x = no_sub_diameter
         self.no_sub_y = no_sub_diameter
 
-        self.fc = float(frequency_Hz) if frequency_Hz is not None else 1e6
+        self.fc = float(frequency_Hz)
 
         _ = self.sub_quad_verts
-        print(
-            f"ConcaveCircularTransducer initialised in {TIME() - t0:.4f} s  "
-            f"(diameter={diameter_mm:.2f} mm, "
-            f"focus_mm={focus_mm:.2f} mm (z-depth), "
-            f"R={R * 1e3:.2f} mm, "
-            f"sag={self._sag * 1e3:.3f} mm, "
-            f"method={method}, "
-            f"{self.n_sub_patches} patches)."
-        )
         if method == "cartesian" and self._theta_max > np.pi / 4:
-            print(
-                f"  High curvature (theta_max={np.rad2deg(self._theta_max):.1f}°): "
+            warnings.warn(
+                f"High curvature (theta_max={np.rad2deg(self._theta_max):.1f}°): "
                 "patch sizes scale with the local Jacobian near the rim. "
-                "Use method='radial' or normalize_patch_size=True for uniform patches."
+                "Use method='radial' or normalize_patch_size=True for uniform patches.",
+                UserWarning,
+                stacklevel=2,
             )
 
     def _compute_element_centers(self) -> np.ndarray:
@@ -476,10 +463,10 @@ class ConvexCircularTransducer(TransducerBase):
     medium** (positive-z direction).  The convex surface diverges — its
     virtual focus is at ``z = -R`` (behind the transducer).
 
-    ``focus_mm`` is the **focal length** — the radius of curvature of the dome
+    ``radius_of_curvature_mm`` is the radius of curvature R of the dome
     (the value on a transducer datasheet).  The dome **apex sits at z = 0**, the
-    virtual focus at ``z = -focus_mm`` behind the transducer, and the rim recedes
-    to ``z = -sag``.  ``focus_mm = D/2`` gives a hemisphere.
+    virtual focus at ``z = -radius_of_curvature_mm`` behind the transducer, and the rim recedes
+    to ``z = -sag``.  ``radius_of_curvature_mm = D/2`` gives a hemisphere.
 
     Surface z-profile (apex at z = 0, rim at z = -sag):
 
@@ -490,11 +477,12 @@ class ConvexCircularTransducer(TransducerBase):
     ----------
     diameter_mm : float
         Outer diameter of the dome aperture in mm.
-    focus_mm : float
-        Focal length = radius of curvature in mm.  Must be ``>= D/2``
-        (the aperture radius).  ``focus_mm = D/2`` = hemisphere.
-    no_sub_diameter : int
-        Target number of patches across the diameter.
+    radius_of_curvature_mm : float
+        Radius of curvature R in mm (the datasheet focal length).  Must be ``>= D/2``
+        (the aperture radius).  ``radius_of_curvature_mm = D/2`` = hemisphere.
+    no_sub_diameter : int, default: 25
+        Patches across the diameter. Each patch must stay in its
+        own far field: side ≪ √(4·l·λ) at the range l of interest.
     method : {'cartesian', 'radial'}
         ``'cartesian'`` (default) or ``'radial'`` (preferred at high curvature).
     ratio_big_patches : float
@@ -504,24 +492,23 @@ class ConvexCircularTransducer(TransducerBase):
     normalize_patch_size : bool, default: False
         If True, set patch widths to the arc-length step size, ignoring
         Jacobian stretch.  Produces uniform-sized patches.
-    frequency_Hz : float, optional
-        Centre frequency in Hz.  Defaults to 1 MHz.
+    frequency_Hz : float, default: 1e6
+        Centre frequency in Hz.
     """
 
     def __init__(
         self,
         *,
         diameter_mm: float,
-        focus_mm: float,
+        radius_of_curvature_mm: float,
         no_sub_diameter: int = 25,
         method: str = "cartesian",
         ratio_big_patches: float = 0.85,
         refine_factor: int = 3,
         normalize_patch_size: bool = False,
-        frequency_Hz: Optional[float] = None,
+        frequency_Hz: float = 1e6,
     ) -> None:
         super().__init__()
-        t0 = TIME()
 
         self.type = "convex_bowl"
         self.name = "ConvexCircularTransducer"
@@ -529,11 +516,11 @@ class ConvexCircularTransducer(TransducerBase):
         validators.validate_positive(diameter_mm, "diameter_mm", strict=True)
         validators.validate_integer(no_sub_diameter, "no_sub_diameter", min_val=4)
 
-        if focus_mm < diameter_mm / 2:
+        if radius_of_curvature_mm < diameter_mm / 2:
             raise ValueError(
-                f"focus_mm ({focus_mm:.2f}) is the focal length (= radius of "
-                f"curvature) and must be >= the aperture radius "
-                f"({diameter_mm / 2:.2f} mm).  Use focus_mm = D/2 for a hemisphere."
+                f"radius_of_curvature_mm ({radius_of_curvature_mm:.2f}) is a radius of "
+                f"curvature and must be >= the aperture radius "
+                f"({diameter_mm / 2:.2f} mm).  Use radius_of_curvature_mm = D/2 for a hemisphere."
             )
         if method not in ("radial", "cartesian"):
             raise ValueError("method must be 'radial' or 'cartesian'.")
@@ -547,10 +534,10 @@ class ConvexCircularTransducer(TransducerBase):
         self.normalize_patch_size = normalize_patch_size
         self.n_elements = 1
 
-        # focus_mm = focal length = radius of curvature (datasheet / Field II).
+        # Radius of curvature = the datasheet focal length (Field II ``Rfocus``).
         # Apex at z=0; virtual focus at z=-R behind the dome.
         r_ap = self.radius
-        R = focus_mm * 1e-3
+        R = radius_of_curvature_mm * 1e-3
         self.radius_of_curvature = R
         self._sag = R - np.sqrt(max(R * R - r_ap * r_ap, 0.0))
 
@@ -564,23 +551,16 @@ class ConvexCircularTransducer(TransducerBase):
         self.no_sub_x = no_sub_diameter
         self.no_sub_y = no_sub_diameter
 
-        self.fc = float(frequency_Hz) if frequency_Hz is not None else 1e6
+        self.fc = float(frequency_Hz)
 
         _ = self.sub_quad_verts
-        print(
-            f"ConvexCircularTransducer initialised in {TIME() - t0:.4f} s  "
-            f"(diameter={diameter_mm:.2f} mm, "
-            f"focus_mm={focus_mm:.2f} mm (z-depth), "
-            f"R={R * 1e3:.2f} mm, "
-            f"sag={self._sag * 1e3:.3f} mm, "
-            f"method={method}, "
-            f"{self.n_sub_patches} patches)."
-        )
         if method == "cartesian" and self._theta_max > np.pi / 4:
-            print(
-                f"  High curvature (theta_max={np.rad2deg(self._theta_max):.1f}°): "
+            warnings.warn(
+                f"High curvature (theta_max={np.rad2deg(self._theta_max):.1f}°): "
                 "patch sizes scale with the local Jacobian near the rim. "
-                "Use method='radial' or normalize_patch_size=True for uniform patches."
+                "Use method='radial' or normalize_patch_size=True for uniform patches.",
+                UserWarning,
+                stacklevel=2,
             )
 
     def _compute_element_centers(self) -> np.ndarray:
@@ -681,9 +661,11 @@ class FocusedCircularTransducer(TransducerBase):
     cylindrical surface.  The resulting pressure field is focused along a
     line perpendicular to the curved axis.
 
-    ``focus_mm`` is the **focal length** — the radius of curvature of the arc
-    (the value on a transducer datasheet).  ``R = focus_mm``; the line focus is
-    at ``z = focus_mm``.  Must be ``>= D/2`` (the aperture radius).
+    ``radius_of_curvature_mm`` is the radius of curvature R of the arc
+    (the value on a transducer datasheet).  Must be ``>= D/2`` (the aperture radius).
+    The rim is the ``z = 0`` datum (below), so the line focus, the centre of the arc
+    where every patch is exactly R away, sits one sagitta shallower, at
+    ``z = R - sag``.
 
     Typical use cases:
 
@@ -707,33 +689,34 @@ class FocusedCircularTransducer(TransducerBase):
     ----------
     diameter_mm : float
         Outer diameter of the circular aperture in mm.
-    focus_mm : float
-        Axial distance from the rim to the line focus in mm.  Must be ``>= 0``.
-    no_sub_diameter : int
-        Number of coarse patches across the diameter.
+    radius_of_curvature_mm : float
+        Radius of curvature R of the curved axis in mm (the datasheet focal
+        length).  Must be ``>= D/2``.
+    no_sub_diameter : int, default: 25
+        Patches across the diameter. Each patch must stay in its
+        own far field: side ≪ √(4·l·λ) at the range l of interest.
     ratio_big_patches : float
         Fraction of the radius filled with coarse patches.  Default ``0.85``.
     refine_factor : int
         Subdivision factor for boundary patches.  Default ``3``.
     focus_axis : {'y', 'x'}
         Which axis carries the curvature.  Default is ``'y'`` (elevation).
-    frequency_Hz : float, optional
-        Centre frequency in Hz.  Defaults to 1 MHz.
+    frequency_Hz : float, default: 1e6
+        Centre frequency in Hz.
     """
 
     def __init__(
         self,
         *,
         diameter_mm: float,
-        focus_mm: float,
+        radius_of_curvature_mm: float,
         no_sub_diameter: int = 25,
         ratio_big_patches: float = 0.85,
         refine_factor: int = 3,
         focus_axis: str = "y",
-        frequency_Hz: Optional[float] = None,
+        frequency_Hz: float = 1e6,
     ) -> None:
         super().__init__()
-        t0 = TIME()
 
         self.type = "cylindrical"
         self.name = "FocusedCircularTransducer"
@@ -745,11 +728,11 @@ class FocusedCircularTransducer(TransducerBase):
         if focus_axis not in ("x", "y"):
             raise ValueError("focus_axis must be 'x' or 'y'.")
 
-        if focus_mm < diameter_mm / 2:
+        if radius_of_curvature_mm < diameter_mm / 2:
             raise ValueError(
-                f"focus_mm ({focus_mm:.2f}) is the focal length (= radius of "
-                f"curvature) and must be >= the aperture radius "
-                f"({diameter_mm / 2:.2f} mm).  Use focus_mm = D/2 for a "
+                f"radius_of_curvature_mm ({radius_of_curvature_mm:.2f}) is a radius of "
+                f"curvature and must be >= the aperture radius "
+                f"({diameter_mm / 2:.2f} mm).  Use radius_of_curvature_mm = D/2 for a "
                 "semicircular cylinder."
             )
 
@@ -761,9 +744,9 @@ class FocusedCircularTransducer(TransducerBase):
         self.refine_factor = refine_factor
         self.n_elements = 1
 
-        # focus_mm = focal length = radius of curvature (datasheet / Field II).
+        # Radius of curvature = the datasheet focal length (Field II ``Rfocus``).
         # Rim-referenced datum: face at z=0, centre line dished back to -sag.
-        R = focus_mm * 1e-3
+        R = radius_of_curvature_mm * 1e-3
         self.radius_of_curvature = R
         self._sag = float(R - np.sqrt(max(R * R - self.radius**2, 0.0)))
 
@@ -772,16 +755,9 @@ class FocusedCircularTransducer(TransducerBase):
         self.no_sub_x = no_sub_diameter
         self.no_sub_y = no_sub_diameter
 
-        self.fc = float(frequency_Hz) if frequency_Hz is not None else 1e6
+        self.fc = float(frequency_Hz)
 
         _ = self.sub_quad_verts
-        print(
-            f"FocusedCircularTransducer initialised in {TIME() - t0:.4f} s  "
-            f"(diameter={diameter_mm:.2f} mm, "
-            f"focus_mm={focus_mm:.2f} mm (z-depth), "
-            f"R={R * 1e3:.2f} mm, axis={focus_axis}, "
-            f"{self.n_sub_patches} patches)."
-        )
 
     def _compute_element_centers(self) -> np.ndarray:
         """Single element centred at the origin."""

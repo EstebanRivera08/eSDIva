@@ -11,6 +11,69 @@ from typing import Callable, List, Optional, Tuple
 import pyvista as pv
 
 
+def arc_apodization(
+    centers_m: np.ndarray,
+    normals: np.ndarray,
+    radius_m: float,
+    focus_m: np.ndarray,
+    f_over_d: float,
+    apodization_type: str,
+) -> np.ndarray:
+    """Sub-aperture apodization of a convex (arc) array, F/D as on a flat array.
+
+    F/D keeps its usual meaning, focal distance over aperture width. The aperture is
+    centred on the point of the arc that faces the focus (on the line from the centre
+    of curvature through the focus); the focal distance is the range r from that
+    point to the focus, and the width is measured along the arc. Element e, at an
+    angle α_e from that line, takes part when R·α_e <= r/(2·F/D), weighted by the
+    window across it. On a flat array this is |x_e − x_f| <= z_f/(2·F/D).
+
+    Parameters
+    ----------
+    centers_m : (E, 3) numpy.ndarray
+        Element centres (m).
+    normals : (E, 3) numpy.ndarray
+        Element unit normals, into the medium (radial on the arc).
+    radius_m : float
+        Radius of curvature of the arc (m).
+    focus_m : (3,) numpy.ndarray
+        Focus (m).
+    f_over_d : float
+        F-number (focal distance / aperture width).
+    apodization_type : {"none", "rect", "hanning", "hamming"}
+        Window shape. ``"none"`` returns uniform full-aperture weights.
+
+    Returns
+    -------
+    (E,) numpy.ndarray
+        Per-element weights, zero outside the aperture.
+
+    Raises
+    ------
+    ValueError
+        If the focus is not in front of the arc or no element falls in the aperture.
+    """
+    if apodization_type == "none":
+        return np.ones(len(centers_m), dtype=float)
+    center = np.mean(centers_m - radius_m * normals, axis=0)  # Centre of curvature.
+    to_focus = np.asarray(focus_m, dtype=float) - center
+    r = np.linalg.norm(to_focus) - radius_m  # Range from the arc to the focus.
+    if r <= 0:
+        raise ValueError("The focus must lie in front of the convex array.")
+    alpha = np.arccos(np.clip(normals @ (to_focus / np.linalg.norm(to_focus)), -1, 1))
+    u = radius_m * alpha / (r / (2 * f_over_d))  # 0 facing the focus, 1 at the edge.
+    inside = u <= 1.0
+    if not inside.any():
+        raise ValueError("No element falls inside the F/D aperture.")
+    u = np.minimum(u, 1.0)
+    shape = {
+        "rect": np.ones_like(u),
+        "hanning": 0.5 + 0.5 * np.cos(np.pi * u),
+        "hamming": 0.54 + 0.46 * np.cos(np.pi * u),
+    }[apodization_type]
+    return np.where(inside, shape, 0.0)
+
+
 def windowed_apodization_1d(
     n_elements: int,
     pitch_m: float,
@@ -187,20 +250,20 @@ def circular_elevation_sag(radius_m: float) -> Callable[[np.ndarray], np.ndarray
 
 
 def elevation_sag_from_inputs(
-    elevation_focus_mm: Optional[float],
+    elevation_radius_mm: Optional[float],
     elevation_profile_mm: Optional[Callable[[np.ndarray], np.ndarray]],
     element_height_mm: float,
     no_sub_y: int,
 ) -> Optional[Callable[[np.ndarray], np.ndarray]]:
     """Turn an array's lens arguments into one SI profile ``y_m -> z_m`` (or ``None``).
 
-    `elevation_focus_mm` (signed radius) is the circular special case of
+    `elevation_radius_mm` (signed radius) is the circular special case of
     `elevation_profile_mm` (free ``y_mm -> z_mm`` shape); at most one may be given.
     A curved face needs ``no_sub_y >= 2`` or the patches cannot follow it.
 
     Parameters
     ----------
-    elevation_focus_mm : float, optional
+    elevation_radius_mm : float, optional
         Signed lens radius in mm (``+`` concave, ``-`` convex); ``None``/0 is flat.
     elevation_profile_mm : callable, optional
         Free lens shape ``y_mm -> z_mm``.
@@ -214,9 +277,9 @@ def elevation_sag_from_inputs(
     callable or None
         Profile in metres, or ``None`` for a flat face.
     """
-    if elevation_focus_mm and elevation_profile_mm is not None:
-        raise ValueError("Give elevation_focus_mm OR elevation_profile_mm, not both.")
-    if not elevation_focus_mm and elevation_profile_mm is None:
+    if elevation_radius_mm and elevation_profile_mm is not None:
+        raise ValueError("Give elevation_radius_mm OR elevation_profile_mm, not both.")
+    if not elevation_radius_mm and elevation_profile_mm is None:
         return None
     if no_sub_y < 2:
         raise ValueError(
@@ -225,16 +288,16 @@ def elevation_sag_from_inputs(
     if elevation_profile_mm is not None:
         f = elevation_profile_mm
         return lambda y: np.asarray(f(np.asarray(y) * 1e3), dtype=float) * 1e-3
-    assert elevation_focus_mm is not None  # narrowed by the early returns above
+    assert elevation_radius_mm is not None  # narrowed by the early returns above
     # Only the MAGNITUDE is constrained: an arc of radius below the half-height
     # cannot span the element.
-    if abs(elevation_focus_mm) < element_height_mm / 2:
+    if abs(elevation_radius_mm) < element_height_mm / 2:
         raise ValueError(
-            f"|elevation_focus_mm| = {abs(elevation_focus_mm)} mm is smaller than half "
+            f"|elevation_radius_mm| = {abs(elevation_radius_mm)} mm is smaller than half "
             f"the element height ({element_height_mm / 2} mm): an arc of that radius "
             "cannot span the element."
         )
-    return circular_elevation_sag(elevation_focus_mm * 1e-3)
+    return circular_elevation_sag(elevation_radius_mm * 1e-3)
 
 
 def create_mesh_from_quads(

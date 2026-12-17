@@ -51,8 +51,7 @@ So the two paths are DUALS: the echo is compact in time (temporal wins) OR the s
 compact in frequency (spectral wins); sparsity simply moves between the domains with the
 imaging geometry.
 
-The paired SDI form (16 corner deltas per patch pair, O(M²)) is the separate pedagogic
-class `ReceptionPaired`. All agree to correlation ~1.0 with each other and Field II.
+Both agree to correlation ~1.0 with each other and Field II.
 Attenuation (causal power law) uses the round trip TX-centre → scatterer → RX element
 centre in every method, as do per-element excitation ``(L, E)`` and the soft baffle
 (``transducer.baffle = "soft"``).
@@ -106,8 +105,6 @@ class Reception(ReceptionBase):
       convolve, delegated to `ReceptionConventional`. The string names its SIR-sampling
       kernel: ``"fst"`` fully samples each trapezoid, ``"sdi"`` places sparse corner
       deltas, ``"temporal"``/``"auto"`` lets the delegate choose per grid.
-
-    The paired SDI form (O(M²), pedagogic) is the separate class `ReceptionPaired`.
 
     Parameters
     ----------
@@ -199,11 +196,6 @@ class Reception(ReceptionBase):
     def _validate_method(method):
         if method is None:  # auto: resolved per call by regime (see _resolve_method)
             return None
-        if method == "paired":
-            raise ValueError(
-                "method='paired' moved to its own class: "
-                "esdiva.reception.ReceptionPaired(tx, rx, ...)."
-            )
         if method not in _VALID_METHODS:
             raise ValueError(
                 f"Unknown method {method!r}. Valid: {list(_VALID_METHODS)}"
@@ -319,7 +311,7 @@ class Reception(ReceptionBase):
 
         ``"spectral"`` runs the PE-SDI core here; ``"fst"``/``"sdi"``/
         ``"auto"`` delegate to `ReceptionConventional` with that SIR-sampling kernel.
-        Signature is the one `pulse_echo_rf` / `_focused_sum_rf` and the
+        Signature is the one `pulse_echo_rf` / `scan_focusline` and the
         `ReceptionBase` wrappers rely on.
 
         Parameters
@@ -378,23 +370,6 @@ class Reception(ReceptionBase):
     # Shared setup + finalisation for the SDI cores
     # ------------------------------------------------------------------
 
-    @staticmethod
-    def _band_range(band_mag, tol=1e-4):
-        """In-band frequency slice ``[b0, b1)`` where the pulse filter is non-negligible.
-
-        The received signal is shaped by the excitation × impulse-response magnitude
-        ``band_mag``; outside the band where it exceeds ``tol`` of its peak the result is
-        ~0, so the spectral form's spectra need not be evaluated there. Returns the contiguous
-        span covering every significant bin (the whole range if the drive is wideband).
-        """
-        peak = float(band_mag.max()) if band_mag.size else 0.0
-        if peak <= 0.0:
-            return 0, band_mag.size
-        sig = np.nonzero(band_mag >= tol * peak)[0]
-        if sig.size == 0:
-            return 0, band_mag.size
-        return int(sig[0]), int(sig[-1]) + 1
-
     def _pe_setup(
         self,
         points_m,
@@ -406,7 +381,7 @@ class Reception(ReceptionBase):
     ):
         """Common time-grid, FFT-filter and band-range setup for the spectral core.
 
-        Returns a dict of everything the spectral (and `ReceptionPaired`) cores share.
+        Returns a dict of everything the spectral cores share.
 
         ``grid_override`` (a ``(pe_t0, dt, pe_T, tx_t0, rx_t0)`` tuple) bypasses the
         natural time grid — used by the depth-binned spectral path, where each bin's
@@ -463,7 +438,14 @@ class Reception(ReceptionBase):
         for filt in (fft_v, fft_ir_tx, fft_ir_rx):
             if filt is not None:
                 band_mag *= np.abs(filt).reshape(-1, freqs.size).max(axis=0)
-        b0, b1 = self._band_range(band_mag)
+        # Keep the contiguous span of bins above 1e-4 of the peak: outside it the
+        # received signal is ~0, so the spectra need not be evaluated there.
+        significant = np.nonzero(band_mag >= 1e-4 * band_mag.max())[0]
+        b0, b1 = (
+            (int(significant[0]), int(significant[-1]) + 1)
+            if band_mag.max() > 0 and significant.size
+            else (0, band_mag.size)
+        )
         omega_band = (2.0 * np.pi * freqs[b0:b1]).astype(np.float64)
 
         if show:
@@ -541,7 +523,7 @@ class Reception(ReceptionBase):
             # of channel count, so bypass the auto rule's n_out>=2 gate.
             n_bins = (
                 self._auto_depth_bins(
-                    points_m, max(self._n_spectral_out(focused_sum), 2)
+                    points_m, 2 if focused_sum else max(int(self.rx.delays.shape[0]), 2)
                 )
                 if n_bins == "auto"
                 else int(n_bins)
@@ -614,7 +596,12 @@ class Reception(ReceptionBase):
         )
         rf = np.zeros((P, s["n_out"], pe_T), dtype=np.float32)
         for e_rx in el_iter:
-            h_rx = self._spectral_h_rx(s, e_rx, points_m, omega_band)
+            rx_c, rx_wx, rx_wy, rx_ap, rx_dl, rx_eu, rx_ev = s["rx_groups"][e_rx]
+            with self._timer("sir_s"):  # This element's closed-form H_RX, (P, N_band).
+                h_rx = compute_h_sir_spectrum(
+                    points_m, rx_c, rx_wx, rx_wy, rx_ap, rx_dl, s["inv_c"], s["rx_t0"],
+                    omega_band, eu=rx_eu, ev=rx_ev, soft_baffle=self.rx.baffle == "soft",
+                )  # fmt: skip
             with self._timer("fft_s"):
                 sp_band = (h_tx * h_rx) * g_band[np.newaxis, :]  # (P, N_band)
                 if atten is not None:
@@ -634,10 +621,6 @@ class Reception(ReceptionBase):
                 f"({self._fmt_time_log()})\n"
             )
         return self._finalize(rf, pe_t0, dt, focused_sum, downsampling)
-
-    def _n_spectral_out(self, focused_sum):
-        """Number of output channels the spectral core produces (1 if focused_sum)."""
-        return 1 if focused_sum else int(self.rx.delays.shape[0])
 
     @staticmethod
     def _build_csr(groups):
@@ -715,25 +698,6 @@ class Reception(ReceptionBase):
             "rx_ref": ec if ec.shape[0] == s["n_out"] else ec.mean(0, keepdims=True),
         }
         return g_band, atten, drive
-
-    def _spectral_h_rx(self, s, e_rx, points_m, omega_band):
-        """One receive element's closed-form SIR spectrum ``H_RX`` → (P, N_band)."""
-        rx_c, rx_wx, rx_wy, rx_ap, rx_dl, rx_eu, rx_ev = s["rx_groups"][e_rx]
-        with self._timer("sir_s"):
-            return compute_h_sir_spectrum(
-                points_m,
-                rx_c,
-                rx_wx,
-                rx_wy,
-                rx_ap,
-                rx_dl,
-                s["inv_c"],
-                s["rx_t0"],
-                omega_band,
-                eu=rx_eu,
-                ev=rx_ev,
-                soft_baffle=self.rx.baffle == "soft",
-            )
 
     def _spectral_summed_from_setup(self, s, points_m, amps, rx_csr):
         """Summed spectral RF for one (sub-field, window) → ``(n_out, pe_T)`` float32.
@@ -837,98 +801,10 @@ class Reception(ReceptionBase):
             print(
                 f"\n--- Reception [spectral, {n_bins} depth bins] ---\n"
                 f"  Scatterers : {points_m.shape[0]}   "
-                f"RX elements: {self._n_spectral_out(focused_sum)}\n"
+                f"RX elements: {int(self.rx.delays.shape[0])}\n"
                 f"  Nt         : {rf.shape[1]}   ({self._fmt_time_log()})"
             )
         return self._finalize(rf, t0_g, dt, focused_sum, downsampling)
-
-    def pulse_echo_rf(
-        self,
-        scatterer_positions_mm,
-        amplitudes=None,
-        *,
-        per_scatterer=False,
-        downsampling=None,
-        out_path=None,
-        checkpoint_chunks=1,
-    ):
-        """Pulse-echo RF from point scatterers.
-
-        The core reception primitive: amplitude-weighted superposition of each
-        scatterer's pulse-echo response ``v_pe ⊛ h_tx ⊛ h_rx``; the single physical ∂³
-        stays on the band-limited excitation / impulse-response chain (``e ⊛ h_e ⊛ h_r``).
-        Field II uses the same convention, so this equals Field II ``calc_scat``
-        (≡ ``calc_hhp`` for a unit point, corr 1.0000).
-
-        ``per_scatterer=True`` keeps each scatterer separate (PSF); ``False`` sums
-        them. ``coords["t0"]`` is beam-axis referenced (TX bulk ``delays.max()``
-        subtracted) so downstream beamforming needs no per-line correction.
-
-        Parameters
-        ----------
-        scatterer_positions_mm : (N_scat, 3) numpy.ndarray
-            Scatterer positions in mm.
-        amplitudes : (N_scat,) numpy.ndarray or None, default None
-            Scattering coefficient at each position. None defaults to ones.
-        per_scatterer : bool, default False
-            If False, sum over scatterers → ``(Erx, Nt)``. If True →
-            ``(N_scat, Erx, Nt)`` (PSF per point).
-        downsampling : int or None, default None
-            Anti-aliased time decimation factor.
-        out_path : str or pathlib.Path or None, default None
-            Checkpoint folder (an ``RFDataset``): the acquisition is written
-            to disk as it progresses and a re-run resumes instead of starting
-            over — use with ``checkpoint_chunks`` for hours-long phantoms.
-        checkpoint_chunks : int, default 1
-            Scatterer chunks checkpointed separately (requires ``out_path``);
-            the RF is linear in the scatterers, so a crash costs at most one
-            chunk. Incompatible with ``per_scatterer=True``.
-
-        Returns
-        -------
-        rf : (Erx, Nt) or (N_scat, Erx, Nt) numpy.ndarray
-            Pulse-echo RF per receive element (channels before time).
-        coords : dict
-            Keys ``"t0"`` and ``"dt"`` (seconds).
-
-        Raises
-        ------
-        ValueError
-            If ``out_path`` is combined with ``per_scatterer=True``.
-        """
-        if out_path is not None or checkpoint_chunks != 1:
-            return self._checkpointed_pulse_echo(
-                scatterer_positions_mm,
-                amplitudes,
-                per_scatterer=per_scatterer,
-                downsampling=downsampling,
-                out_path=out_path,
-                checkpoint_chunks=checkpoint_chunks,
-            )
-        points_m, amps = self._validate_scatterer_inputs(
-            scatterer_positions_mm, amplitudes
-        )
-        return self._compute_rf_inner(
-            points_m,
-            amps,
-            downsampling=downsampling,
-            per_scatterer=per_scatterer,
-        )
-
-    def _focused_sum_rf(self, points_m, amps, *, downsampling=None):
-        """Receive-beamformed line via in-kernel focused sum.
-
-        Backend hook for `ReceptionBase.scan_focusline`: the pulse-echo RF with
-        ``focused_sum=True``. Returns the single line ``(Nt,)`` and its coords. Field II's ``calc_scat`` builds
-        its line the same way (focused, apodized, summed on receive).
-        """
-        rf, coords = self._compute_rf_inner(
-            points_m,
-            amps,
-            downsampling=downsampling,
-            focused_sum=True,
-        )
-        return rf[0], coords
 
     def __repr__(self) -> str:
         return (

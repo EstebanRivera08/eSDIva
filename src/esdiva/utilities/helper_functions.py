@@ -265,7 +265,8 @@ def compute_sub_elem_attributes(transducer):
         Centroid of each patch (metres) — equals the surface point for patches
         built by ``subdivide_cartesian``.
     apodization_sub_elem : float32 array (M,)
-        Apodization weight of the element that owns each patch.
+        Weight of each patch: its element's `apodization` times its own
+        `patch_apodization`.
     delays_sub_elem : float32 array (M,)
         Transmit delay (seconds) of the element that owns each patch.
     M : int
@@ -279,9 +280,16 @@ def compute_sub_elem_attributes(transducer):
     """
     centers_sub_elem, apodization_sub_elem, delays_sub_elem = [], [], []
     wx_list, wy_list, sub_el_idx_list = [], [], []
-    for verts, el_idx in zip(transducer.sub_quad_verts, transducer.sub_el_idx):
+    # A patch's weight: its element's channel apodization times its own place on the
+    # element face (all ones unless the transducer sets `patch_apodization`).
+    patch_w = getattr(transducer, "patch_apodization", None)
+    if patch_w is None:
+        patch_w = np.ones(len(transducer.sub_el_idx))
+    for m, (verts, el_idx) in enumerate(
+        zip(transducer.sub_quad_verts, transducer.sub_el_idx)
+    ):
         centers_sub_elem.append(verts.mean(axis=0))
-        apodization_sub_elem.append(transducer.apodization[el_idx])
+        apodization_sub_elem.append(transducer.apodization[el_idx] * patch_w[m])
         delays_sub_elem.append(transducer.delays[el_idx])
         wx_list.append(np.linalg.norm(verts[1] - verts[0]))
         wy_list.append(np.linalg.norm(verts[3] - verts[0]))

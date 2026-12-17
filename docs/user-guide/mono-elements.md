@@ -27,21 +27,21 @@ All mono-element transducers have `n_elements = 1`. Electronic delays have no ef
 
 ### Z-convention
 
-For all curved circular transducers the **rim is at z = 0**. The `focus_mm` parameter sets the axial depth from the rim to the geometric focus:
+The spherical caps (`ConcaveCircularTransducer`, `ConvexCircularTransducer`) put their **apex at z = 0**; `radius_of_curvature_mm` is the radius of the sphere:
 
 ```python
 tx = ConcaveCircularTransducer(
     diameter_mm=64.0,
-    focus_mm=63.0,   # radius of curvature = focal length (datasheet Rfocus)
+    radius_of_curvature_mm=63.0,   # radius of curvature = focal length (datasheet Rfocus)
     frequency_Hz=0.5e6,
     no_sub_diameter=30,
 )
 ```
 
-For the spherical caps `focus_mm` is the **radius of curvature** (= focal length,
-the datasheet `Rfocus`): with the apex at `z = 0` the geometric focus lands at
-`z = focus_mm`, so here radius and focal depth coincide. `focus_mm = D/2` gives a
-hemisphere. (The linear-array `elevation_focus_mm` uses the same radius convention
+It is the datasheet focal length (`Rfocus`): with the apex at `z = 0` the geometric
+focus lands at `z = R`, so here radius and focal depth coincide. `R = D/2` gives a
+hemisphere. `FocusedCircularTransducer` (one curved axis) keeps its rim at `z = 0`
+instead, so its line focus is one sagitta shallower, at `z = R − sag`. (The linear-array `elevation_radius_mm` uses the same radius convention
 but a rim datum, so there they *don't* coincide — see
 [Multi-element § Elevation lens](multi-elements.md#elevation-lens).)
 
@@ -91,11 +91,14 @@ profiles share one engine — the circular classes are convenience wrappers arou
 fixed spherical `z(r)`. The highest point of the profile is pinned to `z = 0`; a
 pure z-shift leaves the far-field directivity unchanged.
 
-For a non-spherical cap there is no single centre of curvature, so a beamformer
-cannot assume the aperture plane is the acoustic origin. `tx.virtual_source_m`
-returns the point the cap effectively radiates from — the paraxial centre of
-curvature, computed from geometry alone (no field simulation) — which is where
-delay-and-sum should reference the element. Fitting such a profile to a target
-directivity, and using its `virtual_source_m` for imaging, is
+A curved cap's wave does not start at the aperture plane, so a beamformer must not
+measure its paths from there. `tx.element_lens_centers` is the point the wave appears to
+come from, its *phase centre*, and `tx.element_lens_delays` the time the wave passes it.
+Both come from the cap's own field (a fit of the far-field phase of `Emission`, about
+0.1 s, done once and kept), which `DAS` reads. The centre of curvature of the shape
+alone is close to it for a sphere, but off for an aspheric or dimpled cap
+([Lens phase centre](../examples/features/lens_phase_center.md) shows a 0.5 mm miss and
+its cost in the image). Fitting such a profile to a target
+directivity, and imaging with it, is
 [Advanced study 4](../examples/advanced/04_multilens.md), steps 1 and
 [2](../examples/advanced/04_multilens.md#step-2-what-does-a-point-look-like-through-the-whole-matrix).

@@ -24,7 +24,7 @@ carries four runnable templates:
 | `emission_cw.py` | beam width, depth of field, sidelobe level |
 | `emission_transient.py` | wavefront propagation, pulse shape, time of flight |
 | `reception_psf.py` | the point spread function, and a check of the `t0` convention |
-| `reception_sequence_das.py` | a diverging-wave acquisition, beamformed both with `das_volume` and by hand |
+| `reception_sequence_das.py` | a diverging-wave acquisition, demodulated with `RF2IQ` and beamformed both with `DAS` and by hand |
 
 Templates are `# %%`-celled Python: run them as scripts, or open them as notebooks.
 They are executed by the test suite on every CI run, so they cannot drift away from
@@ -112,7 +112,7 @@ what `coords["t0"]` means, the skill is probably not loaded.
 
 ## What the skills instruct
 
-- Start from a ready-made probe (`LinearArrayExample()`, `MatrixArrayExample()`) unless you give
+- Start from a ready-made probe (`LinearArrayExample()`, `MatrixArrayExample()`, `RCA()`) unless you give
   element dimensions.
 - Run a coarse 2-D plane before anything expensive, and say what a long run costs
   before launching it.

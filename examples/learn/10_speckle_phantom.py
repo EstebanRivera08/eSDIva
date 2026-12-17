@@ -35,8 +35,9 @@ Docs: https://estebanrivera08.github.io/eSDIva/user-guide/phantom-simulation/
 # %% Imports
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy.signal import hilbert
 
-from esdiva.beamforming import RF2IQ, das_volume
+from esdiva.beamforming import DAS, RF2IQ
 from esdiva.reception import Reception
 from esdiva.transducers import LinearArrayTransducer
 from esdiva.utilities import make_phantom, tone_burst
@@ -82,13 +83,14 @@ x_lines_mm = np.linspace(-8, 8, 33)
 depth_mm = np.arange(12, 38, 0.02)
 conventional = []
 for x_line in x_lines_mm:
-    envelope, coords = sim.scan_focusline(
+    line, coords = sim.scan_focusline(
         [x_line, 0, FOCUS_DEPTH_MM],
         positions_mm,
         amplitudes,
         FoverD=2.0,
         apodization_type="hanning",
     )
+    envelope = np.abs(hilbert(line))  # The line's envelope (Learn 06).
     t = coords["t0"] + np.arange(envelope.size) * coords["dt"]
     conventional.append(np.interp(depth_mm, t * C / 2 * 1e3, envelope))
 conventional = np.array(conventional).T
@@ -101,24 +103,20 @@ for angle in ANGLES_DEG:
         {
             "delays": np.asarray(tx.delays, np.float32).copy(),
             "apodization": np.ones(64, np.float32),
-            "angles_deg": float(angle),
         }
     )
 rf, coords = sim.sequence_rf(positions_mm, amplitudes, events)  # (7, 64, Nt).
 
-# %% DAS of each angle separately, keeping the complex (IQ) image
+# %% IQ of every channel, then DAS of each angle separately (complex IQ images)
+iq, coords_iq = RF2IQ(rf, coords, FC_HZ)  # Learn 06.
 grid = {"x_extent": [-8, 8], "y_extent": [-0.05, 0.05], "z_extent": [12, 38],
-        "dx": 0.1, "dy": 0.1, "dz": 0.025}  # fmt: skip
+        "dx": 0.1, "dy": 0.1, "dz": 0.05}  # fmt: skip
 images = []
 for i, event in enumerate(events):
-    one = {"t0_per_event": [coords["t0_per_event"][i]], "dt": coords["dt"]}
-    image, axes = das_volume(rf[i : i + 1], one, [event], tx, grid, c=C)
+    one = dict(coords_iq, t0_per_event=[coords_iq["t0_per_event"][i]])
+    image, axes = DAS(iq[i : i + 1], one, tx, rx, grid, [event], c=C)
     images.append(image[:, 0, :])
-z_m = axes["z_mm"] * 1e-3
-fs_depth = C / (2 * (z_m[1] - z_m[0]))  # Learn 09: depth sampled as round-trip time.
-images = RF2IQ(
-    np.array(images), fs_depth, FC_HZ, t0=2 * z_m[0] / C
-)  # (angles, Nx, Nz).
+images = np.array(images)  # (angles, Nx, Nz), complex.
 
 single = np.abs(images[len(images) // 2])  # The 0° plane wave alone.
 coherent = np.abs(images.sum(axis=0))  # Add with phase, then envelope.

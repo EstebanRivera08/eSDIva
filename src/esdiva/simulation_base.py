@@ -11,9 +11,13 @@ four integrations ``I⁴``) live entirely in the respective subclasses, so each
 acoustic derivation can be read in one file.
 """
 
+import time
+from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
+
+from esdiva.utilities.helper_functions import compute_sub_elem_attributes
 
 
 class SimulationBase:
@@ -59,6 +63,31 @@ class SimulationBase:
             value = np.asarray(value, dtype=np.float32)
         setattr(self, name, value)
 
+    @contextmanager
+    def _timer(self, key):
+        """Add the wall-clock time of the enclosed block to ``self.time_log[key]``."""
+        if not hasattr(self, "time_log"):
+            self.time_log = {}
+        t = time.perf_counter()
+        try:
+            yield
+        finally:
+            self.time_log[key] = self.time_log.get(key, 0.0) + (time.perf_counter() - t)
+
+    @staticmethod
+    def _patch_arrays(probe):
+        """Per-patch arrays the SIR kernels read, from one transducer.
+
+        Returns centres (m), weights (element apodization × patch apodization),
+        delays (s), patch count M, widths wx and wy (m), owning element, and the two
+        in-plane unit tangents eu, ev of each patch (float32).
+        """
+        centers, apod, delays, m, wx, wy, el = compute_sub_elem_attributes(probe)
+        frames = probe.sub_patch_frames
+        eu = np.asarray(frames["tangents_u"], dtype=np.float32)
+        ev = np.asarray(frames["tangents_v"], dtype=np.float32)
+        return centers, apod, delays, m, wx, wy, el, eu, ev
+
     # ------------------------------------------------------------------
     # Excitation resolution
     # ------------------------------------------------------------------
@@ -100,15 +129,6 @@ class SimulationBase:
         n0 = int(np.floor((t0_nat - t0_global) / dt))
         t0_snap = t0_global + n0 * dt
         return n0, t0_snap, t0_nat - t0_snap
-
-    @staticmethod
-    def _require_rigid(*transducers):
-        """Refuse ``baffle="soft"`` in a core that models the rigid baffle only."""
-        if any(getattr(t, "baffle", "rigid") == "soft" for t in transducers):
-            raise NotImplementedError(
-                "This core models a rigid baffle only; use Reception or Emission for "
-                "baffle='soft'."
-            )
 
     # ------------------------------------------------------------------
     # Per-element patch grouping

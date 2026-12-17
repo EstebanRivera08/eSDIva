@@ -40,7 +40,7 @@ DEPTHS_MM = [FOCUS_MM, 2 * FOCUS_MM]
 
 # %% Focused bowl, used to transmit and to receive
 tx = ConcaveCircularTransducer(
-    diameter_mm=16.0, focus_mm=FOCUS_MM, no_sub_diameter=16, frequency_Hz=FC_HZ
+    diameter_mm=16.0, radius_of_curvature_mm=FOCUS_MM, no_sub_diameter=16, frequency_Hz=FC_HZ
 )
 # A real piezo rings for ~2 cycles: give both apertures that impulse response.
 tx.impulse_response = tone_burst(FC_HZ, n_cycles=2, fs=FS)
@@ -56,7 +56,7 @@ for z in DEPTHS_MM:
     points = np.column_stack([x_mm, np.zeros_like(x_mm), np.full_like(x_mm, z)])
     # per_scatterer=True: one RF trace per scatterer, shape (P, 1 element, Nt).
     rf, coords = sim.pulse_echo_rf(points, per_scatterer=True)
-    iq = RF2IQ(rf[:, 0, :], FS, FC_HZ, t0=coords["t0"])  # Learn 06.
+    iq, _ = RF2IQ(rf[:, 0, :], coords, FC_HZ)  # Learn 06.
     envelope = np.abs(iq).max(axis=-1)  # Echo strength.
     print(f"z = {z:4.0f} mm: lateral -6 dB width = {fwhm_mm(envelope, x_mm):.2f} mm")
     plt.plot(x_mm, 20 * np.log10(envelope / envelope.max()), label=f"z = {z:.0f} mm")

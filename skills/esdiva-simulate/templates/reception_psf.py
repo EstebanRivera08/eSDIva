@@ -86,7 +86,7 @@ print(f"error = {(t_meas - t_geo) / coords['dt']:.2f} samples (should be well un
 # The per-channel echo of one point traces the familiar hyperbola in (channel, time).
 fig, ax = plt.subplots(figsize=(7, 4))
 ax.imshow(
-    envelope_db(psf[i_focus].T),  # envelope_db expects (Nt, N_lines)
+    envelope_db(psf[i_focus]).T,  # Envelope along time, shown as (Nt, channels).
     aspect="auto",
     vmin=-40,
     vmax=0,

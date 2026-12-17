@@ -25,7 +25,6 @@ a transfer function or a soft baffle — each is one multiply per bin either way
 """
 
 import time
-from contextlib import contextmanager
 
 import numpy as np
 from scipy.fft import irfft, rfft, rfftfreq
@@ -33,7 +32,6 @@ from scipy.fft import irfft, rfft, rfftfreq
 from esdiva.hsir.sir_spectral import compute_h_sir_spectrum
 from esdiva.hsir.sir_temporal import compute_h_sir
 from esdiva.utilities.helper_functions import (
-    compute_sub_elem_attributes,
     compute_time_grid,
     create_3D_spatial_grid_from_points,
     method_to_flag as _method_to_flag,
@@ -79,6 +77,12 @@ class Emission(SimulationBase):
     monochromatic : bool, default False
         True → pressure amplitude ``|P(r, fc)| = ρ·ωc·|H(r, ωc)|`` (Pa per 1 m/s of
         velocity amplitude) at the centre frequency; no pulse.
+    complex_output : bool, default False
+        Monochromatic mode only: return the complex pressure
+        ``P(r, fc) = ρ·jωc·H(r, ωc)`` instead of its magnitude. Its phase is the
+        wave's arrival at fc: ``−ωc·(travel time) + π/2`` for one small patch
+        (``e^{+jωt}`` convention, the ``π/2`` from ``jω``), so it shows where a
+        shaped aperture's wave appears to come from (its phase centre).
     fast_attenuation : bool, default True
         Attenuation path origin: True → transducer centre (one path per point);
         False → each element's centre (per-element paths, accurate near field).
@@ -99,6 +103,7 @@ class Emission(SimulationBase):
         "freq_power": (float, "Attenuation exponent"),
         "excitation": ((np.ndarray, type(None)), "Excitation pulse or None"),
         "monochromatic": (bool, "Monochromatic (single-frequency) mode"),
+        "complex_output": (bool, "Monochromatic: complex P instead of |P|"),
         "fast_attenuation": (bool, "Attenuation from the transducer centre"),
         "method": (
             (str, type(None)),
@@ -119,6 +124,7 @@ class Emission(SimulationBase):
         excitation=None,
         transfer_function=None,
         monochromatic=False,
+        complex_output=False,
         fast_attenuation=True,
         method=None,
         verbose=True,
@@ -139,6 +145,7 @@ class Emission(SimulationBase):
             )
         self.transfer_function = transfer_function
         self.monochromatic = monochromatic
+        self.complex_output = complex_output
         self.fast_attenuation = fast_attenuation
         self.method = self._validate_method(method)
         self.verbose = verbose
@@ -168,14 +175,13 @@ class Emission(SimulationBase):
             self.wx_arr,
             self.wy_arr,
             self.sub_el_idx_arr,
-        ) = compute_sub_elem_attributes(self.tx)
+            self.eu_arr,
+            self.ev_arr,
+        ) = self._patch_arrays(self.tx)
         self.wx = float(self.wx_arr.max())
         self.wy = float(self.wy_arr.max())
         self.delays = self.tx.delays
         self.apodization = self.tx.apodization
-        frames = self.tx.sub_patch_frames
-        self.eu_arr = np.asarray(frames["tangents_u"], dtype=np.float32)
-        self.ev_arr = np.asarray(frames["tangents_v"], dtype=np.float32)
 
     def set(self, name: str, value):
         """Update a simulation parameter at runtime.
@@ -209,15 +215,6 @@ class Emission(SimulationBase):
         if name == "method":
             self._validate_method(value)
         self._apply_settable(name, value)
-
-    @contextmanager
-    def _timer(self, key):
-        """Add the wall-clock time of the enclosed block to ``self.time_log[key]``."""
-        t = time.perf_counter()
-        try:
-            yield
-        finally:
-            self.time_log[key] = self.time_log.get(key, 0.0) + (time.perf_counter() - t)
 
     @staticmethod
     def _apply_ir_to_excitation(excitation, ir):
@@ -391,7 +388,10 @@ class Emission(SimulationBase):
     # ------------------------------------------------------------------
 
     def _monochromatic(self, pts, groups, method):
-        """``ωc·|Σ_g H_g(ωc)·H_att,g(fc)·TF(fc)|`` → (P,): |P|/ρ per 1 m/s at fc."""
+        """``ωc·|Σ_g H_g(ωc)·H_att,g(fc)·TF(fc)|`` → (P,): |P|/ρ per 1 m/s at fc.
+
+        With `complex_output`, ``jωc·Σ_g ...`` itself (complex64), phase kept.
+        """
         fc = np.array([self.fc])
         omega = 2.0 * np.pi * fc
         acc = np.zeros(pts.shape[0], dtype=np.complex128)
@@ -401,7 +401,10 @@ class Emission(SimulationBase):
             for patches, origin in groups:
                 H = self._sir_spectrum(p, patches, t0, T, omega, method)
                 acc[idx] += (H * self._atten(fc, p, origin))[:, 0]
-        return (omega[0] * np.abs(acc * self._tf(fc))).astype(np.float32)
+        pressure = 1j * omega[0] * acc * self._tf(fc)
+        if self.complex_output:
+            return pressure.astype(np.complex64)
+        return np.abs(pressure).astype(np.float32)
 
     def _transient(self, pts, groups, drives, method):
         """Signed ``irfft(Σ_g H_g · D_g · TF · H_att,g)`` on one shared time axis → (T, P).
@@ -464,7 +467,8 @@ class Emission(SimulationBase):
         Returns
         -------
         pressure : ndarray
-            Monochromatic: amplitude ``(Nx, Ny, Nz)`` / ``(N,)``. Transient: signed
+            Monochromatic: amplitude ``(Nx, Ny, Nz)`` / ``(N,)``, complex with
+            `complex_output`. Transient: signed
             pressure ``(Nt, Nx, Ny, Nz)`` / ``(Nt, N)`` (compression > 0, rarefaction < 0;
             take ``abs`` or an envelope for field maps).
         coords : dict
@@ -473,9 +477,12 @@ class Emission(SimulationBase):
         Raises
         ------
         ValueError
-            If a per-element excitation does not have one column per element.
+            If a per-element excitation does not have one column per element, or
+            `complex_output` is set without `monochromatic`.
         """
         method = self._validate_method(method or self.method)
+        if self.complex_output and not self.monochromatic:
+            raise ValueError("complex_output=True needs monochromatic=True.")
         x, y, z, pts = self._points_from_field(field_points_mm)
         exc = self._resolve_excitation()
         n_el = int(self.delays.shape[0])

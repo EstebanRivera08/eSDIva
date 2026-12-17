@@ -16,7 +16,7 @@ uv run examples/advanced/03_flow_doppler/step6_videos.py                # the tw
 ```
 
 Step 1 is the parameter file the other steps import. The Doppler chain is the one of
-Learn 11, from `esdiva.beamforming`: `RF2IQ`, `svd_clutter_filter`,
+Learn 11, from `esdiva.beamforming`: `RF2IQ`, `DAS`, `svd_clutter_filter`,
 `echo_center_frequency` and `kasai_velocity`. The whole study runs in about 5 minutes.
 
 **Before you start.** This study builds on IQ (Learn 06), delay-and-sum (Learn 09),
@@ -51,12 +51,12 @@ covers the whole box at once (8 × 9 = 72 emissions). Same 8 numbers, 8 times ch
 
 **What limits the angles?** Each emission waits for the deepest echo: `PRF_max = c/(2·z_max)`
 = 34.2 kHz at 22.5 mm. Nine angles per frame leave a Doppler PRF of 3.7 kHz, so
-v_max = c·PRF/(4·f) = 58 cm/s with the measured echo frequency (2.45 MHz). More angles
+v_max = c·PRF/(4·f) = 58 cm/s with the measured echo frequency (2.47 MHz). More angles
 would lower it; the vessel's axial peak (22.5 cm/s) stays well under.
 
 **Which probe?** A 3 MHz linear array, 64 elements at half-wavelength pitch, with an
 elevation lens focused on the vessel so the slice is thin compared with the 4 mm lumen.
-Careful: `elevation_focus_mm` is the lens *radius*; the focus sits one sagitta shallower,
+Careful: `elevation_radius_mm` is the lens *radius*; the focus sits one sagitta shallower,
 so step 1 asks the probe for `elevation_focus_depth_mm` instead of assuming.
 
 ![step 1](expected/flow_setup.png)
@@ -75,7 +75,8 @@ that line's column of voxels only. A plane wave lights everything: the 9 angles 
 are summed with their phase, and each summed frame is one slow-time sample. Never sum across
 frames: that would average away the very phase that carries the flow.
 
-**Then?** The same chain for every sequence (Learn 11): `RF2IQ` along depth, the SVD
+**Then?** The same chain for every sequence (Learn 11): `RF2IQ` on every channel, then
+`DAS` gives the packet of beamformed IQ images; the SVD
 clutter filter removes the still tissue from the packet of IQ images (one component is
 enough here, the tissue does not move; Demené et al. 2015), the echo centre frequency is
 measured on that IQ (the depth lag of Loupas et al. 1995), and Kasai gives the velocity. White receiver noise is added first,
@@ -85,18 +86,18 @@ Step 3 prints:
 
 | Sequence | Emissions | Vessel mean | Scatter | Detected | Echo centre |
 |---|---|---|---|---|---|
-| Conventional focused | 576 | 15.22 cm/s | 7.99 cm/s | 73 % | 2.59 MHz |
-| Compounded ultrafast | 72 | 16.26 cm/s | 9.18 cm/s | 67 % | 2.45 MHz |
-| Compounded, long packet | 288 | 14.51 cm/s | 6.44 cm/s | 82 % | 2.45 MHz |
+| Conventional focused | 576 | 15.32 cm/s | 7.47 cm/s | 76 % | 2.60 MHz |
+| Compounded ultrafast | 72 | 16.16 cm/s | 8.30 cm/s | 72 % | 2.47 MHz |
+| Compounded, long packet | 288 | 14.58 cm/s | 6.23 cm/s | 85 % | 2.47 MHz |
 
 The true mean over the vessel voxels is 15.44 cm/s. (The image plane cuts the vessel
 along a diameter, so the mean is 2/3 of the 22.5 cm/s peak, not the 1/2 of a full
 cross-section.)
 
-- **Claim 1 holds.** Ultrafast matches conventional to 1.05 cm/s (6.8 % of the truth) with
+- **Claim 1 holds.** Ultrafast matches conventional to 0.83 cm/s (5.4 % of the truth) with
   8 times fewer emissions.
 - **Claim 2 holds.** The conventional budget spent on a 4 times longer packet cuts the
-  scatter from 9.18 to 6.44 cm/s and raises the detected part of the vessel from 67 to 82 %.
+  scatter from 8.30 to 6.23 cm/s and raises the detected part of the vessel from 72 to 85 %.
 
 Step 3 checks both claims, so the example stops with an error if anything breaks them.
 
@@ -110,7 +111,7 @@ one point. Its echo is the sum of every scatterer in the resolution cell, each a
 phasor turning at its own speed; the phase of the sum is roughly their power-weighted mean.
 Near the axis the cell also catches slower blood (reads low), near the wall it catches
 faster blood (reads high). Step 3 prints it for the long packet: 0.92 × the truth at the
-core, 1.42 × at the wall.
+core, 1.43 × at the wall.
 
 ## Step 5: where does the remaining error come from?
 
@@ -119,16 +120,16 @@ Each possible cause gets its own control, on the long-packet RF:
 | Control (no noise unless said) | Vessel mean / truth |
 |---|---|
 | Plain mean over the vessel | 0.94 |
-| Same, weighted by flow power | 1.05 |
+| Same, weighted by flow power | 1.04 |
 | Plain mean, with 6 dB receiver noise | 0.94 |
 | SVD clutter filter, 1 / 2 / 3 components removed | 0.94 / 0.93 / 0.96 |
 | **Plug flow** (every blood scatterer at one speed), plain / weighted | 0.99 / 1.00 |
 
 Read it like this. The plug flow has no profile to smooth, and it comes back at 0.99: the
 estimator itself is right. With the real parabolic profile, the plain mean reads 6 % low,
-and weighting each pixel by its flow power moves it to 5 % high: the weak pixels are the
+and weighting each pixel by its flow power moves it to 4 % high: the weak pixels are the
 ones pulling the plain mean down. The number of SVD components removed changes the mean
-by less than 2 %, and the noise level used here barely changes it (−0.1 %).
+by 2 % at most, and the noise level used here barely changes it (−0.1 %).
 
 Across the vessel, step 5 prints measured / true speed from the axis to the wall: about
 0.9 everywhere inside and 1.42 in the outer fifth for the parabola, flat 0.97–1.02 for
@@ -158,7 +159,7 @@ B-mode becoming colour, and the two ways to spend the emission budget.
 - Look at the profile panel: the measured curve is flatter than the parabola, low at the
   centre and high at the wall. Nothing is miscalibrated; each voxel is an average over its
   resolution cell.
-- The echo centre is 2.45–2.59 MHz on a 3 MHz probe. Had the estimator used 3 MHz, every
+- The echo centre is 2.47–2.60 MHz on a 3 MHz probe. Had the estimator used 3 MHz, every
   velocity would read about 18 % low (Learn 11 shows the same effect).
 - Try it: in step 1, change the number of angles and run steps 2 to 4 again. Fewer angles
   cost less but give a blurrier, noisier map; more angles lower the Nyquist velocity.

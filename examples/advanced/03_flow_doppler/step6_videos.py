@@ -59,7 +59,7 @@ from step1_define_flow_phantom import (  # noqa: E402
     make_probe,
 )
 
-from esdiva.beamforming import RF2IQ, das_volume  # noqa: E402
+from esdiva.beamforming import DAS, RF2IQ  # noqa: E402
 from esdiva.io import RFDataset  # noqa: E402
 from esdiva.plotting.scene_style import ease  # noqa: E402
 
@@ -89,16 +89,6 @@ plt.rcParams.update(
 def _db(x, floor=-45.0):
     a = np.abs(x)
     return np.maximum(20.0 * np.log10(a / a.max() + 1e-12), floor)
-
-
-def _envelope(rf):
-    """B-mode envelope of beamformed RF images, depth along the last axis: |RF2IQ|
-    along depth (Learn 06, 09), with the same settings as the Doppler chain."""
-    z0_m = GRID_MM["z_extent"][0] * 1e-3
-    fs_depth = C / (2.0 * GRID_MM["dz"] * 1e-3)
-    return np.abs(
-        RF2IQ(np.asarray(rf, np.float64), fs_depth, FC, t0=2 * z0_m / C, numtaps=31)
-    )
 
 
 def _frame_axes(fig, extent, rect=(0.115, 0.40, 0.84, None)):
@@ -141,7 +131,7 @@ def _beamformed_for_video2():
     one angle alone is a poor image, and it is the sum that synthesises a
     transmit focus everywhere.
     """
-    cache = OUT / "video2_beamformed.npz"
+    cache = OUT / "video2_beamformed_iq.npz"  # Beamformed IQ (complex) images.
     if cache.exists():
         return np.load(cache)
 
@@ -160,14 +150,10 @@ def _beamformed_for_video2():
     rf_b, co_b = RFDataset(RF_DIRS["B"]).load_all()
     singles = []
     for k in range(N_ANGLES):
-        vol, gc = das_volume(
-            rf_b[k : k + 1],
-            {"dt": co_b["dt"], "t0_per_event": co_b["t0_per_event"][k : k + 1]},
-            [frame_events[k]],
-            probe,
-            GRID_MM,
-            c=C,
-            fnum=1.0,
+        one = dict(co_b, t0_per_event=co_b["t0_per_event"][k : k + 1])
+        iq, coords_iq = RF2IQ(rf_b[k : k + 1], one, FC)  # Learn 06.
+        vol, gc = DAS(
+            iq, coords_iq, probe, probe, GRID_MM, [frame_events[k]], c=C, fnum=1.0
         )
         singles.append(vol[:, 0, :])
     singles = np.stack(singles)  # (N_ANGLES, Nx, Nz)
@@ -417,9 +403,9 @@ def video_two():
     # Envelope-detect first, then log — and keep one shared reference so the
     # single-angle image is honestly dimmer than the compound rather than each
     # being auto-normalised to look equally bright.
-    conv_env = _envelope(conv)
-    sing_env = _envelope(singles)
-    cum_env = _envelope(np.cumsum(singles, axis=0))  # sum coherently, then detect
+    conv_env = np.abs(conv)
+    sing_env = np.abs(singles)
+    cum_env = np.abs(np.cumsum(singles, axis=0))  # sum coherently, then detect
     ref = cum_env[-1].max()
 
     def _to_db(a):

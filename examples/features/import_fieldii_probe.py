@@ -28,7 +28,7 @@ data = scipy.io.loadmat(
 pv.set_plot_theme("dark")  # Dark 3-D scenes, the style of every feature example.
 # The rectangle table has no lens radius, so pass the elevation focus explicitly.
 imported = from_fieldii_rect_data(
-    data["rect"], frequency_hz=float(data["f0"]), elevation_focus_mm=8.0
+    data["rect"], frequency_Hz=float(data["f0"]), elevation_radius_mm=8.0
 )
 native = LinearArrayExample()
 

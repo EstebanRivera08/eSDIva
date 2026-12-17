@@ -87,7 +87,7 @@ def concave_circular():
     """Small concave (bowl) circular transducer."""
     return ConcaveCircularTransducer(
         diameter_mm=20.0,
-        focus_mm=30.0,
+        radius_of_curvature_mm=30.0,
         no_sub_diameter=6,
         frequency_Hz=0.5e6,
     )
@@ -98,7 +98,7 @@ def convex_circular():
     """Small convex (dome) circular transducer."""
     return ConvexCircularTransducer(
         diameter_mm=20.0,
-        focus_mm=30.0,
+        radius_of_curvature_mm=30.0,
         no_sub_diameter=6,
         frequency_Hz=0.5e6,
     )

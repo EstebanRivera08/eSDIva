@@ -86,7 +86,7 @@ map is *not yet* available. Full table of exclusions with the reason for each:
 | `pulse_echo_rf(pos_mm, per_scatterer=True)` | `(N_scat, Erx, Nt)` | the PSF of each point |
 | `sequence_rf(pos_mm, amp, tx_events)` | `(N_events, Erx, Nt)` | PW / DW / multi-event acquisitions |
 | `synthetic_aperture_rf(...)` | per-element DW basis | FMC, Field II `calc_scat_all` |
-| `scan_focusline(focus_mm, pos_mm, amp, FoverD=...)` | `(Nt,)` | one focused B-mode line |
+| `scan_focusline(focus_mm, pos_mm, amp, FoverD=...)` | `(Nt,)` | one focused RF line (`envelope_db` for B-mode) |
 
 `scan_focusline` recomputes TX **and** RX focus from `focus_mm` and beamforms on
 receive inside the SIR kernel — that is Field II `calc_scat`'s own receive
@@ -121,8 +121,6 @@ All backends compute the same physics; they differ in cost.
 Every method supports a global `(L,)` or per-element `(L, E)` excitation (spectral forms
 `H_TX = Σ_t DFT(e_t)·H_TX,t`), `tx.baffle`/`rx.baffle = "soft"`, and attenuation along
 the round trip TX centre → scatterer → RX element centre.
-- `ReceptionPaired(tx, rx, ...)` (separate class; `method="paired"` raises) — the pedagogic two-way delta train. Exact, no FFT, but cost ∝ M², so
-  far slower; it warns on construction. For teaching or auditing the kernel only.
 
 ## Scatterers
 
@@ -159,8 +157,8 @@ transmit focal law. Build them from the wavefront you want:
 centers = probe.element_centers                  # (E, 3) in METRES
 d = np.linalg.norm(centers - vs_mm * 1e-3, axis=1) / c
 event = {"delays": (d - d.min()).astype(np.float32),
-         "apodization": np.ones(len(centers), np.float32),
-         "virtual_source_mm": vs_mm}             # extra key, consumed by das_volume
+         "apodization": np.ones(len(centers), np.float32)}
+# For a FOCUSED transmit also add "virtual_source_mm": focus_mm (read by DAS only).
 rf, coords = sim.sequence_rf(pos_mm, amp, events, out_path="rf_store")
 ```
 
@@ -425,38 +423,42 @@ only at the display boundary. `rx.n_elements`, `rx.fc`, `rx.delays`,
 
 **The transmit wavefront.** It is defined entirely by the event's `delays` array,
 not by a convention. Element `e` fires at `τ_e = delays[e] − max(delays)` (the bulk
-delay is what `t0` already removed), so any transmit model can be fitted from it:
+delay is what `t0` already removed). Each firing element sends a wavelet; the wave
+reaches a voxel with the earliest:
 
 ```python
 tau = event["delays"] - event["delays"].max()          # firing instants, s
-# spherical source behind the array (diverging wave):
-t_ref = np.mean(tau - np.linalg.norm(centers - r_vs, axis=1) / c)
-t_tx  = t_ref + np.linalg.norm(r_voxel - r_vs) / c
-# plane wave with unit direction n:
-t_ref = np.mean(tau - centers @ n / c)
-t_tx  = t_ref + r_voxel @ n / c
+t_tx = np.min(tau + np.linalg.norm(r_voxel - centers, axis=1) / c)
 ```
 
-For a focused transmit (`z_vs > 0`) the signs flip on the way in: `t_ref =
-mean(τ_e + |r_e − r_vs|/c)` and `t_tx = t_ref − |r − r_vs|/c` above the focus. The
-means are exact when the delays were built from that source and a least-squares fit
-otherwise — which is precisely how `das_volume` stays convention-agnostic.
+This is exact for plane waves, diverging waves and single-element firings. **Beyond a
+transmit focus it is wrong** (the wavefront there is the *latest* wavelet: measured
++0.3 mm on the axis 8 mm past a 20 mm focus), so for a focused transmit use the
+virtual-source model with the focus `r_vs` (`z_vs > 0`): `t_ref = mean(τ_e + |r_e −
+r_vs|/c)`, `t_tx = t_ref ∓ |r − r_vs|/c` above / below the focus. `DAS` does this when
+the event carries `virtual_source_mm`.
 
-**A complete minimal DAS**, as a template for anything more ambitious:
+**A complete minimal DAS on IQ**, as a template for anything more ambitious (the
+standard pipeline RF → `RF2IQ` → DAS; `templates/reception_sequence_das.py` runs it):
 
 ```python
+iq, coords_iq = RF2IQ(rf, coords, fc)               # (E, Nt), every channel
 t0, dt = coords["t0"], coords["dt"]
 centers = rx.element_centers                        # (E, 3) m
-img = np.zeros(len(voxels_m))
+img = np.zeros(len(voxels_m), complex)
+n = np.arange(iq.shape[-1])
 for e, ce in enumerate(centers):
-    t_rx = np.linalg.norm(voxels_m - ce, axis=1) / c
-    idx = (t_tx + t_rx - t0) / dt                   # fractional sample index
-    img += np.interp(idx, np.arange(rf.shape[-1]), rf[e])   # linear interpolation
+    t_read = t_tx + np.linalg.norm(voxels_m - ce, axis=1) / c
+    idx = (t_read - t0) / dt                        # fractional sample index
+    s = np.interp(idx, n, iq[e].real) + 1j * np.interp(idx, n, iq[e].imag)
+    img += s * np.exp(2j * np.pi * fc * t_read)     # put the carrier phase back
 ```
 
-Two things to get right in any custom reconstruction: interpolate (nearest-sample
-indexing costs resolution at these frequencies — linear is the floor, cubic or a
-Hilbert/IQ interpolation is better), and apply the receive aperture *growth* (F-number
+IQ has lost the carrier: shifting it moves the envelope but not the carrier phase, so
+each reading is rotated by e^(+j2π·fc·τ) at its read time τ, or the channels add with
+scattered phases. Two more things to get right: interpolate (nearest-sample indexing
+costs resolution — linear is the floor; IQ interpolates well because it is slow), and
+apply the receive aperture *growth* (F-number
 mask) yourself if you want depth-independent resolution, since the raw RF contains
 every channel at every depth.
 
@@ -474,31 +476,56 @@ channel data and timing under UFF-compatible names (`sampling_frequency`,
 
 ## Built-in beamformers
 
+**Standard route (all examples)**: RF channel data → `RF2IQ` (along time) → `DAS` →
+beamformed IQ images.
+
 ```python
-from esdiva.beamforming import das_volume, das_rca_volume, DAS_focused_scanline, envelope_db
-vol, axes = das_volume(rf[e:e+1],
-                       {"dt": coords["dt"], "t0_per_event": t0[e:e+1]},
-                       [event], probe, grid_mm,
-                       c=1540.0, fnum=0.5, rx_apodization="rect")
+from esdiva.beamforming import DAS, RF2IQ
+iq, coords_iq = RF2IQ(rf, coords, tx.fc)     # (N_events, E, Nt) complex; coords_iq["f_demod"] = tx.fc
+img, axes = DAS(iq, coords_iq, tx, rx, grid_mm, events,
+                c=1540.0, fnum=0.5, rx_apodization="rect")   # events summed coherently
 ```
 
-- `das_volume` — general 3-D DAS for TX aperture = RX aperture. Each event carries
-  **one** geometric key: `virtual_source_mm` (`z < 0` diverging, `z > 0` focused,
-  `z ≈ 0` synthetic aperture) or `angles_deg` (plane wave, `α` or `(θx, θy)`). The
-  transmit time origin is recovered from the event's own delays, so no min- or
-  max-referenced delay convention is assumed.
-- `das_rca_volume` — row–column probes, whose bar elements need their own geometry.
-- `DAS_focused_scanline` — one line from per-channel RF.
-- `envelope_db` / `esdiva.utilities.to_dB` — Hilbert envelope and log compression.
-- `RF2IQ(rf, fs, fc, t0=coords["t0"], decimation=4)` / `IQ2RF` — baseband IQ (mix with
-  absolute time, zero-phase low-pass, decimate) and back. DAS on decimated IQ must rotate
-  each delayed sample by e^(+j2π fc τ). **Standard route (all examples):** DAS the real
-  RF with `das_volume`, then `RF2IQ` along depth with `fs = c/(2·dz)`,
-  `t0 = 2·z[0]/c` (measured equal to DAS of the analytic signal: 0.2 % envelope, <1°).
+- `RF2IQ(rf, coords, f_demod, decimation=1)` → `(iq, coords_iq)` — mix with the absolute
+  time `t0 + n·dt` (each event its own `t0_per_event`), zero-phase low-pass, ×2,
+  decimate; `coords_iq` adds `f_demod` (the mixing frequency, usually `probe.fc`; DAS
+  must undo exactly it) and the decimated `dt`. Keep the IQ rate ≳ 5× the
+  echo bandwidth (DAS interpolates linearly: −1.5 % peak at 5×, −8 % at 2.5×).
+  `IQ2RF(iq, coords_iq)` → `(rf, coords)` goes back.
+- `DAS(data, coords, tx, rx, pixels_mm, events=None)` — general 3-D DAS, same
+  arrays as `Reception(tx, rx)` (TX and RX may differ: pitch-catch, sub-apertures);
+  `events=None` = one event from `tx.delays`/`tx.apodization`. RF (float32 out) or IQ (complex64 out; carrier phase restored, needs
+  `coords["f_demod"]`). Events need only `delays`/`apodization` (earliest-wavelet transmit
+  time); **focused transmits add `virtual_source_mm`**. Pixels: grid dict or any
+  `(..., 3)` array (mm). Data `(frames, events, E, Nt)` → one image per frame (a
+  Doppler packet), with `t0_per_event` sliced per frame when it holds one value per
+  shot. The beamformed IQ keeps the carrier along depth (one step dz turns the phase
+  by ≈ 2π·f·2dz/c). Receive F-number judged from each element's normal (flat
+  arrays reduce to |x − x_e| ≤ z/(2F#)), so convex probes work on a
+  polar grid; a flat gate put a 20° point 3 mm off (measured). Inspired by MUST
+  (Garcia) and Perrot et al. 2021 ("So you think you can DAS?"); gives the same image
+  as `pymust.dasmtx` on linear and convex arrays (tested). Row-column probes: the
+  same `DAS(iq, coords, rca.columns, rca.rows, grid, events)`. Element model, read
+  from the probe for every array: an element at least twice as long as wide hears a
+  point from its nearest point (the Field II RCA line-element model; treating bars as
+  points put a shallow off-centre point 0.3 mm off, measured), a compact one from its
+  centre, a lensed one (`RadialProfileTransducer` caps on a matrix or RCA) from its
+  phase centre `element_lens_centers`, passed at `element_lens_delays` (path
+  c·τ_c + |r − r_c|, both fitted once from the cap's own far field); in the y = 0
+  plane of a linear/convex array these agree. Focused RCA sheets converge on a line.
+- `must_param(probe, coords, event)` → `(fields, z_shift)` — MUST `param` fields
+  (`fs, fc, c, pitch, width, kerf, Nelements, radius, t0, TXdelay`) for eSDIva data;
+  `SIG = rf[e].T`; MUST pixel depth = eSDIva depth + `z_shift` (convex chord frame;
+  convex pitch = chord). Linear and convex arrays only.
+- One focused line: `DAS` with the event's `virtual_source_mm` (the focus) and
+  `pixels_mm` a line of points, e.g. `[[0, 0, z] for z in depths]`.
+- `envelope_db(data, vmin=None, axis=-1)` — envelope in dB, peak 0: |IQ| for complex
+  data, Hilbert along `axis` (time/depth, last by default) for real RF.
 - Doppler. **Doppler packet** = K beamformed IQ images of one region, one per shot
   (slow time on axis 0). `svd_clutter_filter(iq, n_tissue)` (Demené 2015) removes the
-  tissue from those images, leaving the moving scatterers → `echo_center_frequency(iq, fs_depth,
-  fc=fc)` (mean frequency of the beamformed echo; lower than nominal) →
+  tissue from those images, leaving the moving scatterers → `echo_center_frequency(iq,
+  fs_depth)` with `fs_depth = c/(2·dz)` (mean frequency of the beamformed echo, read
+  along depth; lower than nominal) →
   `kasai_velocity(iq, prf, f_echo)`, **positive v_z = along +z, away from the probe**;
   aliases beyond `c·prf/(4·f_echo)`. Power Doppler = `np.mean(np.abs(iq)**2, axis=0)`.
 
