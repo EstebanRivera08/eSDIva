@@ -40,6 +40,7 @@ Notes
 
 - ``LinearArrayExample`` -- 128-element linear array (clinical probe).
 - ``MatrixArrayExample`` -- 55x55 matrix array (research probe).
+- ``RCA`` -- 64 + 64 row-column probe at 15.6 MHz.
 
 **Utilities**:
 
@@ -65,7 +66,7 @@ from .linear import LinearArrayTransducer, ConvexArrayTransducer
 from .matrix import MatrixArrayTransducer
 from .radial import RadialProfileTransducer
 from .rca import RowColumnAddressedTransducer
-from .saved_transducers import LinearArrayExample, MatrixArrayExample
+from .saved_transducers import RCA, LinearArrayExample, MatrixArrayExample
 
 __all__ = [
     # Base
@@ -92,6 +93,7 @@ __all__ = [
     # Pre-defined
     "LinearArrayExample",
     "MatrixArrayExample",
+    "RCA",
 ]
 
 

@@ -2,6 +2,7 @@
 
 from .linear import LinearArrayTransducer
 from .matrix import MatrixArrayTransducer
+from .rca import RowColumnAddressedTransducer
 
 
 def LinearArrayExample():
@@ -78,4 +79,21 @@ def MatrixArrayExample(no_sub_x=2, no_sub_y=2):
         no_sub_x=no_sub_x,
         no_sub_y=no_sub_y,
         frequency_Hz=tx_freq * 1e6,
+    )
+
+
+def RCA():
+    """Ready-made 64 + 64 row-column addressed (RCA) probe at 15.6 MHz.
+
+    64 column bars crossed by 64 row bars on one 64 x 64 matrix, pitch 0.1 mm
+    (bars 0.09 mm wide, about one wavelength), as in sound-sheet microscopy (Heiles
+    et al., Science 2025). Fire `.columns` or `.rows`, each a linear array.
+
+    Returns
+    -------
+    RowColumnAddressedTransducer
+        The configured row-column probe.
+    """
+    return RowColumnAddressedTransducer(
+        n_elements=64, element_width_mm=0.09, kerf_mm=0.01, frequency_Hz=15.6e6
     )

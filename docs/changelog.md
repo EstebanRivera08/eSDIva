@@ -21,6 +21,8 @@ All notable changes to eSDIva are documented here.
   positions and a frame axis (one image per Doppler shot). Inspired by the MUST
   toolbox (D. Garcia and colleagues) and *So you think you can DAS?* (Perrot et al.,
   Ultrasonics 2021).
+- **`RCA()`** — ready-made 64 + 64 row-column probe at 15.6 MHz (the sound-sheet
+  study's probe), next to `LinearArrayExample()` and `MatrixArrayExample()`.
 - **`must_param`** — translates eSDIva's parameters into MUST's `param`.
 - **`element_normals`** — read-only property of every transducer: the unit normal
   of each element.

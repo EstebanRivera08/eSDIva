@@ -36,7 +36,8 @@ along RCA bars: `rca.columns.patch_apodization = lambda x, y: np.cos(np.pi * y /
 `RadialProfileTransducer` cap fits them from its own field, read by `DAS`).
 
 Ready-made probes: `transducers.LinearArrayExample()` (128-element linear) and
-`transducers.MatrixArrayExample()` (55×55 matrix). Use them for demos and quick checks
+`transducers.MatrixArrayExample()` (55×55 matrix) and `transducers.RCA()` (64 + 64
+row-column, 15.6 MHz). Use them for demos and quick checks
 instead of retyping element dimensions.
 
 ```python

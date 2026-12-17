@@ -209,8 +209,9 @@ Transducer built from Field II ``xdc_get`` patch data. `src/esdiva/transducers/f
 - `from_fieldii_xdc_data(data, *, frequency_Hz: Optional[float] = None, elevation_radius_mm: Optional[float] = None) -> esdiva.transducers.fieldii_compat.FieldIITransducer` — Create a :class:`FieldIITransducer` from ``xdc_get(Th, 'all')`` output. `src/esdiva/transducers/fieldii_compat.py:171`
 - `from_fieldii_rect_data(rect, *, frequency_Hz: float = 1000000.0, elevation_radius_mm: Optional[float] = None) -> esdiva.transducers.fieldii_compat.FieldIITransducer` — Create a :class:`FieldIITransducer` from ``xdc_get(Th, 'rect')`` output. `src/esdiva/transducers/fieldii_compat.py:296`
 - `from_fieldii_patch_arrays(centres, u_tangents, v_tangents, half_widths, half_heights, *, delays=None, apodization=None, frequency_Hz: float = 1000000.0, half_widths_input: bool = True, elevation_radius_mm: Optional[float] = None) -> esdiva.transducers.fieldii_compat.FieldIITransducer` — Build a :class:`FieldIITransducer` from explicit patch arrays. `src/esdiva/transducers/fieldii_compat.py:383`
-- `LinearArrayExample()` — Ready-made 128-element linear array at 12.5 MHz. `src/esdiva/transducers/saved_transducers.py:7`
-- `MatrixArrayExample(no_sub_x=2, no_sub_y=2)` — Ready-made 55 x 55 matrix array at 10 MHz for 3-D imaging. `src/esdiva/transducers/saved_transducers.py:40`
+- `LinearArrayExample()` — Ready-made 128-element linear array at 12.5 MHz. `src/esdiva/transducers/saved_transducers.py:8`
+- `MatrixArrayExample(no_sub_x=2, no_sub_y=2)` — Ready-made 55 x 55 matrix array at 10 MHz for 3-D imaging. `src/esdiva/transducers/saved_transducers.py:41`
+- `RCA()` — Ready-made 64 + 64 row-column addressed (RCA) probe at 15.6 MHz. `src/esdiva/transducers/saved_transducers.py:85`
 
 ## Moving / compounding fields
 

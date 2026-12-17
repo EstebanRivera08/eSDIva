@@ -6,7 +6,7 @@ and gas vesicles in a thin "sound sheet" swept through a volume by a row-column
 addressed (RCA) probe. Its transmit sequence is built only from linear pressure
 fields and arithmetic on them, which is exactly what `Field` does:
 
-1. The RCA probe of Learn 12 (`RowColumnAddressedTransducer`): N column bars crossed
+1. A row-column addressed probe (`RCA()`, as in Learn 12): N column bars crossed
    with N row bars, 2N channels instead of N². Here the columns fire.
 2. A sub-aperture is split in two halves that emit plane waves (Learn 04) tilted toward
    each other at +alpha and -alpha (an "X-wave"). They cross along the bisector plane.
@@ -39,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).parents[1]))  # advanced/, for config.py.
 from config import SAVE_FIG, SCALE, fig_folder  # noqa: E402, F401
 
 from esdiva import Emission, Field  # noqa: E402
-from esdiva.transducers import RowColumnAddressedTransducer  # noqa: E402
+from esdiva.transducers import RCA  # noqa: E402
 from esdiva.utilities import tone_burst  # noqa: E402
 
 FIG_FOLDER = fig_folder(__file__)  # expected/ or out/ next to this script.
@@ -49,12 +49,7 @@ ALPHA_DEG = 20.0
 N_HALF = 26  # elements per half-aperture
 SHIFT = 8  # offset of the sub-aperture from the array centre, in elements
 
-rca = RowColumnAddressedTransducer(
-    n_elements=64,
-    element_width_mm=0.09,
-    kerf_mm=0.01,  # pitch 0.1 mm ≈ lambda (0.099 mm)
-    frequency_Hz=FC,
-)
+rca = RCA()  # 64 + 64 bars, pitch 0.1 mm ≈ lambda (0.099 mm) at 15.6 MHz
 cols = rca.columns
 x_el = cols.element_centers[:, 0]
 burst = tone_burst(FC, n_cycles=2, fs=FS)
