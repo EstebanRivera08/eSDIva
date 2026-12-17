@@ -131,9 +131,10 @@ plotter.show()
 #
 # **A detail you may notice.** A weaker copy (about -10 dB) sits 0.4 mm below the
 # point. It is the echo reaching the *ends* of the long bars: from the point to a bar
-# end the path is longer by sqrt(z² + (L/2)²) - z, which in depth is 0.40 mm here
-# (z = 14 mm, bar length L = 9.6 mm). Moving the point to 10 or 20 mm moves the copy to
-# 0.54 and 0.30 mm, as this formula predicts: it is an edge effect of RCA bars.
+# end the path is longer by sqrt(z² + (L/2)²) - z, and half of that (the echo goes
+# there and back) is the depth shift: 0.40 mm here (z = 14 mm, bar length L = 9.6 mm).
+# Moving the point to 10 or 20 mm moves the copy to 0.54 and 0.30 mm, as this formula
+# predicts (0.55 and 0.28): it is an edge effect of RCA bars.
 #
 # **Try this.** Move the point deeper (20 mm): the halves become rounder. Use one
 # plane wave (`ANGLES_DEG = np.array([0.0])`): each half becomes

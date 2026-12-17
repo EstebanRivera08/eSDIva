@@ -96,6 +96,7 @@ nav = [
         { "Matrix Steered Plane Wave (3-D)" = "examples/features/matrix_steered_pw_3d.md" },
         { "STL Lab Setup (Petri Dish)" = "examples/features/petri_dish_setup.md" },
         { "Pitch-Catch, Two Probes" = "examples/features/pitch_catch_two_probes.md" },
+        { "RCA Roll-off Apodization" = "examples/features/rca_rolloff_apodization.md" },
         { "Move & Refocus a Probe" = "examples/features/transform_and_refocus.md" },
         { "Sparse Spiral Array" = "examples/features/sparse_spiral_array.md" },
     ]},
