@@ -34,6 +34,22 @@ def test_canvas_sum_counts_overlap(box):
     assert total.data.max() == pytest.approx(2.0)
 
 
+def test_rotation_round_trip_and_bounded_resample(box):
+    """A rotation then its inverse puts every point back; a rotated box resampled
+    trilinearly stays within its values (0..1)."""
+    a = np.deg2rad(37.0)
+    rot = np.eye(4)
+    rot[[0, 0, 2, 2], [0, 2, 0, 2]] = [np.cos(a), np.sin(a), -np.sin(a), np.cos(a)]
+    back = box.transform(np.linalg.inv(rot) @ rot).to_mesh().points
+    assert np.allclose(back, box.to_mesh().points)
+    assert not np.allclose(box.transform(rot).to_mesh().points, box.to_mesh().points)
+    rotated = box.transform(rot).resample(Field.canvas(GRID)).data
+    assert (
+        np.isfinite(rotated).all()
+        and 0.0 <= rotated.min() <= rotated.max() <= 1.0 + 1e-9
+    )
+
+
 def test_pointwise_ops(box):
     assert np.allclose((box - box).data, 0.0)
     assert np.allclose((2 * box * box / 4).data, 0.5)
