@@ -63,7 +63,8 @@ All notable changes to eSDIva are documented here.
   option is gone), like `DAS` on RF; `envelope_db(line)` gives the B-mode envelope.
 - **Breaking: removed unused helpers** `create_transducer`,
   `compute_attenuation_distances`, `reduce_patch_distances_to_element` and the
-  `utilities.matlab` struct readers; transducers no longer print on creation.
+  `utilities.matlab` struct readers and the deprecated `plot_pressure_planes`
+  alias (use `plot2D_pressure_slices`); transducers no longer print on creation.
 - **Breaking: `DAS_focused_scanline` removed** — `DAS` with the focus as
   `virtual_source_mm` and a line of pixels gives the same line, focused on receive at
   every depth.
