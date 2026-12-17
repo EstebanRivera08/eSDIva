@@ -2,104 +2,91 @@
 icon: lucide/layers
 ---
 
-# Moving & Combining Volumes
+# Field: Volume Arithmetic
 
-eSDIva propagates in a **homogeneous** medium, so a volume computed once moves rigidly
-with the probe that produced it: tilt or shift the probe, and the field (or PSF) tilts or
-shifts with it. You never need to re-simulate a moved probe — you move the result.
-
-[`Field`][esdiva.fields.Field] wraps any scalar volume on a grid and lets you **move**
-it, bring several onto **one common grid**, and **combine** them point by point. It is
-not tied to pressure (or to Field II): an `Emission` pressure field, a beamformed PSF
-or envelope from `DAS`, an intensity map — all are a `Field`.
-
-## Recommended steps
-
-Every use follows the same five steps:
+[`Field`][esdiva.fields.Field] wraps a simulated volume with its coordinates so you can
+compute with volumes as with numbers: `a + b`, `a - b`, `a * b`, `a ** 2`,
+`np.sqrt(a)`, point by point. The result is again a `Field` on the same grid. Any scalar
+volume works: an `Emission` pressure field, a `DAS` image or PSF, an intensity map.
 
 ```python
 from esdiva import Field
 
-# 1. One common grid — the same dict Emission takes.
-canvas = Field.canvas({"x_extent": [-10, 10], "y_extent": [-5, 5],
-                       "z_extent": [20, 60], "dx": 0.1, "dy": 0.1, "dz": 0.1})
-
-# 2. Wrap each result, 3. pose it with the same 4x4 you passed tx.transform(T).
-views = [Field(vol, coords).transform(T) for (vol, coords), T in results]
-
-# 4. Bring every view onto the canvas, 5. combine.
-total = sum(v.resample(canvas) for v in views)
-total.show()        # 3-D render — or use total.data / total.coords as arrays
+p, coords = Emission(tx, fs=fs, excitation=burst)(grid)   # signed p(t, x, y, z)
+f = Field(p, coords)                                       # coords from Emission or DAS
 ```
 
-`coords` is what the simulator or beamformer returned: `Emission` gives `"x"`/`"y"`/`"z"`,
-`DAS` gives `"x_mm"`/`"y_mm"`/`"z_mm"` — both are accepted. Every operation
-returns a new `Field`; the original is never modified.
+## Example: a nonlinear sound sheet from three linear fields
 
-## Which combination is physically right
+Cross-amplitude modulation (xAM, [Advanced study 1](../examples/advanced/01_rca_xam_sound_sheet.md))
+fires two plane waves tilted toward each other three times: both together (TX1), the
+left one alone (TX2), the right one alone (TX3). eSDIva simulates the three linear
+pressure fields; the rest is `Field` arithmetic.
+
+```python
+def emit(mask):
+    cols.apodization = mask.astype(float)       # same delays, so one shared time axis
+    p, coords = Emission(cols, fs=FS, excitation=burst)(grid)
+    return Field(p, coords)
+
+tx1, tx2, tx3 = emit(left | right), emit(left), emit(right)
+
+tissue = tx1 - tx2 - tx3                        # linear echo: superposition, cancels to 0
+bubble = tx1**2 - tx2**2 - tx3**2               # echo ∝ p²: (p_L + p_R)² − p_L² − p_R² = 2·p_L·p_R
+sheet = np.sqrt((bubble**2).mean(axis=0))       # RMS over time, still a Field (Nx, Ny, Nz)
+```
+
+Tissue scatters linearly, so its three echoes cancel. A microbubble's echo also grows
+with the square of the local pressure, so `2·p_L·p_R` survives, and only where both
+waves pass at the same instant: a thin sheet along the bisector. The square is a model
+of the bubble response, applied point by point; no nonlinear propagation is simulated.
+
+![Linear field, xAM sheet, swept sheet and lateral profiles](../examples/expected/advanced/01_rca_xam_sound_sheet/step2_sheet_and_sweep.png)
+
+The third panel sweeps the sheet without simulating again: each position is the same
+`Field` moved sideways and added as power (next section).
+
+## Moving and combining on one grid
+
+The medium is homogeneous, so a field moves rigidly with the probe that made it: move
+the result instead of simulating the moved probe again.
+
+```python
+canvas = Field.canvas(grid)                       # one common grid, the same dict Emission takes
+moved = f.transform(T)                            # the same 4×4 as tx.transform(T), mm
+total = sum(v.transform(T).resample(canvas) ** 2 for v, T in views)   # put each on the canvas, add
+```
+
+Two fields on the same grid combine directly. On different grids, `a + b` first resamples
+`b` onto `a`'s grid; `resample(canvas)` makes the common grid explicit.
 
 | You want | Write | Why |
 |---|---|---|
-| Compound views **fired at different times** (tilted probes, orthogonal probes, power Doppler) | `sum(v.resample(canvas) ** 2 for v in views)` | Echoes from separate firings do not interfere: **power** adds. |
-| Views that are **one coherent wavefront** (fired together) | `sum(v.resample(canvas) for v in views)` on **signed** transient frames | Pressures superpose. A monochromatic `\|P\|` has lost its phase — never sum it as if coherent. |
-| The **two-way** (pulse-echo) CW beam | `tx_field * rx_field` | Transmit and receive act in sequence, so their amplitude responses multiply. |
-| A **difference map** (two methods, two poses, moved vs re-simulated) | `a - b` | Point-by-point comparison. |
-| Rescale | `2 * a`, `a / a.data.max()` | Scalars act on every point. |
+| Views **fired at different times** (tilted probes, a swept sheet, power Doppler) | `sum(v ** 2 for v in views)` | Separate firings do not interfere: **power** adds. |
+| One **coherent wavefront** (fired together) | `sum(views)` on **signed** transient frames | Pressures add. A monochromatic `\|P\|` has lost its phase: never add it as coherent. |
+| The **two-way** (pulse-echo) CW beam | `tx_field * rx_field` | Transmit and receive act in sequence: amplitudes multiply. |
+| A **difference map** | `a - b` | Point-by-point comparison. |
 
-## Two things that decide whether the result is right
+Two checks decide whether the result is right:
 
-**Simulate each source wider than the canvas.** A tilted view must still cover every
-canvas point; where it doesn't reach, `resample` returns **0** — which looks like a real
-dropout. To see a pose's coverage, resample a field of ones:
-
-```python
-covered = Field(np.ones_like(vol), coords).transform(T).resample(canvas).data > 0.999
-```
-
-**Sample at λ/3 or finer.** `resample` interpolates trilinearly. On a λ/3 grid a moved
-field matches the re-simulated moved probe to ~2 % of peak beyond the near field
-(32-element 5 MHz array tilted 15°); refine the grid to shrink it. A pure
-translation by a whole number of grid steps is exact (xAM sound-sheet study: 2.5e-6 of peak).
-
-## A PSF on a common canvas
-
-The same steps hold for beamformed PSFs, e.g. two orthogonal probes imaging one target:
-
-```python
-iq, coords_iq = RF2IQ(rf, coords, fc)
-vol, axes = DAS(iq, coords_iq, probe, probe, grid_mm, events)   # in the probe's own frame
-psf = Field(np.abs(vol), axes, scalars="PSF")
-
-canvas = Field.canvas(roi_grid, scalars="PSF")
-power = sum(psf.transform(T).resample(canvas) ** 2 for T in (T_probe_a, T_probe_b))
-db = 10 * np.log10(power.data / power.data.max())
-```
+- **Simulate each view wider than the canvas.** Where a moved view does not reach,
+  `resample` returns 0, which looks like a real dropout.
+- **Sample at λ/3 or finer.** `resample` interpolates trilinearly: on a λ/3 grid a moved
+  field matches the re-simulated probe to ~2 % of peak beyond the near field (32-element
+  5 MHz array tilted 15°). A shift by a whole number of grid steps is exact.
 
 ## NumPy on a field
 
-A `Field` behaves like its sample array wherever the axis order is kept, and the
-result stays a `Field` on the same grid and pose:
-
-- element-wise NumPy functions — `np.abs(f)`, `np.sqrt(f)`, `np.log10(f)`,
-  `np.maximum(a, b)`;
-- `f.shape`, `f.ndim`, `f.dtype`, and `np.asarray(f)` for the raw samples;
-- reductions over **time** of a transient: `f.mean(axis=0)`, `f.max(axis=0)` (peak
-  pressure), `f.min(axis=0)` (peak rarefaction), `f.sum(axis=0)`. Without `axis`
-  they return one number, e.g. `f / f.max()` normalises.
-
-```python
-rms = np.sqrt((field**2).mean(axis=0))   # RMS pressure map, still a Field
-```
-
-There is no `transpose`/`reshape`: the axis order `(t, x, y, z)` is what ties each
-sample to its coordinate. For a spatial reduction take `np.asarray(f)` first.
+Element-wise NumPy functions keep the `Field`: `np.abs(f)`, `np.sqrt(f)`, `np.log10(f)`,
+`np.maximum(a, b)`. Over **time** of a transient, `f.mean(axis=0)`, `f.max(axis=0)` (peak
+pressure), `f.min(axis=0)` (peak rarefaction) and `f.sum(axis=0)` also stay a `Field`;
+without `axis` they return one number. For anything else, `np.asarray(f)` gives the raw
+samples, and `f.coords` their coordinates.
 
 ## Drawing
 
-- `field.show()` — one-shot 3-D render on a new plotter (`return_plotter=True` to add more first).
-- `field.add_to(plotter)` — add to a scene you are composing; call `plotter.show()` last.
-- `field.to_mesh()` — the posed PyVista mesh. Its points carry the pose, so a rotated
-  field **tilts** (a plain `create_3Dvol_mesh` `ImageData` would only shift).
-- Transient `(Nt, …)` data: pick a frame with `time_index=` before posing or combining.
+- `f.show()`: 3-D render (`time_index=` picks a frame of a transient).
+- `f.add_to(plotter)`: add to a scene you are building; call `plotter.show()` last.
+- `f.to_mesh()`: the PyVista mesh, with the pose applied (a rotated field tilts).
 
-[Advanced study 1](../examples/advanced/01_rca_xam_sound_sheet.md) uses `Field` arithmetic on transient fields to build a cross-amplitude-modulation sound sheet, and moves the sheet instead of re-simulating it.
+Full signature: [API → Fields](../api/fields.md).

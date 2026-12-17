@@ -37,6 +37,7 @@ nav = [
       { "Reception (RF)" = [
         { "Overview" = "user-guide/reception.md" },
         { "PSF Simulation" = "user-guide/psf-simulation.md" },
+        { "DAS & MUST" = "user-guide/beamforming.md" },
         { "Phantom Simulation" = "user-guide/phantom-simulation.md" },
         { "Flow Simulation" = "user-guide/flow-simulation.md" },
       ]},
@@ -47,7 +48,7 @@ nav = [
       { "2D Planes" = "user-guide/2d-planes.md" },
       { "3D Volume" = "user-guide/3d-volume.md" },
       { "3D Planes" = "user-guide/3d-planes.md" },
-      { "Moving & Combining Volumes" = "user-guide/fields.md" },
+      { "Field: Volume Arithmetic" = "user-guide/fields.md" },
     ]},
     { "Utilities" = [
       { "Overview" = "user-guide/utilities.md" },
