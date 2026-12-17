@@ -319,7 +319,7 @@ class Reception(ReceptionBase):
 
         ``"spectral"`` runs the PE-SDI core here; ``"fst"``/``"sdi"``/
         ``"auto"`` delegate to `ReceptionConventional` with that SIR-sampling kernel.
-        Signature is the one `pulse_echo_rf` / `_focused_sum_rf` and the
+        Signature is the one `pulse_echo_rf` / `scan_focusline` and the
         `ReceptionBase` wrappers rely on.
 
         Parameters
@@ -914,21 +914,6 @@ class Reception(ReceptionBase):
             downsampling=downsampling,
             per_scatterer=per_scatterer,
         )
-
-    def _focused_sum_rf(self, points_m, amps, *, downsampling=None):
-        """Receive-beamformed line via in-kernel focused sum.
-
-        Backend hook for `ReceptionBase.scan_focusline`: the pulse-echo RF with
-        ``focused_sum=True``. Returns the single line ``(Nt,)`` and its coords. Field II's ``calc_scat`` builds
-        its line the same way (focused, apodized, summed on receive).
-        """
-        rf, coords = self._compute_rf_inner(
-            points_m,
-            amps,
-            downsampling=downsampling,
-            focused_sum=True,
-        )
-        return rf[0], coords
 
     def __repr__(self) -> str:
         return (

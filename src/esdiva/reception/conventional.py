@@ -626,22 +626,6 @@ class ReceptionConventional(ReceptionBase):
             per_scatterer=per_scatterer,
         )
 
-    def _focused_sum_rf(self, points_m, amps, *, downsampling=None):
-        """Receive-beamformed line via in-kernel focused sum.
-
-        Backend hook for `ReceptionBase.scan_focusline`: the pulse-echo RF with
-        ``focused_sum=True`` (the exc/IR chain carries the physical derivatives).
-        Returns the single line ``(Nt,)`` and its coords. Field II's ``calc_scat``
-        builds its line the same way (focused, apodized, summed on receive).
-        """
-        rf, coords = self._compute_rf_inner(
-            points_m,
-            amps,
-            downsampling=downsampling,
-            focused_sum=True,
-        )
-        return rf[0], coords
-
     def __repr__(self) -> str:
         return (
             f"Reception(tx={self.tx}, rx={self.rx}, c={self.c} m/s, "

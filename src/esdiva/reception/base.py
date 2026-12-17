@@ -3,7 +3,7 @@
 `ReceptionBase` holds everything common to both backends: the patch-state
 extraction (`_refresh_sub_elem_attributes`), runtime parameter update (`set`),
 scatterer/excitation helpers, and the backend-agnostic public API built on each
-subclass's own ``pulse_echo_rf`` / ``_focused_sum_rf`` core — ``sequence_rf``,
+subclass's own ``pulse_echo_rf`` / ``_compute_rf_inner`` core — ``sequence_rf``,
 ``synthetic_aperture_rf`` and ``scan_focusline``. Each subclass only adds its
 constructor, time-grid helper, SIR algorithm (``_compute_rf_inner``) and the two
 convention-defining wrappers, so the algorithmic flow stays readable.
@@ -106,7 +106,7 @@ class ReceptionBase(SimulationBase):
 
     Subclasses provide the constructor (setting ``tx``/``rx``/``c``/``fs``/…),
     a per-backend ``_SETTABLE`` map, the SIR core ``_compute_rf_inner`` and its
-    convention wrappers ``pulse_echo_rf`` / ``_focused_sum_rf``. Everything else
+    convention wrappers ``pulse_echo_rf`` / ``_compute_rf_inner``. Everything else
     (patch extraction, ``set``, input validation, ``sequence_rf`` /
     ``synthetic_aperture_rf`` / ``scan_focusline``) lives here.
     """
@@ -127,8 +127,8 @@ class ReceptionBase(SimulationBase):
         def pulse_echo_rf(
             self, *args: Any, **kwargs: Any
         ) -> tuple[np.ndarray, dict]: ...
-        def _focused_sum_rf(
-            self, points_m: Any, amps: Any, *, downsampling: Any = None
+        def _compute_rf_inner(
+            self, *args: Any, **kwargs: Any
         ) -> tuple[np.ndarray, dict]: ...
 
     # ``sim(...)`` is the ergonomic alias for the most common operation.
@@ -1392,7 +1392,7 @@ class ReceptionBase(SimulationBase):
 
         Recomputes the TX **and** RX focus + apodization FROM ``focus_mm`` (reusing
         each transducer's ``compute_delays`` / ``compute_apodization``), then
-        beamforms ON RECEIVE INSIDE THE SIR KERNEL via ``_focused_sum_rf``
+        beamforms ON RECEIVE INSIDE THE SIR KERNEL via ``_compute_rf_inner``
         (``focused_sum=True``): every RX patch carries its focusing delay +
         apodization and the kernel sums them into one line — exactly Field II
         ``calc_scat``'s internal receive beamforming. Against per-element RF
@@ -1465,7 +1465,10 @@ class ReceptionBase(SimulationBase):
             pts_m, amps = self._validate_scatterer_inputs(
                 scatterer_positions_mm, amplitudes
             )
-            line, coords = self._focused_sum_rf(pts_m, amps, downsampling=downsampling)
+            rf, coords = self._compute_rf_inner(
+                pts_m, amps, downsampling=downsampling, focused_sum=True
+            )
+            line = rf[0]
         finally:
             (
                 self.tx.delays,
