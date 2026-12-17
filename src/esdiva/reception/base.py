@@ -124,12 +124,82 @@ class ReceptionBase(SimulationBase):
         excitation: Any
         _SETTABLE: dict
 
-        def pulse_echo_rf(
-            self, *args: Any, **kwargs: Any
-        ) -> tuple[np.ndarray, dict]: ...
         def _compute_rf_inner(
             self, *args: Any, **kwargs: Any
         ) -> tuple[np.ndarray, dict]: ...
+
+    def pulse_echo_rf(
+        self,
+        scatterer_positions_mm,
+        amplitudes=None,
+        *,
+        per_scatterer=False,
+        downsampling=None,
+        out_path=None,
+        checkpoint_chunks=1,
+    ):
+        """Pulse-echo RF from point scatterers.
+
+        The core reception primitive: amplitude-weighted superposition of each
+        scatterer's pulse-echo response ``v_pe ⊛ h_tx ⊛ h_rx``; the single physical ∂³
+        stays on the band-limited excitation / impulse-response chain (``e ⊛ h_e ⊛ h_r``).
+        Field II uses the same convention, so this equals Field II ``calc_scat``
+        (≡ ``calc_hhp`` for a unit point, corr 1.0000).
+
+        ``per_scatterer=True`` keeps each scatterer separate (PSF); ``False`` sums
+        them. ``coords["t0"]`` is beam-axis referenced (TX bulk ``delays.max()``
+        subtracted) so downstream beamforming needs no per-line correction.
+
+        Parameters
+        ----------
+        scatterer_positions_mm : (N_scat, 3) numpy.ndarray
+            Scatterer positions in mm.
+        amplitudes : (N_scat,) numpy.ndarray or None, default None
+            Scattering coefficient at each position. None defaults to ones.
+        per_scatterer : bool, default False
+            If False, sum over scatterers → ``(Erx, Nt)``. If True →
+            ``(N_scat, Erx, Nt)`` (PSF per point).
+        downsampling : int or None, default None
+            Anti-aliased time decimation factor.
+        out_path : str or pathlib.Path or None, default None
+            Checkpoint folder (an ``RFDataset``): the acquisition is written
+            to disk as it progresses and a re-run resumes instead of starting
+            over — use with ``checkpoint_chunks`` for hours-long phantoms.
+        checkpoint_chunks : int, default 1
+            Scatterer chunks checkpointed separately (requires ``out_path``);
+            the RF is linear in the scatterers, so a crash costs at most one
+            chunk. Incompatible with ``per_scatterer=True``.
+
+        Returns
+        -------
+        rf : (Erx, Nt) or (N_scat, Erx, Nt) numpy.ndarray
+            Pulse-echo RF per receive element (channels before time).
+        coords : dict
+            Keys ``"t0"`` and ``"dt"`` (seconds).
+
+        Raises
+        ------
+        ValueError
+            If ``out_path`` is combined with ``per_scatterer=True``.
+        """
+        if out_path is not None or checkpoint_chunks != 1:
+            return self._checkpointed_pulse_echo(
+                scatterer_positions_mm,
+                amplitudes,
+                per_scatterer=per_scatterer,
+                downsampling=downsampling,
+                out_path=out_path,
+                checkpoint_chunks=checkpoint_chunks,
+            )
+        points_m, amps = self._validate_scatterer_inputs(
+            scatterer_positions_mm, amplitudes
+        )
+        return self._compute_rf_inner(
+            points_m,
+            amps,
+            downsampling=downsampling,
+            per_scatterer=per_scatterer,
+        )
 
     # ``sim(...)`` is the ergonomic alias for the most common operation.
     def __call__(self, *args, **kwargs):
