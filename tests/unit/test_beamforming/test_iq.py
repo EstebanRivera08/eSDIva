@@ -49,6 +49,17 @@ def test_each_event_mixed_on_its_own_t0(rf):
         assert_allclose(iq[k], RF2IQ(rf, {"t0": t0, "dt": 1 / FS}, FC)[0])
 
 
+def test_packet_with_one_t0_per_event_of_every_frame(rf):
+    """A (frames, events, ...) packet may carry one t0 per event of every frame,
+    frame after frame, as DAS reads it."""
+    packet = np.stack([np.stack([rf, rf])] * 3)  # (3 frames, 2 events, 2 ch, time)
+    t0s = T0 + np.arange(6) * 37e-9
+    iq, _ = RF2IQ(packet, {"t0_per_event": t0s, "dt": 1 / FS}, FC)
+    for k, t0 in enumerate(t0s):
+        ref = RF2IQ(rf, {"t0": t0, "dt": 1 / FS}, FC)[0]
+        assert_allclose(iq[k // 2, k % 2], ref)
+
+
 @pytest.mark.parametrize("fc", [FS / 2, 0.0])
 def test_invalid_fc(rf, fc):
     with pytest.raises(ValueError, match="f_demod"):

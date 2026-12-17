@@ -519,7 +519,8 @@ img, axes = DAS(iq, coords_iq, tx, rx, grid_mm, events,
   (`fs, fc, c, pitch, width, kerf, Nelements, radius, t0, TXdelay`) for eSDIva data;
   `SIG = rf[e].T`; MUST pixel depth = eSDIva depth + `z_shift` (convex chord frame;
   convex pitch = chord). Linear and convex arrays only.
-- `DAS_focused_scanline` — one line from per-channel RF.
+- One focused line: `DAS` with the event's `virtual_source_mm` (the focus) and
+  `pixels_mm` a line of points, e.g. `[[0, 0, z] for z in depths]`.
 - `envelope_db(data, vmin=None, axis=-1)` — envelope in dB, peak 0: |IQ| for complex
   data, Hilbert along `axis` (time/depth, last by default) for real RF.
 - Doppler. **Doppler packet** = K beamformed IQ images of one region, one per shot

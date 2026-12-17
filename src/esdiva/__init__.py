@@ -9,7 +9,7 @@ import esdiva.plotting as plotting
 import esdiva.reception as reception
 import esdiva.transducers as transducers
 import esdiva.utilities as utilities
-from esdiva.beamforming import DAS_focused_scanline, envelope_db
+from esdiva.beamforming import envelope_db
 from esdiva.emission import Emission
 from esdiva.fields import Field
 from esdiva.plotting import plot2D_pressure_slices
@@ -49,7 +49,6 @@ __all__ = [
     "ReceptionConventional",
     "attenuation",
     "beamforming",
-    "DAS_focused_scanline",
     "emission",
     "envelope_db",
     "reception",

@@ -290,7 +290,7 @@ def test_moved_probe_images_like_at_rest():
     moved = _Array()
     moved.element_centers = rest.element_centers @ R.T + t_mm * 1e-3
     moved.element_normals = rest.element_normals @ R.T
-    moved._pose_R = R
+    moved.beam_axis = R[:, 2]
 
     event, t_tx = _event("focused_beyond", rest.element_centers)
     rf, coords = _synth_rf(rest.element_centers, t_tx, POINT_MM)  # Same echoes.

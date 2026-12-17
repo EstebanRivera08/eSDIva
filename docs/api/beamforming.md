@@ -26,12 +26,6 @@ frame axis gives one image per frame (a Doppler packet).
 
 ::: esdiva.beamforming.DAS
 
-## DAS_focused_scanline
-
-Single focused B-mode scan line.
-
-::: esdiva.beamforming.DAS_focused_scanline
-
 ## envelope_db
 
 Envelope detection and log compression to dB.

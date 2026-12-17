@@ -1407,8 +1407,8 @@ class ReceptionBase(SimulationBase):
         beamforms ON RECEIVE INSIDE THE SIR KERNEL via ``_focused_sum_rf``
         (``focused_sum=True``): every RX patch carries its focusing delay +
         apodization and the kernel sums them into one line — exactly Field II
-        ``calc_scat``'s internal receive beamforming. This replaces the old
-        per-element-RF + external ``DAS_focused_scanline`` path, so it is ~``E_rx``×
+        ``calc_scat``'s internal receive beamforming. Against per-element RF
+        beamformed afterwards (`DAS`), it is ~``E_rx``×
         cheaper (one FFT pair, no per-channel loop) and applies the receive focus at
         corner-time resolution (no sample-interpolation loss). Loop ``focus_mm``
         externally to build a B-mode, e.g. ``img[i] = sim.scan_focusline(...)[0]``.

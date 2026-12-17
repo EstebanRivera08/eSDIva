@@ -15,78 +15,7 @@ import numpy.typing as npt
 from numba import njit, prange
 
 from esdiva.utilities import to_dB
-
-
-def DAS_focused_scanline(
-    rf: npt.NDArray[np.floating],
-    coords: dict,
-    rx,
-    focus_mm: list[float],
-    c: float = 1540.0,
-) -> npt.NDArray[np.float32]:
-    """Delay-and-sum beamformer for a single focused scanline.
-
-    Applies per-channel RX travel-time delays to align echoes from `focus_mm`
-    and sums across all receive elements.  Suitable for static focused TX
-    where transmit delays are already encoded in the RF data by `Reception`.
-
-    Use this when you already have per-channel RF (e.g. from `pulse_echo_rf`) and
-    want to beamform it externally. To build a focused line directly, prefer
-    `Reception.scan_focusline`, which sums on receive inside the SIR kernel (one
-    FFT pair, corner-time-resolution focus) instead of interpolating sampled RF.
-
-    The delay for element *e* is ``Δt_e = (|r_f − r_e| − |r_f − r_ref|) / c``,
-    where *r_ref* is the centre element position.  A positive Δt means the
-    echo arrives later in that channel; the interpolation reads ahead by
-    ``Δt / dt`` samples to re-align it.
-
-    Parameters
-    ----------
-    rf : numpy.ndarray
-        Raw channel RF data, shape ``(E_rx, Nt)`` (channels, time), as returned
-        by `Reception`.
-    coords : dict
-        Timing info with keys ``"t0"`` (float, seconds) and ``"dt"``
-        (float, seconds), as returned by `Reception`.
-    rx : TransducerBase
-        Receive transducer.  ``rx.element_centers`` provides element positions
-        in metres, shape ``(E_rx, 3)``.
-    focus_mm : list[float]
-        Focal point ``[x, y, z]`` in mm for this scanline.
-    c : float, default 1540.0
-        Speed of sound (m/s).
-
-    Returns
-    -------
-    numpy.ndarray
-        Beamformed RF line, shape ``(Nt,)``, dtype float32.
-    """
-    focus_m = np.asarray(focus_mm, dtype=np.float64) * 1e-3
-    dt = float(coords["dt"])
-
-    rx_centers = rx.element_centers.astype(np.float64)  # (E_rx, 3) in metres
-    dist_rx = np.linalg.norm(rx_centers - focus_m[np.newaxis, :], axis=1)  # (E_rx,)
-    t_rx = dist_rx / c
-
-    center_idx = rx_centers.shape[0] // 2
-    delta_t = t_rx - t_rx[center_idx]  # positive = echo arrives later in that channel
-
-    Nt = rf.shape[1]  # rf is (E_rx, Nt)
-    sample_idx = np.arange(Nt, dtype=np.float64)
-    rf_das = np.zeros(Nt, dtype=np.float64)
-
-    for e in range(rf.shape[0]):
-        # Echo from focus is at sample (i + Δt/dt) in channel e relative to
-        # the centre channel at sample i.  Read ahead to align.
-        rf_das += np.interp(
-            sample_idx + delta_t[e] / dt,
-            sample_idx,
-            rf[e, :].astype(np.float64),
-            left=0.0,
-            right=0.0,
-        )
-
-    return rf_das.astype(np.float32)
+from esdiva.utilities.helper_functions import create_3D_spatial_grid_from_points
 
 
 @njit(inline="always", fastmath=True, cache=True)
@@ -325,6 +254,10 @@ def _element_model(probe, n: int, c: float) -> npt.NDArray:
     point. A lensed element's wave starts from its lens center (its phase centre);
     an element curved by an elevation lens without one is kept as a point.
     """
+    # Known limit, kept on purpose: an elevation-lensed linear/convex element is a
+    # point at its centre. Exact in its imaging plane (y = 0); out of plane the echo
+    # is placed slightly off (measured +0.12 mm at y = 2, z = 30 mm, R = 20 mm). A
+    # study that needs better can extend this element model.
     model = np.zeros((n, 9))
     model[:, 4:7] = getattr(probe, "element_normals", [0.0, 0.0, 1.0])
     if not hasattr(probe, "sub_quad_verts"):  # Bare positions: flat point elements.
@@ -343,27 +276,6 @@ def _element_model(probe, n: int, c: float) -> npt.NDArray:
         if half_long >= 2 * half_short:
             model[e, :4] = [*axes[0], half_long]
     return model
-
-
-def _pixels_m(pixels_mm) -> tuple[npt.NDArray, tuple[int, ...], dict]:
-    """Pixel positions (m) as a flat (N, 3) array, the image shape, and the axes."""
-    if isinstance(pixels_mm, dict):
-        axes = {
-            f"{k}_mm": np.arange(
-                float(pixels_mm[f"{k}_extent"][0]),
-                float(pixels_mm[f"{k}_extent"][1]),
-                float(pixels_mm[f"d{k}"]),
-            )
-            for k in "xyz"
-        }
-        grid = np.meshgrid(axes["x_mm"], axes["y_mm"], axes["z_mm"], indexing="ij")
-        points = np.stack(grid, axis=-1)
-    else:
-        points = np.asarray(pixels_mm, dtype=np.float64)
-        if points.shape[-1] != 3:
-            raise ValueError("pixels_mm must be a grid dict or an (..., 3) array.")
-        axes = {f"{k}_mm": points[..., i] for i, k in enumerate("xyz")}
-    return points.reshape(-1, 3) * 1e-3, points.shape[:-1], axes
 
 
 def DAS(
@@ -598,8 +510,20 @@ def DAS(
         t0_ev = np.ascontiguousarray(np.broadcast_to(t0.reshape(-1, 1), (n_ev, n_fr)))
     normals = rx_model[:, 4:7]
     planar = bool(np.allclose(normals, [0.0, 0.0, 1.0], atol=1e-6))
-    points, shape, axes = _pixels_m(pixels_mm)
-    px, py, pz = (np.ascontiguousarray(points[:, k]) for k in range(3))
+    if isinstance(pixels_mm, dict):
+        # The simulators' grid: odd point count, both ends kept, so a symmetric
+        # extent has a pixel on the axis and a flat extent ([0, 0]) one plane.
+        x, y, z, _ = create_3D_spatial_grid_from_points(pixels_mm)
+        axes = {"x_mm": x, "y_mm": y, "z_mm": z}
+        points = np.stack(np.meshgrid(x, y, z, indexing="ij"), axis=-1)
+    else:
+        # Any points (a sector grid, a line, one point): the image keeps their shape.
+        points = np.asarray(pixels_mm, dtype=np.float64)
+        if points.shape[-1] != 3:
+            raise ValueError("pixels_mm must be a grid dict or an (..., 3) array.")
+        axes = {f"{k}_mm": points[..., i] for i, k in enumerate("xyz")}
+    shape = points.shape[:-1]
+    px, py, pz = (np.ascontiguousarray(points[..., k].ravel() * 1e-3) for k in range(3))
     t_tx = _transmit_times(
         px,
         py,

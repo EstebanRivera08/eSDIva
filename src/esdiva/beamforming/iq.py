@@ -16,17 +16,22 @@ def _sample_times(coords: dict, shape: tuple[int, ...], dt: float) -> npt.NDArra
 
     Time runs along the last axis. When `coords` has one start time per transmit
     event (`"t0_per_event"`), the events run along axis -3, as in the
-    `(events, channels, time)` RF of `Reception.sequence_rf`.
+    `(events, channels, time)` RF of `Reception.sequence_rf`; with a leading frame
+    axis `(frames, events, channels, time)` it may also hold one value per event of
+    every frame, frame after frame (as `DAS` reads it).
     """
     n = shape[-1]
     if "t0_per_event" in coords and len(shape) >= 3:
         t0 = np.asarray(coords["t0_per_event"], dtype=np.float64)
-        if t0.size != shape[-3]:
+        if t0.size == shape[-3]:
+            t0 = t0.reshape((-1, 1, 1))
+        elif t0.size == np.prod(shape[:-2]):
+            t0 = t0.reshape((*shape[:-2], 1, 1))
+        else:
             raise ValueError(
                 f"coords has {t0.size} t0_per_event values but the data has "
-                f"{shape[-3]} events (axis -3)."
+                f"{shape[-3]} events (axis -3) in {shape[:-3] or 'no'} frames."
             )
-        t0 = t0.reshape((-1, 1, 1))
     else:
         t0 = np.float64(coords["t0"])
     return t0 + np.arange(n) * dt
