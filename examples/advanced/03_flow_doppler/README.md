@@ -86,18 +86,18 @@ Step 3 prints:
 
 | Sequence | Emissions | Vessel mean | Scatter | Detected | Echo centre |
 |---|---|---|---|---|---|
-| Conventional focused | 576 | 15.31 cm/s | 7.47 cm/s | 76 % | 2.60 MHz |
-| Compounded ultrafast | 72 | 16.15 cm/s | 8.28 cm/s | 72 % | 2.47 MHz |
-| Compounded, long packet | 288 | 14.56 cm/s | 6.24 cm/s | 86 % | 2.47 MHz |
+| Conventional focused | 576 | 15.32 cm/s | 7.47 cm/s | 76 % | 2.60 MHz |
+| Compounded ultrafast | 72 | 16.16 cm/s | 8.30 cm/s | 72 % | 2.47 MHz |
+| Compounded, long packet | 288 | 14.58 cm/s | 6.23 cm/s | 85 % | 2.47 MHz |
 
 The true mean over the vessel voxels is 15.44 cm/s. (The image plane cuts the vessel
 along a diameter, so the mean is 2/3 of the 22.5 cm/s peak, not the 1/2 of a full
 cross-section.)
 
-- **Claim 1 holds.** Ultrafast matches conventional to 0.84 cm/s (5.4 % of the truth) with
+- **Claim 1 holds.** Ultrafast matches conventional to 0.83 cm/s (5.4 % of the truth) with
   8 times fewer emissions.
 - **Claim 2 holds.** The conventional budget spent on a 4 times longer packet cuts the
-  scatter from 8.28 to 6.24 cm/s and raises the detected part of the vessel from 72 to 86 %.
+  scatter from 8.30 to 6.23 cm/s and raises the detected part of the vessel from 72 to 85 %.
 
 Step 3 checks both claims, so the example stops with an error if anything breaks them.
 

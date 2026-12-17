@@ -68,8 +68,8 @@ on depth, taken from the speckle, evens out the brightness, and 30 dB of grey sh
 
 | | Measured | Truth |
 |---|---|---|
-| Empty cyst | −16.3 dB | no echo at all |
-| x4 tube / x4 tube below the cyst | +14.0 / +10.4 dB | +12 dB |
+| Empty cyst | −16.6 dB | no echo at all |
+| x4 tube / x4 tube below the cyst | +13.9 / +10.5 dB | +12 dB |
 | x4 sphere, off the central plane | +10.8 dB | +12 dB |
 | Speckle mean / SD | 1.75 | 1.91 (fully developed speckle) |
 | Wire width across the beam (z = 11 / 15 / 19 mm) | 0.80 / 1.10 / 1.40 mm | |
