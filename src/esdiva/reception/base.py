@@ -17,7 +17,6 @@ import json
 import sys
 import time
 import warnings
-from contextlib import contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -32,7 +31,6 @@ from esdiva.utilities.helper_functions import (
     announce_eta as _announce_eta,
 )
 from esdiva.utilities.helper_functions import (
-    compute_sub_elem_attributes,
     compute_time_grid,
     create_3D_spatial_grid_from_points,
 )
@@ -145,17 +143,6 @@ class ReceptionBase(SimulationBase):
         """Zero the per-phase wall-clock log at the start of an RF computation."""
         self.time_log = dict.fromkeys(_TIME_LOG_KEYS, 0.0)
 
-    @contextmanager
-    def _timer(self, key):
-        """Add the wall-clock time of the enclosed block to ``self.time_log[key]``."""
-        if not hasattr(self, "time_log"):
-            self._reset_time_log()
-        t = time.perf_counter()
-        try:
-            yield
-        finally:
-            self.time_log[key] = self.time_log.get(key, 0.0) + (time.perf_counter() - t)
-
     def _timed_h_sir(self, *args, **kwargs):
         """``compute_h_sir`` timed into ``time_log["sir_s"]`` (the SIR kernel cost)."""
         with self._timer("sir_s"):
@@ -163,7 +150,7 @@ class ReceptionBase(SimulationBase):
 
     def _fmt_time_log(self):
         """One-line ``time_grid/sir/fft`` breakdown of the last RF computation."""
-        tl = self.time_log
+        tl = dict.fromkeys(_TIME_LOG_KEYS, 0.0) | getattr(self, "time_log", {})
         return (
             f"time_grid {tl['time_grid_s']:.2f}s, sir {tl['sir_s']:.2f}s, "
             f"fft {tl['fft_s']:.2f}s"
@@ -183,13 +170,9 @@ class ReceptionBase(SimulationBase):
             self._tx_wx,
             self._tx_wy,
             self._tx_sub_el_idx,
-        ) = compute_sub_elem_attributes(self.tx)
-        self._tx_wx_max = float(self._tx_wx.max())
-        self._tx_wy_max = float(self._tx_wy.max())
-        tx_frames = self.tx.sub_patch_frames
-        self._tx_eu = np.asarray(tx_frames["tangents_u"], dtype=np.float32)
-        self._tx_ev = np.asarray(tx_frames["tangents_v"], dtype=np.float32)
-
+            self._tx_eu,
+            self._tx_ev,
+        ) = self._patch_arrays(self.tx)
         (
             self._rx_centers,
             self._rx_apod,
@@ -198,12 +181,17 @@ class ReceptionBase(SimulationBase):
             self._rx_wx,
             self._rx_wy,
             self._rx_sub_el_idx,
-        ) = compute_sub_elem_attributes(self.rx)
-        self._rx_wx_max = float(self._rx_wx.max())
-        self._rx_wy_max = float(self._rx_wy.max())
-        rx_frames = self.rx.sub_patch_frames
-        self._rx_eu = np.asarray(rx_frames["tangents_u"], dtype=np.float32)
-        self._rx_ev = np.asarray(rx_frames["tangents_v"], dtype=np.float32)
+            self._rx_eu,
+            self._rx_ev,
+        ) = self._patch_arrays(self.rx)
+        self._tx_wx_max, self._tx_wy_max = (
+            float(self._tx_wx.max()),
+            float(self._tx_wy.max()),
+        )
+        self._rx_wx_max, self._rx_wy_max = (
+            float(self._rx_wx.max()),
+            float(self._rx_wy.max()),
+        )
 
     def set(self, name: str, value):
         """Update a simulation parameter at runtime.

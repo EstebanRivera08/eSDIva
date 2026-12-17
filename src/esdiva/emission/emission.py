@@ -25,7 +25,6 @@ a transfer function or a soft baffle — each is one multiply per bin either way
 """
 
 import time
-from contextlib import contextmanager
 
 import numpy as np
 from scipy.fft import irfft, rfft, rfftfreq
@@ -33,7 +32,6 @@ from scipy.fft import irfft, rfft, rfftfreq
 from esdiva.hsir.sir_spectral import compute_h_sir_spectrum
 from esdiva.hsir.sir_temporal import compute_h_sir
 from esdiva.utilities.helper_functions import (
-    compute_sub_elem_attributes,
     compute_time_grid,
     create_3D_spatial_grid_from_points,
     method_to_flag as _method_to_flag,
@@ -177,14 +175,13 @@ class Emission(SimulationBase):
             self.wx_arr,
             self.wy_arr,
             self.sub_el_idx_arr,
-        ) = compute_sub_elem_attributes(self.tx)
+            self.eu_arr,
+            self.ev_arr,
+        ) = self._patch_arrays(self.tx)
         self.wx = float(self.wx_arr.max())
         self.wy = float(self.wy_arr.max())
         self.delays = self.tx.delays
         self.apodization = self.tx.apodization
-        frames = self.tx.sub_patch_frames
-        self.eu_arr = np.asarray(frames["tangents_u"], dtype=np.float32)
-        self.ev_arr = np.asarray(frames["tangents_v"], dtype=np.float32)
 
     def set(self, name: str, value):
         """Update a simulation parameter at runtime.
@@ -218,15 +215,6 @@ class Emission(SimulationBase):
         if name == "method":
             self._validate_method(value)
         self._apply_settable(name, value)
-
-    @contextmanager
-    def _timer(self, key):
-        """Add the wall-clock time of the enclosed block to ``self.time_log[key]``."""
-        t = time.perf_counter()
-        try:
-            yield
-        finally:
-            self.time_log[key] = self.time_log.get(key, 0.0) + (time.perf_counter() - t)
 
     @staticmethod
     def _apply_ir_to_excitation(excitation, ir):

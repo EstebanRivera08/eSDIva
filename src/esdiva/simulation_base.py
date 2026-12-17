@@ -11,9 +11,13 @@ four integrations ``I⁴``) live entirely in the respective subclasses, so each
 acoustic derivation can be read in one file.
 """
 
+import time
+from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
+
+from esdiva.utilities.helper_functions import compute_sub_elem_attributes
 
 
 class SimulationBase:
@@ -58,6 +62,31 @@ class SimulationBase:
         if name == "excitation" and value is not None:
             value = np.asarray(value, dtype=np.float32)
         setattr(self, name, value)
+
+    @contextmanager
+    def _timer(self, key):
+        """Add the wall-clock time of the enclosed block to ``self.time_log[key]``."""
+        if not hasattr(self, "time_log"):
+            self.time_log = {}
+        t = time.perf_counter()
+        try:
+            yield
+        finally:
+            self.time_log[key] = self.time_log.get(key, 0.0) + (time.perf_counter() - t)
+
+    @staticmethod
+    def _patch_arrays(probe):
+        """Per-patch arrays the SIR kernels read, from one transducer.
+
+        Returns centres (m), weights (element apodization × patch apodization),
+        delays (s), patch count M, widths wx and wy (m), owning element, and the two
+        in-plane unit tangents eu, ev of each patch (float32).
+        """
+        centers, apod, delays, m, wx, wy, el = compute_sub_elem_attributes(probe)
+        frames = probe.sub_patch_frames
+        eu = np.asarray(frames["tangents_u"], dtype=np.float32)
+        ev = np.asarray(frames["tangents_v"], dtype=np.float32)
+        return centers, apod, delays, m, wx, wy, el, eu, ev
 
     # ------------------------------------------------------------------
     # Excitation resolution
