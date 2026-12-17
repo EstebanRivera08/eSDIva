@@ -11,7 +11,6 @@ from .helper_functions import (
     reshape_to_mapped_points,
     to_dB,
 )
-from .matlab import explore_mat, mat_struct_fields, mat_struct_to_dict
 from .phantom import make_phantom
 from .signals import fwhm_mm, tone_burst
 from .surface_subdivision import subdivide_cartesian, subdivide_radial
@@ -57,7 +56,4 @@ __all__ = [
     "subdivide_radial",
     "reshape_to_mapped_points",
     # MATLAB .mat exploration
-    "explore_mat",
-    "mat_struct_fields",
-    "mat_struct_to_dict",
 ]
