@@ -63,7 +63,7 @@ Compute pulse-echo RF from point scatterers (Jensen's SIR scattering model). `sr
 Pulse-echo RF by direct two-way SIR convolution (Jensen's model). `src/esdiva/reception/conventional.py:59`
 
 - `ReceptionConventional(tx, rx, *, c=1540.0, rho=1.0, fs=100000000.0, alpha0=None, freq_power=1.0, excitation=None, method='auto', n_depth_bins='auto', verbose=True)` `src/esdiva/reception/conventional.py:120`
-  - `.pulse_echo_rf(scatterer_positions_mm, amplitudes=None, *, per_scatterer=False, downsampling=None, out_path=None, checkpoint_chunks=1)` — Pulse-echo RF from point scatterers. `src/esdiva/reception/conventional.py:549`
+  - `.pulse_echo_rf(scatterer_positions_mm, amplitudes=None, *, per_scatterer=False, downsampling=None, out_path=None, checkpoint_chunks=1)` — Pulse-echo RF from point scatterers. `src/esdiva/reception/conventional.py:517`
 
 
 ## Reception — shared methods (`ReceptionBase`)
