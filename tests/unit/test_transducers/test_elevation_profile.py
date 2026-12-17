@@ -35,7 +35,7 @@ def _linear(**lens):
 
 @pytest.mark.parametrize("radius_mm", [R_MM, -R_MM])
 def test_profile_reproduces_circular_lens(radius_mm):
-    arc = _linear(elevation_focus_mm=radius_mm)
+    arc = _linear(elevation_radius_mm=radius_mm)
     free = _linear(elevation_profile_mm=_circle(radius_mm))
     np.testing.assert_allclose(free.sub_quad_verts, arc.sub_quad_verts, atol=1e-10)
     assert free.elevation_lens_sag == pytest.approx(arc.elevation_lens_sag, rel=1e-9)
@@ -54,7 +54,7 @@ def test_convex_array_takes_profile_and_signed_lens():
         no_sub_y=6,
         frequency_Hz=3e6,
     )
-    arc = ConvexArrayTransducer(elevation_focus_mm=-R_MM, **kw)
+    arc = ConvexArrayTransducer(elevation_radius_mm=-R_MM, **kw)
     free = ConvexArrayTransducer(elevation_profile_mm=_circle(-R_MM), **kw)
     np.testing.assert_allclose(free.sub_quad_verts, arc.sub_quad_verts, atol=1e-10)
     assert arc.elevation_lens_sag < 0
@@ -78,7 +78,7 @@ def test_element_is_one_array_element():
 
 def test_lens_arguments_are_exclusive_and_need_patches():
     with pytest.raises(ValueError, match="not both"):
-        _linear(elevation_focus_mm=R_MM, elevation_profile_mm=_circle(R_MM))
+        _linear(elevation_radius_mm=R_MM, elevation_profile_mm=_circle(R_MM))
     with pytest.raises(ValueError, match="no_sub_y"):
         LinearArrayTransducer(
             n_elements=2,

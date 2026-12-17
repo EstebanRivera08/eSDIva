@@ -40,17 +40,17 @@ def _probe(lens):
         kerf_mm=0.03,
         no_sub_x=1,
         no_sub_y=4,
-        elevation_focus_mm=None if profile else lens,
+        elevation_radius_mm=None if profile else lens,
         elevation_profile_mm=profile,
         frequency_Hz=FC,
     )
 
 
-def _measured_depth_mm(elevation_focus_mm):
+def _measured_depth_mm(elevation_radius_mm):
     """Beamform one on-axis point target and report the depth it lands at."""
     t = np.arange(0, 2 / FC, 1.0 / FS)
     exc = (np.sin(2 * np.pi * FC * t) * np.hanning(len(t))).astype(np.float32)
-    tx, rx = _probe(elevation_focus_mm), _probe(elevation_focus_mm)
+    tx, rx = _probe(elevation_radius_mm), _probe(elevation_radius_mm)
     tx.impulse_response = exc.copy()
     rx.impulse_response = exc.copy()
     tx.compute_delays(angle_steering_deg=0.0)
@@ -83,7 +83,7 @@ TOL_MM = 0.25 * C / FC * 1e3
 
 
 @pytest.mark.parametrize(
-    "elevation_focus_mm, label",
+    "elevation_radius_mm, label",
     [
         (None, "flat"),
         (12.0, "concave"),
@@ -91,8 +91,8 @@ TOL_MM = 0.25 * C / FC * 1e3
         (lambda y: y**2 / 24.0, "parabolic profile"),
     ],
 )
-def test_point_target_lands_at_true_depth(elevation_focus_mm, label):
-    measured = _measured_depth_mm(elevation_focus_mm)
+def test_point_target_lands_at_true_depth(elevation_radius_mm, label):
+    measured = _measured_depth_mm(elevation_radius_mm)
     assert measured == pytest.approx(Z_TARGET_MM, abs=TOL_MM), (
         f"{label} aperture put the target at {measured:.3f} mm "
         f"instead of {Z_TARGET_MM} mm"

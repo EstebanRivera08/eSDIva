@@ -177,9 +177,14 @@ def test_converging_cap_is_timed_from_its_deepest_point():
 def test_method_radial_rename():
     # "radial" is the new ring method; "spherical" was removed (no deprecation shim).
     ConvexCircularTransducer(
-        diameter_mm=10.0, focus_mm=6.0, no_sub_diameter=16, method="radial"
+        diameter_mm=10.0,
+        radius_of_curvature_mm=6.0,
+        no_sub_diameter=16,
+        method="radial",
     )
     with pytest.raises(ValueError):
-        ConvexCircularTransducer(diameter_mm=10.0, focus_mm=6.0, method="spherical")
+        ConvexCircularTransducer(
+            diameter_mm=10.0, radius_of_curvature_mm=6.0, method="spherical"
+        )
     with pytest.raises(ImportError):
         from esdiva.utilities import subdivide_spherical_cap  # noqa: F401

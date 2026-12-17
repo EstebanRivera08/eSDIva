@@ -35,7 +35,7 @@ INCH_MM = 25.4
 # %% Transducer and its 3-D focal field
 tx = ConcaveCircularTransducer(
     diameter_mm=0.5 * INCH_MM,
-    focus_mm=1.0 * INCH_MM,
+    radius_of_curvature_mm=1.0 * INCH_MM,
     no_sub_diameter=20,
     frequency_Hz=FC_HZ,
 )

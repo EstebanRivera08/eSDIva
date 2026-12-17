@@ -250,20 +250,20 @@ def circular_elevation_sag(radius_m: float) -> Callable[[np.ndarray], np.ndarray
 
 
 def elevation_sag_from_inputs(
-    elevation_focus_mm: Optional[float],
+    elevation_radius_mm: Optional[float],
     elevation_profile_mm: Optional[Callable[[np.ndarray], np.ndarray]],
     element_height_mm: float,
     no_sub_y: int,
 ) -> Optional[Callable[[np.ndarray], np.ndarray]]:
     """Turn an array's lens arguments into one SI profile ``y_m -> z_m`` (or ``None``).
 
-    `elevation_focus_mm` (signed radius) is the circular special case of
+    `elevation_radius_mm` (signed radius) is the circular special case of
     `elevation_profile_mm` (free ``y_mm -> z_mm`` shape); at most one may be given.
     A curved face needs ``no_sub_y >= 2`` or the patches cannot follow it.
 
     Parameters
     ----------
-    elevation_focus_mm : float, optional
+    elevation_radius_mm : float, optional
         Signed lens radius in mm (``+`` concave, ``-`` convex); ``None``/0 is flat.
     elevation_profile_mm : callable, optional
         Free lens shape ``y_mm -> z_mm``.
@@ -277,9 +277,9 @@ def elevation_sag_from_inputs(
     callable or None
         Profile in metres, or ``None`` for a flat face.
     """
-    if elevation_focus_mm and elevation_profile_mm is not None:
-        raise ValueError("Give elevation_focus_mm OR elevation_profile_mm, not both.")
-    if not elevation_focus_mm and elevation_profile_mm is None:
+    if elevation_radius_mm and elevation_profile_mm is not None:
+        raise ValueError("Give elevation_radius_mm OR elevation_profile_mm, not both.")
+    if not elevation_radius_mm and elevation_profile_mm is None:
         return None
     if no_sub_y < 2:
         raise ValueError(
@@ -288,16 +288,16 @@ def elevation_sag_from_inputs(
     if elevation_profile_mm is not None:
         f = elevation_profile_mm
         return lambda y: np.asarray(f(np.asarray(y) * 1e3), dtype=float) * 1e-3
-    assert elevation_focus_mm is not None  # narrowed by the early returns above
+    assert elevation_radius_mm is not None  # narrowed by the early returns above
     # Only the MAGNITUDE is constrained: an arc of radius below the half-height
     # cannot span the element.
-    if abs(elevation_focus_mm) < element_height_mm / 2:
+    if abs(elevation_radius_mm) < element_height_mm / 2:
         raise ValueError(
-            f"|elevation_focus_mm| = {abs(elevation_focus_mm)} mm is smaller than half "
+            f"|elevation_radius_mm| = {abs(elevation_radius_mm)} mm is smaller than half "
             f"the element height ({element_height_mm / 2} mm): an arc of that radius "
             "cannot span the element."
         )
-    return circular_elevation_sag(elevation_focus_mm * 1e-3)
+    return circular_elevation_sag(elevation_radius_mm * 1e-3)
 
 
 def create_mesh_from_quads(

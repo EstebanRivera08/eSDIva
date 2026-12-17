@@ -17,19 +17,6 @@ class TestLinearCreation:
         expected_pitch = (0.25 + 0.05) * 1e-3
         assert linear_4elem.pitch == pytest.approx(expected_pitch)
 
-    def test_default_frequency_warning(self, capsys):
-        """When no frequency_Hz is given, a warning is printed."""
-        LinearArrayTransducer(
-            n_elements=2,
-            element_width_mm=0.25,
-            element_height_mm=5.0,
-            kerf_mm=0.05,
-            no_sub_x=1,
-            no_sub_y=1,
-        )
-        captured = capsys.readouterr()
-        assert "1 MHz" in captured.out
-
 
 class TestLinearElementCenters:
     def test_count(self, linear_4elem):
@@ -87,7 +74,7 @@ class TestLinearElevationLens:
             kerf_mm=0.05,
             no_sub_x=1,
             no_sub_y=10,
-            elevation_focus_mm=elev_mm,
+            elevation_radius_mm=elev_mm,
             frequency_Hz=5e6,
         )
 

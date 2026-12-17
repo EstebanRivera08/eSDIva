@@ -40,7 +40,7 @@ DEPTHS_MM = [FOCUS_MM, 2 * FOCUS_MM]
 
 # %% Focused bowl, used to transmit and to receive
 tx = ConcaveCircularTransducer(
-    diameter_mm=16.0, focus_mm=FOCUS_MM, no_sub_diameter=16, frequency_Hz=FC_HZ
+    diameter_mm=16.0, radius_of_curvature_mm=FOCUS_MM, no_sub_diameter=16, frequency_Hz=FC_HZ
 )
 # A real piezo rings for ~2 cycles: give both apertures that impulse response.
 tx.impulse_response = tone_burst(FC_HZ, n_cycles=2, fs=FS)

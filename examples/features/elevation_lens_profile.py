@@ -14,7 +14,7 @@ every element of the array gets it. Here three arrays, identical except for that
 curve:
 
 - flat: no lens;
-- converging: a circular lens, focus near 20 mm (`elevation_focus_mm`, its radius);
+- converging: a circular lens, focus near 20 mm (`elevation_radius_mm`, its radius);
 - cubic: z(y) = a·y² + b·y³, a degree-3 polynomial. Its y² term is a convex dome
   (diverging); its y³ term makes it lopsided, with a small dip near one rim, so the
   beam both widens and tilts.
@@ -67,7 +67,7 @@ common = {
 }
 arrays = {
     "flat": LinearArrayTransducer(**common),
-    "converging lens": LinearArrayTransducer(**common, elevation_focus_mm=20.0),
+    "converging lens": LinearArrayTransducer(**common, elevation_radius_mm=20.0),
     "cubic lens": LinearArrayTransducer(**common, elevation_profile_mm=cubic_mm),
 }
 

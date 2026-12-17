@@ -40,12 +40,11 @@ class LinearArrayTransducer(TransducerBase):
         Element dimension in the elevation axis (y), in mm.
     kerf_mm : float
         Gap between adjacent elements in mm (≥ 0).
-    no_sub_x : int
-        Subdivisions per element in x (lateral, ≥ 1).
-    no_sub_y : int
-        Subdivisions per element in y (elevation, ≥ 1).
-        Must be ≥ 2 when ``elevation_focus_mm`` is set.
-    elevation_focus_mm : float, optional
+    no_sub_x, no_sub_y : int, default: 1
+        Patches per element along x (across the elements) and y (elevation). Each patch must stay in its
+        own far field: side ≪ √(4·l·λ) at the range l of interest.
+        ``no_sub_y`` must be ≥ 2 when ``elevation_radius_mm`` is set.
+    elevation_radius_mm : float, optional
         Cylindrical elevation lens, given as its RADIUS OF CURVATURE in mm.
         ``None`` or 0 (default) means a flat aperture. POSITIVE curves the
         surface away from the medium (concave, converging — an ordinary
@@ -54,7 +53,7 @@ class LinearArrayTransducer(TransducerBase):
         ``|radius|`` must be at least ``element_height_mm / 2``, and `no_sub_y`
         must be ≥ 2 so the curved surface is actually resolved by the patches.
 
-        The line focus does NOT land at ``elevation_focus_mm``: the surface is
+        The line focus does NOT land at ``elevation_radius_mm``: the surface is
         referenced with its RIM at ``z = 0`` (the Field II ``xdc_focused_array``
         datum), so its centre of curvature — the depth where every patch is
         equidistant, i.e. the true focus — sits one sagitta shallower, at
@@ -64,10 +63,10 @@ class LinearArrayTransducer(TransducerBase):
         Any elevation lens shape, as the element surface ``y_mm -> z_mm`` (``+z``
         toward the medium), e.g. ``lambda y: y**2 / 24`` for a parabolic concave
         lens. The rims are placed at ``z = 0`` and the face is tiled in equal
-        arc-length strips. Exclusive with `elevation_focus_mm`, which is the
+        arc-length strips. Exclusive with `elevation_radius_mm`, which is the
         circular special case. Needs ``no_sub_y >= 2``.
-    frequency_Hz : float, optional
-        Centre frequency in Hz.  Defaults to 1 MHz with a warning.
+    frequency_Hz : float, default: 1e6
+        Centre frequency in Hz.
     """
 
     def __init__(
@@ -77,11 +76,11 @@ class LinearArrayTransducer(TransducerBase):
         element_width_mm: float,
         element_height_mm: float,
         kerf_mm: float,
-        no_sub_x: int,
-        no_sub_y: int,
-        elevation_focus_mm: Optional[float] = None,
+        no_sub_x: int = 1,
+        no_sub_y: int = 1,
+        elevation_radius_mm: Optional[float] = None,
         elevation_profile_mm: Optional[Callable[[np.ndarray], np.ndarray]] = None,
-        frequency_Hz: Optional[float] = None,
+        frequency_Hz: float = 1e6,
     ) -> None:
         super().__init__()
         t0 = TIME()
@@ -98,7 +97,7 @@ class LinearArrayTransducer(TransducerBase):
         )
 
         self._elev_sag = geometry_utils.elevation_sag_from_inputs(
-            elevation_focus_mm, elevation_profile_mm, element_height_mm, no_sub_y
+            elevation_radius_mm, elevation_profile_mm, element_height_mm, no_sub_y
         )
 
         # --- store parameters in SI units ---
@@ -107,15 +106,11 @@ class LinearArrayTransducer(TransducerBase):
         self.elem_height = element_height_mm * 1e-3
         self.kerf = kerf_mm * 1e-3
         self.pitch = self.elem_width + self.kerf
-        self.elev_focus = (elevation_focus_mm * 1e-3) if elevation_focus_mm else 0.0
+        self.elev_focus = (elevation_radius_mm * 1e-3) if elevation_radius_mm else 0.0
         self.no_sub_x = no_sub_x
         self.no_sub_y = no_sub_y
 
-        if frequency_Hz is not None:
-            self.fc = float(frequency_Hz)
-        else:
-            self.fc = 1e6
-            print("Warning: No frequency provided. Defaulting to 1 MHz.")
+        self.fc = float(frequency_Hz)
 
         print(
             f"LinearArrayTransducer initialised in {TIME() - t0:.4f} s  "
@@ -160,7 +155,7 @@ class LinearArrayTransducer(TransducerBase):
         Every patch is exactly ``|R|`` from this point, which is what focusing
         means, so this is where the elevation beam is narrowest (width ~
         ``λ·z/height``). Because the lens is referenced with its rim at ``z = 0``,
-        it is one sagitta SHALLOWER than ``|elevation_focus_mm|``.
+        it is one sagitta SHALLOWER than ``|elevation_radius_mm|``.
 
         For a convex (diverging) lens the focus is virtual: the value is negative,
         marking the point BEHIND the array the elevation beam appears to spread
@@ -334,24 +329,23 @@ class ConvexArrayTransducer(TransducerBase):
     radius_of_curvature_mm : float
         Radius of the convex arc in mm.  Larger values give a flatter probe.
         Typical clinical values: 40 – 80 mm.
-    no_sub_x : int
-        Patch subdivisions per element along the arc (azimuth, ≥ 1).
-    no_sub_y : int
-        Patch subdivisions per element in elevation (y, ≥ 1).
-        Must be ≥ 2 when ``elevation_focus_mm`` is set.
-    elevation_focus_mm : float, optional
+    no_sub_x, no_sub_y : int, default: 1
+        Patches per element along the arc and y (elevation). Each patch must stay in its
+        own far field: side ≪ √(4·l·λ) at the range l of interest.
+        ``no_sub_y`` must be ≥ 2 when ``elevation_radius_mm`` is set.
+    elevation_radius_mm : float, optional
         Cylindrical elevation lens, given as its RADIUS OF CURVATURE in mm
         (positive = concave/converging, negative = convex/diverging). Each
         element surface is curved in y onto that arc, with the RIM held at
         ``z = 0``. The resulting line focus is the arc's centre of curvature,
-        one sagitta shallower than ``|elevation_focus_mm|`` — read it from
+        one sagitta shallower than ``|elevation_radius_mm|`` — read it from
         `elevation_focus_depth_mm`. ``|value|`` must be ≥
         ``element_height_mm / 2``.
     elevation_profile_mm : callable, optional
         Free elevation lens shape ``y_mm -> z_mm`` (``+z`` toward the medium),
-        rims at ``z = 0``. Exclusive with `elevation_focus_mm`.
-    frequency_Hz : float, optional
-        Centre frequency in Hz.  Defaults to 1 MHz with a warning.
+        rims at ``z = 0``. Exclusive with `elevation_radius_mm`.
+    frequency_Hz : float, default: 1e6
+        Centre frequency in Hz.
     """
 
     def __init__(
@@ -362,11 +356,11 @@ class ConvexArrayTransducer(TransducerBase):
         element_height_mm: float,
         kerf_mm: float,
         radius_of_curvature_mm: float,
-        no_sub_x: int,
-        no_sub_y: int,
-        elevation_focus_mm: Optional[float] = None,
+        no_sub_x: int = 1,
+        no_sub_y: int = 1,
+        elevation_radius_mm: Optional[float] = None,
         elevation_profile_mm: Optional[Callable[[np.ndarray], np.ndarray]] = None,
-        frequency_Hz: Optional[float] = None,
+        frequency_Hz: float = 1e6,
     ) -> None:
         super().__init__()
         t0 = TIME()
@@ -385,7 +379,7 @@ class ConvexArrayTransducer(TransducerBase):
         no_sub_x, no_sub_y = validators.validate_subdivisions(no_sub_x, no_sub_y)
 
         self._elev_sag = geometry_utils.elevation_sag_from_inputs(
-            elevation_focus_mm, elevation_profile_mm, element_height_mm, no_sub_y
+            elevation_radius_mm, elevation_profile_mm, element_height_mm, no_sub_y
         )
 
         self.n_elements = n_elements
@@ -396,11 +390,11 @@ class ConvexArrayTransducer(TransducerBase):
         self.R = radius_of_curvature_mm * 1e-3  # radius of curvature (metres)
         self.no_sub_x = no_sub_x
         self.no_sub_y = no_sub_y
-        self._elev_R = float(elevation_focus_mm) * 1e-3 if elevation_focus_mm else None
+        self._elev_R = (
+            float(elevation_radius_mm) * 1e-3 if elevation_radius_mm else None
+        )
 
-        self.fc = float(frequency_Hz) if frequency_Hz is not None else 1e6
-        if frequency_Hz is None:
-            print("Warning: No frequency provided. Defaulting to 1 MHz.")
+        self.fc = float(frequency_Hz)
 
         # Pre-compute per-element angles
         # Arc angle between adjacent element centres
@@ -408,8 +402,8 @@ class ConvexArrayTransducer(TransducerBase):
         self._thetas = (np.arange(n_elements) - (n_elements - 1) / 2) * d_theta
 
         elev_str = (
-            f", elev_focus={elevation_focus_mm:.1f} mm"
-            if elevation_focus_mm is not None
+            f", elev_focus={elevation_radius_mm:.1f} mm"
+            if elevation_radius_mm is not None
             else ""
         )
         print(

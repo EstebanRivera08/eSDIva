@@ -52,13 +52,13 @@ Delays and apodization can be recomputed for any focal point without recreating 
 A linear array focuses electronically in the imaging plane but **not** in
 elevation — the out-of-plane direction the image cannot show. Real probes add an
 acoustic lens; eSDIva models it as geometry, curving each element's patches onto a
-cylindrical arc when you pass `elevation_focus_mm`.
+cylindrical arc when you pass `elevation_radius_mm`.
 
 ```python
 tx = LinearArrayTransducer(
     n_elements=64, element_width_mm=0.108, element_height_mm=4.0,
     kerf_mm=0.002, no_sub_x=1, no_sub_y=6,
-    elevation_focus_mm=12.0,          # RADIUS of curvature (not the focal depth)
+    elevation_radius_mm=12.0,          # RADIUS of curvature (not the focal depth)
     frequency_Hz=12.5e6,
 )
 tx.elevation_focus_depth_mm     # 11.832 mm — where it actually focuses
@@ -67,14 +67,14 @@ tx.elevation_lens_sag           # +1.678e-4 m, signed
 
 `no_sub_y` must be ≥ 2, or there are no patches to put on the curve.
 
-!!! warning "`elevation_focus_mm` is a radius, like `focus_mm` on the circular transducers"
+!!! warning "`elevation_radius_mm` is a radius, like `radius_of_curvature_mm` on the circular transducers"
     It is the lens **radius of curvature** (the datasheet value, the Field II
     `xdc_focused_array` `Rfocus`), *not* the depth the beam converges at. The lens
     face sits at `z = 0`, so the arc's centre of curvature — the point every patch
     is equidistant from, i.e. the true line focus — is one sagitta `h²/(8R)`
     *shallower* than `R` (0.17 mm for a 4 mm aperture at `R = 12 mm`). Read the real
-    depth from `elevation_focus_depth_mm`. The mono-element `focus_mm` is the same
-    radius convention, but there the apex is the datum, so focus and radius coincide.
+    depth from `elevation_focus_depth_mm`. `FocusedCircularTransducer` is the same (rim datum, focus at
+    `R − sag`); on the spherical caps the apex is the datum, so focus and radius coincide.
 
 **Sign — concave or convex.** Positive curves the surface away from the medium
 (concave, converging: an ordinary lens). Negative bulges it into the medium
@@ -105,8 +105,8 @@ tx = LinearArrayTransducer(
 tx.elevation_lens_sag   # signed centre recession, used by Reception's time origin
 ```
 
-`elevation_focus_mm` and `elevation_profile_mm` are exclusive. `ConvexArrayTransducer`
-takes both (and now a signed, convex `elevation_focus_mm` too). One such element on
+`elevation_radius_mm` and `elevation_profile_mm` are exclusive. `ConvexArrayTransducer`
+takes both (and now a signed, convex `elevation_radius_mm` too). One such element on
 its own is an `ElevationProfileTransducer`. A free profile has no single focus, so
 `elevation_focus_depth_mm` returns `nan`.
 

@@ -96,7 +96,10 @@ def emission_attenuated_soft_baffle():  # learn/05 + soft baffle
 
 def emission_concave_bowl():  # learn/02 + features/brain_atlas_targeting
     tx = ConcaveCircularTransducer(
-        diameter_mm=20.0, focus_mm=30.0, no_sub_diameter=12, frequency_Hz=1e6
+        diameter_mm=20.0,
+        radius_of_curvature_mm=30.0,
+        no_sub_diameter=12,
+        frequency_Hz=1e6,
     )
     grid = {"x_extent": [-3, 3], "y_extent": [0, 0], "z_extent": [20, 40],
             "dx": 0.5, "dy": 1.0, "dz": 1.0}  # fmt: skip

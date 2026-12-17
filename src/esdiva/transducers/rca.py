@@ -51,11 +51,7 @@ class _TiedArray(LinearArrayTransducer):
         )
         # Every crossing has the same lens: its phase centre a fixed distance along
         # the normal, passed at a fixed delay. A bar's wave starts from that line.
-        normal = matrix.element_normals[0]
-        self._lens_offset = float(
-            (matrix.element_lens_centers[0] - matrix.element_centers[0]) @ normal
-        )
-        self._lens_delay = float(matrix.element_lens_delays[0])
+        self._crossing_lens = tuple(float(v[0]) for v in matrix._element_lens())
         self._sag = float(matrix.elevation_lens_sag)
 
     def _build_subdivisions(self) -> Tuple[List[np.ndarray], float, List[int]]:
@@ -68,27 +64,9 @@ class _TiedArray(LinearArrayTransducer):
     def _default_elevation_lens_sag(self) -> float:
         return self._sag
 
-    @property
-    def element_lens_centers(self) -> np.ndarray:
-        """Each bar's wave origin: its crossings' phase centres, on the bar's axis.
-
-        Returns
-        -------
-        numpy.ndarray
-            Array of shape ``(n_elements, 3)`` in m; follows `transform`.
-        """
-        return self.element_centers + self._lens_offset * self.element_normals
-
-    @property
-    def element_lens_delays(self) -> np.ndarray:
-        """Time each bar's wave passes its lens centers (its crossings'), in s.
-
-        Returns
-        -------
-        numpy.ndarray
-            Array of shape ``(n_elements,)``.
-        """
-        return np.full(self.n_elements, self._lens_delay)
+    def _element_lens(self) -> Tuple[np.ndarray, np.ndarray]:
+        offset, delay = self._crossing_lens
+        return np.full(self.n_elements, offset), np.full(self.n_elements, delay)
 
 
 class RowColumnAddressedTransducer:
@@ -124,7 +102,7 @@ class RowColumnAddressedTransducer:
         Gap between strips in mm.
     no_sub_x, no_sub_y : int, default: 1
         Patches across a flat crossing (unused with `element`, which brings its own).
-    frequency_Hz : float, optional
+    frequency_Hz : float, default: 1e6
         Centre frequency in Hz.
     element : TransducerBase, optional
         One single-element transducer copied onto every crossing (lens cap, disc,
@@ -139,7 +117,7 @@ class RowColumnAddressedTransducer:
         kerf_mm: float,
         no_sub_x: int = 1,
         no_sub_y: int = 1,
-        frequency_Hz: Optional[float] = None,
+        frequency_Hz: float = 1e6,
         element: Optional[TransducerBase] = None,
     ) -> None:
         self.n_elements = n_elements

@@ -195,7 +195,7 @@ def make_probe():
         kerf_mm=KERF_MM,
         no_sub_x=1,
         no_sub_y=NO_SUB_Y,
-        elevation_focus_mm=ELEVATION_FOCUS_MM,
+        elevation_radius_mm=ELEVATION_FOCUS_MM,
         frequency_Hz=FC,
     )
 

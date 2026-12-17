@@ -18,7 +18,7 @@ Python import::
     from esdiva.transducers import from_fieldii_xdc_data
 
     raw = scipy.io.loadmat('tx_fieldii.mat', simplify_cells=True)
-    tx = from_fieldii_xdc_data(raw['all_data'], frequency_hz=3e6)
+    tx = from_fieldii_xdc_data(raw['all_data'], frequency_Hz=3e6)
 
 The function parses the ``geometri`` field (N × ≥17 matrix) where each row
 encodes one rectangular mathematical element (patch):
@@ -76,9 +76,9 @@ class FieldIITransducer(TransducerBase):
         Apodization weight for each patch.
     patch_delays : (N,) array-like
         Time delay for each patch in seconds.
-    frequency_hz : float, default 1e6
+    frequency_Hz : float, default 1e6
         Transducer centre frequency in Hz.
-    elevation_focus_mm : float, optional
+    elevation_radius_mm : float, optional
         Elevation-lens focal length (= lens radius of curvature, Field II
         ``Rfocus``) in mm, for probes exported from ``xdc_focused_array`` /
         ``xdc_convex_focused_array``. The lens *curvature* is already carried
@@ -97,8 +97,8 @@ class FieldIITransducer(TransducerBase):
         patch_apod,
         patch_delays,
         *,
-        frequency_hz: float = 1e6,
-        elevation_focus_mm: Optional[float] = None,
+        frequency_Hz: float = 1e6,
+        elevation_radius_mm: Optional[float] = None,
     ) -> None:
         super().__init__()
         self.type = "fieldii"
@@ -112,7 +112,7 @@ class FieldIITransducer(TransducerBase):
             raise ValueError("patch_quads must not be empty.")
 
         self.n_elements = N
-        self.fc = float(frequency_hz)
+        self.fc = float(frequency_Hz)
 
         # Per-element (one element per Field II patch)
         self._apodization = np.asarray(patch_apod, dtype=np.float64).ravel()
@@ -129,16 +129,16 @@ class FieldIITransducer(TransducerBase):
         self.no_sub_x = 1
         self.no_sub_y = 1
 
-        if elevation_focus_mm is not None:
+        if elevation_radius_mm is not None:
             # Lens transit for reception's RF origin: sag = R − √(R² − (H/2)²),
             # with H the full elevation (y) extent of the imported aperture
             # (Field II lenses curve along y).
-            R = float(elevation_focus_mm) * 1e-3
+            R = float(elevation_radius_mm) * 1e-3
             all_y = np.concatenate([q[:, 1] for q in self._quads])
             half_h = float(all_y.max() - all_y.min()) / 2.0
             if R < half_h:
                 raise ValueError(
-                    f"elevation_focus_mm ({elevation_focus_mm:.2f}) must be >= half "
+                    f"elevation_radius_mm ({elevation_radius_mm:.2f}) must be >= half "
                     f"the aperture elevation extent ({half_h * 1e3:.2f} mm)."
                 )
             self.elevation_lens_sag = R - np.sqrt(R * R - half_h * half_h)
@@ -171,8 +171,8 @@ class FieldIITransducer(TransducerBase):
 def from_fieldii_xdc_data(
     data,
     *,
-    frequency_hz: Optional[float] = None,
-    elevation_focus_mm: Optional[float] = None,
+    frequency_Hz: Optional[float] = None,
+    elevation_radius_mm: Optional[float] = None,
 ) -> FieldIITransducer:
     """Create a :class:`FieldIITransducer` from ``xdc_get(Th, 'all')`` output.
 
@@ -182,10 +182,10 @@ def from_fieldii_xdc_data(
         Python representation of the MATLAB struct returned by
         ``xdc_get(Th, 'all')``, typically loaded with
         ``scipy.io.loadmat(..., simplify_cells=True)['all_data']``.
-    frequency_hz : float, optional
+    frequency_Hz : float, optional
         Transducer centre frequency in Hz.  If None, the function tries
         to read ``data['f0']``; falls back to 1 MHz if not present.
-    elevation_focus_mm : float, optional
+    elevation_radius_mm : float, optional
         Elevation-lens focal length in mm (Field II ``Rfocus`` of
         ``xdc_focused_array``); sets ``elevation_lens_sag`` so reception's
         RF time origin includes the lens transit. None for unlensed probes.
@@ -246,14 +246,14 @@ def from_fieldii_xdc_data(
         )
 
     # ---- Resolve frequency ----
-    if frequency_hz is None:
+    if frequency_Hz is None:
         if fc_raw is not None:
             try:
-                frequency_hz = float(fc_raw)
+                frequency_Hz = float(fc_raw)
             except (TypeError, ValueError):
-                frequency_hz = 1e6
+                frequency_Hz = 1e6
         else:
-            frequency_hz = 1e6
+            frequency_Hz = 1e6
 
     # ---- Parse patch geometry ----
     centres = geom[:, 1:4]  # (N, 3) patch centres in metres
@@ -288,16 +288,16 @@ def from_fieldii_xdc_data(
         patch_quads,
         apod,
         delays,
-        frequency_hz=frequency_hz,
-        elevation_focus_mm=elevation_focus_mm,
+        frequency_Hz=frequency_Hz,
+        elevation_radius_mm=elevation_radius_mm,
     )
 
 
 def from_fieldii_rect_data(
     rect,
     *,
-    frequency_hz: float = 1e6,
-    elevation_focus_mm: Optional[float] = None,
+    frequency_Hz: float = 1e6,
+    elevation_radius_mm: Optional[float] = None,
 ) -> FieldIITransducer:
     """Create a :class:`FieldIITransducer` from ``xdc_get(Th, 'rect')`` output.
 
@@ -325,9 +325,9 @@ def from_fieldii_rect_data(
     ----------
     rect : (26, M) array-like
         The ``xdc_get(Th, 'rect')`` matrix (also accepted transposed).
-    frequency_hz : float, default 1e6
+    frequency_Hz : float, default 1e6
         Transducer centre frequency in Hz.
-    elevation_focus_mm : float, optional
+    elevation_radius_mm : float, optional
         Elevation-lens focal length in mm (Field II ``Rfocus``); sets
         ``elevation_lens_sag`` so reception's RF time origin includes the
         lens transit.  None for unlensed probes.
@@ -375,8 +375,8 @@ def from_fieldii_rect_data(
         patch_quads,
         apod,
         delays,
-        frequency_hz=frequency_hz,
-        elevation_focus_mm=elevation_focus_mm,
+        frequency_Hz=frequency_Hz,
+        elevation_radius_mm=elevation_radius_mm,
     )
 
 
@@ -389,9 +389,9 @@ def from_fieldii_patch_arrays(
     *,
     delays=None,
     apodization=None,
-    frequency_hz: float = 1e6,
+    frequency_Hz: float = 1e6,
     half_widths_input: bool = True,
-    elevation_focus_mm: Optional[float] = None,
+    elevation_radius_mm: Optional[float] = None,
 ) -> FieldIITransducer:
     """Build a :class:`FieldIITransducer` from explicit patch arrays.
 
@@ -428,12 +428,12 @@ def from_fieldii_patch_arrays(
         Per-patch delay in seconds.  None defaults to zeros.
     apodization : (N,) array-like or None
         Per-patch apodization weight.  None defaults to ones.
-    frequency_hz : float, default 1e6
+    frequency_Hz : float, default 1e6
         Transducer centre frequency in Hz.
     half_widths_input : bool, default True
         If True, ``half_widths`` and ``half_heights`` are half-widths.
         If False, they are full widths (will be halved internally).
-    elevation_focus_mm : float, optional
+    elevation_radius_mm : float, optional
         Elevation-lens focal length in mm (Field II ``Rfocus``); sets
         ``elevation_lens_sag`` for reception's RF time origin.
 
@@ -477,6 +477,6 @@ def from_fieldii_patch_arrays(
         patch_quads,
         apodization,
         delays,
-        frequency_hz=frequency_hz,
-        elevation_focus_mm=elevation_focus_mm,
+        frequency_Hz=frequency_Hz,
+        elevation_radius_mm=elevation_radius_mm,
     )

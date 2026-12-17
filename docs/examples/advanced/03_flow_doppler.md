@@ -62,7 +62,7 @@ would lower it; the vessel's axial peak (22.5 cm/s) stays well under.
 
 **Which probe?** A 3 MHz linear array, 64 elements at half-wavelength pitch, with an
 elevation lens focused on the vessel so the slice is thin compared with the 4 mm lumen.
-Careful: `elevation_focus_mm` is the lens *radius*; the focus sits one sagitta shallower,
+Careful: `elevation_radius_mm` is the lens *radius*; the focus sits one sagitta shallower,
 so step 1 asks the probe for `elevation_focus_depth_mm` instead of assuming.
 
 ![step 1](../expected/advanced/03_flow_doppler/flow_setup.png)

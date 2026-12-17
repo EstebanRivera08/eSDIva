@@ -33,10 +33,10 @@ class ElevationProfileTransducer(TransducerBase):
         Surface shape ``y_mm (ndarray) -> z_mm (ndarray)``, ``+z`` toward the
         medium. E.g. ``lambda y: y**2 / (2 * 12)`` is a parabolic concave lens of
         12 mm apex radius.
-    no_sub_x : int
-        Patches across the width (≥ 1).
-    no_sub_y : int
-        Patches along the curved height (≥ 2).
+    no_sub_x, no_sub_y : int, default: 1
+        Patches per element across the width (x) and along the curved height (y). Each patch must stay in its
+        own far field: side ≪ √(4·l·λ) at the range l of interest.
+        A curved profile needs ``no_sub_y`` ≥ 2.
     frequency_Hz : float, default: 1e6
         Centre frequency in Hz.
     """
@@ -47,8 +47,8 @@ class ElevationProfileTransducer(TransducerBase):
         element_width_mm: float,
         element_height_mm: float,
         elevation_profile_mm: Callable[[np.ndarray], np.ndarray],
-        no_sub_x: int,
-        no_sub_y: int,
+        no_sub_x: int = 1,
+        no_sub_y: int = 1,
         frequency_Hz: float = 1e6,
     ) -> None:
         super().__init__()

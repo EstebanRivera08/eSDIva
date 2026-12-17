@@ -28,7 +28,7 @@ unchanged from `no_sub_y` 2 → 10. Guard:
 `tests/unit/test_psimulation/test_lens_time_origin.py`, which also asserts its own
 tolerance is tighter than `2·sag`.
 
-**`elevation_focus_mm` is a RADIUS OF CURVATURE, not a focal depth.** The rim is the
+**`elevation_radius_mm` is a RADIUS OF CURVATURE, not a focal depth.** The rim is the
 `z = 0` datum, so the arc's centre of curvature — the true line focus, every patch
 exactly `|R|` away (spread < 1 nm) — sits one sagitta shallower. Use the
 `elevation_focus_depth_mm` property; `inf` for flat, negative (virtual) for convex.

@@ -65,8 +65,14 @@ class TransducerBase(ABC):
         Subdivision count along each axis (controls simulation accuracy).
     fc : float
         Centre frequency in Hz (required by the eSDIva simulator).
-    speed_of_sound_mps : float
-        Default propagation speed used when no ``c`` argument is supplied.
+    c : float
+        Speed of sound (m/s, default 1540) the transducer uses on its own: delay
+        laws without a ``c`` argument and the lens-centre fit. Simulators and `DAS`
+        take their own ``c``; keep them equal.
+    transform_matrix : (4, 4) numpy.ndarray
+        Where the array sits: every `transform`/`aim` applied so far, composed
+        (rotation, then translation in mm). The identity at rest, where every array
+        faces +z with its face at z = 0.
     """
 
     def __init__(self) -> None:
@@ -79,7 +85,7 @@ class TransducerBase(ABC):
         self.no_sub_x: int = 1
         self.no_sub_y: int = 1
         self.fc: float = 1e6
-        self.speed_of_sound_mps: float = 1540.0
+        self.c: float = 1540.0
 
         # State
         self._apodization: Optional[np.ndarray] = None
@@ -92,6 +98,10 @@ class TransducerBase(ABC):
         self._impulse_response: Optional[np.ndarray] = None
         self._excitation: Optional[np.ndarray] = None
         self._baffle: str = "rigid"
+        # Where the array sits: the 4×4 of every `transform`/`aim` applied so far
+        # (rotation, then translation in mm, as `transform` takes it); the identity
+        # at rest, where every array faces +z with its face at z = 0.
+        self.transform_matrix: np.ndarray = np.eye(4)
 
         # Geometry cache (populated lazily)
         self._element_centers: Optional[np.ndarray] = None
@@ -158,7 +168,11 @@ class TransducerBase(ABC):
             Array of shape ``(n_elements, 3)``; equals `element_centers` for flat
             elements. Follows `transform` and `aim`.
         """
-        return self.element_centers
+        # The centre sits a fixed distance along each element's normal, so it moves
+        # with the element.
+        return self.element_centers + self._element_lens()[0][:, None] * (
+            self.element_normals
+        )
 
     @property
     def element_lens_delays(self) -> np.ndarray:
@@ -173,7 +187,13 @@ class TransducerBase(ABC):
         numpy.ndarray
             Array of shape ``(n_elements,)``.
         """
-        return np.zeros(self.n_elements)
+        return self._element_lens()[1]
+
+    def _element_lens(self) -> Tuple[np.ndarray, np.ndarray]:
+        """Each element's lens center as (distance along its normal from its centre,
+        m; delay, s), both ``(n_elements,)``. Flat elements: zeros. Lensed
+        transducers override this one method."""
+        return np.zeros(self.n_elements), np.zeros(self.n_elements)
 
     @property
     def elevation_lens_sag(self) -> float:
@@ -642,7 +662,7 @@ class TransducerBase(ABC):
             `transform` or `aim` the wave steers along the moved array's axes.
             Mutually exclusive with ``focus_mm``.
         c : float, optional
-            Speed of sound in m/s. Defaults to ``speed_of_sound_mps`` (1540).
+            Speed of sound in m/s. Defaults to the transducer's `c` (1540).
         inplace : bool
             If True (default) store result in ``self.delays``.
         plot : bool
@@ -675,11 +695,7 @@ class TransducerBase(ABC):
         if focus_mm is None and angle_steering_deg is None:
             raise ValueError("One of focus_mm or angle_steering_deg must be provided.")
 
-        c = (
-            validators.validate_speed_of_sound(c)
-            if c is not None
-            else self.speed_of_sound_mps
-        )
+        c = validators.validate_speed_of_sound(c) if c is not None else self.c
 
         if focus_mm is not None:
             focus_m = validators.validate_focus_coordinates(focus_mm)
@@ -714,8 +730,8 @@ class TransducerBase(ABC):
             # element axis, θ_y across it), rotated with the array: a probe
             # moved by `transform`/`aim` (e.g. RCA rows, turned 90° about z)
             # steers along its own axes, not along the global x.
-            pose = getattr(self, "_pose_R", np.eye(3))
-            n_vec = pose @ np.array([sin_x, sin_y, np.sqrt(nz_sq)])
+            rotation = self.transform_matrix[:3, :3]
+            n_vec = rotation @ np.array([sin_x, sin_y, np.sqrt(nz_sq)])
             # Signed projection of each element centre onto steering direction
             d_proj = self.element_centers @ n_vec  # (E,)
             # Element with min projection fires first (zero delay); others compensate.
@@ -1121,10 +1137,9 @@ class TransducerBase(ABC):
         frames = self.sub_patch_frames
 
         assert self._element_centers is not None and self._sub_quad_verts is not None
-        # Accumulated pose: steering angles, "in front of" and lateral focus offsets
-        # are read in this frame (`to_local`).
-        self._pose_R = R @ getattr(self, "_pose_R", np.eye(3))
-        self._pose_t = R @ getattr(self, "_pose_t", np.zeros(3)) + t_m
+        # Steering angles, "in front of" and lateral focus offsets are read in the
+        # array's own frame (`to_local`), so keep the accumulated transform.
+        self.transform_matrix = T @ self.transform_matrix
         self._element_centers = self._element_centers @ R.T + t_m
         self._sub_quad_verts = [q @ R.T + t_m for q in self._sub_quad_verts]
         frames["centers"] = np.asarray(frames["centers"], dtype=np.float64) @ R.T + t_m
@@ -1153,9 +1168,8 @@ class TransducerBase(ABC):
         numpy.ndarray
             The same positions in the array's frame (m), same shape.
         """
-        R = getattr(self, "_pose_R", np.eye(3))
-        t = getattr(self, "_pose_t", np.zeros(3))
-        return (np.asarray(points_m, dtype=np.float64) - t) @ R
+        R, t_m = self.transform_matrix[:3, :3], self.transform_matrix[:3, 3] * 1e-3
+        return (np.asarray(points_m, dtype=np.float64) - t_m) @ R
 
     @property
     def beam_axis(self) -> np.ndarray:
@@ -1172,7 +1186,7 @@ class TransducerBase(ABC):
         numpy.ndarray
             Unit vector, shape ``(3,)``; ``[0, 0, 1]`` for an array never moved.
         """
-        return getattr(self, "_pose_R", np.eye(3))[:, 2].copy()
+        return self.transform_matrix[:3, 2].copy()
 
     def aim(self, position_mm, target_mm, roll_deg: float = 0.0) -> None:
         """Place the aperture at `position_mm` with its beam axis pointing at `target_mm`.
@@ -1215,8 +1229,7 @@ class TransducerBase(ABC):
         self._sub_area = None
         self._sub_el_idx = None
         self._sub_patch_frames = None
-        self._pose_R = np.eye(3)  # The rebuilt geometry is back in its canonical pose.
-        self._pose_t = np.zeros(3)
+        self.transform_matrix = np.eye(4)  # The rebuilt geometry is back at rest.
         print(f"{self.name} cleaned up.")
 
     def copy(self) -> "TransducerBase":

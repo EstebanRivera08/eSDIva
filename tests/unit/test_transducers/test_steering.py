@@ -120,7 +120,7 @@ class TestXzPlaneSteering:
     def test_delays_proportional_to_x_position(self, linear_8elem):
         """For xz-plane only: delays ∝ (x_i - x_min) * sin(θ) / c."""
         theta_deg = 15.0
-        c = linear_8elem.speed_of_sound_mps
+        c = linear_8elem.c
         d = linear_8elem.compute_delays(angle_steering_deg=theta_deg)
         x = linear_8elem.element_centers[:, 0]
         sin_theta = np.sin(np.deg2rad(theta_deg))
@@ -154,7 +154,7 @@ class TestXzPlaneSteering:
         d_fast = linear_8elem.compute_delays(angle_steering_deg=20.0, c=3000.0)
         assert np.all(d_fast <= d_default + 1e-15)
         # Max delay scales by c ratio
-        c_default = linear_8elem.speed_of_sound_mps
+        c_default = linear_8elem.c
         np.testing.assert_allclose(
             d_fast.max() / d_default.max(), c_default / 3000.0, rtol=1e-8
         )

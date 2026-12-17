@@ -27,21 +27,21 @@ All mono-element transducers have `n_elements = 1`. Electronic delays have no ef
 
 ### Z-convention
 
-For all curved circular transducers the **rim is at z = 0**. The `focus_mm` parameter sets the axial depth from the rim to the geometric focus:
+The spherical caps (`ConcaveCircularTransducer`, `ConvexCircularTransducer`) put their **apex at z = 0**; `radius_of_curvature_mm` is the radius of the sphere:
 
 ```python
 tx = ConcaveCircularTransducer(
     diameter_mm=64.0,
-    focus_mm=63.0,   # radius of curvature = focal length (datasheet Rfocus)
+    radius_of_curvature_mm=63.0,   # radius of curvature = focal length (datasheet Rfocus)
     frequency_Hz=0.5e6,
     no_sub_diameter=30,
 )
 ```
 
-For the spherical caps `focus_mm` is the **radius of curvature** (= focal length,
-the datasheet `Rfocus`): with the apex at `z = 0` the geometric focus lands at
-`z = focus_mm`, so here radius and focal depth coincide. `focus_mm = D/2` gives a
-hemisphere. (The linear-array `elevation_focus_mm` uses the same radius convention
+It is the datasheet focal length (`Rfocus`): with the apex at `z = 0` the geometric
+focus lands at `z = R`, so here radius and focal depth coincide. `R = D/2` gives a
+hemisphere. `FocusedCircularTransducer` (one curved axis) keeps its rim at `z = 0`
+instead, so its line focus is one sagitta shallower, at `z = R − sag`. (The linear-array `elevation_radius_mm` uses the same radius convention
 but a rim datum, so there they *don't* coincide — see
 [Multi-element § Elevation lens](multi-elements.md#elevation-lens).)
 

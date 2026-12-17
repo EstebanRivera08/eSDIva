@@ -37,15 +37,11 @@ class MatrixArrayTransducer(TransducerBase):
         Inter-element gap in x, in mm (≥ 0).
     kerf_y_mm : float
         Inter-element gap in y, in mm (≥ 0).
-    no_sub_x : int
-        Subdivisions per element in x (≥ 1).
-    no_sub_y : int
-        Subdivisions per element in y (≥ 1).
-    frequency_Hz : float, optional
+    no_sub_x, no_sub_y : int, default: 1
+        Patches per element along x and y. Each patch must stay in its
+        own far field: side ≪ √(4·l·λ) at the range l of interest.
+    frequency_Hz : float, default: 1e6
         Centre frequency in Hz.
-    dir_angle_deg : float, optional
-        Half-angle directivity cone used when computing the active aperture
-        for a given F/D.  Default is 30°.
     element : TransducerBase, optional
         One single-element transducer copied onto every cell of the grid, e.g. a
         `RadialProfileTransducer` lens cap (any radial profile, such as one
@@ -73,8 +69,7 @@ class MatrixArrayTransducer(TransducerBase):
         kerf_y_mm: float,
         no_sub_x: int = 1,
         no_sub_y: int = 1,
-        frequency_Hz: Optional[float] = None,
-        dir_angle_deg: float = 30.0,
+        frequency_Hz: float = 1e6,
         element: Optional[TransducerBase] = None,
     ) -> None:
         super().__init__()
@@ -121,9 +116,8 @@ class MatrixArrayTransducer(TransducerBase):
         self.pitch_y = self.elem_height + self.kerf_y
         self.no_sub_x = no_sub_x
         self.no_sub_y = no_sub_y
-        self.dir_angle_deg = dir_angle_deg
 
-        self.fc = float(frequency_Hz) if frequency_Hz is not None else 1e6
+        self.fc = float(frequency_Hz)
         if element is not None:
             if element.n_elements != 1:
                 raise ValueError(
@@ -182,7 +176,7 @@ class MatrixArrayTransducer(TransducerBase):
             return super()._build_patch_frames()
         # The element's patch frames in its own rest frame (face at z = 0), tiled.
         el = self.element
-        R = getattr(el, "_pose_R", np.eye(3))
+        R = el.transform_matrix[:3, :3]
         f = el.sub_patch_frames
         one = {
             k: np.asarray(f[k], np.float64) @ R
@@ -200,36 +194,13 @@ class MatrixArrayTransducer(TransducerBase):
         )
         return frames
 
-    @property
-    def element_lens_centers(self) -> np.ndarray:
-        """Each cell's wave origin: the `element` copy's phase centre, ``(n_elements, 3)`` m.
-
-        The element's lens center sits a fixed distance along its axis; every cell
-        keeps that distance along its own normal. Flat cells: `element_centers`.
-
-        Returns
-        -------
-        numpy.ndarray
-            Array of shape ``(n_elements, 3)``; follows `transform` and `aim`.
-        """
+    def _element_lens(self) -> Tuple[np.ndarray, np.ndarray]:
+        """Every cell keeps the `element` copy's lens: its centre the same distance
+        along the cell's normal, passed at the same delay. Flat cells: zeros."""
         if self.element is None:
-            return self.element_centers
-        el = self.element
-        offset = (el.element_lens_centers - el.element_centers) @ el.element_normals[0]
-        return self.element_centers + offset[0] * self.element_normals
-
-    @property
-    def element_lens_delays(self) -> np.ndarray:
-        """Time each cell's wave passes its lens center: the `element`'s, ``(n_elements,)`` s.
-
-        Returns
-        -------
-        numpy.ndarray
-            Array of shape ``(n_elements,)``; zeros for flat cells.
-        """
-        if self.element is None:
-            return np.zeros(self.n_elements)
-        return np.full(self.n_elements, self.element.element_lens_delays[0])
+            return super()._element_lens()
+        offset, delay = self.element._element_lens()
+        return np.full(self.n_elements, offset[0]), np.full(self.n_elements, delay[0])
 
     def _default_elevation_lens_sag(self) -> float:
         return 0.0 if self.element is None else float(self.element.elevation_lens_sag)
@@ -290,6 +261,7 @@ class MatrixArrayTransducer(TransducerBase):
         *,
         FoverD: Optional[float] = None,
         apodization_type: Optional[str] = "circular",
+        dir_angle_deg: float = 30.0,
         plot: bool = False,
         inplace: bool = True,
     ) -> np.ndarray:
@@ -318,6 +290,9 @@ class MatrixArrayTransducer(TransducerBase):
             F-number.
         apodization_type : {'none', 'rect', 'circular', 'hanning', 'hamming'}
             Window shape.  Default is ``'circular'``.
+        dir_angle_deg : float, default: 30.0
+            Half-angle of the element directivity cone that, with F/D, sets the
+            active aperture width (see above).
         plot : bool
             Display the 2-D apodization map after computation.
         inplace : bool
@@ -356,7 +331,7 @@ class MatrixArrayTransducer(TransducerBase):
                 self.FoverD = 1.0
 
             # Active aperture diameter from directivity + F/D
-            d_tx = 2 * abs(z_foc) * np.tan(np.radians(self.dir_angle_deg)) / self.FoverD
+            d_tx = 2 * abs(z_foc) * np.tan(np.radians(dir_angle_deg)) / self.FoverD
             Nvx = int(round(d_tx / self.pitch_x)) | 1  # force odd
             Nvy = int(round(d_tx / self.pitch_y)) | 1
 

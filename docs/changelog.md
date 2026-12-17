@@ -50,6 +50,23 @@ All notable changes to eSDIva are documented here.
 
 ### Changed
 
+- **Breaking: one naming rule for transducer constructors.** Radii of curvature are
+  called radii: `elevation_focus_mm` → `elevation_radius_mm` (linear and convex
+  arrays, Field II import) and `focus_mm` → `radius_of_curvature_mm`
+  (`ConcaveCircularTransducer`, `ConvexCircularTransducer`,
+  `FocusedCircularTransducer`), as on `ConvexArrayTransducer`; the focal depth is
+  still `elevation_focus_depth_mm`. `frequency_hz` → `frequency_Hz` on the Field II
+  import; every `frequency_Hz` defaults to 1 MHz. `no_sub_x`/`no_sub_y` default to 1
+  on every rectangular-element transducer, `no_sub_diameter` to 25 on every round
+  one. `MatrixArrayTransducer(dir_angle_deg=)` moved to `compute_apodization`.
+- **Breaking: `DAS_focused_scanline` removed** — `DAS` with the focus as
+  `virtual_source_mm` and a line of pixels gives the same line, focused on receive at
+  every depth.
+- **`transform_matrix`** — every transducer now exposes the 4×4 of all
+  `transform`/`aim` calls applied so far (identity at rest).
+- **`DAS` grid dicts** — built like the simulators' grids (odd point count, both ends
+  kept): a pixel sits on the axis, and a flat extent such as `y_extent: [0, 0]` gives
+  one plane instead of an empty image.
 - **Breaking: `RadialProfileTransducer.virtual_source_m` removed** — the circle fit of
   the cap's shape. Beamforming uses `element_lens_centers` / `element_lens_delays`,
   fitted from the cap's field; `CustomTransducer` now carries each element's lens

@@ -42,8 +42,8 @@ class TestFieldIILensSag:
             self._quads(half_h_mm=2.0),
             [1.0],
             [0.0],
-            frequency_hz=5e6,
-            elevation_focus_mm=8.0,
+            frequency_Hz=5e6,
+            elevation_radius_mm=8.0,
         )
         R, half_h = 8.0e-3, 2.0e-3
         expected = R - np.sqrt(R**2 - half_h**2)
@@ -56,7 +56,7 @@ class TestFieldIILensSag:
     def test_focus_smaller_than_aperture_rejected(self):
         with pytest.raises(ValueError):
             FieldIITransducer(
-                self._quads(half_h_mm=2.0), [1.0], [0.0], elevation_focus_mm=1.0
+                self._quads(half_h_mm=2.0), [1.0], [0.0], elevation_radius_mm=1.0
             )
 
 
@@ -64,7 +64,10 @@ class TestFocusedCircularDatum:
     def test_rim_at_z0_centre_dished_back(self):
         """Field II lens datum: face (curved-axis rim) at z = 0, centre at -sag."""
         tx = FocusedCircularTransducer(
-            diameter_mm=10.0, focus_mm=15.0, no_sub_diameter=8, frequency_Hz=1e6
+            diameter_mm=10.0,
+            radius_of_curvature_mm=15.0,
+            no_sub_diameter=8,
+            frequency_Hz=1e6,
         )
         R, R_ap = 15.0e-3, 5.0e-3
         sag = R - np.sqrt(R**2 - R_ap**2)
@@ -92,7 +95,7 @@ class TestCylindricalLensGeometry:
             kerf_mm=0.02,
             no_sub_x=1,
             no_sub_y=no_sub_y,
-            elevation_focus_mm=radius_mm,
+            elevation_radius_mm=radius_mm,
             frequency_Hz=5e6,
         )
 
