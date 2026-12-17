@@ -19,7 +19,7 @@ Available classes:
   only (cylindrical arc), producing a line focus.
 """
 
-from time import time as TIME
+import warnings
 from typing import Dict, List, Tuple
 
 import numpy as np
@@ -198,7 +198,6 @@ class FlatCircularTransducer(TransducerBase):
         frequency_Hz: float = 1e6,
     ) -> None:
         super().__init__()
-        t0 = TIME()
 
         self.type = "circular"
         self.name = "FlatCircularTransducer"
@@ -222,12 +221,6 @@ class FlatCircularTransducer(TransducerBase):
         self.fc = float(frequency_Hz)
 
         _ = self.sub_quad_verts
-        print(
-            f"FlatCircularTransducer initialised in {TIME() - t0:.4f} s  "
-            f"(diameter={diameter_mm:.2f} mm, {self.n_sub_patches} patches, "
-            f"coarse={self.diameter / no_sub_diameter * 1e3:.3f} mm, "
-            f"border={self.diameter / no_sub_diameter / refine_factor * 1e3:.3f} mm)."
-        )
 
     def _compute_element_centers(self) -> np.ndarray:
         """Single element centred at the origin."""
@@ -316,7 +309,6 @@ class ConcaveCircularTransducer(TransducerBase):
         frequency_Hz: float = 1e6,
     ) -> None:
         super().__init__()
-        t0 = TIME()
 
         self.type = "focused_bowl"
         self.name = "ConcaveCircularTransducer"
@@ -365,20 +357,13 @@ class ConcaveCircularTransducer(TransducerBase):
         self.fc = float(frequency_Hz)
 
         _ = self.sub_quad_verts
-        print(
-            f"ConcaveCircularTransducer initialised in {TIME() - t0:.4f} s  "
-            f"(diameter={diameter_mm:.2f} mm, "
-            f"radius_of_curvature_mm={radius_of_curvature_mm:.2f} mm, "
-            f"R={R * 1e3:.2f} mm, "
-            f"sag={self._sag * 1e3:.3f} mm, "
-            f"method={method}, "
-            f"{self.n_sub_patches} patches)."
-        )
         if method == "cartesian" and self._theta_max > np.pi / 4:
-            print(
-                f"  High curvature (theta_max={np.rad2deg(self._theta_max):.1f}°): "
+            warnings.warn(
+                f"High curvature (theta_max={np.rad2deg(self._theta_max):.1f}°): "
                 "patch sizes scale with the local Jacobian near the rim. "
-                "Use method='radial' or normalize_patch_size=True for uniform patches."
+                "Use method='radial' or normalize_patch_size=True for uniform patches.",
+                UserWarning,
+                stacklevel=2,
             )
 
     def _compute_element_centers(self) -> np.ndarray:
@@ -524,7 +509,6 @@ class ConvexCircularTransducer(TransducerBase):
         frequency_Hz: float = 1e6,
     ) -> None:
         super().__init__()
-        t0 = TIME()
 
         self.type = "convex_bowl"
         self.name = "ConvexCircularTransducer"
@@ -570,20 +554,13 @@ class ConvexCircularTransducer(TransducerBase):
         self.fc = float(frequency_Hz)
 
         _ = self.sub_quad_verts
-        print(
-            f"ConvexCircularTransducer initialised in {TIME() - t0:.4f} s  "
-            f"(diameter={diameter_mm:.2f} mm, "
-            f"radius_of_curvature_mm={radius_of_curvature_mm:.2f} mm, "
-            f"R={R * 1e3:.2f} mm, "
-            f"sag={self._sag * 1e3:.3f} mm, "
-            f"method={method}, "
-            f"{self.n_sub_patches} patches)."
-        )
         if method == "cartesian" and self._theta_max > np.pi / 4:
-            print(
-                f"  High curvature (theta_max={np.rad2deg(self._theta_max):.1f}°): "
+            warnings.warn(
+                f"High curvature (theta_max={np.rad2deg(self._theta_max):.1f}°): "
                 "patch sizes scale with the local Jacobian near the rim. "
-                "Use method='radial' or normalize_patch_size=True for uniform patches."
+                "Use method='radial' or normalize_patch_size=True for uniform patches.",
+                UserWarning,
+                stacklevel=2,
             )
 
     def _compute_element_centers(self) -> np.ndarray:
@@ -740,7 +717,6 @@ class FocusedCircularTransducer(TransducerBase):
         frequency_Hz: float = 1e6,
     ) -> None:
         super().__init__()
-        t0 = TIME()
 
         self.type = "cylindrical"
         self.name = "FocusedCircularTransducer"
@@ -782,13 +758,6 @@ class FocusedCircularTransducer(TransducerBase):
         self.fc = float(frequency_Hz)
 
         _ = self.sub_quad_verts
-        print(
-            f"FocusedCircularTransducer initialised in {TIME() - t0:.4f} s  "
-            f"(diameter={diameter_mm:.2f} mm, "
-            f"radius_of_curvature_mm={radius_of_curvature_mm:.2f} mm, "
-            f"R={R * 1e3:.2f} mm, axis={focus_axis}, "
-            f"{self.n_sub_patches} patches)."
-        )
 
     def _compute_element_centers(self) -> np.ndarray:
         """Single element centred at the origin."""

@@ -30,7 +30,6 @@ Usage example — TUS helmet::
 """
 
 import warnings
-from time import time as TIME
 from typing import List, Optional, Tuple
 
 import numpy as np
@@ -85,7 +84,6 @@ class CustomTransducer(TransducerBase):
         frequency_Hz: Optional[float] = None,
     ) -> None:
         super().__init__()
-        t0 = TIME()
 
         self.type = "custom"
         self.name = "CustomTransducer"
@@ -161,12 +159,6 @@ class CustomTransducer(TransducerBase):
 
         # Build geometry immediately so n_sub_patches is available
         _ = self.sub_quad_verts
-
-        total_patches = sum(len(e.sub_quad_verts) for e in elements)
-        print(
-            f"CustomTransducer initialised in {TIME() - t0:.4f} s  "
-            f"({self.n_elements} elements, {total_patches} total patches)."
-        )
 
     # ------------------------------------------------------------------
     # Abstract method implementations

@@ -1230,7 +1230,6 @@ class TransducerBase(ABC):
         self._sub_el_idx = None
         self._sub_patch_frames = None
         self.transform_matrix = np.eye(4)  # The rebuilt geometry is back at rest.
-        print(f"{self.name} cleaned up.")
 
     def copy(self) -> "TransducerBase":
         """Return a deep copy of this transducer, including all state and cached geometry.

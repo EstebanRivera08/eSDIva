@@ -12,7 +12,6 @@ ConvexArrayTransducer
     outer elements are angled outward producing a widening field of view.
 """
 
-from time import time as TIME
 from typing import Callable, List, Optional, Tuple
 
 import numpy as np
@@ -83,7 +82,6 @@ class LinearArrayTransducer(TransducerBase):
         frequency_Hz: float = 1e6,
     ) -> None:
         super().__init__()
-        t0 = TIME()
 
         self.type = "linear"
         self.name = "LinearArrayTransducer"
@@ -111,11 +109,6 @@ class LinearArrayTransducer(TransducerBase):
         self.no_sub_y = no_sub_y
 
         self.fc = float(frequency_Hz)
-
-        print(
-            f"LinearArrayTransducer initialised in {TIME() - t0:.4f} s  "
-            f"({n_elements} elements, {n_elements * no_sub_x * no_sub_y} patches)."
-        )
 
     # ------------------------------------------------------------------
     # Abstract method implementations
@@ -225,7 +218,7 @@ class LinearArrayTransducer(TransducerBase):
         FoverD : float, optional
             F-number.  Ignored when ``apodization_type='none'``.
         apodization_type : {'none', 'rect', 'hanning', 'hamming'}, optional
-            Window shape. ``None`` defaults to ``'rect'`` with a warning.
+            Window shape. ``None`` means ``'rect'``.
         plot : bool
             Display the result after computation.
         inplace : bool
@@ -249,18 +242,13 @@ class LinearArrayTransducer(TransducerBase):
         # Lateral offset and depth of the focus, in the array's own frame.
         x_foc, _, z_foc = self.to_local(focus_m)
 
-        if z_foc <= 0:
-            print("z_foc <= 0: computing diverging-wave apodization.")
-
         if apodization_type is None:
-            print("No apodization_type given — defaulting to 'rect'.")
             apodization_type = "rect"
 
         if apodization_type != "none":
             if FoverD is not None:
                 self.FoverD = float(FoverD)
             if self.FoverD is None:
-                print("F/D not set — defaulting to 1.0.")
                 self.FoverD = 1.0
 
         apod = geometry_utils.windowed_apodization_1d(
@@ -363,7 +351,6 @@ class ConvexArrayTransducer(TransducerBase):
         frequency_Hz: float = 1e6,
     ) -> None:
         super().__init__()
-        t0 = TIME()
 
         self.type = "convex"
         self.name = "ConvexArrayTransducer"
@@ -400,18 +387,6 @@ class ConvexArrayTransducer(TransducerBase):
         # Arc angle between adjacent element centres
         d_theta = self.pitch / self.R
         self._thetas = (np.arange(n_elements) - (n_elements - 1) / 2) * d_theta
-
-        elev_str = (
-            f", elev_focus={elevation_radius_mm:.1f} mm"
-            if elevation_radius_mm is not None
-            else ""
-        )
-        print(
-            f"ConvexArrayTransducer initialised in {TIME() - t0:.4f} s  "
-            f"({n_elements} elements, R={radius_of_curvature_mm:.1f} mm, "
-            f"arc span={np.degrees(self._thetas[-1] - self._thetas[0]):.1f}°"
-            f"{elev_str})."
-        )
 
     # ------------------------------------------------------------------
     # Abstract method implementations

@@ -7,7 +7,6 @@ focusing and steering in both lateral directions are controlled by
 ``compute_delays`` / ``compute_apodization``.
 """
 
-from time import time as TIME
 from typing import List, Optional, Tuple
 
 import matplotlib.pyplot as plt
@@ -73,7 +72,6 @@ class MatrixArrayTransducer(TransducerBase):
         element: Optional[TransducerBase] = None,
     ) -> None:
         super().__init__()
-        t0 = TIME()
 
         self.type = "matrix"
         self.name = "MatrixArrayTransducer"
@@ -137,14 +135,6 @@ class MatrixArrayTransducer(TransducerBase):
                 )
             element = element.copy()
         self.element = element
-
-        n_patches = self.n_elements * (
-            no_sub_x * no_sub_y if element is None else element.n_sub_patches
-        )
-        print(
-            f"MatrixArrayTransducer initialised in {TIME() - t0:.4f} s  "
-            f"({self.n_elements} elements, {n_patches} patches)."
-        )
 
     # ------------------------------------------------------------------
     # Abstract method implementations
@@ -318,16 +308,12 @@ class MatrixArrayTransducer(TransducerBase):
         x_foc, y_foc, z_foc = self.to_local(focus_m)  # In the array's own frame.
         N_x, N_y = self.n_elem_x, self.n_elem_y
 
-        if z_foc <= 0:
-            print("z_foc <= 0: computing diverging-wave apodization.")
-
         if apodization_type == "none":
             apod_2d = np.ones((N_x, N_y))
         else:
             if FoverD is not None:
                 self.FoverD = float(FoverD)
             if self.FoverD is None:
-                print("F/D not set — defaulting to 1.0.")
                 self.FoverD = 1.0
 
             # Active aperture diameter from directivity + F/D
