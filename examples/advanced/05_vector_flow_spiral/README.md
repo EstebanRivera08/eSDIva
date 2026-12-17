@@ -101,7 +101,7 @@ Subtracting the mean over the packet, which holds the still tissue, leaves the b
 its echo slides a little deeper every frame, about 0.7 mm over the packet. The slide per
 frame is the phase step between frames; Kasai's estimator averages those steps (the angle
 of R(1), the mean of each frame times the conjugate of the previous one), and shift over
-time is the speed along the voxel's projection direction (C): 0.20 m/s measured, 0.18 m/s
+time is the speed along the voxel's projection direction (C): 0.21 m/s measured, 0.18 m/s
 true. This is what step 4 does in every voxel.
 
 ![step 3: from echo to velocity](expected/step3_echo_to_velocity.png)
@@ -145,13 +145,13 @@ vessel that shows an arrow.
 
 | Design | Change | Random | Systematic | Precision | Recall |
 |---|---|---|---|---|---|
-| 1 | 4 central caps coherently compounded, centre + 4 petals | 54 % | 14 % | 93 % | 52 % |
-| 2 | 8 caps on two rings, kept apart: 40 projections | 14 % | 28 % | 32 % | 95 % |
-| 3 | the 8 caps coherently compounded before the petals | 27 % | 25 % | 87 % | 87 % |
-| 4 | k-shift directions instead of mean-path ones | 28 % | 17 % | 87 % | 83 % |
-| 5 | 16 caps per frame, all coherently compounded | 21 % | 17 % | 82 % | 95 % |
+| 1 | 4 central caps coherently compounded, centre + 4 petals | 54 % | 13 % | 93 % | 52 % |
+| 2 | 8 caps on two rings, kept apart: 40 projections | 14 % | 28 % | 34 % | 95 % |
+| 3 | the 8 caps coherently compounded before the petals | 26 % | 25 % | 87 % | 87 % |
+| 4 | k-shift directions instead of mean-path ones | 28 % | 16 % | 86 % | 86 % |
+| 5 | 16 caps per frame, all coherently compounded | 22 % | 17 % | 82 % | 97 % |
 | 6 | 8 overlapping 90° receive petals | 18 % | 17 % | 81 % | 97 % |
-| 7 | 16 frames, the 8-frame clutter cutoff kept | 13 % | 14 % | 80 % | 99 % |
+| 7 | 16 frames, the 8-frame clutter cutoff kept | 13 % | 14 % | 78 % | 99 % |
 
 What each design fires, how it combines the caps and how it listens, at a glance:
 
@@ -173,16 +173,16 @@ direction error, the systematic error per third of the tube, and detection:
   times, but two-thirds of the shown arrows sit outside the vessel: blood echo leaking
   through the sparse probe's low, even floor (step 1).
 - **2 → 3, compound the caps.** A spread transmit aperture adds its own floor suppression to
-  the receive one. Precision jumps from 33 to 86 %; with 5 projections instead of 40, the
+  the receive one. Precision jumps from 34 to 87 %; with 5 projections instead of 40, the
   random error doubles.
 - **3 → 4, k-shift directions.** The mean path overestimates the lateral part of each
   direction, which reads as a flattened profile. Measuring `k` in each image cuts the
-  systematic error from 25 to 17 %.
+  systematic error from 25 to 16 %.
 - **4 → 6, more caps, more receive angles.** Both bring the random error back down.
 - **6 → 7, more frames.** New looks in time, as the blood moves on between frames: the
   random error falls by about √2. The systematic error also falls, 17 → 14 %. Step 5
   checks why: the same 16 frames processed as two 8-frame velocity maps, then averaged,
-  give 16.4 %, no gain. So the gain comes from pooling R(1) over more frames before
+  give 16.2 %, no gain. So the gain comes from pooling R(1) over more frames before
   taking its angle.
 - The cost of design 7: a 25.6 ms packet, half the volume rate of design 6.
 
@@ -218,7 +218,7 @@ computed: each is the ±33° cap of a sphere around its cap's phase centre.
 - Step 5, the ladder figure: follow the profile across the vessel from design 1 to 7. It
   fills in, gets less noisy, and the arrows outside the vessel thin out from design 3 on.
 - Step 5, numbers figure, panel C: in most designs the error is largest in the shallow
-  third of the tube (design 7: 21 % shallow, 9 % middle, 12 % deep).
+  third of the tube (design 7: about 21 % shallow, 9 % middle, 12 % deep).
 - Try it: in `settings.py`, switch `MACHINE` to `"desktop"` (more scatterers, finer caps
   and voxels) and compare the step 5 numbers with the laptop ones.
 
