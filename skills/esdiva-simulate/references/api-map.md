@@ -56,7 +56,7 @@ Compute pulse-echo RF from point scatterers (Jensen's SIR scattering model). `sr
 
 - `Reception(tx, rx, *, c=1540.0, rho=1.0, fs=100000000.0, alpha0=None, freq_power=1.0, excitation=None, method=None, n_depth_bins='auto', verbose=True)` `src/esdiva/reception/reception.py:166`
   - `.set(name, value)` — Update a parameter at runtime, then invalidate the conventional delegate. `src/esdiva/reception/reception.py:231`
-  - `.pulse_echo_rf(scatterer_positions_mm, amplitudes=None, *, per_scatterer=False, downsampling=None, out_path=None, checkpoint_chunks=1)` — Pulse-echo RF from point scatterers. `src/esdiva/reception/reception.py:845`
+  - `.pulse_echo_rf(scatterer_positions_mm, amplitudes=None, *, per_scatterer=False, downsampling=None, out_path=None, checkpoint_chunks=1)` — Pulse-echo RF from point scatterers. `src/esdiva/reception/reception.py:817`
 
 ### `ReceptionConventional`
 

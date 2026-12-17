@@ -378,23 +378,6 @@ class Reception(ReceptionBase):
     # Shared setup + finalisation for the SDI cores
     # ------------------------------------------------------------------
 
-    @staticmethod
-    def _band_range(band_mag, tol=1e-4):
-        """In-band frequency slice ``[b0, b1)`` where the pulse filter is non-negligible.
-
-        The received signal is shaped by the excitation × impulse-response magnitude
-        ``band_mag``; outside the band where it exceeds ``tol`` of its peak the result is
-        ~0, so the spectral form's spectra need not be evaluated there. Returns the contiguous
-        span covering every significant bin (the whole range if the drive is wideband).
-        """
-        peak = float(band_mag.max()) if band_mag.size else 0.0
-        if peak <= 0.0:
-            return 0, band_mag.size
-        sig = np.nonzero(band_mag >= tol * peak)[0]
-        if sig.size == 0:
-            return 0, band_mag.size
-        return int(sig[0]), int(sig[-1]) + 1
-
     def _pe_setup(
         self,
         points_m,
@@ -463,7 +446,14 @@ class Reception(ReceptionBase):
         for filt in (fft_v, fft_ir_tx, fft_ir_rx):
             if filt is not None:
                 band_mag *= np.abs(filt).reshape(-1, freqs.size).max(axis=0)
-        b0, b1 = self._band_range(band_mag)
+        # Keep the contiguous span of bins above 1e-4 of the peak: outside it the
+        # received signal is ~0, so the spectra need not be evaluated there.
+        significant = np.nonzero(band_mag >= 1e-4 * band_mag.max())[0]
+        b0, b1 = (
+            (int(significant[0]), int(significant[-1]) + 1)
+            if band_mag.max() > 0 and significant.size
+            else (0, band_mag.size)
+        )
         omega_band = (2.0 * np.pi * freqs[b0:b1]).astype(np.float64)
 
         if show:
@@ -541,7 +531,7 @@ class Reception(ReceptionBase):
             # of channel count, so bypass the auto rule's n_out>=2 gate.
             n_bins = (
                 self._auto_depth_bins(
-                    points_m, max(self._n_spectral_out(focused_sum), 2)
+                    points_m, 2 if focused_sum else max(int(self.rx.delays.shape[0]), 2)
                 )
                 if n_bins == "auto"
                 else int(n_bins)
@@ -614,7 +604,12 @@ class Reception(ReceptionBase):
         )
         rf = np.zeros((P, s["n_out"], pe_T), dtype=np.float32)
         for e_rx in el_iter:
-            h_rx = self._spectral_h_rx(s, e_rx, points_m, omega_band)
+            rx_c, rx_wx, rx_wy, rx_ap, rx_dl, rx_eu, rx_ev = s["rx_groups"][e_rx]
+            with self._timer("sir_s"):  # This element's closed-form H_RX, (P, N_band).
+                h_rx = compute_h_sir_spectrum(
+                    points_m, rx_c, rx_wx, rx_wy, rx_ap, rx_dl, s["inv_c"], s["rx_t0"],
+                    omega_band, eu=rx_eu, ev=rx_ev, soft_baffle=self.rx.baffle == "soft",
+                )  # fmt: skip
             with self._timer("fft_s"):
                 sp_band = (h_tx * h_rx) * g_band[np.newaxis, :]  # (P, N_band)
                 if atten is not None:
@@ -634,10 +629,6 @@ class Reception(ReceptionBase):
                 f"({self._fmt_time_log()})\n"
             )
         return self._finalize(rf, pe_t0, dt, focused_sum, downsampling)
-
-    def _n_spectral_out(self, focused_sum):
-        """Number of output channels the spectral core produces (1 if focused_sum)."""
-        return 1 if focused_sum else int(self.rx.delays.shape[0])
 
     @staticmethod
     def _build_csr(groups):
@@ -715,25 +706,6 @@ class Reception(ReceptionBase):
             "rx_ref": ec if ec.shape[0] == s["n_out"] else ec.mean(0, keepdims=True),
         }
         return g_band, atten, drive
-
-    def _spectral_h_rx(self, s, e_rx, points_m, omega_band):
-        """One receive element's closed-form SIR spectrum ``H_RX`` → (P, N_band)."""
-        rx_c, rx_wx, rx_wy, rx_ap, rx_dl, rx_eu, rx_ev = s["rx_groups"][e_rx]
-        with self._timer("sir_s"):
-            return compute_h_sir_spectrum(
-                points_m,
-                rx_c,
-                rx_wx,
-                rx_wy,
-                rx_ap,
-                rx_dl,
-                s["inv_c"],
-                s["rx_t0"],
-                omega_band,
-                eu=rx_eu,
-                ev=rx_ev,
-                soft_baffle=self.rx.baffle == "soft",
-            )
 
     def _spectral_summed_from_setup(self, s, points_m, amps, rx_csr):
         """Summed spectral RF for one (sub-field, window) → ``(n_out, pe_T)`` float32.
@@ -837,7 +809,7 @@ class Reception(ReceptionBase):
             print(
                 f"\n--- Reception [spectral, {n_bins} depth bins] ---\n"
                 f"  Scatterers : {points_m.shape[0]}   "
-                f"RX elements: {self._n_spectral_out(focused_sum)}\n"
+                f"RX elements: {int(self.rx.delays.shape[0])}\n"
                 f"  Nt         : {rf.shape[1]}   ({self._fmt_time_log()})"
             )
         return self._finalize(rf, t0_g, dt, focused_sum, downsampling)
