@@ -59,6 +59,11 @@ All notable changes to eSDIva are documented here.
   import; every `frequency_Hz` defaults to 1 MHz. `no_sub_x`/`no_sub_y` default to 1
   on every rectangular-element transducer, `no_sub_diameter` to 25 on every round
   one. `MatrixArrayTransducer(dir_angle_deg=)` moved to `compute_apodization`.
+- **Breaking: `scan_focusline` returns the beamformed RF line** (its `output=`
+  option is gone), like `DAS` on RF; `envelope_db(line)` gives the B-mode envelope.
+- **Breaking: removed unused helpers** `create_transducer`,
+  `compute_attenuation_distances`, `reduce_patch_distances_to_element` and the
+  `utilities.matlab` struct readers; transducers no longer print on creation.
 - **Breaking: `DAS_focused_scanline` removed** — `DAS` with the focus as
   `virtual_source_mm` and a line of pixels gives the same line, focused on receive at
   every depth.

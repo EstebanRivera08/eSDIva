@@ -86,7 +86,7 @@ map is *not yet* available. Full table of exclusions with the reason for each:
 | `pulse_echo_rf(pos_mm, per_scatterer=True)` | `(N_scat, Erx, Nt)` | the PSF of each point |
 | `sequence_rf(pos_mm, amp, tx_events)` | `(N_events, Erx, Nt)` | PW / DW / multi-event acquisitions |
 | `synthetic_aperture_rf(...)` | per-element DW basis | FMC, Field II `calc_scat_all` |
-| `scan_focusline(focus_mm, pos_mm, amp, FoverD=...)` | `(Nt,)` | one focused B-mode line |
+| `scan_focusline(focus_mm, pos_mm, amp, FoverD=...)` | `(Nt,)` | one focused RF line (`envelope_db` for B-mode) |
 
 `scan_focusline` recomputes TX **and** RX focus from `focus_mm` and beamforms on
 receive inside the SIR kernel — that is Field II `calc_scat`'s own receive

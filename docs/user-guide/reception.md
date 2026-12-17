@@ -69,7 +69,7 @@ flowchart LR
 | `pulse_echo_rf` | Single transmit; core call. `per_scatterer=True` → PSF | `(Erx, Nt)` / `(P, Erx, Nt)` |
 | `sequence_rf` | PW/DW event sweep; `out_path=` checkpoints each event; moving scatterers | `(Nevt, Erx, Nt)` |
 | `synthetic_aperture_rf` | FMC — per-element transmit basis | `(Etx, Erx, Nt)` |
-| `scan_focusline` | One focused B-mode line, RX summed in-kernel | `(Nt,)` |
+| `scan_focusline` | One focused RF line, RX summed in-kernel | `(Nt,)` |
 
 The `method=` flag (`spectral` / `temporal` / `fst` / `sdi` / `auto`) only trades
 speed — all produce the same RF. `ReceptionPaired` is a slow pedagogic reference and warns

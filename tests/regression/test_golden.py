@@ -12,6 +12,7 @@ import warnings
 from pathlib import Path
 
 import numpy as np
+from scipy.signal import hilbert
 import pytest
 
 from esdiva.emission import Emission
@@ -139,7 +140,8 @@ def reception_focused_line():  # learn/08 (B-mode line envelope)
     out = {}
     for m in ("spectral", "sdi", "fst", "auto"):
         sim = Reception(tx, rx, fs=FS, excitation=_pulse(), method=m, verbose=False)
-        env, co = sim.scan_focusline([0, 0, 25], pts, np.ones(3), FoverD=2.0)
+        line, co = sim.scan_focusline([0, 0, 25], pts, np.ones(3), FoverD=2.0)
+        env = np.abs(hilbert(line.astype(np.float64))).astype(np.float32)
         out[m], out[f"{m}_t0"] = env, np.array(co["t0"])
     return out
 

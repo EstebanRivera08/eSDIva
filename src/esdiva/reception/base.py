@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pyvista as pv
-from scipy.signal import decimate, hilbert
+from scipy.signal import decimate
 
 from esdiva.hsir.sir_temporal import compute_h_sir
 from esdiva.plotting import add_transducer_mesh
@@ -1445,7 +1445,6 @@ class ReceptionBase(SimulationBase):
         apodization_type=None,
         rx_FoverD=None,
         rx_apodization_type=None,
-        output="envelope",
         downsampling=None,
     ):
         """One conventional focused scan line (Field II ``calc_scat`` match).
@@ -1484,15 +1483,14 @@ class ReceptionBase(SimulationBase):
             RX F-number. None → mirror ``FoverD`` (identical TX/RX aperture).
         rx_apodization_type : str or None, default None
             RX apodization type. None → mirror ``apodization_type``.
-        output : {"envelope", "rf"}, default "envelope"
-            Return the Hilbert envelope (default) or the raw beamformed RF line.
         downsampling : int or None, default None
             Anti-aliased time decimation factor.
 
         Returns
         -------
-        out : (Nt,) numpy.ndarray
-            Envelope (or RF line) of the beamformed scan line at lateral focus[0].
+        line : (Nt,) numpy.ndarray
+            The beamformed RF line, as `DAS` returns RF; its B-mode envelope is
+            `envelope_db(line)`.
         coords : dict
             ``"t0"``/``"dt"`` of the line's time axis (beam-axis referenced).
         """
@@ -1538,6 +1536,4 @@ class ReceptionBase(SimulationBase):
             ) = orig
             self._refresh_sub_elem_attributes()
 
-        if output == "rf":
-            return line.astype(np.float32), coords
-        return np.abs(hilbert(line.astype(np.float64))).astype(np.float32), coords
+        return line.astype(np.float32), coords

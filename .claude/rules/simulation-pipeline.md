@@ -119,8 +119,8 @@ from esdiva.reception import Reception
 sim = Reception(tx, rx, fs=200e6, c=1540)
 rf, coords = sim.pulse_echo_rf(scatterer_pos_mm, scatterer_amp)        # (Erx, Nt)
 psf, coords = sim.pulse_echo_rf(pts, per_scatterer=True)               # (P, Erx, Nt) PSF
-env, coords = sim.scan_focusline([0, 0, 30], pts, amp, FoverD=2.0,
-                                 apodization_type="hanning")           # (Nt,) one B-mode line
+line, coords = sim.scan_focusline([0, 0, 30], pts, amp, FoverD=2.0,
+                                  apodization_type="hanning")          # (Nt,) one RF line
 ```
 
 ## Beamforming, Field, RF storage

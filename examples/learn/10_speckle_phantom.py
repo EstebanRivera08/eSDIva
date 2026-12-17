@@ -35,6 +35,7 @@ Docs: https://estebanrivera08.github.io/eSDIva/user-guide/phantom-simulation/
 # %% Imports
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy.signal import hilbert
 
 from esdiva.beamforming import DAS, RF2IQ
 from esdiva.reception import Reception
@@ -82,13 +83,14 @@ x_lines_mm = np.linspace(-8, 8, 33)
 depth_mm = np.arange(12, 38, 0.02)
 conventional = []
 for x_line in x_lines_mm:
-    envelope, coords = sim.scan_focusline(
+    line, coords = sim.scan_focusline(
         [x_line, 0, FOCUS_DEPTH_MM],
         positions_mm,
         amplitudes,
         FoverD=2.0,
         apodization_type="hanning",
     )
+    envelope = np.abs(hilbert(line))  # The line's envelope (Learn 06).
     t = coords["t0"] + np.arange(envelope.size) * coords["dt"]
     conventional.append(np.interp(depth_mm, t * C / 2 * 1e3, envelope))
 conventional = np.array(conventional).T

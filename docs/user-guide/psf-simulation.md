@@ -89,8 +89,9 @@ transmit and returns a single beamformed line, summing the receive channels
 inside the kernel rather than handing you channel data.
 
 ```python
-env, coords = sim.scan_focusline([0, 0, 30], pts, amp,
-                                 FoverD=2.0, apodization_type="hanning")  # (Nt,)
+line, coords = sim.scan_focusline([0, 0, 30], pts, amp,
+                                  FoverD=2.0, apodization_type="hanning")  # (Nt,) RF
+env_db = envelope_db(line)  # B-mode envelope, as for any RF from DAS
 ```
 
 Cheaper than a full `pulse_echo_rf` when the line is all you want, and it is the
