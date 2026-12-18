@@ -4,9 +4,9 @@ icon: lucide/arrow-right-left
 
 # Field II Correspondence
 
-eSDIva deliberately mirrors Field II's conventions so a Field II user can
-transition (and cross-validate) with minimal friction. This page collects the
-correspondences in one place.
+eSDIva is compatible with Field II's conventions, so a Field II user can
+transition (and cross-validate) with minimal friction. eSDIva has its own
+interface, software and API; this page collects the correspondences in one place.
 
 ## Transducer classes ↔ `xdc_*` functions
 

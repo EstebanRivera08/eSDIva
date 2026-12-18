@@ -7,7 +7,7 @@ icon: lucide/scan-line
 `esdiva.beamforming` turns the RF of [Reception](reception.md) into images and
 velocities with the standard pipeline: RF → IQ (`RF2IQ`) → delay-and-sum (`DAS`) →
 envelope or Doppler. It takes the same `tx`, `rx` and `events` you simulated with, and
-follows MUST's conventions, so the data also goes straight into MUST or PyMUST.
+is compatible with MUST's conventions, so the data also goes straight into MUST or PyMUST.
 
 ![Plane-wave DAS image](../examples/expected/learn/09_ultrafast_das_1.png)
 
